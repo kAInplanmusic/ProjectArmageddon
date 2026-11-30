@@ -2202,6 +2202,7 @@ export class Renderer {
     this.#drawFigurEffekte();
     this.#drawGuenther(state.guenther);
     this.#drawCookie(state.cookie);
+    this.tierBuehne.besucherBild ??= (art, pose) => holeTierPose(art, pose); this.tierBuehne.figurSkala = this.figurSkala; // Besucher (TODO 2.13)
     this.tierBuehne.zeichne(this.ctx);
     this.#drawProjectiles(state.projectiles ?? [], state.entities ?? []);
     this.#drawWiederholung(wiederholung);

@@ -29,6 +29,10 @@ function bilderTabelle() {
         guenther: import.meta.glob('./assets/guenther/*.png', { query: '?url', import: 'default' }),
         cookie: import.meta.glob('./assets/cookie/*.png', { query: '?url', import: 'default' }),
         feuerwesen: import.meta.glob('./assets/feuerwesen/*.png', { query: '?url', import: 'default' }),
+        // Besucher der Ereignisse (TODO 2.13): Posen stehen, auftritt, wirkung.
+        blondine: import.meta.glob('./assets/besucher/blondine/*.png', { query: '?url', import: 'default' }),
+        heiler: import.meta.glob('./assets/besucher/heiler/*.png', { query: '?url', import: 'default' }),
+        strickoma: import.meta.glob('./assets/besucher/strickoma/*.png', { query: '?url', import: 'default' }),
       };
     } catch {
       bilder = {};
@@ -44,6 +48,9 @@ function manifestTabelle() {
         guenther: import.meta.glob('./assets/guenther/manifest.json', { eager: true, import: 'default' }),
         cookie: import.meta.glob('./assets/cookie/manifest.json', { eager: true, import: 'default' }),
         feuerwesen: import.meta.glob('./assets/feuerwesen/manifest.json', { eager: true, import: 'default' }),
+        blondine: import.meta.glob('./assets/besucher/blondine/manifest.json', { eager: true, import: 'default' }),
+        heiler: import.meta.glob('./assets/besucher/heiler/manifest.json', { eager: true, import: 'default' }),
+        strickoma: import.meta.glob('./assets/besucher/strickoma/manifest.json', { eager: true, import: 'default' }),
       };
     } catch {
       manifeste = {};
@@ -58,6 +65,10 @@ const TIER_ANSICHT = Object.freeze({
   cookie: Object.freeze({ ordner: 'cookie', kante: 104 }),
   // Feuerwesen (Waffenfassung 20): Posen lauf1, lauf2, sprung, zerbirst; deutlich kleiner als eine Figur.
   feuerwesen: Object.freeze({ ordner: 'feuerwesen', kante: 48 }),
+  // Besucher (TODO 2.13): etwa so groß wie eine Figur (Sprite-Kante 52 × Figurenmaßstab wird beim Zeichnen angewandt).
+  blondine: Object.freeze({ ordner: 'besucher/blondine', kante: 82 }),
+  heiler: Object.freeze({ ordner: 'besucher/heiler', kante: 72 }),
+  strickoma: Object.freeze({ ordner: 'besucher/strickoma', kante: 78 }),
 });
 
 // art -> pose -> Eintrag | 'laedt' | 'fehlt'

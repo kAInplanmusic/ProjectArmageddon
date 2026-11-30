@@ -52,6 +52,11 @@ export class TierBuehne {
   #auftritt = null;
   #beben = { staerke: 0, rest: 0, dauer: 1 };
   #sperre = 0;
+  /** Besucher der Ereignisse (TODO 2.13), die gerade auftreten: `{art, x, y, blick, alter, dauer, wirkung}`. */
+  #besucher = [];
+  /** Vom Renderer gesetzt: `(art, pose) => {bild, anker, kante, spiegeln}|null` (`tierBilder.holeTierPose`) und der Figurenmaßstab. */
+  besucherBild = null;
+  figurSkala = 1;
   #zaehler = 0;
   #zeit = 0;
   #reduziert = false;
@@ -76,7 +81,7 @@ export class TierBuehne {
 
   reset() {
     this.#teilchen = []; this.#blasen = []; this.#auftritt = null; this.#beben = { staerke: 0, rest: 0, dauer: 1 };
-    this.#miauPegel = 0; this.#guentherWarAktiv = false; this.#sperre = 0;
+    this.#miauPegel = 0; this.#guentherWarAktiv = false; this.#sperre = 0; this.#besucher = [];
   }
 
   #teilchenDazu(art, x, y, anzahl, opt = {}) {
@@ -152,17 +157,25 @@ export class TierBuehne {
         break;
       }
       case 'ereignis': // Ereignisse und Besucher (TODO 2.13): Blondine, Gewitter, Erdbeben
+        if (n.art === 'blondine' || n.art === 'heiler' || n.art === 'strickoma') {
+          // Die Blondine tritt neben die Figur, Heiler und Strickoma stehen am Bodenpunkt des Ereignisses.
+          const neben = -46; // neben die Figur, nicht auf sie
+          const fussY = n.art === 'blondine' ? y + 10 : y;
+          this.#besucher = this.#besucher.filter(b => b.art !== n.art);
+          this.#besucher.push({ art: n.art, x: x + neben, y: fussY, blick: 1, alter: 0, dauer: 3.4,
+            wirkung: n.art === 'blondine' && n.ausgang !== 'kuss' ? 'auftritt' : 'wirkung' });
+        }
         if (n.art === 'blondine' && n.ausgang === 'kuss') {
-          this.#blase('Mwah! 💋', 'blondine', x, y - 56, { pegel: 0.6, rest: 2.2, farbe: '#ff5fa2' });
+          this.#blase('Mwah! 💋', 'blondine', x - 46, y - 105 * (this.figurSkala || 1), { pegel: 0.6, rest: 2.2, farbe: '#ff5fa2' });
           this.#teilchenDazu('herz', x, y - 30, 8, { streuX: 16, abnahme: 0.011 });
           this.#starteAuftritt('ereignis_blondine', x, y);
         } else if (n.art === 'blondine') {
-          this.#blase('HAHAHA! 😂', 'blondine', x, y - 56, { pegel: 1, rest: 2.4, farbe: '#e5484d' });
+          this.#blase('HAHAHA! 😂', 'blondine', x - 46, y - 105 * (this.figurSkala || 1), { pegel: 1, rest: 2.4, farbe: '#e5484d' });
           this.#teilchenDazu('stern', x, y - 24, 4, { streuX: 12, abnahme: 0.03, r: 5 });
           this.#starteAuftritt('ereignis_blondine', x, y);
         } else if (n.art === 'strickoma') {
           const spruch = ['Gummibärchen, Schätzchen?', 'Zwei rechts, zwei links …', 'Wo ist mein Wollknäuel?', 'Früher war hier alles Wiese!'];
-          this.#blase(spruch[Math.abs(Math.round(x)) % spruch.length], 'strickoma', x, y - 60, { pegel: 0.6, rest: 3, farbe: '#b07cc6' });
+          this.#blase(spruch[Math.abs(Math.round(x)) % spruch.length], 'strickoma', x - 46, y - 92 * (this.figurSkala || 1), { pegel: 0.6, rest: 3, farbe: '#b07cc6' });
           this.#teilchenDazu('herz', x, y - 26, 4, { streuX: 30, abnahme: 0.015, farbe: '#ff9fd0' });
           this.#teilchenDazu('staub', x, y - 10, 6, { streuX: 36, abnahme: 0.02, r: 8, farbe: '#9aa86a' });
           this.#starteAuftritt('ereignis_blondine', x, y);
@@ -171,7 +184,7 @@ export class TierBuehne {
         } else if (n.art === 'regen') {
           this.#beben = { staerke: Math.max(this.#beben.staerke, 0.1), rest: 0.3, dauer: 0.3 };
         } else if (n.art === 'heiler') {
-          this.#blase('Rumpel-di-pumpel, heil ist der Kumpel!', 'heiler', x, y - 60, { pegel: 0.7, rest: 3, farbe: '#3fbf6a' });
+          this.#blase('Rumpel-di-pumpel, heil ist der Kumpel!', 'heiler', x - 46, y - 90 * (this.figurSkala || 1), { pegel: 0.7, rest: 3, farbe: '#3fbf6a' });
           this.#teilchenDazu('herz', x, y - 30, 10, { streuX: 40, abnahme: 0.01, farbe: '#3fbf6a' });
           this.#starteAuftritt('ereignis_blondine', x, y);
         } else if (n.art === 'erdbeben') {
@@ -200,6 +213,8 @@ export class TierBuehne {
     this.#reduziert = Boolean(reduziert);
     const zeit = Math.max(0, Math.min(0.1, Number.isFinite(dt) ? dt : 0));
     this.#zeit += zeit;
+    for (const b of this.#besucher) b.alter += zeit;
+    this.#besucher = this.#besucher.filter(b => b.alter < b.dauer);
     this.#guenther = state?.guenther?.aktiv ? state.guenther : null;
     this.#cookie = state?.cookie?.aktiv ? state.cookie : null;
     const signale = [];
@@ -240,6 +255,23 @@ export class TierBuehne {
     return { x: a.x, y: a.y, zoom: 1 + (a.zoom - 1) * Math.min(1, glocke * 2.2), rest: a.rest, dauer: a.dauer, name: a.name };
   }
 
+  /** Ein Besucher: Auftritt (0,5 s, einblenden), Wirkung, zum Schluss Stehen (ausblenden). */
+  #zeichneBesucher(ctx, b) {
+    const pose = b.alter < 0.5 ? 'auftritt' : b.alter < b.dauer - 0.7 ? b.wirkung : 'stehen';
+    const p = this.besucherBild?.(b.art, pose) ?? this.besucherBild?.(b.art, 'stehen');
+    if (!p?.bild) return;
+    const ein = Math.min(1, b.alter / 0.3);
+    const aus = Math.min(1, (b.dauer - b.alter) / 0.6);
+    const s = (p.kante / 256) * (this.figurSkala || 1);
+    const hops = this.#reduziert ? 0 : Math.max(0, 1 - b.alter / 0.5) * 10 * Math.abs(Math.sin(b.alter * 9));
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(ein, aus));
+    ctx.translate(b.x, b.y - hops);
+    if (p.spiegeln) ctx.scale(-1, 1);
+    ctx.drawImage(p.bild, -p.anker.x * s, -p.anker.y * s, 256 * s, 256 * s);
+    ctx.restore();
+  }
+
   /** Bildschirmversatz des Bebens in Pixeln (klingt quadratisch ab; 0 bei Bewegungsreduktion). */
   versatz() {
     const b = this.#beben;
@@ -252,6 +284,7 @@ export class TierBuehne {
   /** Zeichnet Teilchen und Blasen in Kartenkoordinaten (nach den Tieren). */
   zeichne(ctx) {
     if (!ctx) return;
+    for (const b of this.#besucher) this.#zeichneBesucher(ctx, b);
     for (const t of this.#teilchen) zeichneTeilchen(ctx, t);
     for (const b of this.#blasen) {
       const ort = b.wer === 'guenther' ? this.#guenther : b.wer === 'cookie' ? this.#cookie : null; // andere Sprecher (Ereignisse) bleiben am Ort
