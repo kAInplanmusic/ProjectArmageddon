@@ -49,7 +49,12 @@ export const EREIGNISSE_REGEN = 5;
  * riecht ihren Mief und hustet (`omaHusten` Schaden je Zug für `omaHustenZuege` Züge).
  */
 export const EREIGNISSE_STRICKOMA = 6;
-export const EREIGNISSE_STANDARD = EREIGNISSE_STRICKOMA;
+/**
+ * Fassung 7 (2026-11-30): **Blizzard.** Volle Windstärke aus zufälliger Richtung (bis zur nächsten Windziehung) und
+ * Kälte: jede Figur unter freiem Himmel nimmt `blizzardKaelte` (nie tödlich); Höhlen und Überhänge schützen (wie Hagel).
+ */
+export const EREIGNISSE_BLIZZARD = 7;
+export const EREIGNISSE_STANDARD = EREIGNISSE_BLIZZARD;
 
 export const EREIGNISSE = Object.freeze({
   abRunde: 2,
@@ -61,6 +66,9 @@ export const EREIGNISSE = Object.freeze({
   gewichte5: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1 }),
   /** Ab Fassung 6 kommt die Strickoma dazu. */
   gewichte6: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1, strickoma: 1 }),
+  /** Ab Fassung 7 kommt der Blizzard dazu. */
+  gewichte7: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1, strickoma: 1, blizzard: 0.8 }),
+  blizzardKaelte: 4,
   omaRadius: 140,
   omaAnteile: Object.freeze([0.55, 0.3, 0.15]),
   omaGummibaer: 5,
@@ -90,5 +98,5 @@ export const EREIGNISSE = Object.freeze({
 
 /** Unbekannte Werte fallen auf die alte Fassung (keine Ereignisse), damit eine fremde Angabe nichts einschaltet. */
 export function normalisiereEreignisse(fassung) {
-  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA ? fassung : EREIGNISSE_ALT;
+  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD ? fassung : EREIGNISSE_ALT;
 }

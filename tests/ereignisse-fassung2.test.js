@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 import { MatchController } from '../src/engine/match.js';
 import { ReplayRecorder, playReplay } from '../src/engine/replay.js';
-import { EREIGNISSE, EREIGNISSE_ALT, EREIGNISSE_START, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_STANDARD, normalisiereEreignisse } from '../src/shared/config/ereignisse.js';
+import { EREIGNISSE, EREIGNISSE_ALT, EREIGNISSE_START, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_STANDARD, normalisiereEreignisse } from '../src/shared/config/ereignisse.js';
 import { MENUE_FASSUNGEN } from '../src/shared/config/menueStart.js';
 
 function spiele(seed, ereignisse, maxRounds = 8) {
@@ -23,8 +23,9 @@ function spiele(seed, ereignisse, maxRounds = 8) {
   return { m, liste };
 }
 
-test('Die neueste Fassung (6) ist der Standard und steht im Menü; Unbekanntes schaltet nichts ein', () => {
-  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_STRICKOMA);
+test('Die neueste Fassung (7) ist der Standard und steht im Menü; Unbekanntes schaltet nichts ein', () => {
+  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_BLIZZARD);
+  assert.equal(normalisiereEreignisse(EREIGNISSE_STRICKOMA), EREIGNISSE_STRICKOMA);
   assert.equal(normalisiereEreignisse(EREIGNISSE_REGEN), EREIGNISSE_REGEN);
   assert.equal(normalisiereEreignisse(EREIGNISSE_HEILER), EREIGNISSE_HEILER);
   assert.equal(normalisiereEreignisse(EREIGNISSE_FEUER_RISSE), EREIGNISSE_FEUER_RISSE);
@@ -186,4 +187,19 @@ test('Fassung 6: Strickoma verteilt Gummibärchen (+5), strickt ein (Einfrieren 
     if (erwartet === 'eingestrickt') assert.equal(m.statuses.isFrozen(id), true);
   }
   assert.equal(was.size, 3);
+});
+
+test('Fassung 7: Blizzard setzt volle Windstärke und lässt nur Figuren im Freien frieren (nie tödlich); Fassung 6 kennt ihn nicht', async () => {
+  const { MAX_WIND } = await import('../src/shared/config/wind.js');
+  for (let seed = 1; seed <= 10; seed += 1) assert.ok(!spiele(seed, EREIGNISSE_STRICKOMA).liste.some(e => e.art === 'blizzard'));
+  const m = new MatchController({ seed: 3, teams: 2, playersPerTeam: 1, preset: 'hills', ereignisse: EREIGNISSE_BLIZZARD });
+  m.start();
+  const ids = m.players.map(p => p.entityId ?? p.id);
+  for (const id of ids) m.world.setComponent(id, 'Health', 'current', 2);
+  const sys = new (m.ereignisSystem.constructor)(m, { next: () => 0.2 }, { ...EREIGNISSE, abRunde: 1, chance: 1, gewichte7: { blizzard: 1 } }, EREIGNISSE_BLIZZARD);
+  assert.equal(sys.rundenbeginn(3), 'blizzard');
+  assert.equal(Math.abs(m.wind), MAX_WIND);
+  const e = m.consumeEvents().find(x => x.type === 'ereignis').payload;
+  for (const id of ids) assert.ok(m.world.getComponent(id, 'Health', 'current') >= 1, 'nie tödlich');
+  for (const g of e.getroffen) assert.ok(g.betrag <= EREIGNISSE.blizzardKaelte);
 });

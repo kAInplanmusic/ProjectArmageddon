@@ -34,7 +34,7 @@ sind aber keine Listen.
 
 | Bereich | Stand |
 |---|---|
-| Fassungen (Standard neuer Partien) | Gelände 19 (`GELAENDE_GEWICHTE`), Ereignisse 6 (`EREIGNISSE_STRICKOMA`), Waffen 23 (`WAFFEN_TURM`), Kit 5 (`KIT_AUSRUESTUNG`), Klassen `KLASSEN_NEU`, Seil 3, Biomregeln 10, Bodenobjekte 8, Zugregeln 3 |
+| Fassungen (Standard neuer Partien) | Gelände 19 (`GELAENDE_GEWICHTE`), Ereignisse 7 (`EREIGNISSE_BLIZZARD`), Waffen 23 (`WAFFEN_TURM`), Kit 5 (`KIT_AUSRUESTUNG`), Klassen `KLASSEN_NEU`, Seil 3, Biomregeln 10, Bodenobjekte 8, Zugregeln 3 |
 | Zeilenbudgets | `src/engine/match.js` ≤ 2790 Zeilen (`tests/zeilenbudget.test.js`) |
 | Tests | `npm test` 2026-11-28: 3215 grün, 0 rot |
 | Wunschbild | `docs/SSOT.md`, Teil D (verbindliche Fassung); die Lücken stehen hier unter 2.12 und 2.13 |
@@ -174,7 +174,7 @@ U-Boot nur mit Wasser, Blizzard nur in kalten Biomen). Neue Regelfassung `src/sh
 im Client (`src/client/effects.js`, `sound.js`). Jedes Ereignis: Unit-Test (Wirkung, Replay-Hash gleich), Bot-Messung
 (`scripts/bot-partien.mjs`: Partiedauer, Schaden je Partie), Sichtabnahme (Abschnitt 8).
 
-**Stand 2026-11-28: Ereignisfassung 6 ist Standard** (2: Blondine, Gewitter, Erdbeben; 3: Blitz entzündet, Beben reißt Risse; 4: Heiler; 5: Starkregen; 6: Strickoma). Grundlage seit Fassung 2 (`src/shared/config/ereignisse.js`, `src/engine/systems/ereignisSystem.js`,
+**Stand 2026-11-28: Ereignisfassung 6 ist Standard** (2: Blondine, Gewitter, Erdbeben; 3: Blitz entzündet, Beben reißt Risse; 4: Heiler; 5: Starkregen; 6: Strickoma; 7: Blizzard). Grundlage seit Fassung 2 (`src/shared/config/ereignisse.js`, `src/engine/systems/ereignisSystem.js`,
 Zweig `EREIGNISSE` in `src/shared/seed.js`, Aufruf in `match.js#onRoundStart`, Replay-Kopf, Server, Sicherung, Menü):
 ab Runde 2 mit 30 % Chance je Runde ein Ereignis, gewichtet Blondine 1, Gewitter 1, Erdbeben 0,8. Gewitter und Erdbeben töten
 nie (wie Hagel), die Blondine darf. Anzeige bisher nur als Protokollzeile (`client/ereignisse.js`, Art `ereignis`); Schaden,
@@ -191,7 +191,7 @@ damit eine neue Ereignisfassung (3, 4, …).
 
 | ID | Ereignis | Wirkung im Spiel | Wo / Wie |
 |---|---|---|---|
-| 2.13a SCHNEE/BLIZZARD | Schneefall, als Blizzard mit Sturm | Schnee legt eine dünne Schicht auf den Boden (glatter, Gehen langsamer); Blizzard: starker Wind, Sicht kurz eingeschränkt, Wasser gefriert an der Oberfläche (braucht 2.12e) | Wetter heute nur Bild (`src/client/wetterZustand.js`); Wirkung in `ereignisSystem.js`, Schneeschicht als Stoff `schnee` (Zerstörung wie Erde), Wind über `src/shared/config/wind.js` |
+| 2.13a SCHNEE/BLIZZARD | Schneefall, als Blizzard mit Sturm | **Blizzard steht (Ereignisfassung 7, 2026-11-30):** volle Windstärke aus zufälliger Richtung (bis zur nächsten Windziehung), Kälte 4 für jede Figur unter freiem Himmel (Höhlen und Überhänge schützen, nie tödlich), im Client 12 s dichter Schnee mit Sturm. **Offen:** Schneeschicht auf dem Boden (glatter, Gehen langsamer: Stoff `schnee`, Bewegung `src/engine/physics/`), Wasser gefriert an der Oberfläche (braucht 2.12e) | `src/engine/systems/ereignisSystem.js` (`#blizzard`) |
 | 2.13b REGEN | Starkregen | **Steht (Ereignisfassung 5, 2026-11-28):** löscht jeden Brand (Feuersystem „nass“ entlang der Oberfläche) und lässt an 40 Stellen Wasser auf den Boden fallen, das in Mulden zusammenläuft; im Client 12 s Starkregen über das Wetterbild (`ereignisWetter` in `src/client/wetterLicht.js`), beim Gewitter 8 s Sturm. **Offen:** (1) erledigt 2026-11-28: das Ereigniswetter setzt sofort ein, der Starkregen zeichnet dreimal so viele, dickere und deckendere Striche unter dunklerem Himmel (`zeichneRegen(…, stark)` in `src/client/wetterZeichnen.js`); Sichtabnahme am Gerät steht aus (Abschnitt 8); (2) **online** zeichnet der Client das Wasserfeld nicht (`water: null` in `main.js`), Regenwasser ist dort unsichtbar, ebenso der Wasserlauf aus Biomregel 5: Wasserfeld gedrosselt mitsenden (Snapshot-Streifen) oder im Client aus Ereignissen nachrechnen | `src/engine/systems/ereignisSystem.js` (`#regen`) |
 | 2.13c TSUNAMI/HURRIKAN | Welle von einem Kartenrand, Wirbelsturm | Tsunami: Wasserspiegel steigt für 2 Züge, eine Welle schiebt Figuren und lose Objekte; Hurrikan: Windstärke auf Höchstwert, lose Objekte (Kisten, Fässer, Minen) fliegen mit | Wasserspiegel in `waterField.js`, Schub wie Strömung (Biomregel 1); Wind in `wind.js` |
 | 2.13d GEWITTER | Blitze | 1–3 Blitze je Runde schlagen am höchsten Punkt oder in Metall ein: 15–25 Schaden im kleinen Radius, Holz entzündet sich | Einschlag wie eine Waffe (`src/engine/explosion.js`), Ziel aus dem Gelände (höchste Stelle) per Seed |

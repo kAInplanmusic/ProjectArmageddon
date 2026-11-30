@@ -8,7 +8,8 @@
  * @module systems/ereignisSystem
  */
 import { COMPONENT_SIGNATURES } from '../ecs/world.js';
-import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA } from '../../shared/config/ereignisse.js';
+import { MAX_WIND } from '../../shared/config/wind.js';
+import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD } from '../../shared/config/ereignisse.js';
 
 export class EreignisSystem {
   #match;
@@ -51,7 +52,8 @@ export class EreignisSystem {
     const r = this.#regeln;
     if (runde < r.abRunde || this.#match.status !== 'playing') return null;
     if (this.#rng.next() >= r.chance) return null;
-    const gewichte = this.#fassung >= EREIGNISSE_STRICKOMA && r.gewichte6 ? r.gewichte6
+    const gewichte = this.#fassung >= EREIGNISSE_BLIZZARD && r.gewichte7 ? r.gewichte7
+      : this.#fassung >= EREIGNISSE_STRICKOMA && r.gewichte6 ? r.gewichte6
       : this.#fassung >= EREIGNISSE_REGEN && r.gewichte5 ? r.gewichte5
       : this.#fassung >= EREIGNISSE_HEILER && r.gewichte4 ? r.gewichte4 : r.gewichte;
     const arten = Object.keys(gewichte);
@@ -67,6 +69,7 @@ export class EreignisSystem {
     else if (art === 'heiler') this.#heiler(h, figuren);
     else if (art === 'regen') this.#regen(h);
     else if (art === 'strickoma') this.#strickoma(h, figuren);
+    else if (art === 'blizzard') this.#blizzard(h, figuren);
     else this.#erdbeben(h, figuren);
     return art;
   }
@@ -175,6 +178,27 @@ export class EreignisSystem {
       }
     }
     this.#match.events.emit('ereignis', { art: 'strickoma', x, y, wirkung });
+  }
+
+  /** Unter freiem Himmel? Von der Figur senkrecht nach oben bis zum Kartenrand kein festes Gelände (wie beim Hagel). */
+  #imFreien(f) {
+    const t = this.#match.terrain;
+    const x = Math.round(f.x);
+    for (let y = Math.round(f.y) - 14; y >= 0; y -= 2) if (t.isSolid(x, y)) return false;
+    return true;
+  }
+
+  /** Fassung 7: Sturm (volle Windstärke) und Kälte für alle unter freiem Himmel, nie tödlich. */
+  #blizzard(h, figuren) {
+    const r = this.#regeln;
+    const richtung = this.#rng.next() < 0.5 ? -1 : 1;
+    this.#match.windSetzen?.(richtung * MAX_WIND);
+    const getroffen = [];
+    for (const f of figuren) {
+      if (!this.#imFreien(f)) continue;
+      getroffen.push({ playerId: f.id, betrag: this.#nichtToedlich(h, f.id, r.blizzardKaelte) });
+    }
+    this.#match.events.emit('ereignis', { art: 'blizzard', richtung, getroffen });
   }
 
   #erdbeben(h, figuren) {

@@ -166,6 +166,8 @@ export class TierBuehne {
           this.#teilchenDazu('herz', x, y - 26, 4, { streuX: 30, abnahme: 0.015, farbe: '#ff9fd0' });
           this.#teilchenDazu('staub', x, y - 10, 6, { streuX: 36, abnahme: 0.02, r: 8, farbe: '#9aa86a' });
           this.#starteAuftritt('ereignis_blondine', x, y);
+        } else if (n.art === 'blizzard') {
+          this.#beben = { staerke: Math.max(this.#beben.staerke, 0.25), rest: 0.8, dauer: 0.8 };
         } else if (n.art === 'regen') {
           this.#beben = { staerke: Math.max(this.#beben.staerke, 0.1), rest: 0.3, dauer: 0.3 };
         } else if (n.art === 'heiler') {
