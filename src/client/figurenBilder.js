@@ -137,6 +137,11 @@ async function ladeBlatt(fig, charakter, daten) {
     if (!e) return;
     const freigabe = freigabeFuer(charakter, e);
     fig.freigabe = freigabe;
+    // Rückmeldung 2026-11-28 („Figuren verschwommen, sehen schlecht aus“): Die KI-Blätter sind ungeprüft, je Frame anders
+    // gezeichnet und teils fehlerhaft freigestellt (graue Füllung zwischen den Beinen). Ohne Sichtprüfung zeichnet der
+    // Renderer deshalb das detaillierte Seitenbild mit der prozeduralen Animation (TODO 4.8: Blätter prüfen oder neu).
+    // Schalter `__PA_BLAETTER_UNGEPRUEFT__` (nur Prüfwerkzeuge und E2E der Blatt-Mechanik): ungeprüfte Blätter doch laden.
+    if (freigabe.freigabe !== 'geprueft' && globalThis.__PA_BLAETTER_UNGEPRUEFT__ !== true) return;
     const zustandZelle = zustandHockeZelle(e);
     const urls = [daten.blattBilder[`./assets/sprite-sheets/${e.walk}`], daten.blattBilder[`./assets/sprite-sheets/${e.aktion}`]];
     if (zustandZelle !== null) urls.push(daten.blattBilder[`./assets/sprite-sheets/${e.zustand}`]);

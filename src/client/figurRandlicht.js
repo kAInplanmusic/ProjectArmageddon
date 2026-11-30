@@ -99,10 +99,11 @@ export function randlichtFuer(stufe) {
     const kante = stufe.kante ?? stufe.bild.width;
     const lese = neueLeinwand(kante, kante);
     const lc = lese.getContext('2d', { willReadFrequently: true });
-    lc.drawImage(stufe.bild, 0, 0, kante, kante);
+    const quelle = stufe.roh ?? stufe.bild; // ohne Comic-Umriss messen und säumen (sonst füllt der Saum Lücken)
+    lc.drawImage(quelle, 0, 0, kante, kante);
     const { data } = lc.getImageData(0, 0, kante, kante);
     const staerke = randStaerke(kantenHelligkeit(data, kante, kante));
-    if (staerke > 0.04) stufe.rand = { bild: saumBauen(stufe.bild, kante, Math.max(1, Math.round(kante / 110))), staerke };
+    if (staerke > 0.04) stufe.rand = { bild: saumBauen(quelle, kante, Math.max(1, Math.round(kante / 110))), staerke };
   } catch {
     stufe.rand = null;
   }

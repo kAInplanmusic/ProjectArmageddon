@@ -13,9 +13,15 @@ const FORMATE = [
   { name: 'telefon-quer', viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true },
 ];
 
-async function oeffne(page) {
+async function oeffne(page, { ungeprueft = true } = {}) {
   const fehler = [];
   page.on('pageerror', e => fehler.push(String(e)));
+  /*
+   * Seit 2026-11-30 zeigt das Spiel ungeprüfte KI-Blätter nicht mehr (Rückmeldung „Figuren verschwommen“; heute sind
+   * alle 81 ungeprüft). Geprüft wird hier die Blatt-MECHANIK (Rollen, Frames, Freigaberegeln A03); dafür schaltet der
+   * Testaufbau ungeprüfte Blätter ausdrücklich ein. Die Vorgabe selbst belegt der letzte Test dieser Datei.
+   */
+  if (ungeprueft) await page.addInitScript(() => { globalThis.__PA_BLAETTER_UNGEPRUEFT__ = true; });
   await page.goto('/');
   await page.locator('#cfg-seed').fill('20260910');
   /*
@@ -130,5 +136,14 @@ test('Sheets: Sprung zeigt Luft/Hocke, Treffer den Treffer-Frame, Tod die liegen
   });
   expect(liegt).toBe(true);
   await ablegen(page, 'sheets-quer-tod');
+  expect(fehler).toEqual([]);
+});
+
+test('Vorgabe: ungeprüfte Blätter werden nicht gezeigt, die Figuren nutzen das Seitenbild', async ({ page }) => {
+  const fehler = await oeffne(page, { ungeprueft: false });
+  await expect.poll(() => page.evaluate(() => window.__PA__.game.renderer.figurPosen.zustaende.size), { timeout: 15000 }).toBeGreaterThan(0);
+  await page.waitForTimeout(1500);
+  const blaetter = await page.evaluate(() => [...window.__PA__.game.renderer.figurPosen.zustaende.values()].filter(z => z.fig?.blatt).length);
+  expect(blaetter, 'kein ungeprüftes Blatt im Spiel').toBe(0);
   expect(fehler).toEqual([]);
 });

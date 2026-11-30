@@ -101,10 +101,41 @@ function gefaerbt(bild, farbe) {
   return z;
 }
 
-/** Eine Stufe der Mip-Kette (lazy erzeugt): `{kante, bild, hell, ton: Map}`. */
+/** Farbe des Comic-Umrisses der Figuren (dunkles Violettschwarz, wie die Kontur der gezeichneten Figur). */
+export const UMRISS_FARBE = '#120d1a';
+
+/**
+ * Comic-Umriss (Rückmeldung 2026-11-28, „Figuren verschwommen“): Die Sprites sind dunkel in dunkel gemalt und ohne
+ * festen Rand; vor bunten Kulissen verschwimmen sie. Je Stufe einmal: Silhouette in `UMRISS_FARBE`, in 12 Richtungen um
+ * 1/110 der Kante (1 bis 2 px) versetzt dahinter gelegt. Kein Leserecht nötig (nur Zeichnen); ohne Leinwand bleibt das Bild.
+ */
+export function umrande(bild, kante) {
+  try {
+    const d = Math.max(1, Math.floor(kante / 110)); // schmal: breiter schmiert er Lücken zwischen Beinen und Armen zu
+    const sil = neueLeinwand(kante, kante);
+    const sc = sil.getContext('2d');
+    sc.drawImage(bild, 0, 0, kante, kante);
+    sc.globalCompositeOperation = 'source-in';
+    sc.fillStyle = UMRISS_FARBE;
+    sc.fillRect(0, 0, kante, kante);
+    const aus = neueLeinwand(kante, kante);
+    const c = aus.getContext('2d');
+    for (let i = 0; i < 12; i += 1) {
+      const w = (i / 12) * Math.PI * 2;
+      c.drawImage(sil, Math.cos(w) * d, Math.sin(w) * d);
+    }
+    c.drawImage(bild, 0, 0, kante, kante);
+    return aus;
+  } catch {
+    return bild;
+  }
+}
+
+/** Eine Stufe der Mip-Kette (lazy erzeugt): `{kante, bild, hell, ton: Map}`. Das Bild trägt den Comic-Umriss. */
 export function stufeBauen(fig, kante) {
-  const bild = kante >= 256 ? fig.quelle : verkleinere(fig.quelle, kante, kante <= 96 ? 0.6 : 0.4);
-  return { kante, bild, hell: weisse(bild), ton: new Map() };
+  const roh = kante >= 256 ? fig.quelle : verkleinere(fig.quelle, kante, kante <= 96 ? 0.6 : 0.4);
+  const bild = umrande(roh, kante);
+  return { kante, bild, roh, hell: weisse(bild), ton: new Map() }; // `roh`: ohne Umriss (Randlicht misst daran)
 }
 
 /**

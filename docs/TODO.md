@@ -49,6 +49,16 @@ Fraktionsfigur. Das ist mit Code allein nicht zu lösen: neue Figurenbilder für
 freigegeben: (1) je Besucher ein Sprite-Blatt (Stehen, Auftritt, Wirkung) unter `src/client/assets/` erzeugen, (2) im Client
 an der Ereignisstelle zeichnen (`src/client/tierBuehne.js`, Muster: Cookie/Günther in `rendererOverlays.js`), (3) Schärfe der
 Fraktionsfiguren prüfen: Figuren in voller Bildschirmauflösung zeichnen (TODO 4.1), Quellbilder in höherer Auflösung.
+**Stand 2026-11-30 (kostenlos, im Code):** Ursache der „verschwommenen“ Figuren gefunden. Die Darstellung war fast 1:1
+(Mip-Stufe 192 für 186 px, gemessen), aber das Spiel zeigte für Stehen, Springen, Ducken und Gehen die **ungeprüften
+KI-Blätter** (`src/client/assets/sprite-sheets/`): je Frame anders gezeichnet, flach, teils fehlerhaft freigestellt (graue
+Füllung zwischen den Beinen). Jetzt: (1) ungeprüfte Blätter werden nicht gezeigt, die Figuren nutzen das detaillierte
+Seitenbild mit prozeduraler Animation (`ladeBlatt` in `src/client/figurenBilder.js`; Schalter `__PA_BLAETTER_UNGEPRUEFT__`
+nur für Prüfwerkzeuge); (2) jede Mip-Stufe bekommt einen schmalen dunklen Comic-Umriss (`umrande` in
+`src/client/figurStufen.js`), das Randlicht misst am Bild ohne Umriss. Offen: Sichtabnahme am Gerät; Blätter prüfen und
+freigeben (`identitaet.grundlage: 'sichtpruefung'` im Manifest) oder neu erzeugen (TODO 4.8); Besucherfiguren (Bildbudget,
+Skript `scripts/besucher-erzeugen/erzeugen.py`, braucht gültigen Together-Schlüssel). Hinweis: `figuren-feinschliff.spec`
+Test 1 und 4 scheitern lokal auch auf dem alten Stand (in der CI grün), nicht durch diese Änderung.
 
 ## 2. Spiel: nächste Bauschritte (in dieser Reihenfolge)
 
