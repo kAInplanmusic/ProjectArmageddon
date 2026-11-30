@@ -110,3 +110,5 @@ integration/ereignis-regen
 integration/regen-sichtbar
 integration/regen-dichter
 integration/ereignis-strickoma
+integration/figur-umriss
+integration/ereignis-blizzard
