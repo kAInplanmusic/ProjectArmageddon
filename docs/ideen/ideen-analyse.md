@@ -298,3 +298,35 @@ Physiksimulation ist für eine deterministische 60-Hz-Engine im Browser riskant
    (einfache Datenbank, z. B. SQLite, beim Node-Server) mit Backup. Betrieb und
    Kosten nach §5/§7.
 5. **Physik:** begrenzt auf markierte Objekte und haltlose Landstücke.
+
+## C. Eigene Ergänzungsideen (Vorschläge, nicht beschlossen)
+
+1. **Tagesherausforderung mit festem Seed:** Alle Spieler spielen täglich dieselbe
+   Karte mit demselben Seed (z. B. „Besiege 3 Bots in 5 Zügen“). Eigene Rangliste pro
+   Tag. Wegen Replay = Seed + Eingaben fair und per Replay prüfbar.
+2. **Killcam und Highlight-Replays:** Kettenreaktionen (Physik, Fässer, Schalter)
+   automatisch als kurze Wiederholung zeigen, als Replay-Datei teilbar. Kostet fast
+   nichts, weil Replays nur Seed + Eingaben sind.
+3. **Almanach (Entdeckerbuch):** Biomregeln, Schalter, Wesen und Waffenstärken werden
+   beim ersten Erleben freigeschaltet und nachlesbar. Belohnt Wissen direkt und macht
+   die vielen Systeme lernbar. Eigene Erfolge für Vollständigkeit.
+4. **Wochen-Mutatoren:** jede Woche eine Sonderregel (z. B. niedrige Schwerkraft
+   überall, nur Feuerwaffen, Bienen-Invasion). Hält das Spiel frisch ohne neue Inhalte.
+5. **Bots (KI-Gegner)** in drei Stärken: Lückenfüller, wenn Spieler fehlen, Übungsmodus
+   und Grundlage der Tagesherausforderung.
+6. **Sudden Death:** nach X Runden steigt das Wasser oder die Karte schrumpft, damit
+   Spiele nicht endlos werden.
+7. **Fraktions-Synergien im Versus:** bestimmte Fraktionspaare bekommen einen kleinen
+   gemeinsamen Bonus. Neue Taktik bei der Teamwahl.
+8. **Zuschauermodus:** ausgeschiedene Spieler und Gäste schauen live zu, mit Sicht auf
+   alle Geheimaufträge (Spannung für Zuschauer).
+9. **Emotes und Sprüche:** kurze Reaktionen und Wurmsprüche als Belohnung neben den
+   Visitenkarten.
+
+## D. Weitere offene Fragen
+
+1. Soll es Bots geben (für Einzelspiel, Übung, Lückenfüller)?
+2. Gibt es Saisonbelohnungen (Sonderkarten, Titel)?
+3. Bleibt alles rein kosmetisch und kostenlos, oder ist später ein Shop denkbar?
+4. Soll das Spiel auf Handy/Tablet spielbar sein (Bedienung, Bildschirmgröße)?
+5. Gibt es eine maximale Spieldauer pro Match als Ziel (z. B. 15–25 Minuten)?
