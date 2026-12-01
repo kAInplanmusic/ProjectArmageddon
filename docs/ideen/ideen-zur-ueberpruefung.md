@@ -154,17 +154,27 @@ einem Spiel, meister erlittener Schaden in einem Spiel, meiste Kills, meiste Tod
 
 ### 6.3 Erfolge (Achievements)
 
-50–100 Kategorien mit je drei Stufen:
+**200 Kategorien** mit je **vier Stufen**:
 
-- Stufe 1: nach einer Weile Spielen erreichbar
-- Stufe 2: nach langem Spielen erreichbar
-- Stufe 3: für Freaks
+- **150 Waffenkategorien:** eine je Waffe (z. B. Treffer, Kills oder Schaden mit dieser Waffe)
+- **50 allgemeine Kategorien**, z. B. getötete Würmer, geworfene Granaten, gewonnene
+  und verlorene Spiele, geöffnete Kisten
 
-Beispiele: 100 / 1.000 / 10.000 getötete Würmer; 100 / 1.000 / 10.000 geworfene
-Granaten; 100 / 500 / 1.000 gewonnene Spiele; 200 / 1.500 / 5.000 verlorene Spiele;
+Stufen und Belohnung in **Armageddon-Marken**:
+
+| Stufe | erreichbar | Marken |
+|---|---|---|
+| 1 | nach einer Weile Spielen | 1 |
+| 2 | nach längerem Spielen | 3 |
+| 3 | nach langem Spielen | 5 |
+| 4 | für Freaks | 10 |
+
+Maximum: 200 Kategorien × 19 Marken = **3.800 Marken**.
+
+Beispiele für allgemeine Kategorien (Schwellen noch auf vier Stufen anzupassen):
+100 / 1.000 / 10.000 getötete Würmer; 100 / 1.000 / 10.000 geworfene Granaten;
+100 / 500 / 1.000 gewonnene Spiele; 200 / 1.500 / 5.000 verlorene Spiele;
 5.000 / 10.000 / 50.000 geöffnete Kisten.
-
-Belohnung je Stufe in **Armageddon-Marken** (Vorschlag: 1 / 3 / 10, siehe offene Fragen).
 
 ### 6.4 Visitenkarten
 
@@ -172,18 +182,18 @@ Belohnung je Stufe in **Armageddon-Marken** (Vorschlag: 1 / 3 / 10, siehe offene
   beliebteste Fraktion, beliebteste Einheit, beliebteste Waffe.
 - Der Rahmen/Hintergrund drumherum ist die eigentliche Optik der Karte
   (Vorbild: Visitenkarten aus Online-Shootern).
-- Die Karte wechselt mit der Markenzahl: weiß und schlicht → einfache Linie → erste
-  Farbe → … → höchste Stufe mit Leuchten, Glitzer, Neon und Animationen.
-- Die Optik baut aufeinander auf und durchläuft verschiedene Themen.
-- Ziel: 140–280 Visitenkarten, Wechsel alle 50–100 Marken.
+- Die Optik baut aufeinander auf: weiß und schlicht → einfache Linie → erste Farbe
+  → … → höchste Stufe mit Leuchten, Glitzer, Neon und Animationen. Verschiedene
+  Themen werden nacheinander durchlaufen.
 
-**Rechnung prüfen (Widerspruch im Gespräch):**
+**Aufteilung:** alle **25 Marken** eine neue Visitenkarte.
 
-- 100 Kategorien × (1 + 3 + 10) Marken = **1.400** Marken maximal, nicht 14.000.
-- Bei Belohnung 1 / 5 / 10 wären es 1.600.
-- Bei 1.400 Marken und Wechsel alle 50–100 Marken gibt es nur 14–28 Visitenkarten.
-- Für 140–280 Karten braucht es entweder höhere Markenwerte je Stufe (z. B. 10 / 30 /
-  100 → 14.000 Marken) oder einen Wechsel alle 5–10 Marken.
+- 3.800 / 25 = **152 Visitenkarten** plus die weiße Startkarte = 153 (Ziel: mindestens 150)
+- Vorschlag: 19 Themen zu je 8 Karten (19 × 8 = 152), je Thema 200 Marken.
+  Innerhalb eines Themas steigert sich die Optik, das nächste Thema startet eine
+  Stufe prächtiger.
+- Die letzte Karte (3.800 Marken, alle Erfolge vollständig) ist die einzigartige
+  Höchststufe.
 
 **Bausteine:** Spielerkonto/Identität, serverseitige persistente Speicherung,
 Statistikerfassung im Match (nur Server, §6), Schutz gegen manipulierte Werte.
@@ -220,15 +230,11 @@ unterscheidbare Farbe.
 
 | Modus | Spieler |
 |---|---|
-| 1 vs 1 | 2 |
 | 2 vs 2 | 4 |
 | 3 vs 3 | 6 |
 | 2 vs 2 vs 2 | 6 |
-| 1 vs 1 vs 1 | 3 |
-| 1 vs 1 vs 1 vs 1 | 4 |
 
-Hinweis: 1 vs 1, 1 vs 1 vs 1 und 1 vs 1 vs 1 vs 1 entsprechen „jeder gegen jeden“.
-Prüfen, ob sie im Versus-Modus etwas anderes bedeuten sollen.
+(1 vs 1, 1 vs 1 vs 1 usw. sind „jeder gegen jeden“ und laufen dort.)
 
 **Regeln:**
 
