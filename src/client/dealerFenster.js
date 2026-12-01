@@ -9,9 +9,10 @@ import { WEAPONS_BY_ID } from '../shared/config/weapons.js';
 /** Angebotstext (rein, für Tests). */
 export function dealerText({ angebot, waffeId, preis }) {
   const waffe = WEAPONS_BY_ID[waffeId]?.displayName ?? waffeId ?? 'eine Waffe';
-  if (angebot === 'leben') return `„Psst … ${waffe}? Kostet dich nur ${preis ?? 30} Leben, Kumpel.“`;
-  if (angebot === 'tausch') return `„Deine Knarre gegen ${waffe}? Ehrlicher Tausch, ehrlich.“`;
-  return `„${waffe} für dich, wenn du einen Zug aussetzt. Chillig, oder?“`;
+  // Er kann nicht richtig reden (Wunsch des Auftraggebers): kurze, verdrehte Sätze.
+  if (angebot === 'leben') return `„Ey … ${waffe}. Haben will? Gib ${preis ?? 30} Leben. Is fair, glaub ich.“`;
+  if (angebot === 'waffe') return `„Du … Knarre gib, ich … ${waffe} geb. Tausch. Ehrlich. Glaub.“`;
+  return `„${waffe}! Voll krass. Kostet … ähm … ein von deine Leute. Weg. Für immer. Okay?“`;
 }
 
 export class DealerFenster {

@@ -48,6 +48,11 @@ FIG.update({
                   "green moss cloak, bead necklaces, wooden staff with a glowing purple mushroom. Pose 1: standing idle "
                   "leaning on the staff. Pose 2: hopping in, waving the staff. Pose 3: holding a bubbling purple-green potion "
                   "bowl forward, glowing spores floating around it.",
+ "dealer": "A shabby, extremely skinny and lanky shady street dealer with a dopey, clueless, slack-jawed face, half-closed "
+           "sleepy eyes, messy greasy hair, patchy stubble, crooked teeth, oversized dirty trench coat hanging off his bony frame, "
+           "cheap sunglasses pushed up on his forehead, mismatched sneakers. He looks dumb and confused, comic and ugly but not "
+           "scary. Pose 1: standing idle, slouching, hands in coat pockets. Pose 2: shuffling in sideways, looking around "
+           "suspiciously. Pose 3: opening one side of his trench coat to show several weapons hanging inside, grinning stupidly.",
  "schrotthaendler": "Schrotti, a scruffy skinny junk dealer with oil-stained blue overalls, welding goggles on his forehead, "
                     "a big rusty backpack overflowing with scrap metal, gears and pipes. Pose 1: standing idle, thumbs "
                     "behind straps. Pose 2: walking in, bent under the heavy backpack. Pose 3: proudly holding out a rusty "

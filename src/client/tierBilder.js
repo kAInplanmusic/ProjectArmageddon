@@ -42,6 +42,7 @@ function bilderTabelle() {
         yeti: import.meta.glob('./assets/besucher/yeti/*.png', { query: '?url', import: 'default' }),
         pilzschamanin: import.meta.glob('./assets/besucher/pilzschamanin/*.png', { query: '?url', import: 'default' }),
         schrotthaendler: import.meta.glob('./assets/besucher/schrotthaendler/*.png', { query: '?url', import: 'default' }),
+        dealer: import.meta.glob('./assets/besucher/dealer/*.png', { query: '?url', import: 'default' }),
       };
     } catch {
       bilder = {};
@@ -67,6 +68,7 @@ function manifestTabelle() {
         yeti: import.meta.glob('./assets/besucher/yeti/manifest.json', { eager: true, import: 'default' }),
         pilzschamanin: import.meta.glob('./assets/besucher/pilzschamanin/manifest.json', { eager: true, import: 'default' }),
         schrotthaendler: import.meta.glob('./assets/besucher/schrotthaendler/manifest.json', { eager: true, import: 'default' }),
+        dealer: import.meta.glob('./assets/besucher/dealer/manifest.json', { eager: true, import: 'default' }),
       };
     } catch {
       manifeste = {};
@@ -94,6 +96,8 @@ const TIER_ANSICHT = Object.freeze({
   yeti: Object.freeze({ ordner: 'besucher/yeti', kante: 110 }),
   pilzschamanin: Object.freeze({ ordner: 'besucher/pilzschamanin', kante: 76 }),
   schrotthaendler: Object.freeze({ ordner: 'besucher/schrotthaendler', kante: 82 }),
+  // Dealer (Ereignisfassung 16): lang und dürr, etwas größer als eine Figur.
+  dealer: Object.freeze({ ordner: 'besucher/dealer', kante: 92 }),
 });
 
 // art -> pose -> Eintrag | 'laedt' | 'fehlt'

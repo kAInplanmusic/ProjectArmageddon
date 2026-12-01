@@ -129,17 +129,19 @@ export const EREIGNISSE_HURRIKAN = 14;
  */
 export const EREIGNISSE_TSUNAMI = 15;
 /**
- * Fassung 16 (2026-12-01): **Der Dealer** (TODO 2.13m). Ein dünner, verpeilter Händler macht zu Rundenbeginn einer zufälligen
- * Figur ein Angebot, das bis zum nächsten Rundenbeginn gilt. Annehmen ist eine Eingabe des Spielers (`dealer`, Server prüft):
+ * Fassung 16 (2026-12-01): **Der Dealer** (TODO 2.13m). Ein dürrer, dummer, verpeilter Händler (kann nicht richtig reden, aber
+ * dealen) macht zu Rundenbeginn einer zufälligen Figur ein Angebot, das bis zum nächsten Rundenbeginn gilt. Es gibt kein Geld;
+ * bezahlt wird (Entscheidung des Auftraggebers 2026-12-01) mit Leben, einer anderen Waffe oder einer geopferten Einheit.
+ * Annehmen ist eine Eingabe des Spielers (`dealer`, Server prüft):
  * - `leben`: `dealerLebenPreis` Leben (nur wer mehr hat) gegen eine epische oder legendäre Waffe;
- * - `tausch`: die aktive, abwerfbare Waffe gegen eine seltene oder bessere;
- * - `aussetzen`: einen Zug eingefroren gegen eine legendäre Waffe.
+ * - `waffe`: eine eigene abwerfbare Waffe (die aktive, sonst die erste abwerfbare) gegen eine seltene oder bessere;
+ * - `opfer`: eine andere lebende Einheit des eigenen Teams stirbt (die mit den wenigsten Leben) gegen eine legendäre Waffe.
  * Ablehnen heißt nichts tun. Der Dealer ist kein Ziel und geht mit dem Ablauf des Angebots.
  */
 export const EREIGNISSE_DEALER = 16;
 export const EREIGNISSE_STANDARD = EREIGNISSE_DEALER;
 /** Fassung 16: Angebotsarten mit Gewicht. */
-export const DEALER_ANGEBOTE = Object.freeze({ leben: 1, tausch: 1, aussetzen: 0.7 });
+export const DEALER_ANGEBOTE = Object.freeze({ leben: 1, waffe: 1, opfer: 0.6 });
 /** Fassung 13: Besucher, die bis zum Rundenende als Ziel stehen. */
 export const ZIEL_BESUCHER_13 = Object.freeze(['blondine', 'heiler', 'strickoma', 'yeti', 'pilzschamanin', 'schrotthaendler']);
 const PLANETEN = ['planet_dschungel', 'planet_eis', 'planet_lava', 'planet_rost', 'planet_sand', 'planet_stein'];

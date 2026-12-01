@@ -192,11 +192,11 @@ export class TierBuehne {
           break;
         }
         if (n.art === 'dealer') {
-          // Fassung 16: Der Dealer taucht kurz neben dem Kunden auf und flüstert.
+          // Fassung 16: Der Dealer taucht kurz neben dem Kunden auf und nuschelt (kann nicht richtig reden).
           if (n.phase === 'angebot') {
             this.#besucher = this.#besucher.filter(b => b.art !== 'dealer');
             this.#besucher.push({ art: 'dealer', x: x - 40, y, blick: 1, alter: 0, dauer: 4, wirkung: 'wirkung' });
-            this.#blase('Psst … Kumpel …', 'dealer', x - 40, y - 80 * (this.figurSkala || 1), { pegel: 0.4, rest: 2.6, farbe: '#d9a441' });
+            this.#blase('Ey … du … Deal?', 'dealer', x - 40, y - 80 * (this.figurSkala || 1), { pegel: 0.4, rest: 2.6, farbe: '#d9a441' });
           } else if (n.phase === 'handel') this.#teilchenDazu('stern', x, y - 30, 6, { streuX: 14, abnahme: 0.03, r: 6, farbe: '#d9a441' });
           break;
         }

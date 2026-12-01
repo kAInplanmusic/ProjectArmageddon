@@ -1041,8 +1041,8 @@ export const EREIGNIS_WIRKUNGEN = {
       k.hud?.log(`⚡ Gewitter: ${n.blitze?.length ?? 0} Blitz(e)${treffer ? `, ${treffer} Figur(en) getroffen` : ''}`, 'neutral');
     } else if (n.art === 'dealer') {
       const waffe = WAFFEN_NAME(n.waffeId);
-      if (n.phase === 'angebot') k.hud?.log(`🕶️ Ein Dealer flüstert ${k.nameOf?.(n.playerId)} ein Angebot zu (${{ leben: `${n.preis} Leben`, tausch: 'Waffentausch', aussetzen: 'einen Zug aussetzen' }[n.angebot] ?? 'Geschäft'} für ${waffe})`, 'neutral');
-      else if (n.phase === 'handel') { k.hud?.log(`🤝 ${k.nameOf?.(n.playerId)} macht den Deal: ${waffe}`, 'good'); k.sound?.verarbeite({ type: 'kiste' }); }
+      if (n.phase === 'angebot') k.hud?.log(`🕶️ Ein Dealer flüstert ${k.nameOf?.(n.playerId)} ein Angebot zu (${{ leben: `${n.preis} Leben`, waffe: 'eine Waffe', opfer: 'eine geopferte Einheit' }[n.angebot] ?? 'Geschäft'} für ${waffe})`, 'neutral');
+      else if (n.phase === 'handel') { k.hud?.log(`🤝 ${k.nameOf?.(n.playerId)} macht den Deal: ${waffe}${n.geopfert != null ? ` (${k.nameOf?.(n.geopfert)} wurde geopfert)` : n.abgegeben ? ` für ${WAFFEN_NAME(n.abgegeben)}` : ''}`, 'good'); k.sound?.verarbeite({ type: 'kiste' }); }
       else k.hud?.log('🕶️ Der Dealer ist weitergezogen', 'neutral');
       k.dealer?.(n);
     } else if (n.art === 'tsunami') {

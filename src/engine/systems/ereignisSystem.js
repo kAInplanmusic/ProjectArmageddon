@@ -41,7 +41,7 @@ export class EreignisSystem {
     let rest = this.#rng.next() * summe;
     let art = arten[arten.length - 1];
     for (const k of arten) { rest -= DEALER_ANGEBOTE[k]; if (rest < 0) { art = k; break; } }
-    const stufe = art === 'aussetzen' ? { legendary: 1 } : art === 'leben' ? { epic: 3, legendary: 1 } : { rare: 3, epic: 2, legendary: 1 };
+    const stufe = art === 'opfer' ? { legendary: 1 } : art === 'leben' ? { epic: 3, legendary: 1 } : { rare: 3, epic: 2, legendary: 1 };
     const waffe = waehleWaffeNachStufe(this.#rng, stufe);
     this.#angebot = { kunde: kunde.id, art, waffeId: waffe.id };
     this.#match.events.emit('ereignis', { art: 'dealer', phase: 'angebot', playerId: kunde.id, angebot: art, waffeId: waffe.id, preis: art === 'leben' ? this.#regeln.dealerLebenPreis : null, x: kunde.x, y: kunde.y });
@@ -60,20 +60,28 @@ export class EreignisSystem {
     const h = m.tierKontext;
     const inv = m.inventory;
     let abgegeben = null;
+    let geopfert = null;
     if (a.art === 'leben') {
       if (h.leben(playerId) <= this.#regeln.dealerLebenPreis) return { ok: false, errors: ['Zu wenig Leben'] };
       h.schaden(playerId, this.#regeln.dealerLebenPreis);
-    } else if (a.art === 'tausch') {
-      abgegeben = inv.getActiveWeaponId(playerId);
-      if (!abgegeben || inv.isUnlimited(playerId, abgegeben)) return { ok: false, errors: ['Die aktive Waffe lässt sich nicht tauschen'] };
+    } else if (a.art === 'waffe') {
+      const aktiv = inv.getActiveWeaponId(playerId);
+      abgegeben = aktiv && !inv.isUnlimited(playerId, aktiv) ? aktiv : (inv.getWeapons(playerId) ?? []).find(w => !inv.isUnlimited(playerId, w)) ?? null;
+      if (!abgegeben) return { ok: false, errors: ['Keine Waffe zum Bezahlen (Startwaffen nimmt er nicht)'] };
       const weg = inv.removeWeapon(playerId, abgegeben);
-      if (!weg.ok) return { ok: false, errors: [weg.reason ?? 'Tausch nicht möglich'] };
+      if (!weg.ok) return { ok: false, errors: [weg.reason ?? 'Bezahlen mit der Waffe nicht möglich'] };
     } else {
-      m.statuses?.freeze(playerId, 1);
+      // Opfer: eine andere lebende Einheit des eigenen Teams, die mit den wenigsten Leben (bei Gleichstand die kleinere Kennung).
+      const team = m.players.find(p => p.entityId === playerId)?.teamId;
+      const kandidaten = m.players.filter(p => p.teamId === team && p.entityId !== playerId && m.isPlayerAlive(p.entityId))
+        .sort((x, y) => h.leben(x.entityId) - h.leben(y.entityId) || x.entityId - y.entityId);
+      if (kandidaten.length === 0) return { ok: false, errors: ['Keine andere Einheit zum Opfern'] };
+      geopfert = kandidaten[0].entityId;
+      m.world.setComponent(geopfert, 'Health', 'current', 0); // wie Aufgeben: sicher tot, ohne Schild oder Rüstung
     }
     inv.grantWeapon(playerId, a.waffeId);
     this.#angebot = null;
-    m.events.emit('ereignis', { art: 'dealer', phase: 'handel', playerId, angebot: a.art, waffeId: a.waffeId, abgegeben });
+    m.events.emit('ereignis', { art: 'dealer', phase: 'handel', playerId, angebot: a.art, waffeId: a.waffeId, abgegeben, geopfert });
     return { ok: true };
   }
 
