@@ -10,8 +10,8 @@ import { mitteAktiv, schwerpunkt, zugZurMitte } from '../src/shared/schwerkraftM
 import { BIOMREGELN_SCHWACH, BIOMREGELN_MITTE, BIOMREGELN_STANDARD } from '../src/shared/config/biomregeln.js';
 import { gueltigesZentrum } from '../src/client/schwerkraftZentrum.js';
 
-test('Fassung 12 ist der Standard', () => {
-  assert.equal(BIOMREGELN_STANDARD, BIOMREGELN_MITTE);
+test('Fassung 12 bleibt gültig (Standard ist neuer)', () => {
+  assert.ok(BIOMREGELN_STANDARD >= BIOMREGELN_MITTE);
 });
 
 test('Ohne Zentrum rechnet der Schritt exakt wie bisher', () => {

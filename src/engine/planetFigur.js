@@ -1,0 +1,84 @@
+/**
+ * Figuren auf dem Planeten (TODO 2.12a, Schritt C1; Spezifikation `docs/auftraege/schwerkraft-rund.md`).
+ *
+ * Ab Biomregel-Fassung 13 fallen, landen und stehen Figuren auf Planetenkarten entlang der Schwerkraft zur Mitte
+ * (`shared/schwerkraftMitte.js`): „unten“ ist die Richtung zur Mitte, „oben“ die Gegenrichtung. Die Position einer Figur ist
+ * wie bisher ihr Körpermittelpunkt; die Füße liegen `PLAYER_HALF_HEIGHT` in Richtung „unten“.
+ *
+ * Determinismus: nur `+ − · /` und `Math.sqrt`, keine Winkelfunktionen.
+ *
+ * @module planetFigur
+ */
+import { PLAYER_HALF_HEIGHT } from '../shared/config/player.js';
+
+/** Einheitsvektor „unten“ (zur Mitte) an `(x, y)`; in der Mitte selbst nach unten (+y). */
+export function untenAn(x, y, zentrum) {
+  const dx = zentrum.x - x;
+  const dy = zentrum.y - y;
+  const r = Math.sqrt(dx * dx + dy * dy);
+  return r === 0 ? { ux: 0, uy: 1 } : { ux: dx / r, uy: dy / r };
+}
+
+/**
+ * Erste feste Stelle auf dem Weg der Füße von `(x0, y0)` nach `(x1, y1)` (Schritt 1 px) oder `null`.
+ * @returns {{x:number, y:number}|null}
+ */
+export function ersterFesterPunkt(terrain, x0, y0, x1, y1) {
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const n = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy)));
+  for (let i = 0; i <= n; i += 1) {
+    const px = x0 + (dx * i) / n;
+    const py = y0 + (dy * i) / n;
+    if (terrain.isSolid(Math.floor(px), Math.floor(py))) return { x: px, y: py };
+  }
+  return null;
+}
+
+/** Steht die Figur? Ein Punkt knapp unter den Füßen (in Richtung Mitte) ist fest und sie bewegt sich nicht nach „oben“. */
+export function amBodenRadial(terrain, x, y, vx, vy, zentrum) {
+  const { ux, uy } = untenAn(x, y, zentrum);
+  if (vx * ux + vy * uy < -0.5) return false; // Bewegung von der Mitte weg: in der Luft
+  return terrain.isSolid(Math.floor(x + ux * (PLAYER_HALF_HEIGHT + 1)), Math.floor(y + uy * (PLAYER_HALF_HEIGHT + 1)));
+}
+
+/** Sprungimpuls auf dem Planeten: `impuls` nach „oben“, `seite` entlang der Tangente (positiv = im Uhrzeigersinn, wie „rechts“ oben auf dem Planeten). */
+export function sprungRadial(x, y, impuls, seite, zentrum) {
+  const { ux, uy } = untenAn(x, y, zentrum);
+  // Tangente „rechts“: oben auf dem Planeten (unten = (0, 1)) zeigt sie nach (1, 0).
+  const tx = uy;
+  const ty = -ux;
+  return { vx: -ux * impuls + tx * seite, vy: -uy * impuls + ty * seite };
+}
+
+/**
+ * Ein Physikschritt einer Figur auf dem Planeten. Liefert die neue Lage und Geschwindigkeit und, bei einer Landung, das
+ * Aufpralltempo entlang „unten“ (für den Fallschaden).
+ *
+ * @returns {{x:number, y:number, vx:number, vy:number, gelandet:boolean, aufprall:number}}
+ */
+export function figurSchrittRadial({ terrain, x, y, vx, vy, g, zentrum, reibung = 0.85, wasser = false }) {
+  let { ux, uy } = untenAn(x, y, zentrum);
+  vx += ux * g * (wasser ? 0.25 : 1);
+  vy += uy * g * (wasser ? 0.25 : 1);
+  if (wasser) { vx *= 0.72; vy *= 0.72; } else { vx *= 0.995; vy *= 0.995; }
+  const nx = x + vx;
+  const ny = y + vy;
+  const runter = vx * ux + vy * uy; // Tempo zur Mitte
+  if (terrain && runter > 0) {
+    const fussAlt = { x: x + ux * PLAYER_HALF_HEIGHT, y: y + uy * PLAYER_HALF_HEIGHT };
+    const neu = untenAn(nx, ny, zentrum);
+    const fussNeu = { x: nx + neu.ux * PLAYER_HALF_HEIGHT, y: ny + neu.uy * PLAYER_HALF_HEIGHT };
+    const treffer = ersterFesterPunkt(terrain, fussAlt.x, fussAlt.y, fussNeu.x, fussNeu.y);
+    if (treffer) {
+      ({ ux, uy } = untenAn(treffer.x, treffer.y, zentrum));
+      // Körpermitte eine halbe Körperhöhe über dem Aufsetzpunkt (gegen „unten“), Bewegung zur Mitte gelöscht.
+      const tx = uy;
+      const ty = -ux;
+      const tang = (vx * tx + vy * ty) * reibung;
+      return { x: treffer.x - ux * (PLAYER_HALF_HEIGHT + 0.5), y: treffer.y - uy * (PLAYER_HALF_HEIGHT + 0.5), vx: tx * tang, vy: ty * tang, gelandet: true, aufprall: runter };
+    }
+  }
+  if (terrain && terrain.isSolid(Math.floor(nx), Math.floor(ny))) return { x, y, vx: vx * -0.2, vy: vy * -0.2, gelandet: false, aufprall: 0 };
+  return { x: nx, y: ny, vx, vy, gelandet: false, aufprall: 0 };
+}

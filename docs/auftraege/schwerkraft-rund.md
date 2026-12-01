@@ -83,6 +83,10 @@ Kosmos 6,52 → 7,01 min, Schaden gleich, keine offene Partie. Test `tests/biomr
 **Schritt B steht** (Biomregel-Fassung 12, 2026-12-01): Geschosse zum Schwerpunkt der Startkarte, Kern 8 % der kürzeren
 Kartenseite; Bot-Messung auf `planet_stein`: Partiedauer 4,2 → 9,3 min, Schaden 321 → 408. Test `tests/schwerkraft-mitte.test.js`.
 
+**Schritt C1 steht** (Biomregel-Fassung 13, 2026-12-01): Fallen, Landen, Stehen und Springen entlang der Schwerkraft zur
+Mitte (`src/engine/planetFigur.js`). Bot-Messung (runder Planet): Partiedauer 5,4 → 8,1 min. Offen: Gehen, Seil, Zielwinkel,
+Drehen im Bild, Gegenstände radial. Test `tests/planet-figur.test.js`.
+
 ## 4a. Ursprüngliche Fragen
 
 1. Schritt A: Ist 0,1–0,3 der normalen Schwerkraft für Schwebinseln, Kosmos und Surreal richtig (heute 0,75 / 0,6 / 0,7–1,3)?

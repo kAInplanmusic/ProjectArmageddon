@@ -63,7 +63,7 @@ import { trockenerStartX, pruefeKartenErreichbarkeit } from './karteStart.js';
 import { BewegungSystem } from './systems/bewegungSystem.js'; import { waehlePortal } from './portal.js';
 import { SEIL_ALT, SEIL_NINJA, normalisiereSeil } from '../shared/config/seil.js';
 import { WIND_ALT, WIND_JE_ZUG, MAX_WIND, normalisiereWind } from '../shared/config/wind.js';
-import { BIOMREGELN_ALT, BIOMREGELN_SCHWACH, BIOMREGELN_MITTE, normalisiereBiomregeln, stroemungFuer, verschiebeWind, schwerkraftFuer, wasserWirkungFuer, treibsandFuer, splitterRegelFuer, wasserTeilschritte, wasserSchubFuer, treibenAktiv } from '../shared/config/biomregeln.js'; // Biomregeln (QV-6)
+import { BIOMREGELN_ALT, BIOMREGELN_SCHWACH, BIOMREGELN_MITTE, BIOMREGELN_FIGUR, normalisiereBiomregeln, stroemungFuer, verschiebeWind, schwerkraftFuer, wasserWirkungFuer, treibsandFuer, splitterRegelFuer, wasserTeilschritte, wasserSchubFuer, treibenAktiv } from '../shared/config/biomregeln.js'; // Biomregeln (QV-6)
 import { SeilSystem } from './seil.js';
 import { KLASSEN_ALT, normalisiereKlassen } from '../shared/config/klassen-fassung.js';
 import { ZUGREGELN_ALT, ZUGREGELN_RUECKZUG, normalisiereZugregeln } from '../shared/config/zugregeln.js';
@@ -80,7 +80,7 @@ import { OberflaechenCache, wasserstandAn, setzeWasserstandAn, flutBereich } fro
 import { wirfWaffe, schrittFliegendeKisten } from './kistenWurf.js';
 import { wendeZielwirkungAn, wendeBodenmaterialAn } from './zieleffekte.js';
 import { ccdRaycast } from './physics/ballistics.js';
-import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js'; import { mitteAktiv, schwerpunkt } from '../shared/schwerkraftMitte.js';
+import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js'; import { mitteAktiv, schwerpunkt } from '../shared/schwerkraftMitte.js'; import { amBodenRadial, sprungRadial } from './planetFigur.js';
 import { launchSpeedMultiplier } from '../shared/launchSpeed.js';
 import {
   fire, projectileLifetime, aimPreview, hasLineOfSight, launchOrigin,
@@ -653,7 +653,7 @@ export class MatchController {
         wind: this.#wind,
         currentStrength: this.#currentStrength,
         knockbackMultiplier: 1,
-        figurSchwerkraft: () => (this.biomregeln >= BIOMREGELN_SCHWACH ? this.schwerkraft : 1), schwerkraftZentrum: () => this.schwerkraftZentrum, // Biomregel 11: auch Figuren; 12: Mitte (TODO 2.12a)
+        figurSchwerkraft: () => (this.biomregeln >= BIOMREGELN_SCHWACH ? this.schwerkraft : 1), schwerkraftZentrum: () => this.schwerkraftZentrum, figurZentrum: () => this.#figurZentrum(), // Biomregel 11: auch Figuren; 12: Mitte; 13: Figuren zur Mitte (TODO 2.12a)
         safeInset: 0,
         // Waffenfassung 5: eigene Flächenwirkung nimmt dem Schützen höchstens diesen Anteil seiner Höchstgesundheit.
         selbstschadenGrenze: this.waffen >= WAFFEN_FAIR ? SELBSTSCHADEN_GRENZE : 0,
@@ -1034,6 +1034,8 @@ export class MatchController {
     }
   }
 
+  #figurZentrum() { return this.biomregeln >= BIOMREGELN_FIGUR ? this.schwerkraftZentrum : null; } // Biomregel 13 (TODO 2.12a C1)
+  #sprungRadial(id, impuls, seite) { const w = this.#world; const v = sprungRadial(w.getComponent(id, 'Position', 'x') ?? 0, w.getComponent(id, 'Position', 'y') ?? 0, impuls, seite, this.#figurZentrum()); w.setComponent(id, 'Velocity', 'x', v.vx); w.setComponent(id, 'Velocity', 'y', v.vy); }
   /**
    * Steht die Figur auf festem Grund?
    *
@@ -1046,13 +1048,9 @@ export class MatchController {
     const x = this.#world.getComponent(playerId, 'Position', 'x') ?? 0;
     const y = this.#world.getComponent(playerId, 'Position', 'y') ?? 0;
     const vy = this.#world.getComponent(playerId, 'Velocity', 'y') ?? 0;
-    // Aufwärtsbewegung heißt: nicht am Boden, egal was darunter liegt.
-    if (vy < -0.5) return false;
-    // `y` ist die FUSSPOSITION. Der tiefste Punkt des Körpers liegt
-    // PLAYER_HALF_HEIGHT darunter, und genau dort entscheidet die Landung. Ein
-    // Prüfpunkt knapp unter den Füßen (y+2) liegt noch in der Luft: das Terrain
-    // beginnt erst eine halbe Körperhöhe unter der Fußlinie, weil die Figur auf
-    // seiner Oberkante steht.
+    if (this.#figurZentrum()) return amBodenRadial(this.#terrain, x, y, this.#world.getComponent(playerId, 'Velocity', 'x') ?? 0, vy, this.#figurZentrum()); // Biomregel 13: Planet
+    if (vy < -0.5) return false; // Aufwärtsbewegung: nicht am Boden, egal was darunter liegt
+    // Geprüft wird der tiefste Punkt des Körpers (PLAYER_HALF_HEIGHT unter `y`): dort entscheidet die Landung.
     const tiefster = Math.floor(y + PLAYER_HALF_HEIGHT);
     return this.#terrain.isSolid(Math.floor(x), tiefster);
   }
@@ -1201,8 +1199,8 @@ export class MatchController {
     const impuls = JUMP_IMPULSE * (istDoppel ? DOUBLE_JUMP_FACTOR : 1) * langsam * beweglichkeit * (salto ? BEWEGUNG.saltoHoehe : 1);
     const richtung = Math.max(-1, Math.min(1, Number(horizontal) || 0));
 
-    this.#world.setComponent(playerId, 'Velocity', 'y', -impuls);
-    if (richtung !== 0) {
+    if (this.#figurZentrum()) { this.#sprungRadial(playerId, impuls, richtung * JUMP_SIDE_IMPULSE * (salto ? BEWEGUNG.saltoSeite : 1)); } else { this.#world.setComponent(playerId, 'Velocity', 'y', -impuls); }
+    if (richtung !== 0 && !this.#figurZentrum()) {
       const vxAlt = this.#world.getComponent(playerId, 'Velocity', 'x') ?? 0;
       this.#world.setComponent(playerId, 'Velocity', 'x', vxAlt + richtung * JUMP_SIDE_IMPULSE * (salto ? BEWEGUNG.saltoSeite : 1));
     }

@@ -8,6 +8,7 @@
  *
  * @module CharacterSystem
  */
+import { figurSchrittRadial } from '../planetFigur.js';
 import { COMPONENT_SIGNATURES } from '../ecs/world.js';
 // Schwellen für „nass" und „ertrinkt" kommen aus der gemeinsamen Wasser-Config,
 // damit die Anzeige dieselben Werte benutzt wie die Simulation.
@@ -121,8 +122,12 @@ export class CharacterSystem {
     const water = services.water ?? null;
     const damageSystem = world.getSystem('damage');
 
+    // Biomregel-Fassung 13 (TODO 2.12a, Schritt C1): auf Planeten fallen und stehen Figuren zur Mitte.
+    const zentrum = services.match?.figurZentrum?.() ?? null;
+
     for (const entityId of entities) {
       if (!world.isActive(entityId) || this.#amSeil.has(entityId)) continue;
+      if (zentrum) { this.#schrittRadial(world, entityId, { services, terrain, events, water, damageSystem, zentrum, dt }); continue; }
 
       const x = world.getComponent(entityId, 'Position', 'x') || 0;
       const y = world.getComponent(entityId, 'Position', 'y') || 0;
@@ -257,6 +262,41 @@ export class CharacterSystem {
         damageSystem.applyDamage(world, entityId, damage, null);
         events?.emit('drowning', { entityId, level: waterLevel });
       }
+    }
+  }
+
+  /** Biomregel-Fassung 13: ein Schritt entlang der Schwerkraft zur Mitte (`engine/planetFigur.js`), sonst wie `update`. */
+  #schrittRadial(world, entityId, { services, terrain, events, water, damageSystem, zentrum, dt }) {
+    const x = world.getComponent(entityId, 'Position', 'x') || 0;
+    const y = world.getComponent(entityId, 'Position', 'y') || 0;
+    const waterLevel = water ? (typeof water.levelAtWorld === 'function' ? water.levelAtWorld(x, y) : water.getLevel(Math.floor(x), Math.floor(y))) : 0;
+    const inWater = waterLevel > WET_LEVEL;
+    const g = this.#gravity * (services.match?.figurSchwerkraft?.() ?? 1);
+    const s = figurSchrittRadial({
+      terrain, x, y, zentrum, g, wasser: inWater, reibung: this.#groundFriction,
+      vx: world.getComponent(entityId, 'Velocity', 'x') || 0, vy: world.getComponent(entityId, 'Velocity', 'y') || 0,
+    });
+    if (s.gelandet) {
+      const luftsprunge = this.#luftsprunge.get(entityId) ?? 0;
+      const aufprall = s.aufprall + luftsprunge * this.#luftsprungZuschlag;
+      if (!inWater && aufprall > this.#fallDamageThreshold && damageSystem) {
+        const damage = (aufprall - this.#fallDamageThreshold) * this.#fallDamageScale;
+        damageSystem.applyDamage(world, entityId, damage, null);
+        events?.emit('fall_damage', { entityId, damage, velocity: aufprall, luftsprunge, zuschlag: luftsprunge * this.#luftsprungZuschlag });
+      }
+      this.#luftsprunge.delete(entityId);
+      this.#freiflug.delete(entityId);
+    }
+    const breite = terrain?.width ?? 4096;
+    const hoehe = terrain?.height ?? 4096;
+    world.setComponent(entityId, 'Position', 'x', Math.max(PLAYER_HALF_WIDTH, Math.min(breite - PLAYER_HALF_WIDTH, s.x)));
+    world.setComponent(entityId, 'Position', 'y', Math.max(PLAYER_HALF_HEIGHT, Math.min(hoehe - PLAYER_HALF_HEIGHT, s.y)));
+    world.setComponent(entityId, 'Velocity', 'x', s.vx);
+    world.setComponent(entityId, 'Velocity', 'y', s.vy);
+    if (inWater) events?.emit('entity_in_water', { entityId, level: waterLevel });
+    if (waterLevel >= this.#submergedLevel && damageSystem && services.match?.wasserSchaden !== 0) {
+      damageSystem.applyDamage(world, entityId, ((services.match?.wasserSchaden ?? this.#drownDamagePerSecond) / 60) * (dt / (1000 / 60)), null);
+      events?.emit('drowning', { entityId, level: waterLevel });
     }
   }
 

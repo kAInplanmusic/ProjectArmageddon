@@ -67,7 +67,13 @@ export const BIOMREGELN_SCHWACH = 11;
  * Figuren fallen noch nach unten (Schritt C). Fassung 11 bleibt bitgleich.
  */
 export const BIOMREGELN_MITTE = 12;
-export const BIOMREGELN_STANDARD = BIOMREGELN_MITTE;
+/**
+ * Fassung 13 (2026-12-01, TODO 2.12a Schritt C1): **Figuren stehen auf dem Planeten.** Auf Planetenkarten fallen, landen und
+ * stehen Figuren entlang der Schwerkraft zur Mitte; Sprünge gehen nach „oben“ (von der Mitte weg), seitlich entlang der
+ * Tangente (`engine/planetFigur.js`). Gehen, Zielwinkel und Drehen im Bild folgen. Fassung 12 bleibt bitgleich.
+ */
+export const BIOMREGELN_FIGUR = 13;
+export const BIOMREGELN_STANDARD = BIOMREGELN_FIGUR;
 /** Fassung 11: schwache Schwerkraft der Schwebekarten (Spanne; `jeRunde` = in jeder Runde neu gezogen). */
 export const BIOM_SCHWERKRAFT_SCHWACH = Object.freeze({
   schwebinseln: Object.freeze({ spanne: Object.freeze([0.1, 0.3]), jeRunde: false, name: 'Kaum Atmosphäre', text: 'Auf den Schwebinseln gibt es kaum Luft: Sprünge tragen weit, Geschosse fliegen fast gerade.' }),
@@ -79,7 +85,7 @@ export const BIOM_SCHWERKRAFT_SCHWACH = Object.freeze({
 export function normalisiereBiomregeln(fassung) {
   return fassung === BIOMREGELN_ALT || fassung === BIOMREGELN_STROEMUNG || fassung === BIOMREGELN_SCHWERKRAFT
     || fassung === BIOMREGELN_WASSER || fassung === BIOMREGELN_WASSERLAUF || fassung === BIOMREGELN_TREIBEN
-    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE
+    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR
     ? fassung : BIOMREGELN_STANDARD;
 }
 
