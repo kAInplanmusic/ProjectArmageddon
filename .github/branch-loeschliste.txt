@@ -125,3 +125,4 @@ integration/statistik-runde
 integration/tsunami
 integration/wasser-online
 integration/gefrieren
+integration/biomobjekte
