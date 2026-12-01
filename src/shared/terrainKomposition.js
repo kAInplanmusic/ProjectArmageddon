@@ -142,7 +142,7 @@ function bruecke(maske, x0, x1, y0, y1) {
 }
 
 import { planetArtAusZug } from './config/biome-planet.js';
-import { GELAENDE_WEIT_AB_BREITE } from './config/gelaende.js';
+import { GELAENDE_WEIT_AB_BREITE, ZONEN_HOEHE } from './config/gelaende.js';
 
 /** Die Kartenarten; der Seed zieht eine, bei Hochformat gilt `hochkant`. */
 export const KARTENARTEN = Object.freeze(['ebenen', 'insel', 'inselgruppe', 'hoehle', 'hoehleInsel', 'schlucht', 'archipel', 'vulkan', 'ruinenstadt', 'pyramide', 'planet', 'unmoeglich', 'hochkant']);
@@ -1621,6 +1621,23 @@ function verbindeLandmassen(maske, rng, wasserY, stat, v12 = false, v13 = false)
  * @returns {{bitmap:Uint8Array, wasserY:number, bauteile:object, art:string, umlauf:boolean, rund:boolean, planetenart:null, zonen:string[]}}
  *   `art` ist die Art der mittleren Zone (damit Kulisse und Charakter weiter eine gültige Kartenart sehen)
  */
+/**
+ * Geländefassung 20 (TODO 2.4): verschiebt eine gebaute Zone um `dy` Pixel (positiv = tiefer). Oben bleibt Luft, unten wird
+ * die unterste Zeile fortgesetzt (Grund bleibt Grund).
+ */
+function verschiebeZone(sub, dy) {
+  if (!dy) return;
+  const { breite, hoehe } = sub;
+  const alt = sub.bitmap;
+  const neu = new Uint8Array(alt.length);
+  for (let y = 0; y < hoehe; y += 1) {
+    const q = Math.min(hoehe - 1, y - dy);
+    if (q < 0) continue;
+    neu.set(alt.subarray(q * breite, (q + 1) * breite), y * breite);
+  }
+  sub.bitmap = neu;
+}
+
 export function erzeugeZonenKarte({ rng, width, height, art = null, fassung = 10, speicher = null }) {
   const n = zonenZahl(width);
   const maske = new Maske(width, height);
@@ -1643,6 +1660,7 @@ export function erzeugeZonenKarte({ rng, width, height, art = null, fassung = 10
     sub.vielfalt = maske.vielfalt;
     const eigen = fassung >= 11 ? neuesStat() : stat;
     ZONEN_BAUER[artI](sub, rng, sub.breite, height, eigen);
+    if (fassung >= 20) verschiebeZone(sub, Math.round(zwischen(rng, ZONEN_HOEHE[0], ZONEN_HOEHE[1]) * height)); // Geländefassung 20
     return { xa, xb, sub, stat: eigen };
   };
   // Fassung 11: Der Zwischenspeicher des Aufrufers hält die gebauten Zonen über die Ziehungen hinweg. Eine misslungene Karte zieht nur EINE Zone
@@ -1747,6 +1765,10 @@ export function erzeugeKompositionsKarte({ rng, width, height, art = null, fassu
   const sonder = { ebenen: dichteEbenen, insel: dichteInsel, inselgruppe: dichteGruppe, hoehle: dichteHoehle, hoehleInsel: (m, r, b, h, st) => dichteHoehle(m, r, b, h, st, true), hochkant: dichteHochkant, schlucht: dichteSchlucht, archipel: (m, r, b, h, st) => dichteGruppe(m, r, b, h, st, true), vulkan: dichteVulkan, ruinenstadt: dichteRuinenstadt, pyramide: kartePyramide, planet: kartePlanet, unmoeglich: karteUnmoeglich }[wahl];
   if (sonder) {
     const wy = sonder(maske, rng, width, height, stat);
+    // Geländefassung 20 (TODO 2.4): die ganze Karte um eine Höhe aus dem Seed verschieben (nicht Planet, „unmöglich“, Hochformat).
+    if (fassung >= 20 && !maske.rund && wahl !== 'planet' && wahl !== 'unmoeglich' && wahl !== 'hochkant') {
+      verschiebeZone(maske, Math.round(zwischen(rng, ZONEN_HOEHE[0], ZONEN_HOEHE[1]) * height));
+    }
     // Hoher Wasserspiegel (Inselkarten): mehr Wassertiefe, der Grund liegt tiefer.
     maske.rechteck(0, wy + (wy < height * 0.9 ? 170 : 60), width, height);
     return { bitmap: maske.bitmap, wasserY: wy, bauteile: stat, art: wahl, umlauf: maske.umlauf, rund: maske.rund, planetenart: maske.planetenart };

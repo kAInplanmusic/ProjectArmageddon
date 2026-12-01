@@ -15,7 +15,7 @@ import { neuesMatch } from '../scripts/bot-partien.mjs';
 
 test('Marke: 17 ist gültig (Standard 19), 16 bleibt gültig', () => {
   assert.equal(GELAENDE_ABSTAND, 17);
-  assert.equal(GELAENDE_STANDARD, GELAENDE_ABSTAND + 2); // seit TODO 4.6 Fassung 19
+  assert.ok(GELAENDE_STANDARD >= GELAENDE_ABSTAND + 2); // seit TODO 4.6 mindestens Fassung 19
   assert.equal(normalisiereGelaende(17), 17);
   assert.equal(normalisiereGelaende(16), GELAENDE_START);
   assert.equal(RUND_AB_BREITE, 2880);

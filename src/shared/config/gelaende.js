@@ -137,7 +137,15 @@ export const GELAENDE_VIELFALT = 18;
  * Ebenen (Luft und Wasser), weniger Höhlen und Pyramiden. Fassungen 1 bis 18 bleiben bitgleich.
  */
 export const GELAENDE_GEWICHTE = 19;
-export const GELAENDE_STANDARD = GELAENDE_GEWICHTE;
+/**
+ * Fassung 20 (TODO 2.4, Befund: „jede Karte ein großer Landblock bis etwa zwei Drittel der Höhe“): Jede Zone der Zonenkarte
+ * wird nach dem Bau um eine eigene Höhe aus dem Seed verschoben (`ZONEN_HOEHE`: −12 % bis +16 % der Kartenhöhe; plus =
+ * tiefer, Täler und mehr Wasser; minus = höher, Hochland). Die Nähte mischen danach wie bisher. Fassungen 1 bis 19 bleiben bitgleich.
+ */
+export const GELAENDE_HOEHE = 20;
+export const GELAENDE_STANDARD = GELAENDE_HOEHE;
+/** Fassung 20: Verschiebung je Zone als Anteil der Kartenhöhe (positiv = tiefer). */
+export const ZONEN_HOEHE = Object.freeze([-0.12, 0.16]);
 /** Fassung 17: Ab dieser Kartenbreite zieht der Seed auf 1:1 auch die runden Arten (sonst nur bei ausdrücklicher Wahl). */
 export const RUND_AB_BREITE = 2880;
 /** Fassung 17: Mindestabstand zweier Startplätze (px), wo die Karte es zulässt. */
@@ -145,7 +153,7 @@ export const START_ABSTAND_MIN = 100;
 
 /** Unbekannte Werte fallen auf den Standard (wie `normalisiereZerstoerung`). */
 export function normalisiereGelaende(fassung) {
-  return fassung === GELAENDE_ALT || fassung === GELAENDE_BIOME || fassung === GELAENDE_THEMEN || fassung === GELAENDE_PLANET || fassung === GELAENDE_MATERIAL || fassung === GELAENDE_KOMPOSITION || fassung === GELAENDE_BIOME_20 || fassung === GELAENDE_KLAR || fassung === GELAENDE_OHNE_SCHACHT || fassung === GELAENDE_WEIT || fassung === GELAENDE_NAHT || fassung === GELAENDE_RAMPE || fassung === GELAENDE_FORM || fassung === GELAENDE_RUND || fassung === GELAENDE_DURCHGANG || fassung === GELAENDE_START || fassung === GELAENDE_ABSTAND || fassung === GELAENDE_VIELFALT || fassung === GELAENDE_GEWICHTE ? fassung : GELAENDE_STANDARD;
+  return fassung === GELAENDE_ALT || fassung === GELAENDE_BIOME || fassung === GELAENDE_THEMEN || fassung === GELAENDE_PLANET || fassung === GELAENDE_MATERIAL || fassung === GELAENDE_KOMPOSITION || fassung === GELAENDE_BIOME_20 || fassung === GELAENDE_KLAR || fassung === GELAENDE_OHNE_SCHACHT || fassung === GELAENDE_WEIT || fassung === GELAENDE_NAHT || fassung === GELAENDE_RAMPE || fassung === GELAENDE_FORM || fassung === GELAENDE_RUND || fassung === GELAENDE_DURCHGANG || fassung === GELAENDE_START || fassung === GELAENDE_ABSTAND || fassung === GELAENDE_VIELFALT || fassung === GELAENDE_GEWICHTE || fassung === GELAENDE_HOEHE ? fassung : GELAENDE_STANDARD;
 }
 
 /** Anteil der Seeds, die ohne ausdrückliche Wahl ein Sonderbiom ziehen. */

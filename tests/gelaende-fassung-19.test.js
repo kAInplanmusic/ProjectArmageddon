@@ -15,9 +15,9 @@ const partie = (seed, extra = {}) => {
 };
 const hash = m => createHash('sha1').update(m.bitmap).digest('hex').slice(0, 12);
 
-test('Marke: 19 ist der Standard, 18 bleibt gültig', () => {
+test('Marke: 19 bleibt gültig (Standard ist neuer), 18 ebenso', () => {
   assert.equal(GELAENDE_GEWICHTE, 19);
-  assert.equal(GELAENDE_STANDARD, GELAENDE_GEWICHTE);
+  assert.ok(GELAENDE_STANDARD >= GELAENDE_GEWICHTE); // seit TODO 2.4 ist Fassung 20 der Standard
   assert.equal(normalisiereGelaende(18), 18);
 });
 

@@ -108,7 +108,7 @@ const GOLD = {
 
 test('Marke: Fassung 14 ist gültig (Standard ist 19, Zonengewichte); 13 bleibt gültig, Unbekanntes fällt auf den Standard', () => {
   assert.equal(GELAENDE_RUND, 14);
-  assert.equal(GELAENDE_STANDARD, 19); // seit TODO 4.6 Fassung 19 (Zonengewichte)
+  assert.ok(GELAENDE_STANDARD >= 19); // seit TODO 4.6 mindestens Fassung 19 (Zonengewichte), seit TODO 2.4 Fassung 20
   assert.equal(normalisiereGelaende(13), GELAENDE_FORM);
   assert.equal(normalisiereGelaende(14), 14);
   assert.equal(normalisiereGelaende(18), 18);

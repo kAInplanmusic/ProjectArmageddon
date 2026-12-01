@@ -43,7 +43,8 @@ test.beforeAll(async () => { server = await starteTestserver({ port: PORT, repoR
 test.afterAll(async () => { await stoppeTestserver(server?.process); });
 
 const FAELLE = [
-  { name: 'Wasser', seed: 377, winkel: 0.85, kraft: 50, material: 'wasser', zaehler: 'wasser' },
+  // Seed 474 seit Geländefassung 20 (TODO 2.4, Landhöhe je Karte): mit 377 landet der Schuss jetzt auf Fels (Messwert der Engine unten).
+  { name: 'Wasser', seed: 474, winkel: 0.85, kraft: 50, material: 'wasser', zaehler: 'wasser' },
   { name: 'Land', seed: 24681, winkel: 0.5, kraft: 30, material: 'erde', zaehler: 'explosion' },
 ];
 

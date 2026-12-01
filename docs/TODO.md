@@ -75,7 +75,7 @@ oben). Test in `tests/online-kennzahlen.test.js`; die Spec lief danach 6 von 6 g
 2. 2.12b Kartengröße aus Spielerzahl plus Zufall (steht für „Spielen“, 2026-11-28; Menü-Vorgabe offen).
 3. 2.13 Ereignissystem: steht bis Fassung 15 (Blondine, Gewitter, Erdbeben, Heiler, Starkregen, Strickoma, Blizzard, Vulkanausbruch, Rattenplage; Besucher als Ziele mit Grabstein-Kiste; Unglücke Flugzeug, UFO, U-Boot; Gewichte je Biom; Biom-Ereignisse und Biom-Besucher; Hurrikan; Tsunami). Götter-Launen für Günther und Cookie stehen (2.13o). Wasser ist online sichtbar (2.13b), Gefrieren/Schmelzen steht (2.12e). Als Nächstes: Dealer (2.13m, braucht Tauschfenster und Serverprüfung).
 4. 2.12d Biomelemente (viel Spielspaß, mittlerer Aufwand); 2.12e Gefrieren/Schmelzen steht (Feuerfassung 3).
-5. 2.4 Landhöhe variieren (Geländefassung 20).
+5. 2.4 Landhöhe variieren: steht (Geländefassung 20).
 6. 2.12f Boote, Geheimtunnel, Auslöser.
 7. 2.12a Schwerkraft zur Mitte bzw. schwach (größter Umbau; zuerst Spezifikation).
 Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftraggeber testen kann.
@@ -106,7 +106,14 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
 ### 2.4 GELAENDE-1 (TODO 4.6, Rückmeldung „Landschaft langweilig“)
 - **Steht:** Fassung 18 (Inseln mit Tafelberg, Überhang, Schiefe), Fassung 19 (Zonenarten gewichtet: weniger Höhlen
   und Pyramiden, mehr Inseln und Ebenen).
-- **Offen, als Nächstes:** **Landhöhe variieren.** Befund: Jede Karte ist ein großer Landblock bis etwa zwei Drittel
+- **Steht seit Geländefassung 20 (2026-12-01): Landhöhe variiert.** Breite Zonenkarten (ab 2800 px): jede Zone wird nach
+  dem Bau um eine eigene Höhe aus dem Seed verschoben (−12 % bis +16 % der Kartenhöhe; plus = tiefer, mehr Wasser), die
+  Nähte mischen wie bisher. Schmalere Karten (eine Kartenart): die ganze Karte wird so verschoben (nicht Planet, „unmöglich“,
+  Hochformat). Prüfung: Übersichtsbild über 8 Seeds, Gates `check:erreichbarkeit`, `check:terrain`, `check:map`,
+  `check:reichweite`, `check:biome` grün; Test `tests/gelaende-fassung-20.test.js`. Ein Browser-Test (`online-einschlag`)
+  brauchte einen neuen Seed für den Wasserschuss (474 statt 377). **Offen:** Sichtabnahme; Höhe auch innerhalb einer schmalen
+  Karte variieren (heute je Karte).
+- **Erledigt (alter Befund):** Jede Karte ist ein großer Landblock bis etwa zwei Drittel
   der Höhe. **Wo:** `src/shared/terrainKomposition.js`, dort wo die Grundhöhe je Zone gesetzt wird (Suche nach der
   Stelle, an der die Zonen-Masken zusammengesetzt werden; `masseSchief`/`inselMasse` aus Fassung 18 als Muster).
   **Wie:** Geländefassung 20: je Zone eine Höhe aus dem Seed ziehen (z. B. 35–75 % der Kartenhöhe, mit einem
