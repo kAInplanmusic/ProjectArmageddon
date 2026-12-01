@@ -51,7 +51,27 @@ export const BODENOBJEKTE_PORTAL = 8;
  * Fassung 5/7 ersetzen sie dort das Fass. Fassung 8 und älter kennen sie nicht und bleiben bitgleich.
  */
 export const BODENOBJEKTE_BIOM_3 = 9;
-export const BODENOBJEKTE_STANDARD = BODENOBJEKTE_BIOM_3;
+/**
+ * Fassung 10 (2026-12-01, TODO 2.12f „Auslöser“): Druckplatten (`PLATTEN`). Der Kartenaufbau legt `liegendMin`–`liegendMax`
+ * Platten; tritt eine Figur darauf, löst sie einmal aus, Wirkung aus dem Seed: Steinschlag (kleine Einschläge links, mitte,
+ * rechts), Falle (Explosion unter der Platte) oder Kistenfund (Kisten neben der Platte). Fassung 9 bleibt bitgleich.
+ */
+export const BODENOBJEKTE_AUSLOESER = 10;
+export const BODENOBJEKTE_STANDARD = BODENOBJEKTE_AUSLOESER;
+
+/** Druckplatten (Fassung 10). Erste Ansätze, nicht balanciert. */
+export const PLATTEN = Object.freeze({
+  liegendMin: 1,
+  liegendMax: 2,
+  /** Auslöseabstand: waagrecht und senkrecht zur Plattenmitte (Figur steht darauf). */
+  ausloeseX: 18,
+  ausloeseY: 26,
+  /** Wirkungen mit Gewicht. */
+  wirkungen: Object.freeze({ steinschlag: 1, falle: 1, kisten: 1 }),
+  stein: Object.freeze({ schaden: 18, radius: 32, rueckstoss: 40, gelaendeSchaden: 14, abstand: 70 }),
+  falle: Object.freeze({ schaden: 35, radius: 46, rueckstoss: 60, gelaendeSchaden: 24 }),
+  kisten: 2,
+});
 
 /**
  * Kartenportal (Fassung 8, `docs/auftraege/portal.md`): Anteil der Partien mit Portal, Mindestabstand zu jedem Startplatz (px),
@@ -113,7 +133,7 @@ export function biomobjekteFuer(fassung) {
 
 /** Unbekannte Werte fallen auf den Standard (wie `normalisiereBewegung`); das Fehlen im Replay-Kopf löst `fromJSON` auf ALT auf. */
 export function normalisiereBodenobjekte(fassung) {
-  return fassung === BODENOBJEKTE_ALT || fassung === BODENOBJEKTE_MINEN || fassung === BODENOBJEKTE_FAESSER || fassung === BODENOBJEKTE_ABWURF || fassung === BODENOBJEKTE_BIOM || fassung === BODENOBJEKTE_BREIT || fassung === BODENOBJEKTE_BIOM_2 || fassung === BODENOBJEKTE_PORTAL || fassung === BODENOBJEKTE_BIOM_3 ? fassung : BODENOBJEKTE_STANDARD;
+  return fassung === BODENOBJEKTE_ALT || fassung === BODENOBJEKTE_MINEN || fassung === BODENOBJEKTE_FAESSER || fassung === BODENOBJEKTE_ABWURF || fassung === BODENOBJEKTE_BIOM || fassung === BODENOBJEKTE_BREIT || fassung === BODENOBJEKTE_BIOM_2 || fassung === BODENOBJEKTE_PORTAL || fassung === BODENOBJEKTE_BIOM_3 || fassung === BODENOBJEKTE_AUSLOESER ? fassung : BODENOBJEKTE_STANDARD;
 }
 
 /** Ausgang einer Auslösung. */

@@ -24,7 +24,7 @@
  * @module BodenobjektSystem
  */
 import { COMPONENT_SIGNATURES } from '../ecs/world.js';
-import { MINEN, FAESSER, BIOMOBJEKTE, ALLE_BIOMOBJEKTE, BODENOBJEKTE_BREIT_BASIS, BODENOBJEKTE_BREIT_MAX, MINEN_AUSGANG, minenAusgang } from '../../shared/config/bodenobjekte.js';
+import { MINEN, FAESSER, BIOMOBJEKTE, ALLE_BIOMOBJEKTE, BODENOBJEKTE_BREIT_BASIS, BODENOBJEKTE_BREIT_MAX, MINEN_AUSGANG, minenAusgang, PLATTEN } from '../../shared/config/bodenobjekte.js';
 import { damageTypeId } from '../damageTypes.js';
 import { wendeExplosionAn } from '../explosion.js';
 import { freierPlatz } from '../turret.js';
@@ -34,7 +34,7 @@ import { treibweg, TREIBEN } from '../../shared/config/biomregeln.js';
 export const MINEN_ART = Object.freeze({ ABGEWORFEN: 'abgeworfen', ABGELEGT: 'abgelegt', LIEGEND: 'liegend' });
 
 /** Art des Bodenobjekts. */
-export const OBJEKT_TYP = Object.freeze({ MINE: 'mine', FASS: 'fass' });
+export const OBJEKT_TYP = Object.freeze({ MINE: 'mine', FASS: 'fass', PLATTE: 'platte' });
 
 export class BodenobjektSystem {
   #rng;
@@ -59,7 +59,11 @@ export class BodenobjektSystem {
    * @param {object} optionen.q - Abfragen: `breite`, `surfaceYAt(x)`, `bodenNahe(x, y)`, `waterLevelAt(x, y)`,
    *   `startplaetze()` → [{x, y}] (Mindestabstand zu liegenden Minen)
    */
-  constructor({ rng, world, events, q, faesser = false, abwurf = false, biom = null, breit = false, biomobjekte = BIOMOBJEKTE }) {
+  /** Bodenobjektfassung 10: Druckplatten liegen und lösen aus. */
+  #platten = false;
+
+  constructor({ rng, world, events, q, faesser = false, abwurf = false, biom = null, breit = false, biomobjekte = BIOMOBJEKTE, platten = false }) {
+    this.#platten = platten;
     // Bodenobjektfassung 6: auf breiter Karte wachsen Zahl und Obergrenzen der Bodenobjekte mit der Breite (Faktor Breite/2560, 1 bis 2,5);
     // bis 2560 px Breite ist der Faktor 1 und der Zufallsstrom identisch zur Fassung 5.
     this.#faktor = breit ? Math.max(1, Math.min(BODENOBJEKTE_BREIT_MAX, q.breite / BODENOBJEKTE_BREIT_BASIS)) : 1;
@@ -145,6 +149,8 @@ export class BodenobjektSystem {
     this.#minen.set(mine.id, mine);
     if (typ === OBJEKT_TYP.FASS && landetBeiTick !== null) {
       this.#events.emit('fass_abgeworfen', { ...(mine.biomobjekt ? { biomobjekt: mine.biomobjekt } : {}), fassId: mine.id, x: mine.x, y: mine.y, flugTicks: FAESSER.flugTicks });
+    } else if (typ === OBJEKT_TYP.PLATTE) {
+      this.#events.emit('platte_placed', { platteId: mine.id, x: mine.x, y: mine.y });
     } else if (typ === OBJEKT_TYP.FASS) {
       this.#events.emit('fass_placed', { ...(mine.biomobjekt ? { biomobjekt: mine.biomobjekt } : {}), fassId: mine.id, x: mine.x, y: mine.y });
     } else {
@@ -163,6 +169,7 @@ export class BodenobjektSystem {
   explosionBei(x, y, radius) {
     for (const objekt of this.#minen.values()) {
       if (objekt.blindgaenger || objekt.ausgeloest || objekt.fallend) continue; // ein fliegendes Fass ist nicht sprengbar
+      if (objekt.typ === OBJEKT_TYP.PLATTE) continue; // Druckplatten löst nur eine Figur aus (Fassung 10)
       if (objekt.typ === OBJEKT_TYP.FASS && !this.#faesser) continue;
       const reichweite = radius + (objekt.typ === OBJEKT_TYP.FASS ? FAESSER.halbeBreite : 0);
       if (Math.hypot(objekt.x - x, objekt.y - y) <= reichweite) objekt.ausgeloest = true;
@@ -200,6 +207,63 @@ export class BodenobjektSystem {
       }
     }
     if (this.#faesser) this.#setzeFaesser(start);
+    if (this.#platten) this.#setzePlatten(start);
+  }
+
+  /** Druckplatten (Fassung 10): wie die liegenden Fässer, mit eigener Anzahl und denselben Abständen. */
+  #setzePlatten(start) {
+    const anzahl = PLATTEN.liegendMin + this.#rng.nextIntBelow(PLATTEN.liegendMax - PLATTEN.liegendMin + 1);
+    for (let i = 0; i < anzahl; i += 1) {
+      let gesetzt = false;
+      for (let versuch = 0; versuch < 12; versuch += 1) {
+        const zufall = this.#rng.next();
+        if (gesetzt) continue;
+        const platz = freierPlatz({
+          breite: this.#q.breite,
+          surfaceYAt: sx => this.#q.surfaceYAt(sx),
+          bodenNahe: null,
+          waterLevelAt: (sx, sy) => this.#q.waterLevelAt(sx, sy),
+        }, Math.round(zufall * this.#q.breite), null);
+        if (!platz) continue;
+        if (start.some(s => Math.abs(s.x - platz.x) < MINEN.liegendAbstandStart)) continue;
+        if ([...this.#minen.values()].some(m => Math.abs(m.x - platz.x) < MINEN.liegendAbstandUntereinander)) continue;
+        if (this.lege(platz.x, platz.y, { art: MINEN_ART.LIEGEND, typ: OBJEKT_TYP.PLATTE })) gesetzt = true;
+      }
+    }
+  }
+
+  /** Eine Druckplatte löst aus (einmal): Wirkung aus dem Seed. */
+  #loesePlatteAus(platte, figurId) {
+    this.#minen.delete(platte.id);
+    const arten = Object.keys(PLATTEN.wirkungen);
+    const summe = arten.reduce((a, k) => a + PLATTEN.wirkungen[k], 0);
+    let rest = this.#rng.next() * summe;
+    let wirkung = arten[arten.length - 1];
+    for (const k of arten) { rest -= PLATTEN.wirkungen[k]; if (rest < 0) { wirkung = k; break; } }
+    let kisten = 0;
+    const knall = (x, y, p) => {
+      const damageType = damageTypeId(p === PLATTEN.falle ? 'explosive' : 'physical');
+      const material = wendeExplosionAn(this.#world, {
+        x, y, damage: p.schaden, blastRadius: p.radius, knockback: p.rueckstoss, terrainDamage: p.gelaendeSchaden,
+        owner: null, damageType, weaponId: 'sprengung',
+      });
+      this.#events.emit('explosion', { x, y, radius: p.radius, damage: p.schaden, owner: null, projectile: null, damageType, material });
+    };
+    if (wirkung === 'falle') knall(platte.x, platte.y, PLATTEN.falle);
+    else if (wirkung === 'steinschlag') {
+      for (const dx of [-1, 0, 1]) {
+        const x = Math.round(platte.x + dx * PLATTEN.stein.abstand);
+        const y = this.#q.surfaceYAt(x);
+        if (Number.isFinite(y)) knall(x, y, PLATTEN.stein);
+      }
+    } else {
+      for (let i = 0; i < PLATTEN.kisten; i += 1) {
+        const x = Math.round(platte.x + (i === 0 ? -40 : 40));
+        const y = this.#q.surfaceYAt(x);
+        if (Number.isFinite(y) && this.#q.legeKiste?.(this.#rng, x, y - 14) != null) kisten += 1;
+      }
+    }
+    this.#events.emit('platte_ausgeloest', { platteId: platte.id, x: platte.x, y: platte.y, wirkung, playerId: figurId, kisten });
   }
 
   /** Liegende Fässer (Bodenobjektfassung 3): wie die liegenden Minen, mit eigener Anzahl und denselben Abständen. */
@@ -278,6 +342,11 @@ export class BodenobjektSystem {
     const figuren = this.#figuren();
     if (figuren.length > 0) {
       for (const mine of this.#sortierte()) {
+        if (mine.typ === OBJEKT_TYP.PLATTE) {
+          const figur = figuren.find(f => Math.abs(f.x - mine.x) <= PLATTEN.ausloeseX && Math.abs(f.y - mine.y) <= PLATTEN.ausloeseY);
+          if (figur && this.#minen.has(mine.id)) this.#loesePlatteAus(mine, figur.id);
+          continue;
+        }
         if (mine.typ === OBJEKT_TYP.FASS || mine.blindgaenger || mine.ausgeloest) continue; // Fässer lösen nur durch Explosionen aus
         const r = MINEN.ausloeseRadius;
         if (figuren.some(f => Math.abs(f.x - mine.x) <= r && Math.abs(f.y - mine.y) <= r)) mine.ausgeloest = true;

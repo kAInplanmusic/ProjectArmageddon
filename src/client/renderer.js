@@ -64,7 +64,7 @@ import {
 import { getWaffe, normalisiereWaffen, WAFFEN_STANDARD } from '../shared/config/waffen-fassung.js';
 import { waffenRolle } from './waffenSicht.js';
 import { FigurPosen, fallPose, NEIGUNG_MAX } from './figurAnimation.js';
-import { zeichneKisten, zeichneWiederholung, zeichneCookie, zeichneGuenther, zeichneHeimdall, zeichneMaelstrom } from './rendererOverlays.js';
+import { zeichneKisten, zeichneWiederholung, zeichneCookie, zeichneGuenther, zeichneHeimdall, zeichneMaelstrom, zeichnePlatte } from './rendererOverlays.js';
 import { baueGelaendeEbene, zeichneKraterRand, bodenArt } from './gelaendeStil.js'; import { anzahlStoffTexturen } from './stoffTexturen.js';
 import {
   plazierePflanzen, zeichnePflanzenSchicht, zeichnePflanzenAusschnitt, entfernePflanzenImKrater, entfernePflanzenAufRutsch, entfernePflanzenAmRand, pflanzenStreifen, pflanzenRahmen, pflanzenWiegen,
@@ -1062,6 +1062,7 @@ export class Renderer {
     const ids = new Set();
     for (const mine of minen) {
       if (mine.typ === 'fass') { this.#drawFass(mine); continue; }
+      if (mine.typ === 'platte') { zeichnePlatte(this.ctx, mine, this.gegenstandSkala('mine')); continue; } // Druckplatte (Bodenobjektfassung 10)
       ids.add(mine.id);
       const mz = minenZustand(this.minenAlter.alter(mine.id, jetzt), this.reducedMotion); // Absetzen/Scharfschalten (N-15)
       const blind = Boolean(mine.blindgaenger);

@@ -319,3 +319,23 @@ export function zeichneWiederholung(r, w) {
   }
   ctx.restore();
 }
+
+/**
+ * Druckplatte (Bodenobjektfassung 10, TODO 2.12f): flache Messingplatte mit Rillen, bündig im Boden (Mitte bei x, Oberkante bei y).
+ * Reine Darstellung.
+ */
+export function zeichnePlatte(ctx, platte, skala = 1) {
+  ctx.save();
+  ctx.translate(platte.x, platte.y);
+  ctx.scale(skala, skala);
+  ctx.fillStyle = '#5a4a2a';
+  ctx.fillRect(-15, -2, 30, 5);
+  ctx.fillStyle = '#c9a54a';
+  ctx.fillRect(-13, -4, 26, 4);
+  ctx.strokeStyle = '#7a6230';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const x of [-7, 0, 7]) { ctx.moveTo(x, -4); ctx.lineTo(x, 0); }
+  ctx.stroke();
+  ctx.restore();
+}

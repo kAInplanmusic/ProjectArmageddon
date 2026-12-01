@@ -815,6 +815,18 @@ export const EREIGNIS_WIRKUNGEN = {
     k.renderer?.addFlash(n.x, n.y, 30, { color: '#ff9a3d' });
   }),
 
+  // Druckplatten (Bodenobjektfassung 10, TODO 2.12f): liegen von Anfang an; Steinschlag und Falle kommen als `explosion`.
+  platte_placed: beide((k, n) => {
+    k.fernzustand?.minen?.()?.set(n.platteId, { id: n.platteId, typ: 'platte', x: n.x, y: n.y, ownerId: null, teamId: null, art: 'liegend', blindgaenger: false, ausgeloest: false });
+  }),
+  platte_ausgeloest: beide((k, n) => {
+    k.fernzustand?.minen?.()?.delete(n.platteId);
+    const text = { steinschlag: 'Steinschlag!', falle: 'Eine Falle schnappt zu!', kisten: `Ein Versteck mit ${n.kisten ?? 0} Kiste(n)!` }[n.wirkung] ?? 'Etwas passiert';
+    k.hud?.log(`⚙️ ${k.nameOf?.(n.playerId) ?? 'Jemand'} tritt auf eine Druckplatte: ${text}`, n.wirkung === 'kisten' ? 'good' : 'bad');
+    k.renderer?.addFlash(n.x, n.y, 14, { color: '#d9b45a' });
+    k.sound?.verarbeite({ type: 'mine_aufgesetzt', x: n.x, y: n.y });
+  }),
+
   mine_dud: beide((k, n) => {
     const mine = k.fernzustand?.minen?.()?.get(n.mineId);
     if (mine) mine.blindgaenger = true;

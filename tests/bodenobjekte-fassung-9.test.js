@@ -12,8 +12,8 @@ import {
   BODENOBJEKTE_PORTAL, BODENOBJEKTE_BIOM_3, BODENOBJEKTE_STANDARD, ALLE_BIOMOBJEKTE, BIOMOBJEKTE_3, biomobjekteFuer, normalisiereBodenobjekte,
 } from '../src/shared/config/bodenobjekte.js';
 
-test('Fassung 9 ist der Standard; 8 bleibt gültig und kennt die neuen Objekte nicht', () => {
-  assert.equal(BODENOBJEKTE_STANDARD, BODENOBJEKTE_BIOM_3);
+test('Fassung 9 bleibt gültig (Standard ist neuer); 8 bleibt gültig und kennt die neuen Objekte nicht', () => {
+  assert.ok(BODENOBJEKTE_STANDARD >= BODENOBJEKTE_BIOM_3);
   assert.equal(normalisiereBodenobjekte(BODENOBJEKTE_PORTAL), BODENOBJEKTE_PORTAL);
   for (const b of Object.keys(BIOMOBJEKTE_3)) {
     assert.ok(!(b in biomobjekteFuer(BODENOBJEKTE_PORTAL)), `${b} nicht in Fassung 8`);
