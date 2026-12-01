@@ -121,3 +121,7 @@ integration/ungluecke
 integration/ereignis-biome
 integration/biom-ereignisse
 integration/hurrikan
+integration/statistik-runde
+integration/tsunami
+integration/wasser-online
+integration/gefrieren
