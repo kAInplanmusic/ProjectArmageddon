@@ -60,8 +60,10 @@ freigeben (`identitaet.grundlage: 'sichtpruefung'` im Manifest) oder neu erzeuge
 Skript `scripts/besucher-erzeugen/erzeugen.py`, braucht gültigen Together-Schlüssel). Hinweis: `figuren-feinschliff.spec`
 Test 1 und 4 scheitern lokal auch auf dem alten Stand (in der CI grün), nicht durch diese Änderung.
 
-**Bundle-Grenze knapp (2026-12-01):** nach dem Dealer-Bild und der Umstellung der älteren Besucherbilder auf Paletten (−300 KB) `dist` 128,44 von 128,75 MiB (`check:bundle`). Vor weiteren Bildern: alte
-große PNGs als Palettenbild speichern (wie die Besucher, `schneiden.py`) oder WebP prüfen; die Grenze nicht einfach anheben.
+**Bundle-Grenze angehoben (2026-12-01, Entscheidung des Auftraggebers):** `dist` darf jetzt 135 MiB groß werden (vorher
+135 000 000 Bytes = 128,75 MiB; gemessen 128,68 MiB, nach dem Dealer-Bild und den Paletten der älteren Besucherbilder 128,43 MiB). Die Grenze bleibt eine Stolperleine gegen Versehen (Sourcemaps, PNG statt
+WebP); neue Bilder weiter als Palettenbild oder WebP speichern (`schneiden.py`). Anheben nur mit Messwert und Begründung in
+`scripts/bundle-grenzen.json`.
 
 **Erledigt 2026-12-01: Wackler in `online-einschlag.spec`** (lokal 3 von 4 Läufen rot an `kennzahl.runden >= 1`). Ursache:
 Online entsteht `MatchStats` erst, wenn Figuren im Zustand stehen; ein Zugbeginn davor ging verloren, die Runde blieb 0.
