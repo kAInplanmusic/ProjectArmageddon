@@ -127,3 +127,4 @@ integration/wasser-online
 integration/gefrieren
 integration/biomobjekte
 integration/landhoehe
+integration/ereignis-messung
