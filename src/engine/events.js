@@ -16,6 +16,18 @@ export class EventBus {
   #queue = [];
   #history = [];
   #dropped = 0;
+  #beobachter = new Map();
+
+  /**
+   * Synchroner Beobachter: wird schon beim `emit` aufgerufen (nicht erst beim Ausliefern). Nur für Motorteile, die im
+   * selben Takt auf ein Ereignis reagieren müssen (Besucher als Ziel, Ereignisfassung 10). Liefert die Abmeldung.
+   */
+  beobachte(type, fn) {
+    if (typeof fn !== 'function') throw new TypeError('Beobachter muss eine Funktion sein');
+    if (!this.#beobachter.has(type)) this.#beobachter.set(type, []);
+    this.#beobachter.get(type).push(fn);
+    return () => { const l = this.#beobachter.get(type); const i = l.indexOf(fn); if (i >= 0) l.splice(i, 1); };
+  }
 
   on(type, handler) {
     if (typeof handler !== 'function') {
@@ -35,6 +47,8 @@ export class EventBus {
 
   emit(type, payload = {}) {
     this.#queue.push({ type, payload });
+    const beobachter = this.#beobachter.get(type);
+    if (beobachter) for (const fn of [...beobachter]) fn(payload);
     // Obergrenze: Die Warteschlange wird von `flush()` geleert, das der
     // Konsument aufruft. Ruft niemand ab (Headless-Läufe ohne Ereignisauswertung),
     // wüchse sie unbegrenzt. Die ältesten Einträge fallen dann heraus — dieselbe

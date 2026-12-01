@@ -23,8 +23,9 @@ function spiele(seed, ereignisse, maxRounds = 8) {
   return { m, liste };
 }
 
-test('Die neueste Fassung (9) ist der Standard und steht im Menü; Unbekanntes schaltet nichts ein', () => {
-  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_RATTEN);
+test('Fassungen 2–9 bleiben gültig, der Standard (neueste Fassung) steht im Menü; Unbekanntes schaltet nichts ein', () => {
+  assert.ok(EREIGNISSE_STANDARD >= EREIGNISSE_RATTEN);
+  assert.equal(normalisiereEreignisse(EREIGNISSE_RATTEN), EREIGNISSE_RATTEN);
   assert.equal(normalisiereEreignisse(EREIGNISSE_VULKAN), EREIGNISSE_VULKAN);
   assert.equal(normalisiereEreignisse(EREIGNISSE_BLIZZARD), EREIGNISSE_BLIZZARD);
   assert.equal(normalisiereEreignisse(EREIGNISSE_STRICKOMA), EREIGNISSE_STRICKOMA);

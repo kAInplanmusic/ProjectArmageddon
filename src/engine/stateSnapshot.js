@@ -230,6 +230,8 @@ export function baueAnsichtszustand(quelle) {
     guenther: quelle.guenther,
     // Cookie nur, wenn es ihn gibt (`config.cookie` 2): Zustände alter Partien behalten ihren Schlüsselsatz.
     ...(quelle.cookie ? { cookie: quelle.cookie } : {}),
+    // Wartender Besucher (Ereignisfassung 10) nur, solange einer steht: sonst bleibt der Schlüsselsatz gleich.
+    ...(quelle.besucher ? { besucher: quelle.besucher } : {}),
     // Minen nur mit Bodenobjektfassung 2: Zustände alter Partien behalten ihren Schlüsselsatz (Hashes bleiben gleich).
     ...(quelle.bodenobjekte ? { bodenobjekte: quelle.bodenobjekte } : {}),
     // Seil (Seilfassung 2) nur, solange es hängt oder Neuwürfe laufen: sonst bleibt der Schlüsselsatz gleich.

@@ -2658,6 +2658,7 @@ export class MatchController {
       // Günther ebenso als Abzug: Sein Aufbau liegt im GuentherSystem.
       guenther: this.#guenther ? this.#guenther.snapshot() : null,
       cookie: this.#cookie ? this.#cookie.snapshot() : null,
+      besucher: this.ereignisSystem?.besucher ?? null, // wartender Besucher (Ereignisfassung 10) oder null
       // Die Kulisse als Kennungen — der Client baut sie aus dem Seed selbst.
       scenery: this.scenery,
     };

@@ -988,7 +988,13 @@ export const EREIGNIS_WIRKUNGEN = {
     } else if (n.art === 'erdbeben' || n.art === 'vulkanausbruch') k.sound?.verarbeite({ type: 'lava_grollen' });
     if (n.art === 'vulkanausbruch') for (const b of n.bomben ?? []) k.renderer?.sheetEinschlag(b.x, b.y, 50, 'feuer');
     else if ((n.art === 'blondine' && n.ausgang === 'kuss') || n.art === 'heiler' || n.art === 'strickoma') k.sound?.verarbeite({ type: 'heilung' });
-    if (n.art === 'blondine') {
+    const wer = { blondine: 'Die Blondine', heiler: 'Dr. Stilzchen-Rumpel', strickoma: 'Die Strickoma' }[n.besucher] ?? 'Ein Besucher';
+    if (n.art === 'besucher_kommt') {
+      k.hud?.log(`👀 ${wer} ist aufgetaucht und wirkt am Ende der Runde (${n.leben} Leben, abschießbar)`, 'neutral');
+    } else if (n.art === 'besucher_tot') {
+      k.hud?.log(`🪦 ${wer} ist ${n.kiste ? 'tot und hinterlässt eine Kiste' : 'in die Tiefe gestürzt'}`, 'bad');
+      k.sound?.verarbeite({ type: 'kiste', x: n.x, y: n.y });
+    } else if (n.art === 'blondine') {
       k.hud?.log(n.ausgang === 'kuss'
         ? `💋 Die Blondine küsst ${k.nameOf?.(n.playerId)}${n.betrag > 0 ? `: +${n.betrag} Leben` : ' (schon kerngesund)'}`
         : `😂 Die Blondine lacht ${k.nameOf?.(n.playerId)} aus: −${n.betrag} Leben`, n.ausgang === 'kuss' ? 'good' : 'bad');

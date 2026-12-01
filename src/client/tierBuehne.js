@@ -54,6 +54,8 @@ export class TierBuehne {
   #sperre = 0;
   /** Besucher der Ereignisse (TODO 2.13), die gerade auftreten: `{art, x, y, blick, alter, dauer, wirkung}`. */
   #besucher = [];
+  /** Fassung 10: wartender Besucher (aus `besucher_kommt`/`besucher_treffer`, online wie lokal) oder `null`. */
+  #wartend = null;
   /** Vom Renderer gesetzt: `(art, pose) => {bild, anker, kante, spiegeln}|null` (`tierBilder.holeTierPose`) und der Figurenmaßstab. */
   besucherBild = null;
   /** Rattenschwarm (Fassung 9): `{pfad, anzahl, richtung, alter, dauer}` oder `null`. */
@@ -83,7 +85,7 @@ export class TierBuehne {
 
   reset() {
     this.#teilchen = []; this.#blasen = []; this.#auftritt = null; this.#beben = { staerke: 0, rest: 0, dauer: 1 };
-    this.#miauPegel = 0; this.#guentherWarAktiv = false; this.#sperre = 0; this.#besucher = []; this.#schwarm = null;
+    this.#miauPegel = 0; this.#guentherWarAktiv = false; this.#sperre = 0; this.#besucher = []; this.#schwarm = null; this.#wartend = null;
   }
 
   #teilchenDazu(art, x, y, anzahl, opt = {}) {
@@ -159,6 +161,27 @@ export class TierBuehne {
         break;
       }
       case 'ereignis': // Ereignisse und Besucher (TODO 2.13): Blondine, Gewitter, Erdbeben
+        if (n.art === 'besucher_treffer') {
+          if (this.#wartend) this.#wartend.leben = n.leben;
+          this.#teilchenDazu('stern', x, y - 30, 3, { streuX: 10, abnahme: 0.04, r: 5 });
+          break;
+        }
+        if (n.art === 'blondine' || n.art === 'heiler' || n.art === 'strickoma') this.#wartend = null;
+        if (n.art === 'besucher_kommt') {
+          this.#wartend = { art: n.besucher, x, y, leben: n.leben, max: n.leben };
+          const gruss = { blondine: 'Huhu! 💅', heiler: 'Wer braucht Medizin?', strickoma: 'Wo bin ich hier?' }[n.besucher] ?? 'Hallo!';
+          this.#blase(gruss, n.besucher, x, y - 95 * (this.figurSkala || 1), { pegel: 0.6, rest: 2.4 });
+          this.#teilchenDazu('staub', x, y - 6, 6, { streuX: 18, abnahme: 0.03, r: 7 });
+          this.#starteAuftritt('ereignis_blondine', x, y);
+          break;
+        }
+        if (n.art === 'besucher_tot') {
+          this.#wartend = null;
+          this.#blase('Aaargh!', n.besucher, x, y - 80 * (this.figurSkala || 1), { pegel: 1, rest: 1.8, farbe: '#e5484d' });
+          this.#teilchenDazu('staub', x, y - 10, 14, { streuX: 22, abnahme: 0.018, r: 10 });
+          this.#teilchenDazu('stern', x, y - 30, 6, { streuX: 16, abnahme: 0.03, r: 6 });
+          break;
+        }
         if (n.art === 'blondine' || n.art === 'heiler' || n.art === 'strickoma') {
           // Die Blondine tritt neben die Figur, Heiler und Strickoma stehen am Bodenpunkt des Ereignisses.
           const neben = -46; // neben die Figur, nicht auf sie
@@ -308,6 +331,29 @@ export class TierBuehne {
     ctx.restore();
   }
 
+  /** Fassung 10: Der Besucher steht bis Rundenende als Ziel da, mit Lebensbalken über dem Kopf. */
+  #zeichneWartend(ctx, b) {
+    const p = this.besucherBild?.(b.art, 'stehen');
+    const s = ((p?.kante ?? 72) / 256) * (this.figurSkala || 1);
+    const atmen = this.#reduziert ? 0 : Math.sin(this.#zeit * 2.4) * 1.2;
+    if (p?.bild) {
+      ctx.save();
+      ctx.translate(b.x, b.y + atmen);
+      if (p.spiegeln) ctx.scale(-1, 1);
+      ctx.drawImage(p.bild, -p.anker.x * s, -p.anker.y * s, 256 * s, 256 * s);
+      ctx.restore();
+    }
+    const anteil = Math.max(0, Math.min(1, b.leben / (b.max || 1)));
+    const breite = 34;
+    const oben = b.y - 240 * s - 8;
+    ctx.save();
+    ctx.fillStyle = 'rgba(18,13,26,0.8)';
+    ctx.fillRect(b.x - breite / 2 - 1, oben - 1, breite + 2, 6);
+    ctx.fillStyle = anteil > 0.5 ? '#3fbf6a' : anteil > 0.25 ? '#e5a13a' : '#e5484d';
+    ctx.fillRect(b.x - breite / 2, oben, breite * anteil, 4);
+    ctx.restore();
+  }
+
   /** Bildschirmversatz des Bebens in Pixeln (klingt quadratisch ab; 0 bei Bewegungsreduktion). */
   versatz() {
     const b = this.#beben;
@@ -320,6 +366,7 @@ export class TierBuehne {
   /** Zeichnet Teilchen und Blasen in Kartenkoordinaten (nach den Tieren). */
   zeichne(ctx) {
     if (!ctx) return;
+    if (this.#wartend) this.#zeichneWartend(ctx, this.#wartend);
     for (const b of this.#besucher) this.#zeichneBesucher(ctx, b);
     if (this.#schwarm) this.#zeichneSchwarm(ctx, this.#schwarm);
     for (const t of this.#teilchen) zeichneTeilchen(ctx, t);

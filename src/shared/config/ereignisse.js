@@ -66,7 +66,19 @@ export const EREIGNISSE_VULKAN = 8;
  * geht mit dem Ereignis an den Client, der die Ratten darauf laufen lässt.
  */
 export const EREIGNISSE_RATTEN = 9;
-export const EREIGNISSE_STANDARD = EREIGNISSE_RATTEN;
+/**
+ * Fassung 10 (2026-12-01): **Besucher sind Ziele** (Entscheidung des Auftraggebers: „man kann alle Besucher töten“). Blondine,
+ * Dr. Stilzchen-Rumpel und Strickoma erscheinen zu Rundenbeginn (`besucherStreuung` px neben einer zufälligen Figur), bleiben
+ * die ganze Runde stehen und wirken erst **am Ende der Runde** (zum nächsten Rundenbeginn). Sie haben `besucherLeben` Leben;
+ * Explosionen im Umkreis (Explosionsradius + `besucherTrefferRadius`) treffen sie mit linear abnehmendem Schaden. Wer vorher
+ * getötet wird, wirkt nicht; an seiner Stelle bleibt eine zufällige Kiste als „Grabstein“. Verliert ein Besucher den Boden
+ * unter den Füßen (bis zum Kartenrand kein Gelände), ist er weg, ohne Kiste. Die Ratten bleiben sofort (Schwarm, kein Ziel).
+ * Günther und Cookie sind Götter: unsterblich, sie kommen und gehen nach eigenem Ratschluss (nicht Teil dieser Fassung).
+ */
+export const EREIGNISSE_BESUCHER = 10;
+export const EREIGNISSE_STANDARD = EREIGNISSE_BESUCHER;
+/** Besucher, die ab Fassung 10 als Ziel bis zum Rundenende stehen bleiben. */
+export const ZIEL_BESUCHER = Object.freeze(['blondine', 'heiler', 'strickoma']);
 /** Sonderbiome mit Vulkanausbruch. */
 export const VULKAN_BIOME = Object.freeze(['vulkan', 'schlackeschmiede']);
 
@@ -87,6 +99,9 @@ export const EREIGNISSE = Object.freeze({
   gewichte8: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1, strickoma: 1, blizzard: 0.8, vulkanausbruch: 1.5 }),
   /** Ab Fassung 9: Rattenplage. */
   gewichte9: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1, strickoma: 1, blizzard: 0.8, vulkanausbruch: 1.5, ratten: 1 }),
+  besucherLeben: 40,
+  besucherTrefferRadius: 18,
+  besucherStreuung: 120,
   rattenMin: 6,
   rattenMax: 10,
   rattenStrecke: 640,
@@ -128,5 +143,5 @@ export const EREIGNISSE = Object.freeze({
 
 /** Unbekannte Werte fallen auf die alte Fassung (keine Ereignisse), damit eine fremde Angabe nichts einschaltet. */
 export function normalisiereEreignisse(fassung) {
-  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN ? fassung : EREIGNISSE_ALT;
+  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN || fassung === EREIGNISSE_BESUCHER ? fassung : EREIGNISSE_ALT;
 }

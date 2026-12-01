@@ -1,5 +1,5 @@
 /**
- * Ereignisse und Besucher (Ereignisfassung 2, TODO 2.13; Regeln in `shared/config/ereignisse.js`).
+ * Ereignisse und Besucher (Ereignisfassung 2–10, TODO 2.13; ab Fassung 10 sind Blondine, Heiler und Strickoma bis Rundenende Ziele; Regeln in `shared/config/ereignisse.js`).
  *
  * Der Motor ruft `rundenbeginn` direkt nach `round_start` (`match.js#onRoundStart`); gezogen wird aus dem eigenen Zweig `EREIGNISSE`. Wirkung nur über die
  * Handgriffe des Motors (Heilen, Schaden, Krater, Stoß), damit Schilde, Mali und Ereignisse wie bei jedem Treffer laufen.
@@ -9,7 +9,8 @@
  */
 import { COMPONENT_SIGNATURES } from '../ecs/world.js';
 import { MAX_WIND } from '../../shared/config/wind.js';
-import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
+import { KISTE_KANTE } from '../../shared/config/kisten.js';
+import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_BESUCHER, ZIEL_BESUCHER, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
 
 export class EreignisSystem {
   #match;
@@ -22,12 +23,68 @@ export class EreignisSystem {
    * @param {object} [regeln] - Werte (Vorgabe `EREIGNISSE`)
    */
   #fassung;
+  /** Fassung 10: der wartende Besucher `{art, x, y, leben, max}` oder `null`. */
+  #offen = null;
 
   constructor(match, rng, regeln = EREIGNISSE, fassung = EREIGNISSE_FEUER_RISSE) {
     this.#fassung = fassung;
     this.#match = match;
     this.#rng = rng;
     this.#regeln = regeln;
+    if (fassung >= EREIGNISSE_BESUCHER) match.events?.beobachte?.('explosion', e => this.#explosion(e));
+  }
+
+  /** Fassung 10: der wartende Besucher für den Zustand (Snapshot, Hash, Anzeige) oder `null`. */
+  get besucher() {
+    const b = this.#offen;
+    return b ? { art: b.art, x: b.x, y: b.y, leben: b.leben, max: b.max } : null;
+  }
+
+  /** Fassung 10: Eine Explosion im Umkreis trifft den wartenden Besucher (linear abnehmend zum Rand). */
+  #explosion(e) {
+    const b = this.#offen;
+    if (!b || !Number.isFinite(e?.x) || !Number.isFinite(e?.y)) return;
+    const reichweite = Math.max(0, e.radius || 0) + this.#regeln.besucherTrefferRadius;
+    const abstand = Math.hypot(e.x - b.x, e.y - (b.y - 16));
+    if (abstand > reichweite || !(e.damage > 0)) return;
+    b.leben -= Math.max(1, Math.round(e.damage * (1 - abstand / reichweite)));
+    if (b.leben <= 0) this.#besucherTot(b, true);
+    else this.#match.events.emit('ereignis', { art: 'besucher_treffer', besucher: b.art, x: b.x, y: b.y, leben: b.leben });
+  }
+
+  /** Fassung 10: Besucher stirbt; mit Grabstein bleibt eine zufällige Kiste an seiner Stelle. */
+  #besucherTot(b, grabstein) {
+    this.#offen = null;
+    const h = this.#match.tierKontext;
+    const kiste = grabstein ? h.legeKiste?.(this.#rng, b.x, b.y - KISTE_KANTE) ?? null : null;
+    this.#match.events.emit('ereignis', { art: 'besucher_tot', besucher: b.art, x: b.x, y: b.y, kiste: kiste != null });
+  }
+
+  /** Fassung 10: Am Rundenende wirkt der wartende Besucher, wenn er noch lebt und Boden unter den Füßen hat. */
+  #besucherWirkt() {
+    const b = this.#offen;
+    if (!b) return;
+    const h = this.#match.tierKontext;
+    const y = h.surfaceYAt(Math.round(b.x));
+    if (!Number.isFinite(y) || y >= this.#match.height - 2) { this.#besucherTot(b, false); return; }
+    this.#offen = null;
+    const figuren = this.#figuren();
+    if (figuren.length === 0 || this.#match.status !== 'playing') return;
+    const ort = { x: b.x, y };
+    if (b.art === 'blondine') this.#blondine(h, figuren);
+    else if (b.art === 'heiler') this.#heiler(h, figuren, ort);
+    else this.#strickoma(h, figuren, ort);
+  }
+
+  /** Fassung 10: Besucher erscheint neben einer zufälligen Figur und wartet bis zum Rundenende. */
+  #besucherKommt(h, art, figuren) {
+    const r = this.#regeln;
+    const nahe = figuren[Math.floor(this.#rng.next() * figuren.length)];
+    const x = Math.round(Math.max(20, Math.min(this.#match.width - 20, nahe.x + (this.#rng.next() * 2 - 1) * r.besucherStreuung)));
+    const y = h.surfaceYAt(x);
+    if (!Number.isFinite(y) || y >= this.#match.height - 2) return;
+    this.#offen = { art, x, y, leben: r.besucherLeben, max: r.besucherLeben };
+    this.#match.events.emit('ereignis', { art: 'besucher_kommt', besucher: art, x, y, leben: r.besucherLeben });
   }
 
   #zahl(min, max) { return min + Math.floor(this.#rng.next() * (max - min + 1)); }
@@ -50,6 +107,7 @@ export class EreignisSystem {
   /** Zu Rundenbeginn: höchstens ein Ereignis. Liefert die Art oder `null`. */
   rundenbeginn(runde) {
     const r = this.#regeln;
+    if (this.#fassung >= EREIGNISSE_BESUCHER) this.#besucherWirkt();
     if (runde < r.abRunde || this.#match.status !== 'playing') return null;
     if (this.#rng.next() >= r.chance) return null;
     const gewichte = this.#fassung >= EREIGNISSE_RATTEN && r.gewichte9 ? this.#mitBiom(r.gewichte9)
@@ -66,7 +124,8 @@ export class EreignisSystem {
     const figuren = this.#figuren();
     if (figuren.length === 0) return null;
     const h = this.#match.tierKontext;
-    if (art === 'blondine') this.#blondine(h, figuren);
+    if (this.#fassung >= EREIGNISSE_BESUCHER && ZIEL_BESUCHER.includes(art)) this.#besucherKommt(h, art, figuren);
+    else if (art === 'blondine') this.#blondine(h, figuren);
     else if (art === 'gewitter') this.#gewitter(h, figuren);
     else if (art === 'heiler') this.#heiler(h, figuren);
     else if (art === 'regen') this.#regen(h);
@@ -119,11 +178,14 @@ export class EreignisSystem {
   }
 
   /** Fassung 4: Dr. Stilzchen-Rumpel heilt alle im Umkreis eines zufälligen Bodenpunkts (nahe einer Figur, sonst sinnlos). */
-  #heiler(h, figuren) {
+  #heiler(h, figuren, ort = null) {
     const r = this.#regeln;
-    const nahe = figuren[Math.floor(this.#rng.next() * figuren.length)];
-    const x = Math.round(Math.max(20, Math.min(this.#match.width - 20, nahe.x + (this.#rng.next() * 2 - 1) * r.heilerRadius * 0.6)));
-    const y = h.surfaceYAt(x);
+    let x = ort?.x;
+    if (!ort) {
+      const nahe = figuren[Math.floor(this.#rng.next() * figuren.length)];
+      x = Math.round(Math.max(20, Math.min(this.#match.width - 20, nahe.x + (this.#rng.next() * 2 - 1) * r.heilerRadius * 0.6)));
+    }
+    const y = ort ? ort.y : h.surfaceYAt(x);
     const geheilt = [];
     for (const f of figuren) {
       if (Math.hypot(f.x - x, f.y - y) > r.heilerRadius) continue;
@@ -159,11 +221,14 @@ export class EreignisSystem {
   }
 
   /** Fassung 6: Die Strickoma verteilt Gummibärchen, strickt Figuren ein oder lässt sie husten. */
-  #strickoma(h, figuren) {
+  #strickoma(h, figuren, ort = null) {
     const r = this.#regeln;
-    const nahe = figuren[Math.floor(this.#rng.next() * figuren.length)];
-    const x = Math.round(Math.max(20, Math.min(this.#match.width - 20, nahe.x + (this.#rng.next() * 2 - 1) * r.omaRadius * 0.5)));
-    const y = h.surfaceYAt(x);
+    let x = ort?.x;
+    if (!ort) {
+      const nahe = figuren[Math.floor(this.#rng.next() * figuren.length)];
+      x = Math.round(Math.max(20, Math.min(this.#match.width - 20, nahe.x + (this.#rng.next() * 2 - 1) * r.omaRadius * 0.5)));
+    }
+    const y = ort ? ort.y : h.surfaceYAt(x);
     const statuses = this.#match.statuses;
     const wirkung = [];
     for (const f of figuren) {

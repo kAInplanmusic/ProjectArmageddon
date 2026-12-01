@@ -65,7 +65,7 @@ Test 1 und 4 scheitern lokal auch auf dem alten Stand (in der CI grün), nicht d
 **Reihenfolge ab 2026-11-28 (Vorschlag des Agenten, nach Spaß und Aufwand):**
 1. 2.12c Revanche auf neuer Karte (steht, 2026-11-28).
 2. 2.12b Kartengröße aus Spielerzahl plus Zufall (steht für „Spielen“, 2026-11-28; Menü-Vorgabe offen).
-3. 2.13 Ereignissystem: steht bis Fassung 5 (Blondine, Gewitter, Erdbeben, Heiler Dr. Stilzchen-Rumpel, Starkregen, je mit Anzeige und Klang). Als Nächstes: Strickoma (2.13l), Schnee/Blizzard (2.13a), Vulkanausbruch (2.13f), Rattenplage (2.13g), Unglücke (2.13h–j), zuletzt Dealer (2.13m, braucht Tauschfenster und Serverprüfung).
+3. 2.13 Ereignissystem: steht bis Fassung 10 (Blondine, Gewitter, Erdbeben, Heiler, Starkregen, Strickoma, Blizzard, Vulkanausbruch, Rattenplage; Besucher als Ziele mit Grabstein-Kiste). Als Nächstes: Götter-Launen für Günther und Cookie (2.13o), Unglücke (2.13h–j, brauchen Bilder: Budget fragen), zuletzt Dealer (2.13m, braucht Tauschfenster und Serverprüfung).
 4. 2.12d Biomelemente und 2.12e Gefrieren/Schmelzen (viel Spielspaß, mittlerer Aufwand).
 5. 2.4 Landhöhe variieren (Geländefassung 20).
 6. 2.12f Boote, Geheimtunnel, Auslöser.
@@ -174,7 +174,7 @@ U-Boot nur mit Wasser, Blizzard nur in kalten Biomen). Neue Regelfassung `src/sh
 im Client (`src/client/effects.js`, `sound.js`). Jedes Ereignis: Unit-Test (Wirkung, Replay-Hash gleich), Bot-Messung
 (`scripts/bot-partien.mjs`: Partiedauer, Schaden je Partie), Sichtabnahme (Abschnitt 8).
 
-**Stand 2026-11-28: Ereignisfassung 6 ist Standard** (2: Blondine, Gewitter, Erdbeben; 3: Blitz entzündet, Beben reißt Risse; 4: Heiler; 5: Starkregen; 6: Strickoma; 7: Blizzard; 8: Vulkanausbruch; 9: Rattenplage). Grundlage seit Fassung 2 (`src/shared/config/ereignisse.js`, `src/engine/systems/ereignisSystem.js`,
+**Stand 2026-12-01: Ereignisfassung 10 ist Standard** (2: Blondine, Gewitter, Erdbeben; 3: Blitz entzündet, Beben reißt Risse; 4: Heiler; 5: Starkregen; 6: Strickoma; 7: Blizzard; 8: Vulkanausbruch; 9: Rattenplage; 10: Besucher sind Ziele, siehe unten). Grundlage seit Fassung 2 (`src/shared/config/ereignisse.js`, `src/engine/systems/ereignisSystem.js`,
 Zweig `EREIGNISSE` in `src/shared/seed.js`, Aufruf in `match.js#onRoundStart`, Replay-Kopf, Server, Sicherung, Menü):
 ab Runde 2 mit 30 % Chance je Runde ein Ereignis, gewichtet Blondine 1, Gewitter 1, Erdbeben 0,8. Gewitter und Erdbeben töten
 nie (wie Hagel), die Blondine darf. Anzeige bisher nur als Protokollzeile (`client/ereignisse.js`, Art `ereignis`); Schaden,
@@ -186,6 +186,18 @@ reißt 6 kleine Risse in die Oberfläche, abgetrennte Überhänge brechen ab (In
 (24 Seeds, 2 × 2, `scripts/bot-partien.mjs`): 2,5 Ereignisse je Partie, Dauer unverändert 6,0 min, Schaden 214 statt 206
 (+4 %), Siegverteilung unverändert. **Offen:** eine gezeichnete Blondine (Figur, braucht Bildmaterial, Abschnitt 9). Jedes weitere Ereignis wird eine neue Art in `ereignisSystem.js` und
 damit eine neue Ereignisfassung (3, 4, …).
+
+**Fassung 10 (2026-12-01, Entscheidung des Auftraggebers): Besucher sind Ziele.** Blondine, Dr. Stilzchen-Rumpel und
+Strickoma erscheinen zu Rundenbeginn bis 120 px neben einer zufälligen Figur (Ereignis `besucher_kommt`, Sprechblase, Kamera),
+stehen die ganze Runde mit **40 Leben** und Lebensbalken da und wirken erst **am Ende der Runde** (zum nächsten Rundenbeginn,
+vor der nächsten Ziehung) an ihrer Stelle. Explosionen treffen sie (Explosionsradius + 18 px, Schaden linear zum Rand; synchroner
+Beobachter `EventBus.beobachte` in `src/engine/events.js`). Stirbt ein Besucher vorher, wirkt er nicht, und an seiner Stelle
+liegt eine zufällige Kiste als **Grabstein** (`besucher_tot`, „Aaargh!“, Protokoll „🪦 … hinterlässt eine Kiste“). Bricht der
+Boden unter ihm weg, ist er ohne Kiste weg. Der wartende Besucher steht im Zustand (`state.besucher`, nur solange einer steht:
+Hashes der Fassungen 1–9 unverändert); die Anzeige folgt den Ereignissen `besucher_kommt`, `besucher_treffer`, `besucher_tot` (online wie lokal, `src/client/tierBuehne.js`). Die Ratten bleiben ein sofortiger Schwarm (kein Ziel). Test
+`tests/ereignisse-besucher.test.js`. **Offen:** direkte Treffer ohne Explosion (Kugeln, Nahkampf) treffen Besucher noch nicht
+(Projektile kennen nur Figuren und Gelände: Besucher als Ziel in `projectileSystem.js` aufnehmen); Bot-Messung der Fassung 10;
+Sichtabnahme (Abschnitt 8).
 
 **Naturereignisse und Unglücke:**
 
@@ -209,6 +221,7 @@ damit eine neue Ereignisfassung (3, 4, …).
 | 2.13k HEILER | **Dr. Stilzchen-Rumpel** (Name entschieden 2026-11-28; Anspielung auf das Grimm-Märchen, frei nutzbar) | **Steht (Ereignisfassung 4, 2026-11-28):** erscheint am Boden nahe einer zufälligen Figur und heilt alle im Umkreis 260 px um +15 bis +30 (nie über das Maximum); Sprechblase „Rumpel-di-pumpel, heil ist der Kumpel!“, grüne Herzen, Heilklang, Kamera schwenkt hin. Test in `tests/ereignisse-fassung2.test.js`. Offen: gezeichnete Figur (Bildmaterial, Abschnitt 9) |
 | 2.13l STRICKOMA | Alte, verwirrte Landstreicherin, strickt und isst Gummibärchen | **Steht (Ereignisfassung 6, 2026-11-28):** taucht neben einer zufälligen Figur auf; jede Figur im Umkreis 140 px bekommt ein Gummibärchen (+5, 55 %), wird eingestrickt (1 Zug eingefroren, 30 %) oder hustet vom Mief (2 Schaden je Zug für 2 Züge, 15 %). Sprechblasen („Gummibärchen, Schätzchen?“, „Zwei rechts, zwei links …“), Herzen und Mief-Wolke, Kamera schwenkt hin. Offen: als wandernde Figur mit Laufweg (heute ein Auftritt) und gezeichnete Figur (Bildmaterial, Abschnitt 9) | `src/engine/systems/ereignisSystem.js` (`#strickoma`) |
 | 2.13m DEALER | Dünner, verpeilter Händler | tauscht mit der Figur am Zug: Leben gegen Waffe, Waffe gegen andere Waffe, eine Zugrunde aussetzen gegen eine starke Waffe | Handelsangebot als Servernachricht, Wahl des Spielers als neue Eingabe (`src/shared/protocol.js`, Server prüft alles, AGENTS.md §6); Angebote aus dem Seed; Handelsfenster `src/client/` (neues Modul) |
+| 2.13o GÖTTER-LAUNEN | Günther und Cookie kommen und gehen nach eigenem Ratschluss (Entscheidung 2026-12-01) | Je Partie aus dem Seed ein Auftrittsplan: niemand, einer von beiden mehrmals kurz (z. B. 3 × 2 min), beide, lange Pausen; unsterblich wie bisher | Neue Fassung in `src/shared/config/guenther.js` und `cookie.js` (Plan aus eigenem RNG-Zweig), Kommen und Gehen in `guentherSystem.js`/`cookieSystem.js` |
 | 2.13n BLONDINE | Süße Blondine | trifft die Figur am Zug: Verhältnis 8 : 1, also in 8 von 9 Fällen Kuss (+10 bis +50 Leben, gleichverteilt aus dem Seed, nicht über die Höchstlebenspunkte), in 1 von 9 lacht sie aus (−69 Leben, kann töten) | Ziehung über den Seed-RNG, Wirkung im Motor, Sprechblase und Klang im Client. Kein anzüglicher Inhalt: Comic-Kuss mit Herzchen |
 
 ## 3. Balance (immer: messen, dann ändern, Freigabe)
@@ -284,6 +297,7 @@ damit eine neue Ereignisfassung (3, 4, …).
 | 2026-11-27 | Mindestens zehn legendäre Waffen: 11 (die 3 legendären und die 8 bisher epischen), jede Fraktion eine eigene. Gelände: Mittelweg zwischen „düsterer“ (2026-10-27) und hell — Tiefe halb so dunkel, Gestein je Bodenart |
 | 2026-11-28 | Wunschbild des Spiels festgehalten (`docs/SSOT.md`, Teil D). Runde Karten: Schwerkraft zur Kartenmitte; Schwebekarten: keine oder schwache Atmosphäre. Keine Karte zweimal: die Revanche zieht eine neue Karte (das Seed-Feld bleibt für Tests und Nachspielen, Vorgabe leer). Kartengröße aus Spielerzahl plus Zufall (genaue Regel in der nächsten Zeile). Neue Ereignisse und Besucher wie in TODO 2.13 beschrieben; Blondine Kuss : Auslachen = 8 : 1 |
 | 2026-11-28 | Der Heiler (TODO 2.13k) heißt **Dr. Stilzchen-Rumpel** |
+| 2026-12-01 | **Alle Besucher kann man töten.** Sie wirken am Ende der Runde; wer vorher getötet wird, tut nichts, dafür bleibt eine zufällige Kiste (Waffe, Heilung usw.) als „Grabstein“ (umgesetzt: Ereignisfassung 10). **Günther und Cookie sind Götter und unsterblich:** sie kommen und gehen nach eigenem Ratschluss, manchmal kommt keiner, manchmal einer von beiden dreimal für 2 min, oder ganz anders (Agent: ihr Auftrittsplan wird eine eigene Fassung von `config/guenther.js`/`config/cookie.js`, offen unter 2.13o) |
 | 2026-11-28 | Kartengröße: Spielerzahl gibt den Bereich (2 klein–mittel, 3 mittel–groß, 4 groß, 5 groß–riesig, 6 riesig), Zufall −25 % bis +50 % (ersetzt −30 %/+80 %). Agent: gilt für „Größe: automatisch“ (Vorgabe und „Spielen“), eine ausdrücklich gewählte Größe bleibt fest |
 | 2026-11-24 | Zugtempo (Agent nach TODO 2.8, vom Auftraggeber bestätigt: „make it as you think“): Zugpause 3 → 1,5 s (ändert die Entscheidung vom 13.10.), Schusswiederholung online 2 → 1,5 s, Rückzugsfrist 5 → 3 s (Zugregelfassung 3). Gemessen: Warten je Zug 8 → 4,5 s |
 | 2026-11-23 | Registrierung mit E-Mail (eindeutige Namen und Adressen, Anmeldung mit Name oder E-Mail); Web-Zugang mit schwächerem Hash (PBKDF2, 20 000 Runden) statt bezahltem Cloudflare-Tarif |
