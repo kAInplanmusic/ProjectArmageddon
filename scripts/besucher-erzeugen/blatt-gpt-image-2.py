@@ -39,6 +39,20 @@ FAHRZEUG = {
           "nose-down, cracked hull, leaking black oil and bubbles.",
 }
 FIG.update({k: v for k, v in FAHRZEUG.items()})
+# Biom-Besucher (Ereignisfassung 13).
+FIG.update({
+ "yeti": "A big fluffy friendly white yeti with blue-grey face, hands and feet, small horns, goofy grin. Pose 1: standing "
+         "idle, arms hanging. Pose 2: stomping in, waving one big paw. Pose 3: throwing a big snowball forward, snow "
+         "flakes flying.",
+ "pilzschamanin": "Morchella, a small quirky mushroom shaman woman with a huge red-and-white spotted mushroom cap as a hat, "
+                  "green moss cloak, bead necklaces, wooden staff with a glowing purple mushroom. Pose 1: standing idle "
+                  "leaning on the staff. Pose 2: hopping in, waving the staff. Pose 3: holding a bubbling purple-green potion "
+                  "bowl forward, glowing spores floating around it.",
+ "schrotthaendler": "Schrotti, a scruffy skinny junk dealer with oil-stained blue overalls, welding goggles on his forehead, "
+                    "a big rusty backpack overflowing with scrap metal, gears and pipes. Pose 1: standing idle, thumbs "
+                    "behind straps. Pose 2: walking in, bent under the heavy backpack. Pose 3: proudly holding out a rusty "
+                    "crate forward with both hands, a few bolts falling.",
+})
 key = os.environ.get("TOGETHER_API_KEY") or os.environ["TOGETHERAI_TOKEN"]
 for name in (sys.argv[1:] or FIG):
     out = f"{ZIEL}/{name}.png"

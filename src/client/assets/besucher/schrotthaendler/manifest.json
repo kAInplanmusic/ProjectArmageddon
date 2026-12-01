@@ -1,0 +1,33 @@
+{
+ "version": 1,
+ "quelle": "Together openai/gpt-image-2 (ein Blatt mit drei Posen, Magenta-Grund), lokal freigestellt",
+ "posen": {
+  "stehen": {
+   "datei": "stehen.png",
+   "anker": {
+    "x": 128,
+    "y": 240
+   },
+   "blick": "rechts",
+   "massstab": 0.3712
+  },
+  "auftritt": {
+   "datei": "auftritt.png",
+   "anker": {
+    "x": 128,
+    "y": 240
+   },
+   "blick": "rechts",
+   "massstab": 0.3712
+  },
+  "wirkung": {
+   "datei": "wirkung.png",
+   "anker": {
+    "x": 128,
+    "y": 240
+   },
+   "blick": "rechts",
+   "massstab": 0.3712
+  }
+ }
+}

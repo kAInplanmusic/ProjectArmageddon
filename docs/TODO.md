@@ -60,6 +60,9 @@ freigeben (`identitaet.grundlage: 'sichtpruefung'` im Manifest) oder neu erzeuge
 Skript `scripts/besucher-erzeugen/erzeugen.py`, braucht gültigen Together-Schlüssel). Hinweis: `figuren-feinschliff.spec`
 Test 1 und 4 scheitern lokal auch auf dem alten Stand (in der CI grün), nicht durch diese Änderung.
 
+**Bundle-Grenze fast erreicht (2026-12-01):** `dist` 128,67 von 128,75 MiB (`check:bundle`). Vor weiteren Bildern: alte
+große PNGs als Palettenbild speichern (wie die Besucher, `schneiden.py`) oder WebP prüfen; die Grenze nicht einfach anheben.
+
 **Lokaler Wackler (gefunden 2026-12-01):** `tests/e2e/online-einschlag.spec.mjs` scheitert lokal in 3 von 4 Läufen an
 `kennzahl.runden >= 1` (erhalten 0), auch auf `main` ohne Änderung; in der CI grün. Vermutung: `MatchStats` übernimmt die
 Rundenzahl nur aus `turn_start` (`src/shared/stats.js`); verpasst ein Online-Client den ersten Zugbeginn (Beitritt im selben
@@ -225,8 +228,9 @@ bzw. 1,4, alle Schäden nie tödlich.
 | 2.13w SCHROTTI, DER SCHROTTHÄNDLER | Besucher (Ziel) | Fabrik, Schrott, Rostplanet, Burg | am Rundenende 2–3 Kisten an seiner Stelle |
 
 Besucher wie in Fassung 10 (40 Leben, abschießbar, Grabstein-Kiste). Test `tests/ereignisse-biomwelt.test.js`. **Offen:**
-Bilder der drei Besucher (bis dahin zeichnet die Bühne ein Zeichen: 🦍, 🍄, 🧰; Skript-Vorlagen in
-`scripts/besucher-erzeugen/blatt-gpt-image-2.py` fehlen noch, Kosten etwa 0,15–0,60 $, braucht Freigabe); Lawine als echter
+Kosten der drei Besucherbilder aus der Abrechnung nachtragen (erzeugt 2026-12-01 nach Freigabe, Together gpt-image-2,
+3 Blätter; Posen berührten sich, `schneiden.py` trennt jetzt notfalls mit einer gebogenen Naht; ohne geladenes Bild zeichnet
+die Bühne ein Ersatzzeichen 🦍, 🍄, 🧰); Lawine als echter
 Schnee im Gelände; Bot-Messung; Sichtabnahme.
 
 **Naturereignisse und Unglücke:**

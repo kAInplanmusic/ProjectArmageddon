@@ -17,11 +17,37 @@ for name in (sys.argv[1:] or ("blondine", "heiler", "strickoma")):
     lab, n = ndimage.label(spalten)
     bl = sorted([(lab == i).nonzero()[0][[0, -1]] for i in range(1, n + 1)], key=lambda x: -(x[1] - x[0]))[:3]
     bl = sorted(bl, key=lambda x: x[0])
+    bereiche = None
+    if len(bl) != 3:
+        # Posen berühren sich (Fell, Rucksack): je eine gebogene Naht von oben nach unten durch möglichst wenig Figur
+        # (dynamische Programmierung, je Zeile höchstens 1 px seitlich), gesucht um 1/3 und 2/3 der Breite.
+        H, W = maske.shape
+        def naht(lo, hi):
+            kosten = maske[:, lo:hi].astype(float) * 50 + 1
+            acc = kosten.copy(); weg = np.zeros(acc.shape, int)
+            for y in range(1, H):
+                vor = acc[y - 1]
+                kand = np.stack([np.r_[np.inf, vor[:-1]], vor, np.r_[vor[1:], np.inf]])
+                wahl = kand.argmin(0); acc[y] += kand.min(0); weg[y] = wahl - 1
+            x = int(acc[-1].argmin()); spur = np.zeros(H, int)
+            for y in range(H - 1, -1, -1):
+                spur[y] = x + lo; x = max(0, min(hi - lo - 1, x + int(weg[y, x])))
+            return spur
+        n1 = naht(int(W * 0.25), int(W * 0.45)); n2 = naht(int(W * 0.55), int(W * 0.8))
+        xs = np.arange(W)[None, :]
+        bereiche = [xs < n1[:, None], (xs >= n1[:, None]) & (xs < n2[:, None]), xs >= n2[:, None]]
+        bl = []
+        for b in bereiche:
+            cols = (maske & b).any(0).nonzero()[0]; bl.append(np.array([cols[0], cols[-1]]))
+        print(name, "Nahtschnitt, Figurpixel auf den Nähten:", int(maske[np.arange(H), n1].sum()), int(maske[np.arange(H), n2].sum()))
     assert len(bl) == 3, (name, n)
     rgba = np.dstack([rgb, alpha * 255]).astype(np.uint8)
-    teile = []
-    for x0, x1 in bl:
-        sub = maske[:, x0:x1 + 1]; ys = sub.any(1).nonzero()[0]
+    teile = []; quellen = []
+    for k, (x0, x1) in enumerate(bl):
+        teilmaske = maske if bereiche is None else maske & bereiche[k]
+        teilrgba = rgba if bereiche is None else np.dstack([rgba[..., :3], (rgba[..., 3] * bereiche[k]).astype(np.uint8)])
+        quellen.append(teilrgba)
+        sub = teilmaske[:, x0:x1 + 1]; ys = sub.any(1).nonzero()[0]
         # Fußlinie: unterste Zeile mit Figur; Anker horizontal = Mitte der unteren 15 % (Füße)
         y1 = ys[-1]; y0 = ys[0]
         fuss = sub[int(y1 - (y1 - y0) * 0.15):y1 + 1].any(0).nonzero()[0]
@@ -29,8 +55,8 @@ for name in (sys.argv[1:] or ("blondine", "heiler", "strickoma")):
     # gemeinsamer Massstab: alles passt in die Zelle
     s = min(min((AY - RAND) / (y1 - y0 + 1), (Z - 2 * RAND) / (2 * max(fx - x0, x1 - fx) + 1)) for x0, x1, y0, y1, fx in teile)
     manifest = {"version": 1, "quelle": "Together openai/gpt-image-2 (ein Blatt mit drei Posen, Magenta-Grund), lokal freigestellt", "posen": {}}
-    for pose, (x0, x1, y0, y1, fx) in zip(POSEN, teile):
-        stueck = Image.fromarray(rgba[y0:y1 + 1, x0:x1 + 1])
+    for pose, (x0, x1, y0, y1, fx), quelle in zip(POSEN, teile, quellen):
+        stueck = Image.fromarray(quelle[y0:y1 + 1, x0:x1 + 1])
         w, h = stueck.size; stueck = stueck.resize((max(1, round(w * s)), max(1, round(h * s))), Image.LANCZOS)
         zelle = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
         zelle.alpha_composite(stueck, (round(AX - (fx - x0) * s), AY - stueck.size[1]))
