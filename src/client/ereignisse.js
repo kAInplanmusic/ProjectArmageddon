@@ -387,6 +387,12 @@ export const EREIGNIS_WIRKUNGEN = {
     const sp = k.renderer?.stoffkarte?.spalten || 1;
     k.sound?.verarbeite({ type: 'zischen', x: (n.zellen[0] % sp) * 8, y: Math.floor(n.zellen[0] / sp) * 8 });
   }),
+  // Feuerfassung 3 (TODO 2.12e): Wasser gefriert zu Eis — dieselbe Überlagerung wie erstarrte Lava (Stoff je Zelle in `zellen`).
+  wasser_gefriert: beide((k, n) => {
+    k.renderer?.lavaErstarrt(n);
+    const sp = k.renderer?.stoffkarte?.spalten || 1;
+    k.sound?.verarbeite({ type: 'zischen', x: (n.zellen[0] % sp) * 8, y: Math.floor(n.zellen[0] / sp) * 8 });
+  }),
   lava_ausbruch: beide((k, n) => {
     k.renderer?.feuerAusbruch(n, false);
     k.renderer?.addFlash?.(n.x, n.y, 40);

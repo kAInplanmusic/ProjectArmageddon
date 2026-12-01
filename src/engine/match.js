@@ -832,10 +832,10 @@ export class MatchController {
       archetyp: welt.getComponent(p.entityId, 'Class', 'archetypeId'),
     }));
     this.#feuer = new FeuerSystem({
-      rng: this.#seedManager.getSubRng('FEUER'), karte: this.stoffkarte, terrain: this.#terrain, events: this.#events,
+      rng: this.#seedManager.getSubRng('FEUER'), karte: this.stoffkarte, terrain: this.#terrain, events: this.#events, fassung: this.feuer,
       zerstoerung: this.#setzung, sonderbiom: this.sonderbiom,
       q: {
-        figuren: lebende, waterLevelAt: (x, y) => this.waterLevelAt(x, y), surfaceYAt: x => this.surfaceYAt(x),
+        figuren: lebende, waterLevelAt: (x, y) => this.waterLevelAt(x, y), surfaceYAt: x => this.surfaceYAt(x), wasser: () => this.#water, // Fassung 3: Gefrieren/Schmelzen
         ragnarok: () => this.#maelstrom.isActive,
         schaden: (id, betrag, art) => welt.getSystem('damage')?.applyDamage(welt, id, betrag, null, { damageType: art }),
         mali: id => this.#mali?.wende(id, 'brand', { dmg: FEUER.brandMalusSchaden, roh: true, dauer: FEUER.brandMalusDauer }),

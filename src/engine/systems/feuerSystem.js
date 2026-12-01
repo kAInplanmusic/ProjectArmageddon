@@ -29,7 +29,7 @@
  * @module FeuerSystem
  */
 import { STOFF, stoffById } from '../../shared/config/stoffe.js';
-import { FEUER, FEUER_ZELLE as ZELLE, feuerfestFaktor } from '../../shared/config/feuer.js';
+import { FEUER, FEUER_ZELLE as ZELLE, FEUER_ENTFACHT, FEUER_EIS, feuerfestFaktor } from '../../shared/config/feuer.js';
 import { WET_LEVEL } from '../../shared/config/water.js';
 import { ARCHETYPE_IDS } from '../../shared/config/classes.js';
 import { geschuetztAm } from '../../shared/stoffkarte.js';
@@ -68,6 +68,9 @@ export class FeuerSystem {
 
   #tick = 0;
 
+  /** Feuerfassung (`config/feuer.js`); ab 3 gefriert Wasser und schmilzt Eis. */
+  #fassung;
+
   #nachsterAusbruch;
 
   #ragnarokAb = -1;
@@ -86,7 +89,8 @@ export class FeuerSystem {
    * @param {string|null} o.sonderbiom
    * @param {object} o.q - Abfragen: `figuren()`, `waterLevelAt(x,y)`, `surfaceYAt(x)`, `ragnarok()`, `schaden(id,betrag)`, `mali(id)`
    */
-  constructor({ rng, karte, terrain, events, zerstoerung = null, sonderbiom = null, q }) {
+  constructor({ rng, karte, terrain, events, zerstoerung = null, sonderbiom = null, q, fassung = FEUER_ENTFACHT }) {
+    this.#fassung = fassung;
     this.#rng = rng;
     this.#karte = karte;
     this.#terrain = terrain;
@@ -199,6 +203,68 @@ export class FeuerSystem {
       }
     }
     this.#melde('feuer_schritt', { neu, aus, asche: [] });
+    if (this.#fassung >= FEUER_EIS && (gruppe === 'kaelte' || gruppe === 'hitze')) this.#eisUndWasser(x, y, radius, gruppe);
+  }
+
+  /**
+   * Fassung 3 (TODO 2.12e): Kälte lässt Wasserzellen im Radius gefrieren (festes Gelände, Überlagerung Eis, das Wasser
+   * verschwindet), Hitze schmilzt Eis im Radius (Loch und Wasser an seiner Stelle). Deterministisch, ohne Zufall.
+   */
+  #eisUndWasser(x, y, radius, gruppe) {
+    const feld = this.#q.wasser?.() ?? null;
+    if (!feld) return;
+    const k = this.#karte;
+    const reich = radius + ZELLE;
+    const gx0 = Math.max(0, Math.floor((x - reich) / ZELLE));
+    const gx1 = Math.min(k.spalten - 1, Math.floor((x + reich) / ZELLE));
+    const gy0 = Math.max(0, Math.floor((y - reich) / ZELLE));
+    const gy1 = Math.min(k.zeilen - 1, Math.floor((y + reich) / ZELLE));
+    const s = feld.worldScale;
+    const gefroren = [];
+    const pixel = [];
+    for (let gy = gy0; gy <= gy1; gy += 1) {
+      for (let gx = gx0; gx <= gx1; gx += 1) {
+        const dx = gx * ZELLE + ZELLE / 2 - x;
+        const dy = gy * ZELLE + ZELLE / 2 - y;
+        if (dx * dx + dy * dy > reich * reich) continue;
+        const idx = gy * k.spalten + gx;
+        if (gruppe === 'kaelte') {
+          if (this.#fest(idx) || !this.#unterWasser(idx)) continue;
+          for (let py = gy * ZELLE; py < (gy + 1) * ZELLE; py += 1) {
+            for (let px = gx * ZELLE; px < (gx + 1) * ZELLE; px += 1) {
+              if (px >= this.#terrain.width || py >= this.#terrain.height || this.#terrain.isSolid(px, py)) continue;
+              this.#terrain.setPixel(px, py, true);
+              pixel.push(px, py);
+            }
+          }
+          for (let wy = Math.floor(gy * ZELLE / s); wy < Math.ceil((gy + 1) * ZELLE / s); wy += 1) {
+            for (let wx = Math.floor(gx * ZELLE / s); wx < Math.ceil((gx + 1) * ZELLE / s); wx += 1) feld.setLevel(wx, wy, 0);
+          }
+          k.ueber[idx] = STOFF.EIS + 1;
+          gefroren.push(idx, STOFF.EIS);
+        } else if (this.#fest(idx) && this.#stoff(idx).key === 'eis' && this.#zerstoerung) {
+          const mx = this.#mitteX(idx);
+          const my = this.#mitteY(idx);
+          this.#zerstoerung.krater(mx, my, ZELLE * 0.75, 100, 'brand');
+          if (!this.#fest(idx)) {
+            for (let wy = Math.floor(gy * ZELLE / s); wy < Math.ceil((gy + 1) * ZELLE / s); wy += 1) {
+              for (let wx = Math.floor(gx * ZELLE / s); wx < Math.ceil((gx + 1) * ZELLE / s); wx += 1) feld.setLevel(wx, wy, 1);
+            }
+            feld.wecke?.(mx, my, ZELLE * 2);
+            if (k.ueber[idx] === STOFF.EIS + 1) k.ueber[idx] = 0;
+            this.#events.emit('feuer_schmilzt', { x: mx, y: my, stoff: 'eis' });
+          }
+        }
+      }
+    }
+    if (gefroren.length > 0) {
+      this.#events.emit('wasser_gefriert', { zellen: gefroren });
+      if (pixel.length > 0) {
+        this.#terrain.logEintrag(['p', ...pixel]);
+        this.#events.emit('terrain_added', { zellen: pixel });
+      }
+      feld.wecke?.(x, y, reich * 2);
+    }
   }
 
   #melde(typ, daten) {

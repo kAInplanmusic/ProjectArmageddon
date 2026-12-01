@@ -47,6 +47,7 @@ export const EREIGNIS_KATALOG = Object.freeze({
   feuer_schritt: { klasse: 'zustand', anim: ['feuerSchritt'] },
   feuer_lava: { klasse: 'zustand', anim: ['feuerLava'] },
   lava_erstarrt: { klasse: 'zustand', klang: ['zischen'], anim: ['lavaErstarrt'] },
+  wasser_gefriert: { klasse: 'zustand', klang: ['zischen'], anim: ['lavaErstarrt'] },
   lava_ausbruch: { klasse: 'anzeige', klang: ['lava_grollen'], anim: ['feuerAusbruch', 'addFlash', 'sheetGlut'] },
   flammenwand: { klasse: 'anzeige', klang: ['flammen'], anim: ['feuerAusbruch'] },
   ragnarok_beginnt: { klasse: 'anzeige', anim: ['startRagnarok'] },
