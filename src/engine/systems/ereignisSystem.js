@@ -9,7 +9,7 @@
  */
 import { COMPONENT_SIGNATURES } from '../ecs/world.js';
 import { MAX_WIND } from '../../shared/config/wind.js';
-import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD } from '../../shared/config/ereignisse.js';
+import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
 
 export class EreignisSystem {
   #match;
@@ -52,7 +52,8 @@ export class EreignisSystem {
     const r = this.#regeln;
     if (runde < r.abRunde || this.#match.status !== 'playing') return null;
     if (this.#rng.next() >= r.chance) return null;
-    const gewichte = this.#fassung >= EREIGNISSE_BLIZZARD && r.gewichte7 ? r.gewichte7
+    const gewichte = this.#fassung >= EREIGNISSE_VULKAN && r.gewichte8 ? this.#mitBiom(r.gewichte8)
+      : this.#fassung >= EREIGNISSE_BLIZZARD && r.gewichte7 ? r.gewichte7
       : this.#fassung >= EREIGNISSE_STRICKOMA && r.gewichte6 ? r.gewichte6
       : this.#fassung >= EREIGNISSE_REGEN && r.gewichte5 ? r.gewichte5
       : this.#fassung >= EREIGNISSE_HEILER && r.gewichte4 ? r.gewichte4 : r.gewichte;
@@ -70,6 +71,7 @@ export class EreignisSystem {
     else if (art === 'regen') this.#regen(h);
     else if (art === 'strickoma') this.#strickoma(h, figuren);
     else if (art === 'blizzard') this.#blizzard(h, figuren);
+    else if (art === 'vulkanausbruch') this.#vulkan(h, figuren);
     else this.#erdbeben(h, figuren);
     return art;
   }
@@ -178,6 +180,37 @@ export class EreignisSystem {
       }
     }
     this.#match.events.emit('ereignis', { art: 'strickoma', x, y, wirkung });
+  }
+
+  /** Fassung 8: den Vulkanausbruch gibt es nur in vulkanischen Sonderbiomen. */
+  #mitBiom(gewichte) {
+    if (VULKAN_BIOME.includes(this.#match.sonderbiom)) return gewichte;
+    const ohne = { ...gewichte };
+    delete ohne.vulkanausbruch;
+    return ohne;
+  }
+
+  /** Fassung 8: Lavabomben reißen Krater, setzen Brennbares in Brand und treffen Figuren im Umkreis (nie tödlich). */
+  #vulkan(h, figuren) {
+    const r = this.#regeln;
+    const breite = this.#match.width;
+    const bomben = [];
+    const anzahl = this.#zahl(r.vulkanBombenMin, r.vulkanBombenMax);
+    for (let i = 0; i < anzahl; i += 1) {
+      const x = Math.round(20 + this.#rng.next() * (breite - 40));
+      const y = h.surfaceYAt(x);
+      if (!Number.isFinite(y) || y >= this.#match.height - 2) continue;
+      const schaden = this.#zahl(r.vulkanSchadenMin, r.vulkanSchadenMax);
+      const getroffen = [];
+      for (const f of figuren) {
+        if (Math.hypot(f.x - x, f.y - y) > r.vulkanRadius || !this.#match.isPlayerAlive(f.id)) continue;
+        getroffen.push({ playerId: f.id, betrag: this.#nichtToedlich(h, f.id, schaden) });
+      }
+      h.krater(x, y, r.vulkanKrater, 100);
+      this.#match.feuerSystem?.einschlag(x, y, r.vulkanKrater, 'hitze');
+      bomben.push({ x, y, getroffen });
+    }
+    this.#match.events.emit('ereignis', { art: 'vulkanausbruch', bomben });
   }
 
   /** Unter freiem Himmel? Von der Figur senkrecht nach oben bis zum Kartenrand kein festes Gelände (wie beim Hagel). */

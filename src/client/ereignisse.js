@@ -985,7 +985,8 @@ export const EREIGNIS_WIRKUNGEN = {
         k.renderer?.sheetEinschlag(b.x, b.y, 40, 'blitz');
       }
       k.sound?.verarbeite({ type: 'schockwelle' });
-    } else if (n.art === 'erdbeben') k.sound?.verarbeite({ type: 'lava_grollen' });
+    } else if (n.art === 'erdbeben' || n.art === 'vulkanausbruch') k.sound?.verarbeite({ type: 'lava_grollen' });
+    if (n.art === 'vulkanausbruch') for (const b of n.bomben ?? []) k.renderer?.sheetEinschlag(b.x, b.y, 50, 'feuer');
     else if ((n.art === 'blondine' && n.ausgang === 'kuss') || n.art === 'heiler' || n.art === 'strickoma') k.sound?.verarbeite({ type: 'heilung' });
     if (n.art === 'blondine') {
       k.hud?.log(n.ausgang === 'kuss'
@@ -994,6 +995,9 @@ export const EREIGNIS_WIRKUNGEN = {
     } else if (n.art === 'gewitter') {
       const treffer = (n.blitze ?? []).reduce((s, b) => s + (b.getroffen?.length ?? 0), 0);
       k.hud?.log(`⚡ Gewitter: ${n.blitze?.length ?? 0} Blitz(e)${treffer ? `, ${treffer} Figur(en) getroffen` : ''}`, 'neutral');
+    } else if (n.art === 'vulkanausbruch') {
+      const treffer = (n.bomben ?? []).reduce((s, b) => s + (b.getroffen?.length ?? 0), 0);
+      k.hud?.log(`🌋 Vulkanausbruch! ${(n.bomben ?? []).length} Lavabomben${treffer ? `, ${treffer} Figur(en) getroffen` : ''}`, 'bad');
     } else if (n.art === 'blizzard') {
       const n2 = (n.getroffen ?? []).length;
       k.hud?.log(`❄️ Blizzard! Eisiger Sturm ${n.richtung < 0 ? 'nach links' : 'nach rechts'}${n2 ? `, ${n2} Figur(en) im Freien frieren` : ''}`, 'neutral');

@@ -34,7 +34,7 @@ sind aber keine Listen.
 
 | Bereich | Stand |
 |---|---|
-| Fassungen (Standard neuer Partien) | Gelände 19 (`GELAENDE_GEWICHTE`), Ereignisse 7 (`EREIGNISSE_BLIZZARD`), Waffen 23 (`WAFFEN_TURM`), Kit 5 (`KIT_AUSRUESTUNG`), Klassen `KLASSEN_NEU`, Seil 3, Biomregeln 10, Bodenobjekte 8, Zugregeln 3 |
+| Fassungen (Standard neuer Partien) | Gelände 19 (`GELAENDE_GEWICHTE`), Ereignisse 8 (`EREIGNISSE_VULKAN`), Waffen 23 (`WAFFEN_TURM`), Kit 5 (`KIT_AUSRUESTUNG`), Klassen `KLASSEN_NEU`, Seil 3, Biomregeln 10, Bodenobjekte 8, Zugregeln 3 |
 | Zeilenbudgets | `src/engine/match.js` ≤ 2790 Zeilen (`tests/zeilenbudget.test.js`) |
 | Tests | `npm test` 2026-11-28: 3215 grün, 0 rot |
 | Wunschbild | `docs/SSOT.md`, Teil D (verbindliche Fassung); die Lücken stehen hier unter 2.12 und 2.13 |
@@ -174,7 +174,7 @@ U-Boot nur mit Wasser, Blizzard nur in kalten Biomen). Neue Regelfassung `src/sh
 im Client (`src/client/effects.js`, `sound.js`). Jedes Ereignis: Unit-Test (Wirkung, Replay-Hash gleich), Bot-Messung
 (`scripts/bot-partien.mjs`: Partiedauer, Schaden je Partie), Sichtabnahme (Abschnitt 8).
 
-**Stand 2026-11-28: Ereignisfassung 6 ist Standard** (2: Blondine, Gewitter, Erdbeben; 3: Blitz entzündet, Beben reißt Risse; 4: Heiler; 5: Starkregen; 6: Strickoma; 7: Blizzard). Grundlage seit Fassung 2 (`src/shared/config/ereignisse.js`, `src/engine/systems/ereignisSystem.js`,
+**Stand 2026-11-28: Ereignisfassung 6 ist Standard** (2: Blondine, Gewitter, Erdbeben; 3: Blitz entzündet, Beben reißt Risse; 4: Heiler; 5: Starkregen; 6: Strickoma; 7: Blizzard; 8: Vulkanausbruch). Grundlage seit Fassung 2 (`src/shared/config/ereignisse.js`, `src/engine/systems/ereignisSystem.js`,
 Zweig `EREIGNISSE` in `src/shared/seed.js`, Aufruf in `match.js#onRoundStart`, Replay-Kopf, Server, Sicherung, Menü):
 ab Runde 2 mit 30 % Chance je Runde ein Ereignis, gewichtet Blondine 1, Gewitter 1, Erdbeben 0,8. Gewitter und Erdbeben töten
 nie (wie Hagel), die Blondine darf. Anzeige bisher nur als Protokollzeile (`client/ereignisse.js`, Art `ereignis`); Schaden,
@@ -196,7 +196,7 @@ damit eine neue Ereignisfassung (3, 4, …).
 | 2.13c TSUNAMI/HURRIKAN | Welle von einem Kartenrand, Wirbelsturm | Tsunami: Wasserspiegel steigt für 2 Züge, eine Welle schiebt Figuren und lose Objekte; Hurrikan: Windstärke auf Höchstwert, lose Objekte (Kisten, Fässer, Minen) fliegen mit | Wasserspiegel in `waterField.js`, Schub wie Strömung (Biomregel 1); Wind in `wind.js` |
 | 2.13d GEWITTER | Blitze | 1–3 Blitze je Runde schlagen am höchsten Punkt oder in Metall ein: 15–25 Schaden im kleinen Radius, Holz entzündet sich | Einschlag wie eine Waffe (`src/engine/explosion.js`), Ziel aus dem Gelände (höchste Stelle) per Seed |
 | 2.13e ERDBEBEN | Beben | Kamera wackelt, lose Überhänge brechen ab und fallen, Figuren rutschen ein Stück, 5 Schaden für alle am Boden | Abbruch über `src/engine/zerstoerung.js` (freischwebende Inseln fallen), Kamera `src/client/kameraEffekte.js` |
-| 2.13f VULKANAUSBRUCH | Ausbruch (Vulkan-Biome und Karten mit Lava) | Lavabomben aus dem Krater oder vom oberen Rand, Lava fließt und erstarrt später | Geschosse wie eine Waffe, Lava über `src/engine/systems/feuerSystem.js` (`feuer_lava`) |
+| 2.13f VULKANAUSBRUCH | Ausbruch (Vulkan-Biome) | **Steht (Ereignisfassung 8, 2026-12-01):** nur in `VULKAN_BIOME` (vulkan, schlackeschmiede); 3–6 Lavabomben: Krater, Brand (Feuersystem „hitze“), 12–20 Schaden im Umkreis 45 px (nie tödlich); Feuer-Einschläge, Grollen, starkes Beben, Kamera schwenkt hin. **Offen:** fließende Lava (das Feuersystem kann Lava heute nicht direkt setzen: Methode in `src/engine/systems/feuerSystem.js` ergänzen); Ereignisgewichte je Biom auch für die übrigen (z. B. kein Blizzard im Vulkan, kein Regen in der Wüste) | `src/engine/systems/ereignisSystem.js` (`#vulkan`, `#mitBiom`) |
 | 2.13g RATTENPLAGE | Schwarm Ratten | 6–10 Ratten laufen über die Karte, je Berührung 2–5 Schaden, fressen eine Kiste an | Tiere-System als Muster (`src/engine/tierZustand.js`, `tierWirkung.js`) |
 | 2.13h FLUGZEUGABSTURZ | Flugzeug stürzt ab | Flugzeug kreuzt die Karte, stürzt an zufälliger Stelle: große Explosion, Trümmer, 1–2 Kisten fallen heraus | Explosion `explosion.js`, Kisten `src/shared/config/kisten.js` |
 | 2.13i UFO / UFO-ABSTURZ | UFO erscheint oder stürzt ab | UFO: entführt eine zufällige Figur und setzt sie woanders ab (wie Portal); Absturz: Krater und eine Kiste mit seltener Waffe | Versetzen wie `src/engine/portal.js` |

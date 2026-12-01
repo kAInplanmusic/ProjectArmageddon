@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 import { MatchController } from '../src/engine/match.js';
 import { ReplayRecorder, playReplay } from '../src/engine/replay.js';
-import { EREIGNISSE, EREIGNISSE_ALT, EREIGNISSE_START, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_STANDARD, normalisiereEreignisse } from '../src/shared/config/ereignisse.js';
+import { EREIGNISSE, EREIGNISSE_ALT, EREIGNISSE_START, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_STANDARD, normalisiereEreignisse } from '../src/shared/config/ereignisse.js';
 import { MENUE_FASSUNGEN } from '../src/shared/config/menueStart.js';
 
 function spiele(seed, ereignisse, maxRounds = 8) {
@@ -23,8 +23,9 @@ function spiele(seed, ereignisse, maxRounds = 8) {
   return { m, liste };
 }
 
-test('Die neueste Fassung (7) ist der Standard und steht im Menü; Unbekanntes schaltet nichts ein', () => {
-  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_BLIZZARD);
+test('Die neueste Fassung (8) ist der Standard und steht im Menü; Unbekanntes schaltet nichts ein', () => {
+  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_VULKAN);
+  assert.equal(normalisiereEreignisse(EREIGNISSE_BLIZZARD), EREIGNISSE_BLIZZARD);
   assert.equal(normalisiereEreignisse(EREIGNISSE_STRICKOMA), EREIGNISSE_STRICKOMA);
   assert.equal(normalisiereEreignisse(EREIGNISSE_REGEN), EREIGNISSE_REGEN);
   assert.equal(normalisiereEreignisse(EREIGNISSE_HEILER), EREIGNISSE_HEILER);
@@ -202,4 +203,28 @@ test('Fassung 7: Blizzard setzt volle Windstärke und lässt nur Figuren im Frei
   const e = m.consumeEvents().find(x => x.type === 'ereignis').payload;
   for (const id of ids) assert.ok(m.world.getComponent(id, 'Health', 'current') >= 1, 'nie tödlich');
   for (const g of e.getroffen) assert.ok(g.betrag <= EREIGNISSE.blizzardKaelte);
+});
+
+test('Fassung 8: Vulkanausbruch nur im Vulkan-Biom; Lavabomben treffen nie tödlich', () => {
+  const zaehle = (biom, fassung) => {
+    let n = 0;
+    for (let seed = 1; seed <= 12; seed += 1) {
+      const m = new MatchController({ seed, teams: 2, playersPerTeam: 2, kartentyp: 'autonom', biom, ereignisse: fassung, maxRounds: 8, turnDurationMs: 300 });
+      m.start();
+      let k = 0;
+      while (m.status === 'playing' && k < 40_000) {
+        m.step();
+        for (const e of m.consumeEvents()) {
+          if (e.type !== 'ereignis' || e.payload.art !== 'vulkanausbruch') continue;
+          n += 1;
+          for (const b of e.payload.bomben) for (const g of b.getroffen) assert.ok(g.betrag <= EREIGNISSE.vulkanSchadenMax);
+        }
+        k += 1;
+      }
+    }
+    return n;
+  };
+  assert.equal(zaehle('dschungel', EREIGNISSE_VULKAN), 0, 'kein Vulkan im Dschungel');
+  assert.equal(zaehle('vulkan', EREIGNISSE_BLIZZARD), 0, 'Fassung 7 kennt ihn nicht');
+  assert.ok(zaehle('vulkan', EREIGNISSE_VULKAN) > 0, 'im Vulkan-Biom bricht er aus');
 });
