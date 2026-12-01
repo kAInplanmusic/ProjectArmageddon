@@ -35,7 +35,7 @@ von Schaltern, Biomeffekten, Besuchern, Fallen-Kisten und die Aufstiegschance.
 | Aufstieg (Held) | aus | sehr selten | selten | häufiger |
 | Geheimaufträge | an | an | an | an |
 
-Statistiken und Erfolge zählen auf allen Stufen (Vorschlag: Rekorde mit Angabe der Stufe).
+Statistiken und Erfolge zählen auf allen Stufen; Rekorde tragen die Stufe mit (entschieden).
 
 **Elemente (8):** Explosion, Feuer, Eis, Elektro, Gift, Wasser, Kinetisch, Arkan.
 Gemeinsame Tabelle für Waffen, Biome, Einheitenklassen und Heldengestalten.
