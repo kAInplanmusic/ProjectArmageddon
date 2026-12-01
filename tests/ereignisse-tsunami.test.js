@@ -15,8 +15,8 @@ function welt(preset, gewichte15) {
   return { m, sys };
 }
 
-test('Fassung 15 ist der Standard, Fassung 14 bleibt gültig und kennt keinen Tsunami', () => {
-  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_TSUNAMI);
+test('Fassung 15 bleibt gültig (Standard ist neuer), Fassung 14 kennt keinen Tsunami', () => {
+  assert.ok(EREIGNISSE_STANDARD >= EREIGNISSE_TSUNAMI);
   assert.equal(normalisiereEreignisse(EREIGNISSE_HURRIKAN), EREIGNISSE_HURRIKAN);
   assert.ok(!('tsunami' in EREIGNISSE.gewichte14));
 });

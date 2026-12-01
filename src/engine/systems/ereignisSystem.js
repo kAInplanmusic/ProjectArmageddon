@@ -13,7 +13,8 @@ import { KISTE_KANTE } from '../../shared/config/kisten.js';
 import { WET_LEVEL } from '../../shared/config/water.js';
 import { PLAYER_HALF_HEIGHT } from '../../shared/config/player.js';
 import { beameZumPortal } from '../portal.js';
-import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_BESUCHER, EREIGNISSE_UNGLUECKE, EREIGNISSE_BIOME, EREIGNISSE_BIOMWELT, EREIGNISSE_HURRIKAN, EREIGNISSE_TSUNAMI, ZIEL_BESUCHER_13, BIOM_NUR, BIOM_EREIGNIS_FAKTOREN, VULKAN_BIOME_12, ZIEL_BESUCHER, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
+import { waehleWaffeNachStufe } from './lootSystem.js';
+import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_BESUCHER, EREIGNISSE_UNGLUECKE, EREIGNISSE_BIOME, EREIGNISSE_BIOMWELT, EREIGNISSE_HURRIKAN, EREIGNISSE_TSUNAMI, EREIGNISSE_DEALER, DEALER_ANGEBOTE, ZIEL_BESUCHER_13, BIOM_NUR, BIOM_EREIGNIS_FAKTOREN, VULKAN_BIOME_12, ZIEL_BESUCHER, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
 
 export class EreignisSystem {
   #match;
@@ -26,6 +27,56 @@ export class EreignisSystem {
    * @param {object} [regeln] - Werte (Vorgabe `EREIGNISSE`)
    */
   #fassung;
+  /** Fassung 16: offenes Angebot des Dealers `{kunde, art, waffeId}` oder `null`. */
+  #angebot = null;
+
+  /** Fassung 16: das offene Angebot (für Anzeige und Tests) oder `null`. */
+  get dealerAngebot() { return this.#angebot ? { ...this.#angebot } : null; }
+
+  /** Fassung 16: Der Dealer bietet einer zufälligen Figur ein Geschäft an; die Ware steht sofort fest (Seed). */
+  #dealer(figuren) {
+    const kunde = figuren[Math.floor(this.#rng.next() * figuren.length)];
+    const arten = Object.keys(DEALER_ANGEBOTE);
+    const summe = arten.reduce((a, k) => a + DEALER_ANGEBOTE[k], 0);
+    let rest = this.#rng.next() * summe;
+    let art = arten[arten.length - 1];
+    for (const k of arten) { rest -= DEALER_ANGEBOTE[k]; if (rest < 0) { art = k; break; } }
+    const stufe = art === 'aussetzen' ? { legendary: 1 } : art === 'leben' ? { epic: 3, legendary: 1 } : { rare: 3, epic: 2, legendary: 1 };
+    const waffe = waehleWaffeNachStufe(this.#rng, stufe);
+    this.#angebot = { kunde: kunde.id, art, waffeId: waffe.id };
+    this.#match.events.emit('ereignis', { art: 'dealer', phase: 'angebot', playerId: kunde.id, angebot: art, waffeId: waffe.id, preis: art === 'leben' ? this.#regeln.dealerLebenPreis : null, x: kunde.x, y: kunde.y });
+  }
+
+  /**
+   * Fassung 16: Die Figur nimmt das Angebot an (Eingabe `dealer`, vom Server geprüft). Nur der Kunde, nur solange es gilt, nur
+   * wenn der Preis bezahlbar ist. Liefert `{ok, errors?}`.
+   */
+  dealerAnnehmen(playerId) {
+    const a = this.#angebot;
+    const m = this.#match;
+    if (!a) return { ok: false, errors: ['Kein Angebot des Dealers'] };
+    if (a.kunde !== playerId) return { ok: false, errors: ['Das Angebot gilt einer anderen Figur'] };
+    if (m.status !== 'playing' || !m.isPlayerAlive(playerId)) return { ok: false, errors: ['Die Figur kann nicht handeln'] };
+    const h = m.tierKontext;
+    const inv = m.inventory;
+    let abgegeben = null;
+    if (a.art === 'leben') {
+      if (h.leben(playerId) <= this.#regeln.dealerLebenPreis) return { ok: false, errors: ['Zu wenig Leben'] };
+      h.schaden(playerId, this.#regeln.dealerLebenPreis);
+    } else if (a.art === 'tausch') {
+      abgegeben = inv.getActiveWeaponId(playerId);
+      if (!abgegeben || inv.isUnlimited(playerId, abgegeben)) return { ok: false, errors: ['Die aktive Waffe lässt sich nicht tauschen'] };
+      const weg = inv.removeWeapon(playerId, abgegeben);
+      if (!weg.ok) return { ok: false, errors: [weg.reason ?? 'Tausch nicht möglich'] };
+    } else {
+      m.statuses?.freeze(playerId, 1);
+    }
+    inv.grantWeapon(playerId, a.waffeId);
+    this.#angebot = null;
+    m.events.emit('ereignis', { art: 'dealer', phase: 'handel', playerId, angebot: a.art, waffeId: a.waffeId, abgegeben });
+    return { ok: true };
+  }
+
   /** Fassung 10: der wartende Besucher `{art, x, y, leben, max}` oder `null`. */
   #offen = null;
 
@@ -114,10 +165,12 @@ export class EreignisSystem {
   rundenbeginn(runde) {
     const r = this.#regeln;
     if (this.#fassung >= EREIGNISSE_BESUCHER) this.#besucherWirkt();
+    if (this.#angebot) { this.#match.events.emit('ereignis', { art: 'dealer', phase: 'weg', playerId: this.#angebot.kunde }); this.#angebot = null; }
     if (runde < r.abRunde || this.#match.status !== 'playing') return null;
     if (this.#rng.next() >= r.chance) return null;
     const wasser = this.#fassung >= EREIGNISSE_UNGLUECKE ? this.#wasserstellen() : [];
-    const gewichte = this.#fassung >= EREIGNISSE_TSUNAMI && r.gewichte15 ? this.#mitWasser(this.#jeBiom(r.gewichte15), wasser)
+    const gewichte = this.#fassung >= EREIGNISSE_DEALER && r.gewichte16 ? this.#mitWasser(this.#jeBiom(r.gewichte16), wasser)
+      : this.#fassung >= EREIGNISSE_TSUNAMI && r.gewichte15 ? this.#mitWasser(this.#jeBiom(r.gewichte15), wasser)
       : this.#fassung >= EREIGNISSE_HURRIKAN && r.gewichte14 ? this.#mitWasser(this.#jeBiom(r.gewichte14), wasser)
       : this.#fassung >= EREIGNISSE_BIOMWELT && r.gewichte13 ? this.#mitWasser(this.#jeBiom(r.gewichte13), wasser)
       : this.#fassung >= EREIGNISSE_BIOME && r.gewichte11 ? this.#mitWasser(this.#jeBiom(r.gewichte11), wasser)
@@ -155,6 +208,7 @@ export class EreignisSystem {
     else if (art === 'kristallregen') this.#kristalle(h, figuren);
     else if (art === 'hurrikan') this.#hurrikan(h, figuren);
     else if (art === 'tsunami') this.#tsunami(h, figuren, wasser);
+    else if (art === 'dealer') this.#dealer(figuren);
     else this.#erdbeben(h, figuren);
     return art;
   }

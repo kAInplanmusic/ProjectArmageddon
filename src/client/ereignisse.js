@@ -1,4 +1,5 @@
 import { ALLE_BIOMOBJEKTE } from '../shared/config/bodenobjekte.js';
+import { WEAPONS_BY_ID } from '../shared/config/weapons.js';
 import { trefferstopp } from './trefferstopp.js';
 import { kameraEffekte } from './kameraEffekte.js';
 /**
@@ -295,6 +296,9 @@ const DEDUP_ARTEN = new Set(['explosion', 'terrain_detached', 'terrain_settled']
  * (die letzten `grenze` Schlüssel); `zuruecksetzen()` bei neuem Match/neuer Karte,
  * weil ein neuer Server die Takte von vorn zählt.
  */
+/** Anzeigename einer Waffe (Dealer, Ereignisfassung 16). */
+const WAFFEN_NAME = id => WEAPONS_BY_ID[id]?.displayName ?? id ?? 'eine Waffe';
+
 export class EreignisDedup {
   #gesehen = new Set();
   #reihe = [];
@@ -1035,6 +1039,12 @@ export const EREIGNIS_WIRKUNGEN = {
     } else if (n.art === 'gewitter') {
       const treffer = (n.blitze ?? []).reduce((s, b) => s + (b.getroffen?.length ?? 0), 0);
       k.hud?.log(`⚡ Gewitter: ${n.blitze?.length ?? 0} Blitz(e)${treffer ? `, ${treffer} Figur(en) getroffen` : ''}`, 'neutral');
+    } else if (n.art === 'dealer') {
+      const waffe = WAFFEN_NAME(n.waffeId);
+      if (n.phase === 'angebot') k.hud?.log(`🕶️ Ein Dealer flüstert ${k.nameOf?.(n.playerId)} ein Angebot zu (${{ leben: `${n.preis} Leben`, tausch: 'Waffentausch', aussetzen: 'einen Zug aussetzen' }[n.angebot] ?? 'Geschäft'} für ${waffe})`, 'neutral');
+      else if (n.phase === 'handel') { k.hud?.log(`🤝 ${k.nameOf?.(n.playerId)} macht den Deal: ${waffe}`, 'good'); k.sound?.verarbeite({ type: 'kiste' }); }
+      else k.hud?.log('🕶️ Der Dealer ist weitergezogen', 'neutral');
+      k.dealer?.(n);
     } else if (n.art === 'tsunami') {
       k.hud?.log(`🌊 Tsunami ${n.richtung < 0 ? 'von rechts' : 'von links'}! Das Wasser steigt${anzahl(n.getroffen) ? `, ${anzahl(n.getroffen)} Figur(en) werden weggespült` : ''}`, 'bad');
     } else if (n.art === 'hurrikan') {

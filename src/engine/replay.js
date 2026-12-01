@@ -249,7 +249,7 @@ export class ReplayRecorder {
    * @param {number} [entry.power] - Kraft (bei Schüssen)
    * @param {string|null} [entry.weaponId] - Waffentyp (bei Schüssen UND beim Abwurf)
    * @param {number} [entry.seitlich] - Richtung des Sprungs (−1, 0, 1)
-   * @param {'shot'|'jump'|'move'|'seil'|'drop'|'select'|'skip_pause'|'skip_turn'|'surrender'} [entry.kind='shot'] - Art der Eingabe
+   * @param {'shot'|'jump'|'move'|'seil'|'drop'|'select'|'skip_pause'|'skip_turn'|'surrender'|'dealer'} [entry.kind='shot'] - Art der Eingabe
    *   (`seil` = Seilaktion der Seilfassung 2: `aktion` schuss|loesen|steuer mit `winkel` bzw. `sx`/`sy`)
    *   (`select` = Waffenwahl; sie ist Zustand und entscheidet über spätere Schüsse)
    */
@@ -294,7 +294,7 @@ export class ReplayRecorder {
       eintrag.aktion = aktion;
       if (aktion === 'schuss') eintrag.winkel = winkel;
       if (aktion === 'steuer') { eintrag.sx = Math.trunc(sx) || 0; eintrag.sy = Math.trunc(sy) || 0; }
-    } else if (kind === 'skip_pause' || kind === 'skip_turn' || kind === 'surrender') {
+    } else if (kind === 'skip_pause' || kind === 'skip_turn' || kind === 'surrender' || kind === 'dealer') {
       // nur Zeitpunkt und Spieler
     } else if (kind === 'drop' || kind === 'select') {
       eintrag.weaponId = weaponId ?? null;
@@ -605,6 +605,7 @@ export class ReplayPlayer {
     if (entry.kind === 'skip_pause') return this.match.skipTurnPause();
     if (entry.kind === 'skip_turn') return this.match.zug?.ueberspringen(entry.playerId) ?? { ok: false, errors: ['Zugregeln 2 fehlen in dieser Partie'] };
     if (entry.kind === 'surrender') return this.match.zug?.aufgeben(entry.playerId) ?? { ok: false, errors: ['Zugregeln 2 fehlen in dieser Partie'] };
+    if (entry.kind === 'dealer') return this.match.ereignisSystem?.dealerAnnehmen(entry.playerId) ?? { ok: false, errors: ['Kein Dealer in dieser Fassung'] };
     if (entry.kind === 'drop') {
       return this.match.dropWeapon(entry.playerId, entry.weaponId);
     }

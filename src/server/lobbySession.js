@@ -398,6 +398,10 @@ export class LobbySession {
       this.match.zug?.aufgeben(entry.playerId);
       return;
     }
+    if (entry.kind === 'dealer') {
+      this.match.ereignisSystem?.dealerAnnehmen(entry.playerId);
+      return;
+    }
     if (entry.kind === 'drop') {
       this.match.dropWeapon(entry.playerId, entry.weaponId);
       return;
@@ -1175,6 +1179,24 @@ export class LobbySession {
     // Im Teammodus gehören einem Token mehrere Figuren: alle eigenen geben auf.
     const eigene = this.lobby.seats.filter(e => e.token === token && e.entityId !== null).map(e => e.entityId);
     return this.#zugAktion(token, 'surrender', zug => eigene.map(id => zug.aufgeben(id)), () => eigene);
+  }
+
+  /**
+   * Angebot des Dealers annehmen (Ereignisfassung 16): nur für eine EIGENE Figur (Token), die der Kunde ist; höchstens eine
+   * Nachricht je `ZUGREGELN.nachrichtenAbstandMs`. Prüfung von Angebot, Ablauf und Preis im Motor (`dealerAnnehmen`).
+   */
+  handleDealer(token) {
+    const system = this.match.ereignisSystem;
+    const kunde = system?.dealerAngebot?.kunde ?? null;
+    const seat = this.lobby.seats.find(e => e.token === token && e.entityId !== null && e.entityId === kunde);
+    if (!seat) return { ok: false, errors: ['Kein Angebot für eine eigene Figur'] };
+    const jetzt = Date.now();
+    if (jetzt - (this.#zugAktionZeit.get(seat.entityId) ?? 0) < ZUGREGELN.nachrichtenAbstandMs) return { ok: false, errors: ['Zu schnell hintereinander'] };
+    this.#zugAktionZeit.set(seat.entityId, jetzt);
+    const result = system.dealerAnnehmen(seat.entityId);
+    if (result.ok) this.recorder.recordInput({ tick: this.match.world.tickCount, playerId: seat.entityId, kind: 'dealer' });
+    if (this.metrics) this.metrics[result.ok ? 'commandsAccepted' : 'commandsRejected'] += 1;
+    return result;
   }
 
   #zugAktion(token, kind, fuehreAus, ids) {

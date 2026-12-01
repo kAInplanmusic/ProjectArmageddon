@@ -38,7 +38,7 @@ const SCHWACH = 0.35;
 /** Besucher, deren Wirkung den wartenden Besucher abräumt (Fassung 10 und 13). */
 const BESUCHER_ARTEN = Object.freeze(['blondine', 'heiler', 'strickoma', 'yeti', 'pilzschamanin', 'schrotthaendler']);
 /** Ersatz, solange ein Besucher kein Bild hat. */
-const ERSATZZEICHEN = Object.freeze({ yeti: '🦍', pilzschamanin: '🍄', schrotthaendler: '🧰' });
+const ERSATZZEICHEN = Object.freeze({ yeti: '🦍', pilzschamanin: '🍄', schrotthaendler: '🧰', dealer: '🕴️' });
 
 export const AUFTRITTE = Object.freeze({
   cookie_tobt: { zoom: 1.18, dauer: 1.9, beben: 0.7 },
@@ -189,6 +189,15 @@ export class TierBuehne {
           this.#blase(spruch, n.art, x - 46, y - 92 * (this.figurSkala || 1), { pegel: 0.7, rest: 2.6, farbe });
           this.#teilchenDazu(n.art === 'yeti' ? 'stern' : n.art === 'pilzschamanin' ? 'herz' : 'kruemel', x, y - 24, 8, { streuX: 40, abnahme: 0.02, farbe });
           this.#starteAuftritt('ereignis_blondine', x, y);
+          break;
+        }
+        if (n.art === 'dealer') {
+          // Fassung 16: Der Dealer taucht kurz neben dem Kunden auf und flüstert.
+          if (n.phase === 'angebot') {
+            this.#besucher = this.#besucher.filter(b => b.art !== 'dealer');
+            this.#besucher.push({ art: 'dealer', x: x - 40, y, blick: 1, alter: 0, dauer: 4, wirkung: 'wirkung' });
+            this.#blase('Psst … Kumpel …', 'dealer', x - 40, y - 80 * (this.figurSkala || 1), { pegel: 0.4, rest: 2.6, farbe: '#d9a441' });
+          } else if (n.phase === 'handel') this.#teilchenDazu('stern', x, y - 30, 6, { streuX: 14, abnahme: 0.03, r: 6, farbe: '#d9a441' });
           break;
         }
         if (n.art === 'meteoritenschauer' || n.art === 'kristallregen') {

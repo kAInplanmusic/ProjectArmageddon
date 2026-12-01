@@ -1875,6 +1875,14 @@ export class GameServer {
           break;
         }
 
+        case CONTROL.DEALER: {
+          const session = this.#laufendeSitzung(socket, context);
+          if (!session) break;
+          const result = session.handleDealer(context.token);
+          if (!result.ok) this.#fehlerSenden(socket, result.errors);
+          break;
+        }
+
         case CONTROL.DROP_WEAPON: {
           const session = this.#laufendeSitzung(socket, context);
           if (!session) break;

@@ -13,6 +13,7 @@ import { FOTOS, panorama, fotoFuerBiom, fotoFuerKarte, findeKulisse } from './pa
  *
  * @module main
  */
+import { DealerFenster } from './dealerFenster.js';
 import { dekodiereWasser } from '../shared/wasserNetz.js';
 import { MALI_LEITUNGSMARKE, maskeZuMali } from '../shared/config/schaden.js';
 import { MENUE_KARTENTYP, MENUE_FASSUNGEN } from '../shared/config/menueStart.js';
@@ -2216,6 +2217,14 @@ class Game {
     return true;
   }
 
+  /** Dealer (Ereignisfassung 16): Fenster nur für die eigene Figur; Annehmen online per Nachricht, lokal direkt im Motor. */
+  #dealer(n) {
+    this.dealerFenster ??= new DealerFenster();
+    if (n.phase !== 'angebot') { this.dealerFenster.schliesse(); return; }
+    if (this.mode === 'replay' || (this.mode === 'online' && !this.eigeneSpielerIds.includes(n.playerId))) return;
+    this.dealerFenster.zeige(n, () => (this.mode === 'online' ? this.network?.sendDealer() : this.match?.ereignisSystem?.dealerAnnehmen(n.playerId)));
+  }
+
   /** Beendet die Zugpause vorzeitig (lokal direkt, online per Nachricht; im Replay nie). */
   #ueberspringeZugpause() {
     if (this.mode === 'replay') return { ok: false, errors: ['Replay läuft'] };
@@ -2308,6 +2317,7 @@ class Game {
       showGuentherWheel: nutzlast => this.showGuentherWheel(nutzlast),
       showEndScreen: sieger => this.#showEndScreen(sieger),
       starteZugpause: nutzlast => this.#starteZugpause(nutzlast),
+      dealer: n => this.#dealer(n), // Ereignisfassung 16: Angebotsfenster
       starteRueckzug: nutzlast => { this.rueckzug = { start: performance.now(), dauerMs: Number(nutzlast?.ms) || 0, playerId: nutzlast?.playerId }; },
       /*
        * Der Online-Zustand gehört dem Client. Statt das Modul Felder schreiben

@@ -128,7 +128,18 @@ export const EREIGNISSE_HURRIKAN = 14;
  * werden in Wellenrichtung gestoßen und nehmen `tsunamiSchadenMin`–`tsunamiSchadenMax` (nie tödlich).
  */
 export const EREIGNISSE_TSUNAMI = 15;
-export const EREIGNISSE_STANDARD = EREIGNISSE_TSUNAMI;
+/**
+ * Fassung 16 (2026-12-01): **Der Dealer** (TODO 2.13m). Ein dünner, verpeilter Händler macht zu Rundenbeginn einer zufälligen
+ * Figur ein Angebot, das bis zum nächsten Rundenbeginn gilt. Annehmen ist eine Eingabe des Spielers (`dealer`, Server prüft):
+ * - `leben`: `dealerLebenPreis` Leben (nur wer mehr hat) gegen eine epische oder legendäre Waffe;
+ * - `tausch`: die aktive, abwerfbare Waffe gegen eine seltene oder bessere;
+ * - `aussetzen`: einen Zug eingefroren gegen eine legendäre Waffe.
+ * Ablehnen heißt nichts tun. Der Dealer ist kein Ziel und geht mit dem Ablauf des Angebots.
+ */
+export const EREIGNISSE_DEALER = 16;
+export const EREIGNISSE_STANDARD = EREIGNISSE_DEALER;
+/** Fassung 16: Angebotsarten mit Gewicht. */
+export const DEALER_ANGEBOTE = Object.freeze({ leben: 1, tausch: 1, aussetzen: 0.7 });
 /** Fassung 13: Besucher, die bis zum Rundenende als Ziel stehen. */
 export const ZIEL_BESUCHER_13 = Object.freeze(['blondine', 'heiler', 'strickoma', 'yeti', 'pilzschamanin', 'schrotthaendler']);
 const PLANETEN = ['planet_dschungel', 'planet_eis', 'planet_lava', 'planet_rost', 'planet_sand', 'planet_stein'];
@@ -234,6 +245,10 @@ export const EREIGNISSE = Object.freeze({
   /** Ab Fassung 15: Tsunami (nur mit Wasser). */
   gewichte15: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1, strickoma: 1, blizzard: 0.8, vulkanausbruch: 1.5, ratten: 1, flugzeugabsturz: 0.6, ufo: 0.7, uboot: 0.8,
     meteoritenschauer: 1.6, sandsturm: 1.6, lawine: 1.6, sporenwolke: 1.6, kristallregen: 1.6, yeti: 1.4, pilzschamanin: 1.4, schrotthaendler: 1.4, hurrikan: 0.8, tsunami: 1 }),
+  /** Ab Fassung 16: Dealer. */
+  gewichte16: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1, strickoma: 1, blizzard: 0.8, vulkanausbruch: 1.5, ratten: 1, flugzeugabsturz: 0.6, ufo: 0.7, uboot: 0.8,
+    meteoritenschauer: 1.6, sandsturm: 1.6, lawine: 1.6, sporenwolke: 1.6, kristallregen: 1.6, yeti: 1.4, pilzschamanin: 1.4, schrotthaendler: 1.4, hurrikan: 0.8, tsunami: 1, dealer: 1 }),
+  dealerLebenPreis: 30,
   tsunamiMinStellen: 3,
   tsunamiHoehe: 6,
   tsunamiReichweite: 220,
@@ -314,5 +329,5 @@ export const EREIGNISSE = Object.freeze({
 
 /** Unbekannte Werte fallen auf die alte Fassung (keine Ereignisse), damit eine fremde Angabe nichts einschaltet. */
 export function normalisiereEreignisse(fassung) {
-  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN || fassung === EREIGNISSE_BESUCHER || fassung === EREIGNISSE_UNGLUECKE || fassung === EREIGNISSE_BIOME || fassung === EREIGNISSE_BIOMWELT || fassung === EREIGNISSE_HURRIKAN || fassung === EREIGNISSE_TSUNAMI ? fassung : EREIGNISSE_ALT;
+  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN || fassung === EREIGNISSE_BESUCHER || fassung === EREIGNISSE_UNGLUECKE || fassung === EREIGNISSE_BIOME || fassung === EREIGNISSE_BIOMWELT || fassung === EREIGNISSE_HURRIKAN || fassung === EREIGNISSE_TSUNAMI || fassung === EREIGNISSE_DEALER ? fassung : EREIGNISSE_ALT;
 }

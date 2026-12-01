@@ -768,6 +768,13 @@ export class NetworkClient {
     return true;
   }
 
+  /** Angebot des Dealers annehmen (Ereignisfassung 16); der Server prüft Kunde, Ablauf und Preis. */
+  sendDealer() {
+    if (!this.isConnected || !this.#socket) return false;
+    this.#socket.send(controlMessage(CONTROL.DEALER, {}));
+    return true;
+  }
+
   /** Fordert Krater und Einschnitt neu an (Antwort: Ereignis `terrain_state`). */
   requestTerrain() {
     if (!this.isConnected || !this.#socket) return false;

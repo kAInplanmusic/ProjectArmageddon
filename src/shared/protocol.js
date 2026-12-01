@@ -126,6 +126,8 @@ export const CONTROL = Object.freeze({
   SKIP_TURN: 'skip_turn',
   /** Aufgeben (Zugregeln 2): nur der eigene Sitz. */
   SURRENDER: 'surrender',
+  /** Angebot des Dealers annehmen (Ereignisfassung 16): `{}`; der Server prüft, ob eine eigene Figur der Kunde ist. */
+  DEALER: 'dealer',
   /**
    * Fortsetzen nach Neuladen (RT-1): `{token}` — der Fortsetzungs-Token aus dem
    * `WELCOME` (`resumeToken`, 32 Hex-Zeichen).
