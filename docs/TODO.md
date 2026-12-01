@@ -63,10 +63,10 @@ Test 1 und 4 scheitern lokal auch auf dem alten Stand (in der CI grün), nicht d
 **Bundle-Grenze fast erreicht (2026-12-01):** `dist` 128,67 von 128,75 MiB (`check:bundle`). Vor weiteren Bildern: alte
 große PNGs als Palettenbild speichern (wie die Besucher, `schneiden.py`) oder WebP prüfen; die Grenze nicht einfach anheben.
 
-**Lokaler Wackler (gefunden 2026-12-01):** `tests/e2e/online-einschlag.spec.mjs` scheitert lokal in 3 von 4 Läufen an
-`kennzahl.runden >= 1` (erhalten 0), auch auf `main` ohne Änderung; in der CI grün. Vermutung: `MatchStats` übernimmt die
-Rundenzahl nur aus `turn_start` (`src/shared/stats.js`); verpasst ein Online-Client den ersten Zugbeginn (Beitritt im selben
-Moment), bleibt sie 0 bis Runde 2. Lösung: Runde zusätzlich aus dem Snapshot (`round`) übernehmen.
+**Erledigt 2026-12-01: Wackler in `online-einschlag.spec`** (lokal 3 von 4 Läufen rot an `kennzahl.runden >= 1`). Ursache:
+Online entsteht `MatchStats` erst, wenn Figuren im Zustand stehen; ein Zugbeginn davor ging verloren, die Runde blieb 0.
+Jetzt übernimmt `fuettereOnlineKennzahl` (`src/client/onlineKennzahlen.js`) die Runde zusätzlich aus dem Snapshot (nur nach
+oben). Test in `tests/online-kennzahlen.test.js`; die Spec lief danach 6 von 6 grün.
 
 ## 2. Spiel: nächste Bauschritte (in dieser Reihenfolge)
 

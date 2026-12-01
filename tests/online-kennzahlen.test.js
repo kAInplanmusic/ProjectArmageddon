@@ -29,3 +29,14 @@ test('Servermeldungen ergeben dieselben Kennzahlen wie lokale Ereignisse', () =>
   assert.equal(z.eigener.zuege, 1);
   assert.equal(z.eigener.schaden, 30, 'Teamschaden (2 → 3) zählt nicht, Schaden am Gegner schon');
 });
+
+test('Verpasster erster Zugbeginn: die Runde kommt aus dem Snapshot (online-einschlag zählte sonst 0 Runden)', () => {
+  // Der erste turn_start kam, bevor Figuren im Zustand standen: er legt nichts an und geht verloren.
+  assert.equal(fuettereOnlineKennzahl(null, { t: 'turn_start', round: 1, playerId: 1 }, { round: 1, entities: [] }), null);
+  const stats = fuettereOnlineKennzahl(null, { t: 'shot', round: 1, playerId: 1, weaponId: 'pa_001' }, { ...zustand(30), round: 1 });
+  assert.equal(stats.zusammenfassung([1]).runden, 1);
+  fuettereOnlineKennzahl(stats, { t: 'shot', round: 1, playerId: 1, weaponId: 'pa_001' }, { ...zustand(40), round: 3 });
+  assert.equal(stats.zusammenfassung([1]).runden, 3, 'nur nach oben');
+  fuettereOnlineKennzahl(stats, { t: 'shot', round: 1, playerId: 1, weaponId: 'pa_001' }, { ...zustand(50), round: 2 });
+  assert.equal(stats.zusammenfassung([1]).runden, 3);
+});

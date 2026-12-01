@@ -27,5 +27,8 @@ export function fuettereOnlineKennzahl(stats, meldung, zustand) {
     ziel = new MatchStats({ teams: new Map(zustand.entities.map(e => [e.entityId, e.teamId])) });
   }
   ziel.feed({ type: meldung.t, payload: meldung }, Number.isFinite(zustand?.tick) ? zustand.tick : null);
+  // Die Statistik entsteht erst, wenn Figuren im Zustand stehen; ein Zugbeginn davor (Beitritt im selben Moment) ginge
+  // verloren und die Runde bliebe 0. Die Runde steht aber in jedem Snapshot: von dort übernehmen (nur nach oben).
+  if (Number.isFinite(zustand?.round) && zustand.round > ziel.runde) ziel.runde = zustand.round;
   return ziel;
 }
