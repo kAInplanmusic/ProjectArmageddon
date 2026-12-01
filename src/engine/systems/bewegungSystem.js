@@ -14,6 +14,7 @@
  *
  * @module BewegungSystem
  */
+import { gehSchrittRadial } from '../planetFigur.js';
 import { PLAYER_HALF_WIDTH, PLAYER_HALF_HEIGHT } from '../../shared/config/player.js';
 import { BEWEGUNG } from '../../shared/config/bewegung.js';
 import { combatProfile, klassenKennung, istKlassenfassungNeu, ARCHETYPE_IDS } from '../../shared/config/classes.js';
@@ -146,7 +147,8 @@ export class BewegungSystem {
     if (match.turnPauseMs > 0 || match.activeProjectileCount > 0 || !match.isGrounded(absicht.id)) return;
     const x = welt.getComponent(absicht.id, 'Position', 'x') ?? 0;
     const y = welt.getComponent(absicht.id, 'Position', 'y') ?? 0;
-    const ziel = gehSchritt(match.terrain, x, y, absicht.richtung, this.tempoFuer(absicht.id));
+    const zentrum = welt.services?.match?.figurZentrum?.() ?? null; // Biomregel 13: auf Planeten entlang der Oberfläche (TODO 2.12a C2)
+    const ziel = zentrum ? gehSchrittRadial(match.terrain, x, y, absicht.richtung, this.tempoFuer(absicht.id), zentrum, BEWEGUNG) : gehSchritt(match.terrain, x, y, absicht.richtung, this.tempoFuer(absicht.id));
     if (ziel.blockiert) return;
     welt.setComponent(absicht.id, 'Position', 'x', ziel.x);
     welt.setComponent(absicht.id, 'Position', 'y', ziel.y);

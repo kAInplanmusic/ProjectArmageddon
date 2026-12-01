@@ -82,3 +82,28 @@ export function figurSchrittRadial({ terrain, x, y, vx, vy, g, zentrum, reibung 
   if (terrain && terrain.isSolid(Math.floor(nx), Math.floor(ny))) return { x, y, vx: vx * -0.2, vy: vy * -0.2, gelandet: false, aufprall: 0 };
   return { x: nx, y: ny, vx, vy, gelandet: false, aufprall: 0 };
 }
+
+/**
+ * Gehen auf dem Planeten (Schritt C2): `tempo` px entlang der Tangente („rechts“ = oben auf dem Planeten nach rechts), dann
+ * entlang „unten“ auf die Oberfläche setzen. Stufen bis `maxStufe` px hinauf, Abstiege bis `maxAbstieg` px; höher ist
+ * blockiert, tiefer ist ein Abgrund (die Figur geht weiter und fällt).
+ *
+ * @returns {{x:number, y:number, blockiert:boolean, abgrund:boolean}}
+ */
+export function gehSchrittRadial(terrain, x, y, richtung, tempo, zentrum, werte) {
+  const { ux, uy } = untenAn(x, y, zentrum);
+  const nx = x + uy * richtung * tempo;
+  const ny = y - ux * richtung * tempo;
+  const blockiert = { x, y, blockiert: true, abgrund: false };
+  const neu = untenAn(nx, ny, zentrum);
+  const fest = (s) => terrain.isSolid(Math.floor(nx + neu.ux * (PLAYER_HALF_HEIGHT + s)), Math.floor(ny + neu.uy * (PLAYER_HALF_HEIGHT + s)));
+  if (fest(-werte.maxStufe - 1)) return blockiert; // zu hohe Stufe oder Wand
+  for (let s = -werte.maxStufe; s <= werte.maxAbstieg; s += 1) {
+    if (!fest(s)) continue;
+    const mitteX = nx + neu.ux * (s - 0.5);
+    const mitteY = ny + neu.uy * (s - 0.5);
+    if (terrain.isSolid(Math.floor(mitteX), Math.floor(mitteY))) return blockiert; // Kopffreiheit
+    return { x: mitteX, y: mitteY, blockiert: false, abgrund: false };
+  }
+  return { x: nx, y: ny, blockiert: false, abgrund: true };
+}

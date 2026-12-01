@@ -7,9 +7,10 @@ import assert from 'node:assert/strict';
 import { MatchController } from '../src/engine/match.js';
 import { BIOMREGELN_MITTE, BIOMREGELN_FIGUR, BIOMREGELN_STANDARD } from '../src/shared/config/biomregeln.js';
 import { untenAn, sprungRadial, figurSchrittRadial } from '../src/engine/planetFigur.js';
+import { BEWEGUNG_STANDARD } from '../src/shared/config/bewegung.js';
 
 const planet = (biomregeln, seed = 5) => {
-  const m = new MatchController({ seed, teams: 2, playersPerTeam: 1, kartentyp: 'autonom', biom: 'klassisch', biomregeln, turnDurationMs: 1e9, format: '1:1', kartenart: 'rundPlanet' });
+  const m = new MatchController({ seed, teams: 2, playersPerTeam: 1, kartentyp: 'autonom', biom: 'klassisch', biomregeln, turnDurationMs: 1e9, format: '1:1', kartenart: 'rundPlanet', bewegung: BEWEGUNG_STANDARD });
   m.start();
   return m;
 };
@@ -75,4 +76,33 @@ test('Fassung 12: Figuren fallen weiter nach unten', () => {
 test('Schritt ohne Gelände fällt frei zur Mitte', () => {
   const s = figurSchrittRadial({ terrain: null, x: 0, y: 100, vx: 0, vy: 0, g: 0.4, zentrum: { x: 100, y: 100, kern: 10 } });
   assert.ok(s.vx > 0 && Math.abs(s.vy) < 1e-12 && !s.gelandet);
+});
+
+test('C2: Gehen folgt der Planetenoberfläche über die Flanke', () => {
+  const m = planet(BIOMREGELN_FIGUR);
+  const z = m.schwerkraftZentrum;
+  const id = m.activePlayerId;
+  // auf den Planeten oben in der Mitte setzen und landen lassen
+  let oben = 0;
+  while (oben < z.y && !m.terrain.isSolid(z.x, oben)) oben += 1;
+  m.world.setComponent(id, 'Position', 'x', z.x);
+  m.world.setComponent(id, 'Position', 'y', oben - 40);
+  m.world.setComponent(id, 'Velocity', 'x', 0);
+  m.world.setComponent(id, 'Velocity', 'y', 0);
+  for (let i = 0; i < 200 && !m.isGrounded(id); i += 1) m.step();
+  assert.ok(m.isGrounded(id), 'steht oben');
+  const r0 = abstand(m, id, z);
+  const y0 = m.world.getComponent(id, 'Position', 'y');
+  const radien = [];
+  for (let i = 0; i < 1500; i += 1) {
+    if (i % 20 === 0) assert.equal(m.gehen.setzeRichtung(id, 1).ok, true);
+    m.step();
+    radien.push(abstand(m, id, z));
+  }
+  const x1 = m.world.getComponent(id, 'Position', 'x');
+  const y1 = m.world.getComponent(id, 'Position', 'y');
+  assert.ok(x1 > z.x + 100, `nach rechts gegangen (${x1.toFixed(0)})`);
+  assert.ok(y1 > y0 + 60, `über die Flanke abwärts gelaufen (${y0.toFixed(0)} → ${y1.toFixed(0)})`);
+  assert.ok(Math.max(...radien) < r0 + 40, 'nie vom Planeten abgehoben');
+  assert.ok(m.isGrounded(id), 'steht am Ende auf dem Planeten');
 });
