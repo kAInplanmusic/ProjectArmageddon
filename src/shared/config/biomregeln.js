@@ -54,13 +54,26 @@ export const BIOMREGELN_STURZFLUT = 7;
 export const BIOMREGELN_TREIBSAND = 8;
 export const BIOMREGELN_BODEN = 9;
 export const BIOMREGELN_SPLITTER = 10;
-export const BIOMREGELN_STANDARD = BIOMREGELN_SPLITTER;
+/**
+ * Fassung 11 (2026-12-01, TODO 2.12a Schritt A, Entscheidung des Auftraggebers): **Schwebekarten mit schwacher Atmosphäre.**
+ * Schwebinseln, Kosmos und Surreal ziehen nur noch mit 0,1 bis 0,3 der normalen Schwerkraft (`BIOM_SCHWERKRAFT_SCHWACH`):
+ * Schwebinseln und Kosmos je Partie fest aus dem Seed, Surreal wechselt weiter je Runde. Planeten bleiben (0,85; die Anziehung
+ * zur Mitte folgt in Schritt B/C, `docs/auftraege/schwerkraft-rund.md`). Fassung 10 bleibt bitgleich.
+ */
+export const BIOMREGELN_SCHWACH = 11;
+export const BIOMREGELN_STANDARD = BIOMREGELN_SCHWACH;
+/** Fassung 11: schwache Schwerkraft der Schwebekarten (Spanne; `jeRunde` = in jeder Runde neu gezogen). */
+export const BIOM_SCHWERKRAFT_SCHWACH = Object.freeze({
+  schwebinseln: Object.freeze({ spanne: Object.freeze([0.1, 0.3]), jeRunde: false, name: 'Kaum Atmosphäre', text: 'Auf den Schwebinseln gibt es kaum Luft: Sprünge tragen weit, Geschosse fliegen fast gerade.' }),
+  kosmos: Object.freeze({ spanne: Object.freeze([0.1, 0.3]), jeRunde: false, name: 'Fast schwerelos', text: 'Im Kosmos ist man fast schwerelos: Sprünge tragen weit, Geschosse fliegen fast gerade.' }),
+  surreal: Object.freeze({ spanne: Object.freeze([0.1, 0.3]), jeRunde: true, name: 'Schwebende Schwerkraft', text: 'Im Surrealen ist die Schwerkraft schwach und ändert sich mit jeder Runde.' }),
+});
 
 /** Unbekannte Werte fallen auf den Standard; das Fehlen im Replay-Kopf löst `fromJSON` auf ALT auf. */
 export function normalisiereBiomregeln(fassung) {
   return fassung === BIOMREGELN_ALT || fassung === BIOMREGELN_STROEMUNG || fassung === BIOMREGELN_SCHWERKRAFT
     || fassung === BIOMREGELN_WASSER || fassung === BIOMREGELN_WASSERLAUF || fassung === BIOMREGELN_TREIBEN
-    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER
+    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH
     ? fassung : BIOMREGELN_STANDARD;
 }
 
@@ -149,6 +162,12 @@ function mische(seed, runde) {
  */
 export function schwerkraftFuer(biom, fassung, basisSeed, runde = 1) {
   if (fassung < BIOMREGELN_SCHWERKRAFT || !biom) return null;
+  const schwach = fassung >= BIOMREGELN_SCHWACH ? BIOM_SCHWERKRAFT_SCHWACH[biom] : null;
+  if (schwach) {
+    const [min, max] = schwach.spanne;
+    const faktor = Math.round((min + (max - min) * mische(basisSeed, schwach.jeRunde ? runde : 1)) * 100) / 100;
+    return { faktor, jeRunde: schwach.jeRunde, name: schwach.name, text: schwach.text };
+  }
   const regel = BIOM_SCHWERKRAFT[schwerkraftSchluessel(biom)];
   if (!regel) return null;
   if (regel.spanne) {
@@ -171,6 +190,7 @@ export function schwerkraftFuer(biom, fassung, basisSeed, runde = 1) {
  */
 export function schwerkraftHoechstwert(biom, fassung) {
   if (fassung < BIOMREGELN_SCHWERKRAFT || !biom) return 1;
+  if (fassung >= BIOMREGELN_SCHWACH && BIOM_SCHWERKRAFT_SCHWACH[biom]) return BIOM_SCHWERKRAFT_SCHWACH[biom].spanne[1];
   const regel = BIOM_SCHWERKRAFT[schwerkraftSchluessel(biom)];
   if (!regel) return 1;
   return regel.spanne ? regel.spanne[1] : regel.faktor;
