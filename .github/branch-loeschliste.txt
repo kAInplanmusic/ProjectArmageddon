@@ -130,3 +130,6 @@ integration/landhoehe
 integration/ereignis-messung
 integration/ausloeser
 integration/dealer
+integration/bundle-grenze
+integration/spez-schwerkraft
+integration/schwerkraft-schwach
