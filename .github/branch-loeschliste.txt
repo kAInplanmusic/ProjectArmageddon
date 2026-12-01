@@ -133,3 +133,5 @@ integration/dealer
 integration/bundle-grenze
 integration/spez-schwerkraft
 integration/schwerkraft-schwach
+integration/schwerkraft-mitte
+integration/planet-figur
