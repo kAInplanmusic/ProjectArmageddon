@@ -309,8 +309,9 @@ Physiksimulation ist für eine deterministische 60-Hz-Engine im Browser riskant
   beim ersten Erleben freigeschaltet und sind nachlesbar. Erfolge für Vollständigkeit.
 - **Fraktions-Synergien im Versus:** bestimmte Fraktionspaare erhalten einen kleinen
   gemeinsamen Bonus.
-- **Zuschauen:** nur für ausgeschiedene Spieler (keine Gäste). Ob sie die
-  Geheimaufträge aller Teams sehen, ist noch offen.
+- **Zuschauen:** nur für ausgeschiedene Spieler (keine Gäste). Sie sehen die
+  Geheimaufträge aller Teams; im Versus-Modus nur die des eigenen Teams, solange
+  ein Teampartner noch spielt (kein Verraten der gegnerischen Aufträge).
 
 **Bereits vorhanden:** Sudden Death.
 
@@ -319,8 +320,8 @@ Physiksimulation ist für eine deterministische 60-Hz-Engine im Browser riskant
 ## D. Weitere Rahmenbedingungen (Auftraggeber, 2026-12-01)
 
 1. **Keine Bots.** Es spielen nur 2–6 Menschen in den genannten Modi.
-2. **Keine Saisonbelohnungen.** Damit entfallen in Abschnitt 6 die Saison-Sonderkarten;
-   ob es Saison-Ranglisten ohne Belohnung geben soll, ist offen.
+2. **Keine Saisons.** Es gibt nur die Allzeit-Rangliste. In Abschnitt 6 entfallen
+   Saison-Ranglisten und Saison-Sonderkarten.
 3. **Kostenlos, nicht kommerziell.** Kein Shop, alle Belohnungen nur durch Spielen.
 4. **Handy und Tablet: ja, vorrangig.** Alle neuen Ideen (HUD für Geheimaufträge,
    Almanach, Visitenkarten, Biom-Anzeige) zuerst für Touch und kleine Bildschirme planen.
