@@ -171,10 +171,38 @@ Stufen und Belohnung in **Armageddon-Marken**:
 
 Maximum: 200 Kategorien × 19 Marken = **3.800 Marken**.
 
-Beispiele für allgemeine Kategorien (Schwellen noch auf vier Stufen anzupassen):
-100 / 1.000 / 10.000 getötete Würmer; 100 / 1.000 / 10.000 geworfene Granaten;
-100 / 500 / 1.000 gewonnene Spiele; 200 / 1.500 / 5.000 verlorene Spiele;
-5.000 / 10.000 / 50.000 geöffnete Kisten.
+**Stufenwerte allgemeine Kategorien (Vorschlag).** Faustregel: Stufe 1 nach wenigen
+Abenden, Stufe 2 nach einigen Wochen, Stufe 3 nach Monaten, Stufe 4 nach Jahren
+(grob Faktor 5–10 je Stufe).
+
+| Kategorie | Stufe 1 | Stufe 2 | Stufe 3 | Stufe 4 |
+|---|---|---|---|---|
+| Würmer getötet | 50 | 500 | 2.500 | 10.000 |
+| Granaten geworfen | 100 | 1.000 | 5.000 | 10.000 |
+| Spiele gewonnen | 10 | 100 | 500 | 1.000 |
+| Spiele verloren | 25 | 200 | 1.500 | 5.000 |
+| Spiele gespielt | 25 | 250 | 1.500 | 5.000 |
+| Kisten geöffnet | 100 | 1.000 | 10.000 | 50.000 |
+| Schaden verursacht (gesamt) | 10.000 | 100.000 | 500.000 | 2.000.000 |
+| Schaden erlitten (gesamt) | 10.000 | 100.000 | 500.000 | 2.000.000 |
+| Spielzeit (Stunden) | 5 | 50 | 250 | 1.000 |
+| Eigene Würmer verloren | 50 | 500 | 2.500 | 10.000 |
+| Würmer ertrunken (Gegner) | 10 | 100 | 500 | 2.000 |
+| Geheimaufträge erfüllt | 5 | 50 | 250 | 1.000 |
+
+**Stufenwerte Waffenkategorien (Vorschlag).** Gezählt werden Kills mit der Waffe.
+Die Werte richten sich nach der Seltenheit, damit seltene Waffen nicht unerreichbar sind:
+
+| Seltenheit | Stufe 1 | Stufe 2 | Stufe 3 | Stufe 4 |
+|---|---|---|---|---|
+| gewöhnlich | 10 | 100 | 500 | 2.000 |
+| ungewöhnlich | 5 | 50 | 250 | 1.000 |
+| selten | 3 | 25 | 100 | 500 |
+| episch | 2 | 10 | 50 | 200 |
+| legendär | 1 | 5 | 25 | 100 |
+
+Die Namen der Seltenheitsstufen sind noch an die tatsächlichen Stufen im Spiel
+anzupassen (siehe 3). Alle Werte sind nach den ersten echten Spieldaten zu prüfen.
 
 ### 6.4 Visitenkarten
 
