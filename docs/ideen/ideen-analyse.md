@@ -1,8 +1,58 @@
 # Ideen zur Überprüfung: Analyse und verbesserte Fassung
 
 Stand: 2026-12-01. Ergänzt `ideen-zur-ueberpruefung.md`. Allgemeine Analyse **ohne
-Blick in den Code**: Annahmen über den Ist-Stand sind als solche zu prüfen. Nichts
-davon ist beschlossen.
+Blick in den Code**: Annahmen über den Ist-Stand sind als solche zu prüfen.
+
+**Rangfolge bei Widersprüchen:** Entscheidungen des Auftraggebers (Abschnitte B–D)
+> Gesamtregelwerk (Abschnitt 0) > verbesserte Fassungen (1–9) > Rohfassung
+(`ideen-zur-ueberpruefung.md`).
+
+## 0. Gesamtregelwerk (Kurzfassung, konsolidiert)
+
+**Rahmen**
+
+- 2–6 menschliche Spieler, keine Bots. Kostenlos, nicht kommerziell, kein Shop.
+- Handy und Tablet haben Vorrang: jede neue Anzeige zuerst für Touch und kleine
+  Bildschirme (große Tippflächen, keine Hover-Infos, Inhalte in einklappbaren Leisten).
+- Deterministisch (Seed-RNG, 60-Hz-Engine, Versionsmarke für neue Regeln), Server
+  autoritativ (`AGENTS.md` §2, §6).
+- Matchdauer und Sudden Death: bereits im Repo festgelegt.
+
+**Modi:** Jeder gegen jeden (2–6) sowie Versus 2 vs 2, 3 vs 3, 2 vs 2 vs 2.
+Kartengröße und Einheitenzahl (4–6) automatisch nach Spielerzahl. Teams im Versus mit
+Farbfamilie, geteiltem Arsenal und geteiltem Auftragspunktekonto. Fraktions-Synergien
+im Versus.
+
+**Chaos-Regler (Lobby):** Aus / Wenig / Normal / Wahnsinn. Steuert Anzahl und Stärke
+von Schaltern, Biomeffekten, Besuchern, Fallen-Kisten und die Aufstiegschance.
+
+| System | Aus | Wenig | Normal | Wahnsinn |
+|---|---|---|---|---|
+| Druckschalter | keine | wenige, sichtbar | gemischt | viele, auch versteckt |
+| Biom-Sonderregeln | nur Optik | abgeschwächt | voll | verstärkt |
+| Besucher/Wesen | keine | selten | normal | häufig |
+| Fallen-Kisten | keine | keine | selten | häufig |
+| Aufstieg (Held) | aus | sehr selten | selten | häufiger |
+| Geheimaufträge | an | an | an | an |
+
+Statistiken und Erfolge zählen auf allen Stufen (Vorschlag: Rekorde mit Angabe der Stufe).
+
+**Elemente (8):** Explosion, Feuer, Eis, Elektro, Gift, Wasser, Kinetisch, Arkan.
+Gemeinsame Tabelle für Waffen, Biome, Einheitenklassen und Heldengestalten.
+Bonus/Malus ±15–25 %.
+
+**Spielsysteme:** Druckschalter (1), Biom-Steckbriefe (2), Waffenrollen und
+Seltenheit (3), Aufstieg bis Spielende mit Kryptonit-Gegenmittel (4), Geheimaufträge
+mit Punkteladen (5), Kisten und Fässer nach Inhalt/Element (7), begrenzte Physik mit
+Haltepunkt-Regel (9).
+
+**Meta-Systeme:** Konto auf dem Spielserver (SQLite + Backup), 200 Erfolgskategorien ×
+4 Stufen (1/3/5/10 Marken, max. 3.800), 152 Visitenkarten (alle 25 Marken),
+Allzeit-Rangliste (Top 10 je Kategorie), Almanach, Killcam/Highlights, Zuschauen für
+ausgeschiedene Spieler.
+
+**Gemeinsames Fundament:** Ereignis-System, Element-Tabelle, Statistik-Ereignisse
+(siehe A).
 
 ## A. Übergreifende Analyse
 
@@ -109,7 +159,7 @@ in Rollen gruppiert sind; Einzelbalancing von 150 Waffen ist kaum beherrschbar.
 - **Rollen statt Einzelwerte:** jede Waffe gehört zu einer Rolle (Artillerie, Direktschuss,
   Flächenschaden, Bewegung, Werkzeug, Falle, Unterstützung, Chaos). Jede Rolle hat
   einen Werterahmen; Waffen variieren innerhalb.
-- **Elementsystem mit wenigen Elementen** (Vorschlag 6–8: Explosion, Feuer, Eis,
+- **Elementsystem mit acht Elementen** (entschieden: Explosion, Feuer, Eis,
   Elektro, Gift, Wasser, Kinetisch, Arkan). Klarer Kreislauf, wer gegen wen stärker ist.
 - **Bonus klein halten:** Vorteil +15–25 %, Nachteil −15–25 %. Spürbar, aber nicht
   entscheidend, Chaos bleibt König.
@@ -144,8 +194,7 @@ anderen Spieler haben keinen Spaß mehr.
   alle Gegner eine sichtbare „Kryptonit-Kiste“ auf der Karte. Das Rennen um die Kiste
   ist das Katz-und-Maus-Spiel.
 - **Kopfgeld:** Wer den Helden besiegt, erhält Geheimauftrag-Punkte (verbindet 4 und 5).
-- **Begrenzte Dauer als Option:** bis Spielende (Lobby-Einstellung „Wahnsinn“) oder
-  X Züge (Standard).
+- **Dauer:** bis Spielende (entschieden). Ende nur durch Kryptonit oder Tod.
 - **Auslöser bevorzugt verdient, nicht nur Glück:** z. B. Hauptpreis im Auftragssystem
   oder ein sehr seltener Schalter im passenden Biom.
 - **Aufholmechanik:** Die Chance auf Aufstieg ist für das schwächste Team leicht höher.
@@ -193,18 +242,19 @@ erfasst werden.
 **Verbesserungen:**
 
 - **Ranglisten fair halten:** Neben Gesamtwerten (begünstigen Vielspieler) auch
-  Raten (Siegquote ab 50 Spielen, Schaden pro Spiel) und **Saisons** (z. B. vierteljährlich
-  neue Rangliste, ewige Rangliste bleibt).
-- **Ranglisten-Filter:** global, Freunde, pro Fraktion, pro Modus.
+  Raten (Siegquote ab 50 Spielen, Schaden pro Spiel). Nur Allzeit-Rangliste, keine Saisons.
+- **Ranglisten-Filter:** global, pro Fraktion, pro Modus.
 - **Rekorde nur aus Server-Spielen**, Zahlen per Replay nachprüfbar (Replay = Seed + Eingaben).
   Damit sind manipulierte Rekorde ausgeschlossen.
 - **Erfolge sichtbar machen:** Benachrichtigung im Spiel beim Erreichen, Fortschrittsbalken.
 - **Visitenkarten erweitert:**
   - Spieler wählt aus allen freigeschalteten Karten selbst (nicht nur die höchste).
   - Zusätzlich **Titel** unter dem Namen (z. B. „Brückenbrecher“ aus dem Physik-Erfolg).
-  - **Sonderkarten** für besondere Leistungen außerhalb der Marken (Saison-Top-10,
-    alle Erfolge einer Fraktion), damit Profis etwas Eigenes zeigen.
+  - **Sonderkarten** für besondere Leistungen außerhalb der Marken (Allzeit-Top-10,
+    alle Erfolge einer Fraktion, vollständiger Almanach), damit Profis etwas Eigenes zeigen.
   - Visitenkarte erscheint im Spiel beim Rundenstart und bei Kills im Ticker.
+- **Touch:** Visitenkarte und Ranglisten als Wisch-Ansicht, Erfolgsmeldung als kurze
+  Einblendung am Rand, die das Zielen nicht verdeckt.
 - **Datenschutz:** Spielername als Pseudonym, keine echten Namen nötig; Konto löschbar.
 
 ---
@@ -326,3 +376,42 @@ Physiksimulation ist für eine deterministische 60-Hz-Engine im Browser riskant
 4. **Handy und Tablet: ja, vorrangig.** Alle neuen Ideen (HUD für Geheimaufträge,
    Almanach, Visitenkarten, Biom-Anzeige) zuerst für Touch und kleine Bildschirme planen.
 5. **Matchdauer:** unterschiedlich, bereits im Repo hinterlegt.
+
+## E. Ergänzungen zu den angenommenen Zusatzideen
+
+**Almanach**
+
+- Kapitel: Biome, Elemente, Waffen, Einheiten, Fraktionen, Wesen, Schalter, Objekte.
+- Einträge erscheinen erst nach dem ersten Erleben; vorher als „???“ mit Umriss.
+- Inhalt je Eintrag: Bild, eine Zeile Wirkung, Stärken/Schwächen (Element-Tabelle).
+- Im Spiel per Tippen auf ein Objekt/Wesen erreichbar (Touch-Vorrang).
+- Wird dauerhaft im Konto gespeichert; 1 Erfolgskategorie „Almanach vollständig“
+  (z. B. 25 / 50 / 75 / 100 % der Einträge).
+
+**Fraktions-Synergien (Versus)**
+
+- Je Fraktionspaar höchstens ein kleiner Bonus (z. B. +10 % auf ein Element oder
+  schnelleres Aufladen einer Fähigkeit). Nicht jedes Paar hat eine Synergie.
+- Bei 9 Fraktionen gibt es 36 Paare; Vorschlag: 9–12 Synergien, damit sie besonders
+  bleiben. Im Almanach entdeckbar.
+- In der Lobby sichtbar, sobald beide Fraktionen gewählt sind.
+
+**Killcam und Highlights**
+
+- Auslöser: Mehrfachkill, Physik-Kettenreaktion, Kill des Helden, Aufstieg.
+- Wiedergabe kurz (2–4 s), überspringbar, nicht im Zug des nächsten Spielers.
+- Am Spielende „Höhepunkt des Spiels“ als Replay-Ausschnitt teilbar.
+- Ist-Stand im Repo prüfen (vermutlich teilweise vorhanden).
+
+**Zuschauen (nur ausgeschiedene Spieler)**
+
+- Freie Kamera, Sicht auf alle Geheimaufträge; im Versus nur das eigene Team,
+  solange ein Teampartner lebt.
+- Kein Chat-Kanal zu noch aktiven Gegnern über das Spiel (Verraten verhindern).
+
+## F. Nächste Schritte
+
+1. Ist-Stand im Repo gegen Abschnitt 0 abgleichen: was ist schon da (Waffendaten,
+   Seltenheit, Sudden Death, Killcam, Modi, Kartengrößen)?
+2. Paket 1 nach der Reihenfolge in A planen (Waffen-Prüfung + Element-Tabelle).
+3. Jedes Paket einzeln nach `AGENTS.md` §3/§4 umsetzen, prüfen und mergen.
