@@ -286,10 +286,15 @@ Physiksimulation ist für eine deterministische 60-Hz-Engine im Browser riskant
 
 ---
 
-## B. Offene Grundsatzfragen für die nächste Sitzung
+## B. Grundsatzentscheidungen (Auftraggeber, 2026-12-01)
 
-1. Chaos-Regler in der Lobby ja/nein, und welche Stufen?
-2. Welche Elemente (6–8) und welcher Kreislauf?
-3. Aufstieg bis Spielende oder für X Züge als Standard?
-4. Konten und Speicherung: Wo und zu welchen Kosten (betrifft §5/§7)?
-5. Physik: begrenzt auf markierte Objekte, einverstanden?
+1. **Chaos-Regler:** ja, vier Stufen (Aus / Wenig / Normal / Wahnsinn). Rangspiele
+   laufen mit fester Stufe.
+2. **Elemente:** acht: Explosion, Feuer, Eis, Elektro, Gift, Wasser, Kinetisch, Arkan.
+3. **Aufstieg (Helden):** hält standardmäßig **bis Spielende**. Beendet wird er nur
+   durch das Gegenmittel (Kryptonit) oder den Tod des Helden. Die Option „X Züge“
+   in Abschnitt 4 entfällt als Standard.
+4. **Speicherung von Konten, Statistiken, Ranglisten:** auf dem Spielserver
+   (einfache Datenbank, z. B. SQLite, beim Node-Server) mit Backup. Betrieb und
+   Kosten nach §5/§7.
+5. **Physik:** begrenzt auf markierte Objekte und haltlose Landstücke.
