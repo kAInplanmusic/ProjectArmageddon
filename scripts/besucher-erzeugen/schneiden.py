@@ -34,7 +34,8 @@ for name in (sys.argv[1:] or ("blondine", "heiler", "strickoma")):
         w, h = stueck.size; stueck = stueck.resize((max(1, round(w * s)), max(1, round(h * s))), Image.LANCZOS)
         zelle = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
         zelle.alpha_composite(stueck, (round(AX - (fx - x0) * s), AY - stueck.size[1]))
-        import os; os.makedirs(f"src/client/assets/besucher/{name}", exist_ok=True); zelle.save(f"src/client/assets/besucher/{name}/{pose}.png", optimize=True)
+        import os; os.makedirs(f"src/client/assets/besucher/{name}", exist_ok=True); # Palette (256 Farben, ohne Dithering): etwa ein Viertel der Größe, die Bundle-Grenze (check:bundle) bleibt eingehalten.
+        zelle.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(f"src/client/assets/besucher/{name}/{pose}.png", optimize=True)
         manifest["posen"][pose] = {"datei": f"{pose}.png", "anker": {"x": AX, "y": AY}, "blick": "rechts", "massstab": round(s, 4)}
     json.dump(manifest, open(f"src/client/assets/besucher/{name}/manifest.json", "w"), indent=1, ensure_ascii=False)
     print(name, "massstab", round(s, 4))
