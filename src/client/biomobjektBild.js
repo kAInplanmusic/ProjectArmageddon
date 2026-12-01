@@ -1,5 +1,37 @@
 import { ALLE_BIOMOBJEKTE } from '../shared/config/bodenobjekte.js';
 
+/* Bodenobjektfassung 9 (TODO 2.12d): Umrisse der übrigen Biomobjekte (Fuß bei y = 0, etwa 24 px hoch). */
+const kristall = (ctx) => { for (const [x, h, b] of [[-6, 16, 5], [1, 24, 6], [8, 13, 4]]) { ctx.moveTo(x - b, 1); ctx.lineTo(x - b * 0.6, -h + 4); ctx.lineTo(x, -h); ctx.lineTo(x + b * 0.6, -h + 4); ctx.lineTo(x + b, 1); ctx.closePath(); } };
+const riss = (ctx) => { ctx.moveTo(-4, 1); ctx.lineTo(-9, -12); ctx.lineTo(-2, -24); ctx.lineTo(6, -15); ctx.lineTo(3, 1); ctx.closePath(); };
+const meteor = (ctx) => { ctx.moveTo(-12, 1); ctx.lineTo(-13, -8); ctx.lineTo(-6, -16); ctx.lineTo(5, -15); ctx.lineTo(12, -7); ctx.lineTo(11, 1); ctx.closePath(); };
+const FORM = Object.freeze({
+  duenen: (ctx) => { ctx.rect(-3, -22, 6, 23); ctx.rect(-11, -14, 4, 8); ctx.rect(-8, -8, 6, 3); ctx.rect(7, -17, 4, 9); ctx.rect(2, -10, 6, 3); },
+  riff: (ctx) => { ctx.moveTo(9, -8); ctx.arc(0, -8, 9, 0, Math.PI * 2); for (let i = 0; i < 10; i += 1) { const w = (i / 10) * Math.PI * 2; ctx.moveTo(Math.cos(w) * 8, -8 + Math.sin(w) * 8); ctx.lineTo(Math.cos(w) * 14, -8 + Math.sin(w) * 14); } },
+  tiefsee: (ctx) => { ctx.moveTo(10, -11); ctx.arc(0, -11, 10, 0, Math.PI * 2); for (let i = 0; i < 6; i += 1) { const w = (i / 6) * Math.PI * 2; ctx.rect(Math.cos(w) * 11 - 1.5, -11 + Math.sin(w) * 11 - 1.5, 3, 3); } },
+  kosmos: (ctx) => { ctx.ellipse(0, -11, 7, 12, 0, 0, Math.PI * 2); ctx.rect(-9, -2, 18, 3); },
+  schwebinseln: (ctx) => { ctx.rect(-5, -24, 10, 25); ctx.rect(-8, -26, 16, 4); ctx.rect(-8, -2, 16, 3); },
+  burg: (ctx) => { ctx.ellipse(0, -9, 10, 10, 0, 0, Math.PI * 2); ctx.rect(-1, -24, 2, 6); },
+  schlackeschmiede: (ctx) => { ctx.moveTo(-11, -16); ctx.lineTo(11, -16); ctx.lineTo(8, 1); ctx.lineTo(-8, 1); ctx.closePath(); ctx.rect(-13, -18, 26, 3); },
+  kristallhoehle: kristall, kristallwald: kristall, kristallarchipel: kristall,
+  surreal: riss, dimensionsriss: riss,
+  planet_dschungel: meteor, planet_eis: meteor, planet_lava: meteor, planet_rost: meteor, planet_sand: meteor, planet_stein: meteor,
+});
+const kristallLicht = (ctx) => { ctx.moveTo(1, -20); ctx.lineTo(1, -6); };
+const rissLicht = (ctx) => { ctx.moveTo(-3, -18); ctx.lineTo(1, -11); ctx.lineTo(-2, -5); };
+const meteorLicht = (ctx) => { for (const [x, y] of [[-5, -9], [4, -10], [0, -4]]) { ctx.moveTo(x + 1.5, y); ctx.arc(x, y, 1.5, 0, Math.PI * 2); } };
+const LICHT = Object.freeze({
+  duenen: (ctx) => { ctx.moveTo(0, -25); ctx.arc(0, -25, 2, 0, Math.PI * 2); },
+  riff: (ctx) => { ctx.moveTo(2.5, -8); ctx.arc(0, -8, 2.5, 0, Math.PI * 2); },
+  tiefsee: (ctx) => { ctx.moveTo(3, -11); ctx.arc(0, -11, 3, 0, Math.PI * 2); },
+  kosmos: (ctx) => { ctx.moveTo(0, -18); ctx.lineTo(0, -4); ctx.moveTo(-4, -11); ctx.lineTo(4, -11); },
+  schwebinseln: (ctx) => { ctx.moveTo(-3, -18); ctx.quadraticCurveTo(0, -14, 3, -18); ctx.moveTo(-3, -10); ctx.quadraticCurveTo(0, -6, 3, -10); },
+  burg: (ctx) => { ctx.moveTo(0, -24); ctx.lineTo(3, -28); },
+  schlackeschmiede: (ctx) => { ctx.moveTo(-6, -17); ctx.quadraticCurveTo(0, -22, 6, -17); },
+  kristallhoehle: kristallLicht, kristallwald: kristallLicht, kristallarchipel: kristallLicht,
+  surreal: rissLicht, dimensionsriss: rissLicht,
+  planet_dschungel: meteorLicht, planet_eis: meteorLicht, planet_lava: meteorLicht, planet_rost: meteorLicht, planet_sand: meteorLicht, planet_stein: meteorLicht,
+});
+
 /**
  * Zeichnet ein Biomobjekt (Bodenobjektfassung 5 und 7) im lokalen Koordinatensystem des Fasses (Fuß bei y = 0, etwa 24 px hoch).
  * Umriss in der Objektfarbe, darüber ein Leuchtzeichen in `licht`. Liefert `false`, wenn das Biom kein Objekt hat.
@@ -34,6 +66,8 @@ export function zeichneBiomobjekt(ctx, biom) {
   } else if (biom === 'tempelstadt') {
     // Runenstein: Stele mit schrägem Kopf.
     ctx.moveTo(-8, 1); ctx.lineTo(-7, -18); ctx.lineTo(0, -24); ctx.lineTo(7, -18); ctx.lineTo(8, 1); ctx.closePath();
+  } else if (FORM[biom]) {
+    FORM[biom](ctx);
   } else {
     ctx.rect(-11, -16, 22, 18); ctx.rect(-8, -21, 4, 5); ctx.rect(4, -21, 4, 5);
   }
@@ -51,6 +85,8 @@ export function zeichneBiomobjekt(ctx, biom) {
     for (const [x, y] of [[-5, -15], [3, -18], [5, -9], [-3, -7]]) { ctx.moveTo(x + 1.2, y); ctx.arc(x, y, 1.2, 0, Math.PI * 2); }
   } else if (biom === 'tempelstadt') {
     ctx.moveTo(-3, -16); ctx.lineTo(3, -12); ctx.lineTo(-3, -8); ctx.moveTo(0, -5); ctx.lineTo(0, -2);
+  } else if (LICHT[biom]) {
+    LICHT[biom](ctx);
   } else {
     ctx.moveTo(3, -16); ctx.lineTo(-3, -9); ctx.lineTo(2, -9); ctx.lineTo(-3, -2);
   }

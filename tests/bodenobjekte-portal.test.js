@@ -10,9 +10,9 @@ import { SeededRandom } from '../src/shared/prng.js';
 import { neuesMatch } from '../scripts/bot-partien.mjs';
 import { ReplayRecorder, ReplayPlayer } from '../src/engine/replay.js';
 
-test('Marke: 8 ist der Standard, 7 bleibt gültig', () => {
+test('Marke: 8 bleibt gültig (Standard ist neuer), 7 ebenso', () => {
   assert.equal(BODENOBJEKTE_PORTAL, 8);
-  assert.equal(BODENOBJEKTE_STANDARD, BODENOBJEKTE_PORTAL);
+  assert.ok(BODENOBJEKTE_STANDARD >= BODENOBJEKTE_PORTAL);
   assert.equal(normalisiereBodenobjekte(7), BODENOBJEKTE_BIOM_2);
   assert.equal(normalisiereBodenobjekte(8), 8);
 });

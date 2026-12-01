@@ -46,7 +46,12 @@ export const BODENOBJEKTE_BIOM = 5;
 export const BODENOBJEKTE_BREIT = 6;
 export const BODENOBJEKTE_BIOM_2 = 7;
 export const BODENOBJEKTE_PORTAL = 8;
-export const BODENOBJEKTE_STANDARD = BODENOBJEKTE_PORTAL;
+/**
+ * Fassung 9 (2026-12-01, TODO 2.12d): Biomobjekte für alle übrigen Sonderbiome (`BIOMOBJEKTE_3`), je mit eigenem Charakter. Wie in
+ * Fassung 5/7 ersetzen sie dort das Fass. Fassung 8 und älter kennen sie nicht und bleiben bitgleich.
+ */
+export const BODENOBJEKTE_BIOM_3 = 9;
+export const BODENOBJEKTE_STANDARD = BODENOBJEKTE_BIOM_3;
 
 /**
  * Kartenportal (Fassung 8, `docs/auftraege/portal.md`): Anteil der Partien mit Portal, Mindestabstand zu jedem Startplatz (px),
@@ -75,18 +80,40 @@ export const BIOMOBJEKTE_2 = Object.freeze({
   tempelstadt: { label: 'Runenstein', farbe: '#6d6a8f', licht: '#9ef0ff', schaden: 40, radius: 64, rueckstoss: 80, gelaendeSchaden: 72, schadensart: 'arcane' },
 });
 
-/** Alle Biomobjekte (Anzeige: Bild und Meldung). Welche eine Partie legt, entscheidet `biomobjekteFuer`. */
-export const ALLE_BIOMOBJEKTE = Object.freeze({ ...BIOMOBJEKTE, ...BIOMOBJEKTE_2 });
+/**
+ * Fassung 9: Biomobjekte der übrigen Sonderbiome (erste Ansätze, nicht balanciert; Maßstab wie oben). Die sechs Planeten teilen sich den
+ * Meteoritenbrocken, die drei Kristallbiome den Resonanzkristall, Surreal und Dimensionsriss den Rissplitter.
+ */
+const METEOR = Object.freeze({ label: 'Meteoritenbrocken', farbe: '#6b5a52', licht: '#ffb347', schaden: 38, radius: 60, rueckstoss: 90, gelaendeSchaden: 50, schadensart: 'explosive' });
+const KRISTALL = Object.freeze({ label: 'Resonanzkristall', farbe: '#8fd8ff', licht: '#f0fbff', schaden: 34, radius: 70, rueckstoss: 60, gelaendeSchaden: 40, schadensart: 'electric' });
+const RISS = Object.freeze({ label: 'Rissplitter', farbe: '#5b3b8c', licht: '#ff7bff', schaden: 30, radius: 80, rueckstoss: 220, gelaendeSchaden: 20, schadensart: 'spatial' });
+export const BIOMOBJEKTE_3 = Object.freeze({
+  duenen: { label: 'Kaktusbündel', farbe: '#4f8a3a', licht: '#f6e27a', schaden: 22, radius: 56, rueckstoss: 70, gelaendeSchaden: 10, schadensart: 'physical' },
+  riff: { label: 'Seeigel', farbe: '#3b2a4a', licht: '#ff6fae', schaden: 20, radius: 64, rueckstoss: 30, gelaendeSchaden: 6, schadensart: 'poison' },
+  tiefsee: { label: 'Treibmine', farbe: '#3d4a52', licht: '#ff5a4a', schaden: 55, radius: 58, rueckstoss: 70, gelaendeSchaden: 44, schadensart: 'explosive' },
+  kosmos: { label: 'Antimateriekapsel', farbe: '#1f2438', licht: '#7affff', schaden: 60, radius: 60, rueckstoss: 120, gelaendeSchaden: 70, schadensart: 'void' },
+  schwebinseln: { label: 'Windsteinsäule', farbe: '#9fb7c4', licht: '#e6ffff', schaden: 8, radius: 110, rueckstoss: 380, gelaendeSchaden: 4, schadensart: 'wind' },
+  burg: { label: 'Pulverfass', farbe: '#6a4a2a', licht: '#ffcc55', schaden: 45, radius: 70, rueckstoss: 90, gelaendeSchaden: 42, schadensart: 'explosive' },
+  schlackeschmiede: { label: 'Schlackekübel', farbe: '#4a3a34', licht: '#ff8a2a', schaden: 35, radius: 64, rueckstoss: 60, gelaendeSchaden: 30, schadensart: 'fire' },
+  kristallhoehle: KRISTALL, kristallwald: KRISTALL, kristallarchipel: KRISTALL,
+  surreal: RISS, dimensionsriss: RISS,
+  planet_dschungel: METEOR, planet_eis: METEOR, planet_lava: METEOR, planet_rost: METEOR, planet_sand: METEOR, planet_stein: METEOR,
+});
 
-/** Die Biomobjekte einer Fassung: keine vor 5, die drei alten in 5 und 6, alle ab 7. */
+/** Alle Biomobjekte (Anzeige: Bild und Meldung). Welche eine Partie legt, entscheidet `biomobjekteFuer`. */
+export const ALLE_BIOMOBJEKTE = Object.freeze({ ...BIOMOBJEKTE, ...BIOMOBJEKTE_2, ...BIOMOBJEKTE_3 });
+const BIS_FASSUNG_8 = Object.freeze({ ...BIOMOBJEKTE, ...BIOMOBJEKTE_2 });
+
+/** Die Biomobjekte einer Fassung: keine vor 5, die drei alten in 5 und 6, sieben ab 7, alle ab 9. */
 export function biomobjekteFuer(fassung) {
-  if (fassung >= BODENOBJEKTE_BIOM_2) return ALLE_BIOMOBJEKTE;
+  if (fassung >= BODENOBJEKTE_BIOM_3) return ALLE_BIOMOBJEKTE;
+  if (fassung >= BODENOBJEKTE_BIOM_2) return BIS_FASSUNG_8;
   return fassung >= BODENOBJEKTE_BIOM ? BIOMOBJEKTE : Object.freeze({});
 }
 
 /** Unbekannte Werte fallen auf den Standard (wie `normalisiereBewegung`); das Fehlen im Replay-Kopf löst `fromJSON` auf ALT auf. */
 export function normalisiereBodenobjekte(fassung) {
-  return fassung === BODENOBJEKTE_ALT || fassung === BODENOBJEKTE_MINEN || fassung === BODENOBJEKTE_FAESSER || fassung === BODENOBJEKTE_ABWURF || fassung === BODENOBJEKTE_BIOM || fassung === BODENOBJEKTE_BREIT || fassung === BODENOBJEKTE_BIOM_2 || fassung === BODENOBJEKTE_PORTAL ? fassung : BODENOBJEKTE_STANDARD;
+  return fassung === BODENOBJEKTE_ALT || fassung === BODENOBJEKTE_MINEN || fassung === BODENOBJEKTE_FAESSER || fassung === BODENOBJEKTE_ABWURF || fassung === BODENOBJEKTE_BIOM || fassung === BODENOBJEKTE_BREIT || fassung === BODENOBJEKTE_BIOM_2 || fassung === BODENOBJEKTE_PORTAL || fassung === BODENOBJEKTE_BIOM_3 ? fassung : BODENOBJEKTE_STANDARD;
 }
 
 /** Ausgang einer Auslösung. */
