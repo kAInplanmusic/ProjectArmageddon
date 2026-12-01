@@ -56,6 +56,8 @@ export class TierBuehne {
   #besucher = [];
   /** Vom Renderer gesetzt: `(art, pose) => {bild, anker, kante, spiegeln}|null` (`tierBilder.holeTierPose`) und der Figurenmaßstab. */
   besucherBild = null;
+  /** Rattenschwarm (Fassung 9): `{pfad, anzahl, richtung, alter, dauer}` oder `null`. */
+  #schwarm = null;
   figurSkala = 1;
   #zaehler = 0;
   #zeit = 0;
@@ -81,7 +83,7 @@ export class TierBuehne {
 
   reset() {
     this.#teilchen = []; this.#blasen = []; this.#auftritt = null; this.#beben = { staerke: 0, rest: 0, dauer: 1 };
-    this.#miauPegel = 0; this.#guentherWarAktiv = false; this.#sperre = 0; this.#besucher = [];
+    this.#miauPegel = 0; this.#guentherWarAktiv = false; this.#sperre = 0; this.#besucher = []; this.#schwarm = null;
   }
 
   #teilchenDazu(art, x, y, anzahl, opt = {}) {
@@ -179,6 +181,11 @@ export class TierBuehne {
           this.#teilchenDazu('herz', x, y - 26, 4, { streuX: 30, abnahme: 0.015, farbe: '#ff9fd0' });
           this.#teilchenDazu('staub', x, y - 10, 6, { streuX: 36, abnahme: 0.02, r: 8, farbe: '#9aa86a' });
           this.#starteAuftritt('ereignis_blondine', x, y);
+        } else if (n.art === 'ratten' && Array.isArray(n.pfad) && n.pfad.length > 1) {
+          this.#schwarm = { pfad: n.pfad, anzahl: Math.max(1, Math.min(14, n.anzahl ?? 8)), richtung: n.richtung ?? 1, alter: 0, dauer: 3.4 };
+          const mitte = n.pfad[Math.floor(n.pfad.length / 2)];
+          this.#blase('Quiiiek!', 'ratten', mitte[0], mitte[1] - 40 * (this.figurSkala || 1), { pegel: 0.8, rest: 2.2, farbe: '#8a8f99' });
+          this.#starteAuftritt('ereignis_gewitter', mitte[0], mitte[1]);
         } else if (n.art === 'vulkanausbruch') {
           this.#beben = { staerke: Math.max(this.#beben.staerke, 1), rest: 1.2, dauer: 1.2 };
           if (n.bomben?.length) this.#starteAuftritt('ereignis_gewitter', n.bomben[0].x, n.bomben[0].y);
@@ -217,6 +224,7 @@ export class TierBuehne {
     const zeit = Math.max(0, Math.min(0.1, Number.isFinite(dt) ? dt : 0));
     this.#zeit += zeit;
     for (const b of this.#besucher) b.alter += zeit;
+    if (this.#schwarm && (this.#schwarm.alter += zeit) > this.#schwarm.dauer) this.#schwarm = null;
     this.#besucher = this.#besucher.filter(b => b.alter < b.dauer);
     this.#guenther = state?.guenther?.aktiv ? state.guenther : null;
     this.#cookie = state?.cookie?.aktiv ? state.cookie : null;
@@ -258,6 +266,31 @@ export class TierBuehne {
     return { x: a.x, y: a.y, zoom: 1 + (a.zoom - 1) * Math.min(1, glocke * 2.2), rest: a.rest, dauer: a.dauer, name: a.name };
   }
 
+  /** Rattenschwarm: jede Ratte läuft versetzt den Bodenpfad entlang, wechselt die Laufschritte, beißt in der Mitte. */
+  #zeichneSchwarm(ctx, sw) {
+    const s = (58 / 256) * (this.figurSkala || 1);
+    const n = sw.pfad.length - 1;
+    for (let i = 0; i < sw.anzahl; i += 1) {
+      const u = (sw.alter / sw.dauer) * 1.35 - i * 0.045;
+      if (u < 0 || u > 1) continue;
+      const pos = u * n;
+      const k = Math.min(n - 1, Math.floor(pos));
+      const t = pos - k;
+      const x = sw.pfad[k][0] + (sw.pfad[k + 1][0] - sw.pfad[k][0]) * t;
+      const y = sw.pfad[k][1] + (sw.pfad[k + 1][1] - sw.pfad[k][1]) * t + ((i * 7) % 5);
+      const beisst = Math.abs(u - 0.5) < 0.06 && i % 3 === 0;
+      const lauf = Math.floor((this.#reduziert ? 0 : sw.alter * 12) + i) % 2 === 0 ? 'stehen' : 'auftritt';
+      const p = this.besucherBild?.('ratte', beisst ? 'wirkung' : lauf);
+      if (!p?.bild) continue;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, u * 8, (1 - u) * 8);
+      ctx.translate(x, y);
+      if (sw.richtung < 0) ctx.scale(-1, 1);
+      ctx.drawImage(p.bild, -p.anker.x * s, -p.anker.y * s, 256 * s, 256 * s);
+      ctx.restore();
+    }
+  }
+
   /** Ein Besucher: Auftritt (0,5 s, einblenden), Wirkung, zum Schluss Stehen (ausblenden). */
   #zeichneBesucher(ctx, b) {
     const pose = b.alter < 0.5 ? 'auftritt' : b.alter < b.dauer - 0.7 ? b.wirkung : 'stehen';
@@ -288,6 +321,7 @@ export class TierBuehne {
   zeichne(ctx) {
     if (!ctx) return;
     for (const b of this.#besucher) this.#zeichneBesucher(ctx, b);
+    if (this.#schwarm) this.#zeichneSchwarm(ctx, this.#schwarm);
     for (const t of this.#teilchen) zeichneTeilchen(ctx, t);
     for (const b of this.#blasen) {
       const ort = b.wer === 'guenther' ? this.#guenther : b.wer === 'cookie' ? this.#cookie : null; // andere Sprecher (Ereignisse) bleiben am Ort

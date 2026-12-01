@@ -995,6 +995,9 @@ export const EREIGNIS_WIRKUNGEN = {
     } else if (n.art === 'gewitter') {
       const treffer = (n.blitze ?? []).reduce((s, b) => s + (b.getroffen?.length ?? 0), 0);
       k.hud?.log(`⚡ Gewitter: ${n.blitze?.length ?? 0} Blitz(e)${treffer ? `, ${treffer} Figur(en) getroffen` : ''}`, 'neutral');
+    } else if (n.art === 'ratten') {
+      const g = (n.gebissen ?? []).length;
+      k.hud?.log(`🐀 Rattenplage! ${n.anzahl} Ratten rennen durch${g ? `, ${g} Figur(en) gebissen` : ''}${n.kiste ? ', eine Kiste aufgefressen' : ''}`, 'bad');
     } else if (n.art === 'vulkanausbruch') {
       const treffer = (n.bomben ?? []).reduce((s, b) => s + (b.getroffen?.length ?? 0), 0);
       k.hud?.log(`🌋 Vulkanausbruch! ${(n.bomben ?? []).length} Lavabomben${treffer ? `, ${treffer} Figur(en) getroffen` : ''}`, 'bad');

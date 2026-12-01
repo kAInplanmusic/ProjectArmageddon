@@ -59,7 +59,14 @@ export const EREIGNISSE_BLIZZARD = 7;
  * fallen auf zufällige Stellen: Krater, Brand (Feuersystem „hitze“) und `vulkanSchaden` für Figuren im Umkreis (nie tödlich).
  */
 export const EREIGNISSE_VULKAN = 8;
-export const EREIGNISSE_STANDARD = EREIGNISSE_VULKAN;
+/**
+ * Fassung 9 (2026-12-01): **Rattenplage.** Ein Schwarm (`rattenMin`–`rattenMax`) rennt über `rattenStrecke` px durch die
+ * Gegend einer zufälligen Figur. Figuren am Boden auf der Strecke werden mit `rattenBissChance` gebissen
+ * (`rattenBissMin`–`rattenBissMax`, nie tödlich); eine Kiste auf der Strecke fressen sie auf. Der Bodenverlauf der Strecke
+ * geht mit dem Ereignis an den Client, der die Ratten darauf laufen lässt.
+ */
+export const EREIGNISSE_RATTEN = 9;
+export const EREIGNISSE_STANDARD = EREIGNISSE_RATTEN;
 /** Sonderbiome mit Vulkanausbruch. */
 export const VULKAN_BIOME = Object.freeze(['vulkan', 'schlackeschmiede']);
 
@@ -78,6 +85,14 @@ export const EREIGNISSE = Object.freeze({
   blizzardKaelte: 4,
   /** Ab Fassung 8: Vulkanausbruch (Gewicht nur in `VULKAN_BIOME`, sonst 0). */
   gewichte8: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1, strickoma: 1, blizzard: 0.8, vulkanausbruch: 1.5 }),
+  /** Ab Fassung 9: Rattenplage. */
+  gewichte9: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1, strickoma: 1, blizzard: 0.8, vulkanausbruch: 1.5, ratten: 1 }),
+  rattenMin: 6,
+  rattenMax: 10,
+  rattenStrecke: 640,
+  rattenBissChance: 0.6,
+  rattenBissMin: 2,
+  rattenBissMax: 5,
   vulkanBombenMin: 3,
   vulkanBombenMax: 6,
   vulkanKrater: 20,
@@ -113,5 +128,5 @@ export const EREIGNISSE = Object.freeze({
 
 /** Unbekannte Werte fallen auf die alte Fassung (keine Ereignisse), damit eine fremde Angabe nichts einschaltet. */
 export function normalisiereEreignisse(fassung) {
-  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN ? fassung : EREIGNISSE_ALT;
+  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN ? fassung : EREIGNISSE_ALT;
 }

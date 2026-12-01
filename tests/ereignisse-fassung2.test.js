@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 import { MatchController } from '../src/engine/match.js';
 import { ReplayRecorder, playReplay } from '../src/engine/replay.js';
-import { EREIGNISSE, EREIGNISSE_ALT, EREIGNISSE_START, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_STANDARD, normalisiereEreignisse } from '../src/shared/config/ereignisse.js';
+import { EREIGNISSE, EREIGNISSE_ALT, EREIGNISSE_START, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_STANDARD, normalisiereEreignisse } from '../src/shared/config/ereignisse.js';
 import { MENUE_FASSUNGEN } from '../src/shared/config/menueStart.js';
 
 function spiele(seed, ereignisse, maxRounds = 8) {
@@ -23,8 +23,9 @@ function spiele(seed, ereignisse, maxRounds = 8) {
   return { m, liste };
 }
 
-test('Die neueste Fassung (8) ist der Standard und steht im Menü; Unbekanntes schaltet nichts ein', () => {
-  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_VULKAN);
+test('Die neueste Fassung (9) ist der Standard und steht im Menü; Unbekanntes schaltet nichts ein', () => {
+  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_RATTEN);
+  assert.equal(normalisiereEreignisse(EREIGNISSE_VULKAN), EREIGNISSE_VULKAN);
   assert.equal(normalisiereEreignisse(EREIGNISSE_BLIZZARD), EREIGNISSE_BLIZZARD);
   assert.equal(normalisiereEreignisse(EREIGNISSE_STRICKOMA), EREIGNISSE_STRICKOMA);
   assert.equal(normalisiereEreignisse(EREIGNISSE_REGEN), EREIGNISSE_REGEN);
@@ -227,4 +228,17 @@ test('Fassung 8: Vulkanausbruch nur im Vulkan-Biom; Lavabomben treffen nie tödl
   assert.equal(zaehle('dschungel', EREIGNISSE_VULKAN), 0, 'kein Vulkan im Dschungel');
   assert.equal(zaehle('vulkan', EREIGNISSE_BLIZZARD), 0, 'Fassung 7 kennt ihn nicht');
   assert.ok(zaehle('vulkan', EREIGNISSE_VULKAN) > 0, 'im Vulkan-Biom bricht er aus');
+});
+
+test('Fassung 9: Rattenplage beißt nur auf der Strecke und nie tödlich, liefert den Bodenpfad; Fassung 8 kennt sie nicht', () => {
+  for (let seed = 1; seed <= 10; seed += 1) assert.ok(!spiele(seed, EREIGNISSE_VULKAN).liste.some(e => e.art === 'ratten'));
+  const m = new MatchController({ seed: 3, teams: 2, playersPerTeam: 2, preset: 'hills', ereignisse: EREIGNISSE_RATTEN });
+  m.start();
+  for (const p of m.players) m.world.setComponent(p.entityId ?? p.id, 'Health', 'current', 2);
+  const sys = new (m.ereignisSystem.constructor)(m, { next: () => 0.1 }, { ...EREIGNISSE, abRunde: 1, chance: 1, rattenStrecke: 100000, rattenBissMin: 9, rattenBissMax: 9, gewichte9: { ratten: 1 } }, EREIGNISSE_RATTEN);
+  assert.equal(sys.rundenbeginn(3), 'ratten');
+  const e = m.consumeEvents().find(x => x.type === 'ereignis').payload;
+  assert.ok(e.pfad.length > 1 && e.pfad.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y)));
+  assert.ok(e.anzahl >= EREIGNISSE.rattenMin && e.anzahl <= EREIGNISSE.rattenMax);
+  for (const p of m.players) assert.ok(m.world.getComponent(p.entityId ?? p.id, 'Health', 'current') >= 1, 'nie tödlich');
 });

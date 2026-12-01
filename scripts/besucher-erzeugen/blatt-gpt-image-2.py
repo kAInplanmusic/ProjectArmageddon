@@ -17,6 +17,9 @@ FIG = {
               "scarf, worn boots, a red ball of yarn with knitting needles. Pose 1: standing and knitting, idle. "
               "Pose 2: shuffling in slowly with a cane. Pose 3: happily offering a handful of colorful gummy bears forward, "
               "funny green comic stink lines around her.",
+ "ratte": "A mischievous fat grey sewer rat with a long pink tail, big ears, buck teeth and red beady eyes, on all fours. "
+          "Pose 1: scurrying forward, legs stretched. Pose 2: scurrying forward, legs gathered (next running step). "
+          "Pose 3: biting forward with open mouth, teeth bared, small comic chomp lines.",
 }
 key = os.environ.get("TOGETHER_API_KEY") or os.environ["TOGETHERAI_TOKEN"]
 for name in (sys.argv[1:] or FIG):

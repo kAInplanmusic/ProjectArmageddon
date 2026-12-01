@@ -33,6 +33,7 @@ function bilderTabelle() {
         blondine: import.meta.glob('./assets/besucher/blondine/*.png', { query: '?url', import: 'default' }),
         heiler: import.meta.glob('./assets/besucher/heiler/*.png', { query: '?url', import: 'default' }),
         strickoma: import.meta.glob('./assets/besucher/strickoma/*.png', { query: '?url', import: 'default' }),
+        ratte: import.meta.glob('./assets/besucher/ratte/*.png', { query: '?url', import: 'default' }),
       };
     } catch {
       bilder = {};
@@ -51,6 +52,7 @@ function manifestTabelle() {
         blondine: import.meta.glob('./assets/besucher/blondine/manifest.json', { eager: true, import: 'default' }),
         heiler: import.meta.glob('./assets/besucher/heiler/manifest.json', { eager: true, import: 'default' }),
         strickoma: import.meta.glob('./assets/besucher/strickoma/manifest.json', { eager: true, import: 'default' }),
+        ratte: import.meta.glob('./assets/besucher/ratte/manifest.json', { eager: true, import: 'default' }),
       };
     } catch {
       manifeste = {};
@@ -69,6 +71,8 @@ const TIER_ANSICHT = Object.freeze({
   blondine: Object.freeze({ ordner: 'besucher/blondine', kante: 82 }),
   heiler: Object.freeze({ ordner: 'besucher/heiler', kante: 72 }),
   strickoma: Object.freeze({ ordner: 'besucher/strickoma', kante: 78 }),
+  // Rattenplage (Fassung 9): Posen stehen/auftritt = zwei Laufschritte, wirkung = Biss.
+  ratte: Object.freeze({ ordner: 'besucher/ratte', kante: 58 }),
 });
 
 // art -> pose -> Eintrag | 'laedt' | 'fehlt'

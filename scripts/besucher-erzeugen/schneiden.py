@@ -1,8 +1,8 @@
-import json, numpy as np
+import json, sys, numpy as np
 from PIL import Image
 from scipy import ndimage
 POSEN = ["stehen", "auftritt", "wirkung"]; Z = 256; AX, AY = 128, 240; RAND = 8
-for name in ("blondine", "heiler", "strickoma"):
+for name in (sys.argv[1:] or ("blondine", "heiler", "strickoma")):
     a = np.asarray(Image.open(f"scripts/besucher-erzeugen/roh/{name}.png").convert("RGB")).astype(float)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     # Magenta-Abstand: hoch R und B, niedrig G
@@ -13,7 +13,7 @@ for name in ("blondine", "heiler", "strickoma"):
     rgb = np.stack([r - spill * (r > g), g, b - spill * (b > g)], -1).clip(0, 255)
     maske = alpha > 0.5
     # Spalten mit Figur: Lücken finden, drei Blöcke
-    spalten = ndimage.binary_closing(maske.any(0), iterations=12)
+    spalten = ndimage.binary_closing(maske.any(0), iterations=int(__import__('os').environ.get('SCHLIESSEN', '12')))  # eng stehende Posen (Ratte): kleiner
     lab, n = ndimage.label(spalten)
     bl = sorted([(lab == i).nonzero()[0][[0, -1]] for i in range(1, n + 1)], key=lambda x: -(x[1] - x[0]))[:3]
     bl = sorted(bl, key=lambda x: x[0])

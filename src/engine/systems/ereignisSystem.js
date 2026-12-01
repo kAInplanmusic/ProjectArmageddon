@@ -9,7 +9,7 @@
  */
 import { COMPONENT_SIGNATURES } from '../ecs/world.js';
 import { MAX_WIND } from '../../shared/config/wind.js';
-import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
+import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
 
 export class EreignisSystem {
   #match;
@@ -52,7 +52,8 @@ export class EreignisSystem {
     const r = this.#regeln;
     if (runde < r.abRunde || this.#match.status !== 'playing') return null;
     if (this.#rng.next() >= r.chance) return null;
-    const gewichte = this.#fassung >= EREIGNISSE_VULKAN && r.gewichte8 ? this.#mitBiom(r.gewichte8)
+    const gewichte = this.#fassung >= EREIGNISSE_RATTEN && r.gewichte9 ? this.#mitBiom(r.gewichte9)
+      : this.#fassung >= EREIGNISSE_VULKAN && r.gewichte8 ? this.#mitBiom(r.gewichte8)
       : this.#fassung >= EREIGNISSE_BLIZZARD && r.gewichte7 ? r.gewichte7
       : this.#fassung >= EREIGNISSE_STRICKOMA && r.gewichte6 ? r.gewichte6
       : this.#fassung >= EREIGNISSE_REGEN && r.gewichte5 ? r.gewichte5
@@ -72,6 +73,7 @@ export class EreignisSystem {
     else if (art === 'strickoma') this.#strickoma(h, figuren);
     else if (art === 'blizzard') this.#blizzard(h, figuren);
     else if (art === 'vulkanausbruch') this.#vulkan(h, figuren);
+    else if (art === 'ratten') this.#ratten(h, figuren);
     else this.#erdbeben(h, figuren);
     return art;
   }
@@ -211,6 +213,34 @@ export class EreignisSystem {
       bomben.push({ x, y, getroffen });
     }
     this.#match.events.emit('ereignis', { art: 'vulkanausbruch', bomben });
+  }
+
+  /** Fassung 9: Rattenschwarm über eine Strecke um eine zufällige Figur; Bisse (nie tödlich) und eine aufgefressene Kiste. */
+  #ratten(h, figuren) {
+    const r = this.#regeln;
+    const breite = this.#match.width;
+    const mitte = figuren[Math.floor(this.#rng.next() * figuren.length)].x;
+    const richtung = this.#rng.next() < 0.5 ? -1 : 1;
+    const von = Math.max(10, Math.min(breite - 10, mitte - (richtung * r.rattenStrecke) / 2));
+    const bis = Math.max(10, Math.min(breite - 10, mitte + (richtung * r.rattenStrecke) / 2));
+    const pfad = [];
+    for (let i = 0; i <= 16; i += 1) {
+      const x = Math.round(von + ((bis - von) * i) / 16);
+      pfad.push([x, h.surfaceYAt(x)]);
+    }
+    const links = Math.min(von, bis);
+    const rechts = Math.max(von, bis);
+    const gebissen = [];
+    for (const f of figuren) {
+      if (f.x < links || f.x > rechts) continue;
+      if (Math.abs(h.surfaceYAt(Math.round(f.x)) - f.y) > 40) continue; // nur am Boden
+      if (this.#rng.next() >= r.rattenBissChance) continue;
+      gebissen.push({ playerId: f.id, betrag: this.#nichtToedlich(h, f.id, this.#zahl(r.rattenBissMin, r.rattenBissMax)) });
+    }
+    const kiste = (h.kisten?.() ?? []).find(k => k.x >= links && k.x <= rechts) ?? null;
+    if (kiste) h.kisteVerzehren(kiste.id);
+    this.#match.events.emit('ereignis', { art: 'ratten', anzahl: this.#zahl(r.rattenMin, r.rattenMax), richtung, pfad, gebissen,
+      kiste: kiste ? { x: kiste.x, y: kiste.y } : null });
   }
 
   /** Unter freiem Himmel? Von der Figur senkrecht nach oben bis zum Kartenrand kein festes Gelände (wie beim Hagel). */
