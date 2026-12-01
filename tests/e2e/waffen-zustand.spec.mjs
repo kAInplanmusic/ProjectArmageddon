@@ -88,7 +88,8 @@ test.describe('Waffen-Zustandsanzeigen', () => {
   test('Minen: Kartenminen liegen sofort, die Verfolgung läuft ohne Fehler', async ({ page }) => {
     const fehler = await matchStarten(page, '3');
     await expect.poll(async () => (await zustand(page)).zustand.minen, { timeout: 5000 }).toBeGreaterThanOrEqual(0);
-    const n = await page.evaluate(() => window.__PA__.getState().bodenobjekte?.filter(m => m.typ !== 'fass').length ?? 0);
+    // Nur Minen: seit Bodenobjektfassung 10 liegen auch Druckplatten in der Liste (TODO 2.12f), die die Minenverfolgung nicht zählt.
+    const n = await page.evaluate(() => window.__PA__.getState().bodenobjekte?.filter(m => m.typ === 'mine').length ?? 0);
     await expect.poll(async () => (await zustand(page)).zustand.minen, { timeout: 5000 }).toBe(n);
     await ablegen(page, 'waffen-zustand-minen');
     expect(fehler).toEqual([]);
