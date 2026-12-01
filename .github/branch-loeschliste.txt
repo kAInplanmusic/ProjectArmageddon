@@ -116,3 +116,4 @@ integration/besucher-im-spiel
 integration/ereignis-vulkan
 integration/ereignis-ratten
 integration/besucher-treffbar
+integration/goetter-launen
