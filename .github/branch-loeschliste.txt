@@ -118,3 +118,6 @@ integration/ereignis-ratten
 integration/besucher-treffbar
 integration/goetter-launen
 integration/ungluecke
+integration/ereignis-biome
+integration/biom-ereignisse
+integration/hurrikan
