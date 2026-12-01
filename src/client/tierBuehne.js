@@ -56,6 +56,8 @@ export class TierBuehne {
   #besucher = [];
   /** Fassung 10: wartender Besucher (aus `besucher_kommt`/`besucher_treffer`, online wie lokal) oder `null`. */
   #wartend = null;
+  /** Unglücke (Fassung 11): Fahrzeuge mit Ablauf `{art, alter, dauer, schritte:[{bis, pose, x, y, x2?, y2?}], spiegeln}`. */
+  #fahrzeuge = [];
   /** Vom Renderer gesetzt: `(art, pose) => {bild, anker, kante, spiegeln}|null` (`tierBilder.holeTierPose`) und der Figurenmaßstab. */
   besucherBild = null;
   /** Rattenschwarm (Fassung 9): `{pfad, anzahl, richtung, alter, dauer}` oder `null`. */
@@ -87,7 +89,7 @@ export class TierBuehne {
 
   reset() {
     this.#teilchen = []; this.#blasen = []; this.#auftritt = null; this.#beben = { staerke: 0, rest: 0, dauer: 1 };
-    this.#miauPegel = 0; this.#guentherWarAktiv = false; this.#cookieWar = null; this.#sperre = 0; this.#besucher = []; this.#schwarm = null; this.#wartend = null;
+    this.#miauPegel = 0; this.#guentherWarAktiv = false; this.#cookieWar = null; this.#sperre = 0; this.#besucher = []; this.#schwarm = null; this.#wartend = null; this.#fahrzeuge = [];
   }
 
   #teilchenDazu(art, x, y, anzahl, opt = {}) {
@@ -163,6 +165,10 @@ export class TierBuehne {
         break;
       }
       case 'ereignis': // Ereignisse und Besucher (TODO 2.13): Blondine, Gewitter, Erdbeben
+        if (n.art === 'flugzeugabsturz' || n.art === 'ufo' || n.art === 'uboot') {
+          this.#fahrzeugDazu(n, x, y);
+          break;
+        }
         if (n.art === 'besucher_treffer') {
           if (this.#wartend) this.#wartend.leben = n.leben;
           this.#teilchenDazu('stern', x, y - 30, 3, { streuX: 10, abnahme: 0.04, r: 5 });
@@ -249,6 +255,8 @@ export class TierBuehne {
     const zeit = Math.max(0, Math.min(0.1, Number.isFinite(dt) ? dt : 0));
     this.#zeit += zeit;
     for (const b of this.#besucher) b.alter += zeit;
+    for (const f of this.#fahrzeuge) f.alter += zeit;
+    this.#fahrzeuge = this.#fahrzeuge.filter(f => f.alter < f.dauer);
     if (this.#schwarm && (this.#schwarm.alter += zeit) > this.#schwarm.dauer) this.#schwarm = null;
     this.#besucher = this.#besucher.filter(b => b.alter < b.dauer);
     this.#guenther = state?.guenther?.aktiv ? state.guenther : null;
@@ -342,6 +350,64 @@ export class TierBuehne {
     ctx.restore();
   }
 
+  /** Fassung 11: Ablauf eines Unglücks anlegen (Anflug, Wirkung, Wrack). */
+  #fahrzeugDazu(n, x, y) {
+    const schritte = [];
+    let spiegeln = false;
+    if (n.art === 'flugzeugabsturz') {
+      const r = n.richtung < 0 ? -1 : 1;
+      spiegeln = r < 0;
+      schritte.push({ bis: 0.3, pose: 'stehen', x: x - r * 700, y: y - 420, x2: x - r * 260, y2: y - 160 });
+      schritte.push({ bis: 0.55, pose: 'auftritt', x: x - r * 260, y: y - 160, x2: x, y2: y });
+      schritte.push({ bis: 4.2, pose: 'wirkung', x, y });
+      this.#beben = { staerke: Math.max(this.#beben.staerke, 1.6), rest: 1.4, dauer: 1.4 };
+      this.#blase('Mayday! Mayday!', 'flugzeug', x, y - 140, { pegel: 1, rest: 2, farbe: '#e5484d' });
+    } else if (n.art === 'ufo' && n.ausgang === 'entfuehrung' && n.von && n.nach) {
+      const halb = 18;
+      schritte.push({ bis: 1.4, pose: 'auftritt', x: n.von.x, y: n.von.y + halb });
+      schritte.push({ bis: 1.7, pose: 'stehen', x: n.von.x, y: n.von.y - 120, x2: n.nach.x, y2: n.nach.y - 120 });
+      schritte.push({ bis: 3.1, pose: 'auftritt', x: n.nach.x, y: n.nach.y + halb });
+      this.#blase('Wir kommen in Frieden!', 'ufo', n.von.x, n.von.y - 200, { pegel: 0.7, rest: 2.4, farbe: '#7fe07f' });
+      this.#teilchenDazu('stern', n.nach.x, n.nach.y - 10, 8, { streuX: 18, abnahme: 0.03, r: 6, farbe: '#b6ffb0' });
+    } else if (n.art === 'ufo') {
+      schritte.push({ bis: 0.45, pose: 'stehen', x: x - 300, y: y - 500, x2: x, y2: y });
+      schritte.push({ bis: 4, pose: 'wirkung', x, y });
+      this.#beben = { staerke: Math.max(this.#beben.staerke, 1), rest: 0.9, dauer: 0.9 };
+    } else {
+      if (n.ausgang === 'torpedo') {
+        schritte.push({ bis: 2.6, pose: 'auftritt', x, y: y + 30 });
+        spiegeln = Number.isFinite(n.ziel?.x) && n.ziel.x < x;
+      } else {
+        schritte.push({ bis: 0.6, pose: 'stehen', x, y: y + 30 });
+        schritte.push({ bis: 3.4, pose: 'wirkung', x, y: y + 40 });
+        this.#beben = { staerke: Math.max(this.#beben.staerke, 0.8), rest: 0.8, dauer: 0.8 };
+      }
+      this.#teilchenDazu('ring', x, y, 2, { vx: 0, vy: 0, abnahme: 0.02, r: 60, streuX: 0, streuY: 0, farbe: '#bfe6ff' });
+    }
+    if (schritte.length === 0) return;
+    this.#fahrzeuge.push({ art: n.art, alter: 0, dauer: schritte[schritte.length - 1].bis, schritte, spiegeln });
+    this.#starteAuftritt('ereignis_gewitter', x, y);
+  }
+
+  /** Zeichnet ein Fahrzeug des Unglücks an der Stelle seines aktuellen Schritts (linear zwischen x/y und x2/y2). */
+  #zeichneFahrzeug(ctx, f) {
+    let von = 0;
+    const s = f.schritte.find(t => f.alter < t.bis) ?? f.schritte[f.schritte.length - 1];
+    for (const t of f.schritte) { if (t === s) break; von = t.bis; }
+    const anteil = Math.max(0, Math.min(1, (f.alter - von) / Math.max(0.001, s.bis - von)));
+    const x = s.x2 === undefined ? s.x : s.x + (s.x2 - s.x) * anteil;
+    const y = s.y2 === undefined ? s.y : s.y + (s.y2 - s.y) * anteil;
+    const p = this.besucherBild?.(f.art, s.pose);
+    if (!p?.bild) return;
+    const m = (p.kante / 256) * (this.figurSkala || 1);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, (f.dauer - f.alter) / 0.6, f.alter / 0.15));
+    ctx.translate(x, y);
+    if (f.spiegeln !== Boolean(p.spiegeln)) ctx.scale(-1, 1);
+    ctx.drawImage(p.bild, -p.anker.x * m, -p.anker.y * m, 256 * m, 256 * m);
+    ctx.restore();
+  }
+
   /** Fassung 10: Der Besucher steht bis Rundenende als Ziel da, mit Lebensbalken über dem Kopf. */
   #zeichneWartend(ctx, b) {
     const p = this.besucherBild?.(b.art, 'stehen');
@@ -378,6 +444,7 @@ export class TierBuehne {
   zeichne(ctx) {
     if (!ctx) return;
     if (this.#wartend) this.#zeichneWartend(ctx, this.#wartend);
+    for (const f of this.#fahrzeuge) this.#zeichneFahrzeug(ctx, f);
     for (const b of this.#besucher) this.#zeichneBesucher(ctx, b);
     if (this.#schwarm) this.#zeichneSchwarm(ctx, this.#schwarm);
     for (const t of this.#teilchen) zeichneTeilchen(ctx, t);

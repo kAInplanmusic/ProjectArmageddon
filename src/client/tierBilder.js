@@ -34,6 +34,10 @@ function bilderTabelle() {
         heiler: import.meta.glob('./assets/besucher/heiler/*.png', { query: '?url', import: 'default' }),
         strickoma: import.meta.glob('./assets/besucher/strickoma/*.png', { query: '?url', import: 'default' }),
         ratte: import.meta.glob('./assets/besucher/ratte/*.png', { query: '?url', import: 'default' }),
+        // Unglücke (Ereignisfassung 11): stehen = intakt, auftritt = Angriff/Sturz, wirkung = Wrack.
+        flugzeug: import.meta.glob('./assets/besucher/flugzeug/*.png', { query: '?url', import: 'default' }),
+        ufo: import.meta.glob('./assets/besucher/ufo/*.png', { query: '?url', import: 'default' }),
+        uboot: import.meta.glob('./assets/besucher/uboot/*.png', { query: '?url', import: 'default' }),
       };
     } catch {
       bilder = {};
@@ -53,6 +57,9 @@ function manifestTabelle() {
         heiler: import.meta.glob('./assets/besucher/heiler/manifest.json', { eager: true, import: 'default' }),
         strickoma: import.meta.glob('./assets/besucher/strickoma/manifest.json', { eager: true, import: 'default' }),
         ratte: import.meta.glob('./assets/besucher/ratte/manifest.json', { eager: true, import: 'default' }),
+        flugzeug: import.meta.glob('./assets/besucher/flugzeug/manifest.json', { eager: true, import: 'default' }),
+        ufo: import.meta.glob('./assets/besucher/ufo/manifest.json', { eager: true, import: 'default' }),
+        uboot: import.meta.glob('./assets/besucher/uboot/manifest.json', { eager: true, import: 'default' }),
       };
     } catch {
       manifeste = {};
@@ -73,6 +80,10 @@ const TIER_ANSICHT = Object.freeze({
   strickoma: Object.freeze({ ordner: 'besucher/strickoma', kante: 78 }),
   // Rattenplage (Fassung 9): Posen stehen/auftritt = zwei Laufschritte, wirkung = Biss.
   ratte: Object.freeze({ ordner: 'besucher/ratte', kante: 58 }),
+  // Unglücke (Fassung 11): Fahrzeuge deutlich größer als eine Figur.
+  flugzeug: Object.freeze({ ordner: 'besucher/flugzeug', kante: 230 }),
+  ufo: Object.freeze({ ordner: 'besucher/ufo', kante: 170 }),
+  uboot: Object.freeze({ ordner: 'besucher/uboot', kante: 150 }),
 });
 
 // art -> pose -> Eintrag | 'laedt' | 'fehlt'

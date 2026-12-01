@@ -70,7 +70,7 @@ Moment), bleibt sie 0 bis Runde 2. Lösung: Runde zusätzlich aus dem Snapshot (
 **Reihenfolge ab 2026-11-28 (Vorschlag des Agenten, nach Spaß und Aufwand):**
 1. 2.12c Revanche auf neuer Karte (steht, 2026-11-28).
 2. 2.12b Kartengröße aus Spielerzahl plus Zufall (steht für „Spielen“, 2026-11-28; Menü-Vorgabe offen).
-3. 2.13 Ereignissystem: steht bis Fassung 10 (Blondine, Gewitter, Erdbeben, Heiler, Starkregen, Strickoma, Blizzard, Vulkanausbruch, Rattenplage; Besucher als Ziele mit Grabstein-Kiste). Götter-Launen für Günther und Cookie stehen (2.13o). Als Nächstes: Unglücke (2.13h–j, brauchen Bilder: Budget fragen), zuletzt Dealer (2.13m, braucht Tauschfenster und Serverprüfung).
+3. 2.13 Ereignissystem: steht bis Fassung 11 (Blondine, Gewitter, Erdbeben, Heiler, Starkregen, Strickoma, Blizzard, Vulkanausbruch, Rattenplage; Besucher als Ziele mit Grabstein-Kiste; Unglücke Flugzeug, UFO, U-Boot). Götter-Launen für Günther und Cookie stehen (2.13o). Als Nächstes: Ereignisgewichte je Biom, Tsunami/Hurrikan (2.13c), zuletzt Dealer (2.13m, braucht Tauschfenster und Serverprüfung).
 4. 2.12d Biomelemente und 2.12e Gefrieren/Schmelzen (viel Spielspaß, mittlerer Aufwand).
 5. 2.4 Landhöhe variieren (Geländefassung 20).
 6. 2.12f Boote, Geheimtunnel, Auslöser.
@@ -179,7 +179,7 @@ U-Boot nur mit Wasser, Blizzard nur in kalten Biomen). Neue Regelfassung `src/sh
 im Client (`src/client/effects.js`, `sound.js`). Jedes Ereignis: Unit-Test (Wirkung, Replay-Hash gleich), Bot-Messung
 (`scripts/bot-partien.mjs`: Partiedauer, Schaden je Partie), Sichtabnahme (Abschnitt 8).
 
-**Stand 2026-12-01: Ereignisfassung 10 ist Standard** (2: Blondine, Gewitter, Erdbeben; 3: Blitz entzündet, Beben reißt Risse; 4: Heiler; 5: Starkregen; 6: Strickoma; 7: Blizzard; 8: Vulkanausbruch; 9: Rattenplage; 10: Besucher sind Ziele, siehe unten). Grundlage seit Fassung 2 (`src/shared/config/ereignisse.js`, `src/engine/systems/ereignisSystem.js`,
+**Stand 2026-12-01: Ereignisfassung 11 ist Standard** (2: Blondine, Gewitter, Erdbeben; 3: Blitz entzündet, Beben reißt Risse; 4: Heiler; 5: Starkregen; 6: Strickoma; 7: Blizzard; 8: Vulkanausbruch; 9: Rattenplage; 10: Besucher sind Ziele, siehe unten; 11: Unglücke). Grundlage seit Fassung 2 (`src/shared/config/ereignisse.js`, `src/engine/systems/ereignisSystem.js`,
 Zweig `EREIGNISSE` in `src/shared/seed.js`, Aufruf in `match.js#onRoundStart`, Replay-Kopf, Server, Sicherung, Menü):
 ab Runde 2 mit 30 % Chance je Runde ein Ereignis, gewichtet Blondine 1, Gewitter 1, Erdbeben 0,8. Gewitter und Erdbeben töten
 nie (wie Hagel), die Blondine darf. Anzeige bisher nur als Protokollzeile (`client/ereignisse.js`, Art `ereignis`); Schaden,
@@ -204,6 +204,11 @@ Hashes der Fassungen 1–9 unverändert); die Anzeige folgt den Ereignissen `bes
 (Projektile kennen nur Figuren und Gelände: Besucher als Ziel in `projectileSystem.js` aufnehmen); Bot-Messung der Fassung 10;
 Sichtabnahme (Abschnitt 8).
 
+**Fassung 11 (2026-12-01): Unglücke** (Flugzeugabsturz, UFO, U-Boot, je unten). Bilder: Together `openai/gpt-image-2`,
+3 Blätter mit je drei Posen (intakt, Angriff/Sturz, Wrack), Budget des Auftraggebers höchstens 2 $ (freigegeben 2026-12-01),
+**echte Kosten aus der Abrechnung nachtragen**; geschnitten nach `src/client/assets/besucher/<flugzeug|ufo|uboot>/`
+(`scripts/besucher-erzeugen/`). Test `tests/ereignisse-ungluecke.test.js`. Offen: Bot-Messung, Sichtabnahme.
+
 **Naturereignisse und Unglücke:**
 
 | ID | Ereignis | Wirkung im Spiel | Wo / Wie |
@@ -215,9 +220,9 @@ Sichtabnahme (Abschnitt 8).
 | 2.13e ERDBEBEN | Beben | Kamera wackelt, lose Überhänge brechen ab und fallen, Figuren rutschen ein Stück, 5 Schaden für alle am Boden | Abbruch über `src/engine/zerstoerung.js` (freischwebende Inseln fallen), Kamera `src/client/kameraEffekte.js` |
 | 2.13f VULKANAUSBRUCH | Ausbruch (Vulkan-Biome) | **Steht (Ereignisfassung 8, 2026-12-01):** nur in `VULKAN_BIOME` (vulkan, schlackeschmiede); 3–6 Lavabomben: Krater, Brand (Feuersystem „hitze“), 12–20 Schaden im Umkreis 45 px (nie tödlich); Feuer-Einschläge, Grollen, starkes Beben, Kamera schwenkt hin. **Offen:** fließende Lava (das Feuersystem kann Lava heute nicht direkt setzen: Methode in `src/engine/systems/feuerSystem.js` ergänzen); Ereignisgewichte je Biom auch für die übrigen (z. B. kein Blizzard im Vulkan, kein Regen in der Wüste) | `src/engine/systems/ereignisSystem.js` (`#vulkan`, `#mitBiom`) |
 | 2.13g RATTENPLAGE | Schwarm Ratten | **Steht (Ereignisfassung 9, 2026-12-01):** 6–10 Ratten rennen über 640 px um eine zufällige Figur; Figuren am Boden auf der Strecke werden mit 60 % gebissen (2–5, nie tödlich), eine Kiste auf der Strecke wird aufgefressen. Rattenbild: `src/client/assets/besucher/ratte/` (zwei Laufschritte, Biss; Together gpt-image-2, 1 Bild, Kosten aus der Abrechnung nachtragen), Schwarm läuft im Client den mitgeschickten Bodenpfad entlang (`#zeichneSchwarm` in `src/client/tierBuehne.js`), „Quiiiek!“, Kamera schwenkt hin | `src/engine/systems/ereignisSystem.js` (`#ratten`) |
-| 2.13h FLUGZEUGABSTURZ | Flugzeug stürzt ab | Flugzeug kreuzt die Karte, stürzt an zufälliger Stelle: große Explosion, Trümmer, 1–2 Kisten fallen heraus | Explosion `explosion.js`, Kisten `src/shared/config/kisten.js` |
-| 2.13i UFO / UFO-ABSTURZ | UFO erscheint oder stürzt ab | UFO: entführt eine zufällige Figur und setzt sie woanders ab (wie Portal); Absturz: Krater und eine Kiste mit seltener Waffe | Versetzen wie `src/engine/portal.js` |
-| 2.13j U-BOOT-UNFALL | U-Boot (nur Karten mit Wasser) | taucht auf, feuert einen Torpedo oder explodiert; Ölteppich auf dem Wasser (brennbar) | Geschoss im Wasser, Ölteppich als brennbare Wasserschicht (`feuerSystem.js`) |
+| 2.13h FLUGZEUGABSTURZ | Flugzeug stürzt ab | **Steht (Ereignisfassung 11, 2026-12-01):** ein Frachtflugzeug stürzt bis 200 px neben einer zufälligen Figur ab: Krater 40, Brand, 30–45 Schaden im Umkreis 90 px (nie tödlich) mit Stoß nach außen, 1–2 Kisten fallen heraus. Im Client fliegt es schräg ein, stürzt („Mayday! Mayday!“), starkes Beben, das Wrack brennt 4 s. **Offen:** Trümmer als lose Objekte | `src/engine/systems/ereignisSystem.js` (`#flugzeug`), Bild `src/client/assets/besucher/flugzeug/` |
+| 2.13i UFO / UFO-ABSTURZ | UFO erscheint oder stürzt ab | **Steht (Ereignisfassung 11):** zur Hälfte entführt es eine zufällige Figur und setzt sie an einer trockenen Stelle mindestens 250 px entfernt ab (Traktorstrahl an beiden Stellen, „Wir kommen in Frieden!“); sonst stürzt es ab: Krater 26, Brand, 15–25 Schaden im Umkreis 60 px (nie tödlich), eine Kiste. **Offen:** die Kiste mit seltener Waffe (heute eine gewöhnliche Kiste: Seltenheit in `legeKiste` wählbar machen) | `#ufo`, Versetzen wie `src/engine/portal.js` (`beameZumPortal`), Bild `assets/besucher/ufo/` |
+| 2.13j U-BOOT-UNFALL | U-Boot (nur Karten mit Wasser) | **Steht (Ereignisfassung 11):** nur wenn Wasser an der Oberfläche liegt (Raster 24 px); taucht an einer Wasserstelle auf und feuert zu 60 % einen Torpedo auf die nächste Figur (Krater 24, 20–30 Schaden im Umkreis 55 px, nie tödlich), sonst explodiert es an der Oberfläche (gleiche Werte, Brand). **Offen:** Ölteppich als brennbare Wasserschicht (`feuerSystem.js`), sichtbarer Torpedolauf | `#uboot`, `#wasserstellen`, Bild `assets/besucher/uboot/` |
 
 **Besucher (Figuren ohne Team, wie Günther):**
 

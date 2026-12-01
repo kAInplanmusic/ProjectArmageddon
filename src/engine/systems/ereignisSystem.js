@@ -10,7 +10,10 @@
 import { COMPONENT_SIGNATURES } from '../ecs/world.js';
 import { MAX_WIND } from '../../shared/config/wind.js';
 import { KISTE_KANTE } from '../../shared/config/kisten.js';
-import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_BESUCHER, ZIEL_BESUCHER, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
+import { WET_LEVEL } from '../../shared/config/water.js';
+import { PLAYER_HALF_HEIGHT } from '../../shared/config/player.js';
+import { beameZumPortal } from '../portal.js';
+import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_BESUCHER, EREIGNISSE_UNGLUECKE, ZIEL_BESUCHER, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
 
 export class EreignisSystem {
   #match;
@@ -110,7 +113,9 @@ export class EreignisSystem {
     if (this.#fassung >= EREIGNISSE_BESUCHER) this.#besucherWirkt();
     if (runde < r.abRunde || this.#match.status !== 'playing') return null;
     if (this.#rng.next() >= r.chance) return null;
-    const gewichte = this.#fassung >= EREIGNISSE_RATTEN && r.gewichte9 ? this.#mitBiom(r.gewichte9)
+    const wasser = this.#fassung >= EREIGNISSE_UNGLUECKE ? this.#wasserstellen() : [];
+    const gewichte = this.#fassung >= EREIGNISSE_UNGLUECKE && r.gewichte11 ? this.#mitWasser(this.#mitBiom(r.gewichte11), wasser)
+      : this.#fassung >= EREIGNISSE_RATTEN && r.gewichte9 ? this.#mitBiom(r.gewichte9)
       : this.#fassung >= EREIGNISSE_VULKAN && r.gewichte8 ? this.#mitBiom(r.gewichte8)
       : this.#fassung >= EREIGNISSE_BLIZZARD && r.gewichte7 ? r.gewichte7
       : this.#fassung >= EREIGNISSE_STRICKOMA && r.gewichte6 ? r.gewichte6
@@ -133,6 +138,9 @@ export class EreignisSystem {
     else if (art === 'blizzard') this.#blizzard(h, figuren);
     else if (art === 'vulkanausbruch') this.#vulkan(h, figuren);
     else if (art === 'ratten') this.#ratten(h, figuren);
+    else if (art === 'flugzeugabsturz') this.#flugzeug(h, figuren);
+    else if (art === 'ufo') this.#ufo(h, figuren);
+    else if (art === 'uboot') this.#uboot(h, figuren, wasser);
     else this.#erdbeben(h, figuren);
     return art;
   }
@@ -306,6 +314,102 @@ export class EreignisSystem {
     if (kiste) h.kisteVerzehren(kiste.id);
     this.#match.events.emit('ereignis', { art: 'ratten', anzahl: this.#zahl(r.rattenMin, r.rattenMax), richtung, pfad, gebissen,
       kiste: kiste ? { x: kiste.x, y: kiste.y } : null });
+  }
+
+  /** Fassung 11: Stellen mit Wasser an der Oberfläche `{x, y}` (y = Wasserspiegel), Raster 24 px. */
+  #wasserstellen() {
+    const m = this.#match;
+    if (typeof m.waterLevelAt !== 'function') return [];
+    const stellen = [];
+    for (let x = 24; x < m.width - 24; x += 24) {
+      const boden = m.surfaceYAt(x);
+      if (!Number.isFinite(boden) || m.waterLevelAt(x, boden - 2) < WET_LEVEL) continue;
+      let y = boden - 2;
+      while (y > 4 && m.waterLevelAt(x, y - 2) >= WET_LEVEL) y -= 2;
+      stellen.push({ x, y });
+    }
+    return stellen;
+  }
+
+  /** Fassung 11: ohne Wasser kein U-Boot. */
+  #mitWasser(gewichte, wasser) {
+    if (wasser.length > 0) return gewichte;
+    const ohne = { ...gewichte };
+    delete ohne.uboot;
+    return ohne;
+  }
+
+  /** Fassung 11: Einschlag eines Unglücks: Krater, Schaden (nie tödlich), optional Brand und Stoß. */
+  #einschlag(h, figuren, x, y, krater, radius, schaden, { brand = false, stoss = 0 } = {}) {
+    const getroffen = [];
+    for (const f of figuren) {
+      const d = Math.hypot(f.x - x, f.y - y);
+      if (d > radius || !this.#match.isPlayerAlive(f.id)) continue;
+      getroffen.push({ playerId: f.id, betrag: this.#nichtToedlich(h, f.id, schaden) });
+      if (stoss) h.stosse(f.id, Math.sign(f.x - x || 1) * stoss, -stoss * 0.7);
+    }
+    h.krater(x, y, krater, 100);
+    if (brand) this.#match.feuerSystem?.einschlag(x, y, krater, 'hitze');
+    return getroffen;
+  }
+
+  /** Fassung 11: Flugzeugabsturz neben einer zufälligen Figur; Kisten fallen heraus. */
+  #flugzeug(h, figuren) {
+    const r = this.#regeln;
+    const nahe = figuren[Math.floor(this.#rng.next() * figuren.length)];
+    const richtung = this.#rng.next() < 0.5 ? -1 : 1;
+    const x = Math.round(Math.max(30, Math.min(this.#match.width - 30, nahe.x + (this.#rng.next() * 2 - 1) * r.flugzeugStreuung)));
+    const y = h.surfaceYAt(x);
+    if (!Number.isFinite(y) || y >= this.#match.height - 2) return;
+    const getroffen = this.#einschlag(h, figuren, x, y, r.flugzeugKrater, r.flugzeugRadius, this.#zahl(r.flugzeugSchadenMin, r.flugzeugSchadenMax), { brand: true, stoss: r.flugzeugStoss });
+    let kisten = 0;
+    const anzahl = this.#zahl(r.flugzeugKistenMin, r.flugzeugKistenMax);
+    for (let i = 0; i < anzahl; i += 1) {
+      const kx = Math.round(Math.max(20, Math.min(this.#match.width - 20, x + (this.#rng.next() * 2 - 1) * r.flugzeugRadius)));
+      const ky = h.surfaceYAt(kx);
+      if (Number.isFinite(ky) && ky < this.#match.height - 2 && h.legeKiste?.(this.#rng, kx, ky - KISTE_KANTE) != null) kisten += 1;
+    }
+    this.#match.events.emit('ereignis', { art: 'flugzeugabsturz', x, y, richtung, getroffen, kisten });
+  }
+
+  /** Fassung 11: UFO entführt eine Figur (versetzt sie) oder stürzt ab. */
+  #ufo(h, figuren) {
+    const r = this.#regeln;
+    const opfer = figuren[Math.floor(this.#rng.next() * figuren.length)];
+    if (this.#rng.next() < r.ufoEntfuehrung) {
+      const m = this.#match;
+      for (let versuch = 0; versuch < 16; versuch += 1) {
+        const x = Math.round(30 + this.#rng.next() * (m.width - 60));
+        const boden = h.surfaceYAt(x);
+        if (Math.abs(x - opfer.x) < r.ufoMinWeg || !Number.isFinite(boden) || boden >= m.height - 2 || boden < PLAYER_HALF_HEIGHT * 3) continue;
+        if (typeof m.waterLevelAt === 'function' && m.waterLevelAt(x, boden - 2) >= WET_LEVEL) continue;
+        const { von, nach } = beameZumPortal(m.world, opfer.id, { x, y: boden - PLAYER_HALF_HEIGHT - 2 });
+        m.events.emit('ereignis', { art: 'ufo', ausgang: 'entfuehrung', playerId: opfer.id, von, nach, x: von.x, y: von.y });
+        return;
+      }
+    }
+    const x = Math.round(Math.max(30, Math.min(this.#match.width - 30, opfer.x + (this.#rng.next() * 2 - 1) * 300)));
+    const y = h.surfaceYAt(x);
+    if (!Number.isFinite(y) || y >= this.#match.height - 2) return;
+    const getroffen = this.#einschlag(h, figuren, x, y, r.ufoKrater, r.ufoRadius, this.#zahl(r.ufoSchadenMin, r.ufoSchadenMax), { brand: true });
+    const kiste = h.legeKiste?.(this.#rng, x, y - r.ufoKrater - KISTE_KANTE) != null;
+    this.#match.events.emit('ereignis', { art: 'ufo', ausgang: 'absturz', x, y, getroffen, kiste });
+  }
+
+  /** Fassung 11: U-Boot taucht an einer Wasserstelle auf: Torpedo auf die nächste Figur oder Explosion. */
+  #uboot(h, figuren, wasser) {
+    const r = this.#regeln;
+    if (wasser.length === 0) return;
+    const stelle = wasser[Math.floor(this.#rng.next() * wasser.length)];
+    const schaden = this.#zahl(r.ubootSchadenMin, r.ubootSchadenMax);
+    if (this.#rng.next() < r.ubootTorpedo) {
+      const ziel = [...figuren].sort((a, b) => Math.abs(a.x - stelle.x) - Math.abs(b.x - stelle.x) || a.id - b.id)[0];
+      const getroffen = this.#einschlag(h, figuren, ziel.x, ziel.y, r.ubootKrater, r.ubootRadius, schaden);
+      this.#match.events.emit('ereignis', { art: 'uboot', ausgang: 'torpedo', x: stelle.x, y: stelle.y, ziel: { x: ziel.x, y: ziel.y }, getroffen });
+    } else {
+      const getroffen = this.#einschlag(h, figuren, stelle.x, stelle.y, r.ubootKrater, r.ubootRadius, schaden, { brand: true });
+      this.#match.events.emit('ereignis', { art: 'uboot', ausgang: 'explosion', x: stelle.x, y: stelle.y, getroffen });
+    }
   }
 
   /** Unter freiem Himmel? Von der Figur senkrecht nach oben bis zum Kartenrand kein festes Gelände (wie beim Hagel). */

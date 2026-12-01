@@ -20,8 +20,8 @@ function bereit(gewichte9) {
 const ereignisse = m => m.consumeEvents().filter(e => e.type === 'ereignis').map(e => e.payload);
 const leben = m => m.players.map(p => m.world.getComponent(p.entityId ?? p.id, 'Health', 'current'));
 
-test('Fassung 10 ist der Standard; Ziel-Besucher sind Blondine, Heiler, Strickoma', () => {
-  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_BESUCHER);
+test('Fassung 10 bleibt gültig (Standard ist neuer); Ziel-Besucher sind Blondine, Heiler, Strickoma', () => {
+  assert.ok(EREIGNISSE_STANDARD >= EREIGNISSE_BESUCHER);
   assert.deepEqual([...ZIEL_BESUCHER], ['blondine', 'heiler', 'strickoma']);
 });
 

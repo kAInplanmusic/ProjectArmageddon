@@ -21,11 +21,29 @@ FIG = {
           "Pose 1: scurrying forward, legs stretched. Pose 2: scurrying forward, legs gathered (next running step). "
           "Pose 3: biting forward with open mouth, teeth bared, small comic chomp lines.",
 }
+# Fahrzeuge der Unglücke (TODO 2.13h–j): eigener Stil, keine Figur.
+STIL_FAHRZEUG = ("2D cartoon comic video game sprite sheet. EXACTLY THREE views of the SAME vehicle, side by side in one "
+        "horizontal row, evenly spaced with wide gaps, each in strict SIDE VIEW PROFILE facing RIGHT, same size, same colors "
+        "in all three, bold clean dark outlines, flat cel shading, vibrant saturated colors, crisp details. Solid flat pure "
+        "magenta background (#FF00FF) everywhere, no ground, no cast shadow, no text, no labels, no frames, nothing "
+        "overlapping between the views.")
+FAHRZEUG = {
+ "flugzeug": "A chubby old cartoon propeller cargo plane, olive green with a red stripe and round windows. View 1: flying "
+             "level, intact, propeller spinning. View 2: damaged and nose-diving forward-down, one engine on fire with a "
+             "black smoke trail. View 3: crashed burning wreck, broken in two pieces, flames and smoke.",
+ "ufo": "A classic cartoon flying saucer UFO, silver metal disc with a glass dome and a small green alien pilot, colored "
+        "lights around the rim. View 1: hovering, lights glowing. View 2: hovering and shooting a wide pale green tractor "
+        "beam straight down. View 3: crashed, tilted and half buried, dented, sparking and smoking.",
+ "uboot": "A cute chunky cartoon submarine, yellow with rivets, a periscope and round portholes. View 1: surfacing, water "
+          "splashing off it. View 2: firing a torpedo forward, bubbles behind the torpedo. View 3: damaged and sinking "
+          "nose-down, cracked hull, leaking black oil and bubbles.",
+}
+FIG.update({k: v for k, v in FAHRZEUG.items()})
 key = os.environ.get("TOGETHER_API_KEY") or os.environ["TOGETHERAI_TOKEN"]
 for name in (sys.argv[1:] or FIG):
     out = f"{ZIEL}/{name}.png"
     if os.path.exists(out): print(name, "da"); continue
-    body = {"model": "openai/gpt-image-2", "prompt": FIG[name] + " " + STIL, "size": os.environ.get("GROESSE", "1536x1024"), "n": 1}
+    body = {"model": "openai/gpt-image-2", "prompt": FIG[name] + " " + (STIL_FAHRZEUG if name in FAHRZEUG else STIL), "size": os.environ.get("GROESSE", "1536x1024"), "n": 1}
     req = urllib.request.Request("https://api.together.ai/v1/images/generations", json.dumps(body).encode(),
         {"Authorization": "Bearer " + key, "Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
     try:

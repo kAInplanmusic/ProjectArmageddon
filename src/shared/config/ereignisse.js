@@ -76,7 +76,20 @@ export const EREIGNISSE_RATTEN = 9;
  * Günther und Cookie sind Götter: unsterblich, sie kommen und gehen nach eigenem Ratschluss (nicht Teil dieser Fassung).
  */
 export const EREIGNISSE_BESUCHER = 10;
-export const EREIGNISSE_STANDARD = EREIGNISSE_BESUCHER;
+/**
+ * Fassung 11 (2026-12-01): **Unglücke** (TODO 2.13h–j). Alle nie tödlich (kein Schütze).
+ * - **Flugzeugabsturz:** ein Frachtflugzeug stürzt bis `flugzeugStreuung` px neben einer zufälligen Figur ab: Krater
+ *   `flugzeugKrater`, Brand, `flugzeugSchadenMin`–`flugzeugSchadenMax` im Umkreis `flugzeugRadius` mit Stoß nach außen;
+ *   `flugzeugKistenMin`–`flugzeugKistenMax` Kisten fallen heraus.
+ * - **UFO:** zur Hälfte (`ufoEntfuehrung`) entführt es eine zufällige Figur und setzt sie an einer trockenen Stelle mindestens
+ *   `ufoMinWeg` px entfernt ab; sonst stürzt es ab (Krater `ufoKrater`, `ufoSchadenMin`–`ufoSchadenMax` im Umkreis
+ *   `ufoRadius`, eine Kiste).
+ * - **U-Boot-Unfall:** nur, wenn die Karte Wasser hat. Es taucht an einer Wasserstelle auf und feuert mit `ubootTorpedo`
+ *   einen Torpedo auf die nächste Figur (Krater `ubootKrater`, `ubootSchadenMin`–`ubootSchadenMax` im Umkreis `ubootRadius`),
+ *   sonst explodiert es an der Wasserstelle (gleiche Werte).
+ */
+export const EREIGNISSE_UNGLUECKE = 11;
+export const EREIGNISSE_STANDARD = EREIGNISSE_UNGLUECKE;
 /** Besucher, die ab Fassung 10 als Ziel bis zum Rundenende stehen bleiben. */
 export const ZIEL_BESUCHER = Object.freeze(['blondine', 'heiler', 'strickoma']);
 /** Sonderbiome mit Vulkanausbruch. */
@@ -99,6 +112,27 @@ export const EREIGNISSE = Object.freeze({
   gewichte8: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1, strickoma: 1, blizzard: 0.8, vulkanausbruch: 1.5 }),
   /** Ab Fassung 9: Rattenplage. */
   gewichte9: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1, strickoma: 1, blizzard: 0.8, vulkanausbruch: 1.5, ratten: 1 }),
+  /** Ab Fassung 11: Unglücke (U-Boot nur mit Wasser). */
+  gewichte11: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1, strickoma: 1, blizzard: 0.8, vulkanausbruch: 1.5, ratten: 1, flugzeugabsturz: 0.6, ufo: 0.7, uboot: 0.8 }),
+  flugzeugStreuung: 200,
+  flugzeugKrater: 40,
+  flugzeugRadius: 90,
+  flugzeugSchadenMin: 30,
+  flugzeugSchadenMax: 45,
+  flugzeugStoss: 3,
+  flugzeugKistenMin: 1,
+  flugzeugKistenMax: 2,
+  ufoEntfuehrung: 0.5,
+  ufoMinWeg: 250,
+  ufoKrater: 26,
+  ufoRadius: 60,
+  ufoSchadenMin: 15,
+  ufoSchadenMax: 25,
+  ubootTorpedo: 0.6,
+  ubootKrater: 24,
+  ubootRadius: 55,
+  ubootSchadenMin: 20,
+  ubootSchadenMax: 30,
   besucherLeben: 40,
   besucherTrefferRadius: 18,
   besucherStreuung: 120,
@@ -143,5 +177,5 @@ export const EREIGNISSE = Object.freeze({
 
 /** Unbekannte Werte fallen auf die alte Fassung (keine Ereignisse), damit eine fremde Angabe nichts einschaltet. */
 export function normalisiereEreignisse(fassung) {
-  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN || fassung === EREIGNISSE_BESUCHER ? fassung : EREIGNISSE_ALT;
+  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN || fassung === EREIGNISSE_BESUCHER || fassung === EREIGNISSE_UNGLUECKE ? fassung : EREIGNISSE_ALT;
 }

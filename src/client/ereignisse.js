@@ -987,6 +987,13 @@ export const EREIGNIS_WIRKUNGEN = {
       k.sound?.verarbeite({ type: 'schockwelle' });
     } else if (n.art === 'erdbeben' || n.art === 'vulkanausbruch') k.sound?.verarbeite({ type: 'lava_grollen' });
     if (n.art === 'vulkanausbruch') for (const b of n.bomben ?? []) k.renderer?.sheetEinschlag(b.x, b.y, 50, 'feuer');
+    // Unglücke (Fassung 11): Einschlag mit Feuer und Explosionsklang an der Wirkstelle.
+    const knall = n.art === 'flugzeugabsturz' ? { x: n.x, y: n.y, r: 80 } : n.art === 'ufo' && n.ausgang === 'absturz' ? { x: n.x, y: n.y, r: 55 }
+      : n.art === 'uboot' ? (n.ausgang === 'torpedo' ? { x: n.ziel?.x, y: n.ziel?.y, r: 50 } : { x: n.x, y: n.y, r: 55 }) : null;
+    if (knall && Number.isFinite(knall.x)) {
+      k.renderer?.sheetEinschlag(knall.x, knall.y, knall.r, 'feuer');
+      k.sound?.verarbeite({ type: 'explosion', x: knall.x, y: knall.y, radius: knall.r });
+    }
     else if ((n.art === 'blondine' && n.ausgang === 'kuss') || n.art === 'heiler' || n.art === 'strickoma') k.sound?.verarbeite({ type: 'heilung' });
     const wer = { blondine: 'Die Blondine', heiler: 'Dr. Stilzchen-Rumpel', strickoma: 'Die Strickoma' }[n.besucher] ?? 'Ein Besucher';
     if (n.art === 'besucher_kommt') {
@@ -1001,6 +1008,17 @@ export const EREIGNIS_WIRKUNGEN = {
     } else if (n.art === 'gewitter') {
       const treffer = (n.blitze ?? []).reduce((s, b) => s + (b.getroffen?.length ?? 0), 0);
       k.hud?.log(`⚡ Gewitter: ${n.blitze?.length ?? 0} Blitz(e)${treffer ? `, ${treffer} Figur(en) getroffen` : ''}`, 'neutral');
+    } else if (n.art === 'flugzeugabsturz') {
+      const t = (n.getroffen ?? []).length;
+      k.hud?.log(`✈️ Flugzeugabsturz!${t ? ` ${t} Figur(en) getroffen,` : ''} ${n.kisten ?? 0} Kiste(n) aus dem Frachtraum`, 'bad');
+    } else if (n.art === 'ufo') {
+      k.hud?.log(n.ausgang === 'entfuehrung'
+        ? `🛸 Ein UFO entführt ${k.nameOf?.(n.playerId)} und setzt die Figur woanders ab`
+        : `🛸 UFO-Absturz!${(n.getroffen ?? []).length ? ` ${(n.getroffen ?? []).length} Figur(en) getroffen,` : ''} eine Kiste aus dem All`, n.ausgang === 'entfuehrung' ? 'neutral' : 'bad');
+    } else if (n.art === 'uboot') {
+      const t = (n.getroffen ?? []).length;
+      k.hud?.log(n.ausgang === 'torpedo' ? `🚢 Ein U-Boot taucht auf und feuert einen Torpedo${t ? `: ${t} Figur(en) getroffen` : ''}`
+        : `🚢 U-Boot-Unfall: es explodiert an der Oberfläche${t ? `, ${t} Figur(en) getroffen` : ''}`, 'bad');
     } else if (n.art === 'ratten') {
       const g = (n.gebissen ?? []).length;
       k.hud?.log(`🐀 Rattenplage! ${n.anzahl} Ratten rennen durch${g ? `, ${g} Figur(en) gebissen` : ''}${n.kiste ? ', eine Kiste aufgefressen' : ''}`, 'bad');
