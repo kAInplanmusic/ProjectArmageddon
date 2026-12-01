@@ -233,6 +233,12 @@ Kosten der drei Besucherbilder aus der Abrechnung nachtragen (erzeugt 2026-12-01
 die Bühne ein Ersatzzeichen 🦍, 🍄, 🧰); Lawine als echter
 Schnee im Gelände; Bot-Messung; Sichtabnahme.
 
+**Bot-Messung der Ereignisse (2026-12-01, 16 Seeds, 2 × 2, Kit 4, `scripts/bot-partien.mjs`, Ereignisfassung 1 gegen 15):**
+Partiedauer 7,41 → 6,39 min (−14 %), Schaden je Partie 455 → 452 (gleich), 3,8 Ereignisse je Partie (davon rund ein Besucher
+als Ziel), Siege Team 0: 5 → 7 von 16 (Rauschen bei 16 Seeds). Die Partien werden etwas kürzer, ohne dass das Schadensniveau
+steigt; die Ereignisse verschieben die Figuren (Stoß, Entführung, Flut) und beschleunigen so die Entscheidung. Kein Handlungsbedarf;
+Wiederholung mit 48 Seeds, wenn sich Gewichte ändern.
+
 **Naturereignisse und Unglücke:**
 
 | ID | Ereignis | Wirkung im Spiel | Wo / Wie |
