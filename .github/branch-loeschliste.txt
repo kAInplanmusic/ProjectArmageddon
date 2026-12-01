@@ -129,3 +129,4 @@ integration/biomobjekte
 integration/landhoehe
 integration/ereignis-messung
 integration/ausloeser
+integration/dealer
