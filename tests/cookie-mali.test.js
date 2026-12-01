@@ -134,14 +134,14 @@ test('Mali: 30 Einträge, eindeutig, vollständig, Gewichte ergeben 100', () => 
   assert.equal(cookieMali(4).length, 30);
 });
 
-test('Fassungen: Standard ist 4, 3 bleibt 3, Unbekanntes bleibt 1', () => {
-  assert.equal(COOKIE_STANDARD, COOKIE_MALI_FASSUNG);
+test('Fassungen: Fassung 4 bleibt gültig (Standard ist neuer), 3 bleibt 3, Unbekanntes bleibt 1', () => {
+  assert.ok(COOKIE_STANDARD >= COOKIE_MALI_FASSUNG);
   assert.equal(COOKIE_MALI_FASSUNG, 4);
   assert.equal(normalisiereCookie(4), COOKIE_MALI_FASSUNG);
   assert.equal(normalisiereCookie(COOKIE_FEINSCHLIFF), COOKIE_FEINSCHLIFF);
   assert.equal(normalisiereCookie(COOKIE_KATER), COOKIE_KATER);
   assert.equal(normalisiereCookie(undefined), 1);
-  const kopf = new ReplayRecorder({ kit: 4, seed: 5, cookie: COOKIE_STANDARD }).toJSON().config;
+  const kopf = new ReplayRecorder({ kit: 4, seed: 5, cookie: COOKIE_MALI_FASSUNG }).toJSON().config;
   assert.equal(kopf.cookie, 4, 'Replay-Kopf trägt die Fassung');
 });
 

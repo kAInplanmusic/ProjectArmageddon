@@ -304,8 +304,13 @@ export const GUENTHER_FEINSCHLIFF = 3;
  * `config/guentherPerks.js`.
  */
 export const GUENTHER_PERKS_FASSUNG = 4;
+/**
+ * Fassung 5 (2026-12-01): Götter-Launen (`config/goetter.js`, TODO 2.13o). Statt der Poisson-Auftritte mit je drei Runden
+ * bestimmt die Laune der Partie (Zweig `GOETTER`), ob und wann Günther kommt und wie lange er bleibt. Sonst wie Fassung 4.
+ */
+export const GUENTHER_GOETTER = 5;
 /** Fassung NEUER Partien (Server und Client geben sie ausdrücklich mit). */
-export const GUENTHER_FASSUNG_STANDARD = GUENTHER_PERKS_FASSUNG;
+export const GUENTHER_FASSUNG_STANDARD = GUENTHER_GOETTER;
 
 /**
  * Fehlende oder unbekannte Werte sind `GUENTHER_ALT`: Wer die Marke nicht trägt,
@@ -314,6 +319,7 @@ export const GUENTHER_FASSUNG_STANDARD = GUENTHER_PERKS_FASSUNG;
  * das alte.)
  */
 export function normalisiereGuenther(fassung) {
+  if (fassung === GUENTHER_GOETTER) return GUENTHER_GOETTER;
   if (fassung === GUENTHER_PERKS_FASSUNG) return GUENTHER_PERKS_FASSUNG;
   if (fassung === GUENTHER_FEINSCHLIFF) return GUENTHER_FEINSCHLIFF;
   return fassung === GUENTHER_AKTIONEN ? GUENTHER_AKTIONEN : GUENTHER_ALT;

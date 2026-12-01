@@ -36,6 +36,7 @@ import {
 } from '../../shared/config/guenther.js';
 import { pickWeaponForRarity } from '../../shared/config/weapons.js';
 import { KISTE_KANTE } from '../../shared/config/kisten.js';
+import { planeGoetter } from '../goetterLaune.js';
 
 /** Zieht eine Zahl aus einer Poisson-Verteilung (Knuth). */
 function poisson(rng, mittelwert) {
@@ -109,7 +110,11 @@ export class GuentherSystem {
    * @param {object} [options.aktionRng] - Teilgenerator der Aktionen (Pflicht ab Fassung 2)
    * @param {object} [options.perkRng] - Teilgenerator der Perk-Auswahl (Fassung 4; sonst `rng`)
    */
-  constructor({ rng, maxRounds = 30, width, height, fassung = GUENTHER_ALT, aktionRng = null, perkRng = null }) {
+  /** Fassung 5: Plan der Götter-Launen (`engine/goetterLaune.js`) oder `null`. */
+  #goetter = null;
+  #besuchEnde = new Map();
+
+  constructor({ rng, maxRounds = 30, width, height, fassung = GUENTHER_ALT, aktionRng = null, perkRng = null, goetterRng = null }) {
     if (!rng || typeof rng.next !== 'function') {
       throw new TypeError('GuentherSystem benötigt einen RNG mit next()');
     }
@@ -123,8 +128,16 @@ export class GuentherSystem {
     this.maxRounds = maxRounds;
     this.width = width;
     this.height = height;
-    this.#plan = this.#planeAuftritte();
+    if (goetterRng) {
+      // Fassung 5: Die Laune der Partie bestimmt Auftritte und Dauer (gemeinsamer Plan mit Cookie).
+      this.#goetter = planeGoetter(goetterRng);
+      this.#plan = this.#goetter.guenther.map(b => b.start);
+      for (const b of this.#goetter.guenther) this.#besuchEnde.set(b.start, b.ende);
+    } else this.#plan = this.#planeAuftritte();
   }
+
+  /** Fassung 5: der gemeinsame Götterplan (`{laune, guenther, cookie}`) oder `null`. */
+  get goetterPlan() { return this.#goetter; }
 
   /**
    * Verteilt die Auftritte über das Spiel.
@@ -198,7 +211,7 @@ export class GuentherSystem {
 
   /** Günther betritt die Karte an einem zufälligen Rand. */
   #betrete(runde) {
-    this.#aktivBisRunde = runde + GUENTHER_SPAWN.roundsPerVisit - 1;
+    this.#aktivBisRunde = this.#besuchEnde.get(runde) ?? runde + GUENTHER_SPAWN.roundsPerVisit - 1;
     this.#auftritte += 1;
     // Von der Seite hereinlaufen, auf der die Spieler stehen. Vom gegenüber-
     // liegenden Rand bräuchte er den ganzen Auftritt, nur um anzukommen.

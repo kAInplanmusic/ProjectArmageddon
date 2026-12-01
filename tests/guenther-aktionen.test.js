@@ -75,8 +75,8 @@ function lauf(g, w, ctx, ticks) {
   for (let i = 0; i < ticks; i++) g.update(w, ctx);
 }
 
-test('Fassungen: neue Partien bekommen Fassung 4, 3 bleibt Fassung 3, fehlend oder unbekannt ist Fassung 1', () => {
-  assert.equal(GUENTHER_FASSUNG_STANDARD, GUENTHER_PERKS_FASSUNG);
+test('Fassungen: Fassung 4 bleibt gültig (neue Partien bekommen die neueste), 3 bleibt Fassung 3, fehlend oder unbekannt ist Fassung 1', () => {
+  assert.ok(GUENTHER_FASSUNG_STANDARD >= GUENTHER_PERKS_FASSUNG);
   assert.equal(GUENTHER_PERKS_FASSUNG, 4);
   assert.equal(normalisiereGuenther(4), GUENTHER_PERKS_FASSUNG);
   assert.equal(GUENTHER_FEINSCHLIFF, 3);

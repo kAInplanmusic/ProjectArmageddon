@@ -15,8 +15,9 @@
  */
 import {
   COOKIE_HUNGER, cookieWut, cookieHunger, COOKIE_SPIELEN, COOKIE_IDENTITY,
-  cookieStufe, cookiePflege, COOKIE_KATER, COOKIE_MALI_FASSUNG,
+  cookieStufe, cookiePflege, COOKIE_KATER, COOKIE_MALI_FASSUNG, COOKIE_GOETTER,
 } from '../../shared/config/cookie.js';
+import { besuchIn } from '../goetterLaune.js';
 
 export class CookieSystem {
   #rng;
@@ -58,7 +59,11 @@ export class CookieSystem {
   /** Fassung 4: bei Berührung wird zusätzlich ein Malus gezogen. */
   #fassung = COOKIE_KATER;
 
-  constructor({ rng, width, height, fassung = COOKIE_KATER }) {
+  /** Fassung 5: Besuche aus dem Götterplan (`[{start, ende, x}]`) oder `null` (= immer da). */
+  #besuche = null;
+  #da = true;
+
+  constructor({ rng, width, height, fassung = COOKIE_KATER, goetterPlan = null }) {
     if (!rng || typeof rng.next !== 'function') throw new TypeError('CookieSystem benötigt einen RNG mit next()');
     this.#rng = rng;
     this.#fassung = fassung;
@@ -73,7 +78,14 @@ export class CookieSystem {
     this.#seitenlage = rng.nextBoolean(0.5);
     this.#stufe = cookieStufe(this.#hunger);
     this.#rufTimer = COOKIE_HUNGER.rufTakt.leise;
+    if (fassung >= COOKIE_GOETTER && goetterPlan) {
+      this.#besuche = goetterPlan.cookie;
+      this.#da = false;
+    }
   }
+
+  /** Fassung 5: Ist Cookie gerade auf der Karte? (ältere Fassungen: immer) */
+  get da() { return this.#da; }
 
   get hunger() { return this.#hunger; }
   get stufe() { return this.#stufe; }
@@ -93,6 +105,19 @@ export class CookieSystem {
   setRunde(runde) {
     if (runde === this.#runde) return;
     this.#runde = runde;
+    if (this.#besuche) {
+      // Fassung 5: Der Gott kommt und geht nach Plan. Beim Kommen steht er an einer neuen Stelle, ohne Wut und Spiel.
+      const besuch = besuchIn(this.#besuche, runde);
+      if (besuch && (!this.#da || besuch.start === runde)) {
+        this.#x = Math.round(this.width * besuch.x);
+        this.#y = 0;
+        this.#wutTicks = 0;
+        this.#spielenRest = 0;
+        this.#zwang = null;
+      }
+      this.#da = Boolean(besuch);
+      if (!this.#da) return;
+    }
     // Genau EIN Wurf je Rundenwechsel — unabhängig davon, ob er gerade spielen könnte.
     const wurf = this.#rng.next();
     if (wurf < COOKIE_SPIELEN.chanceProRunde && this.#spielenRest === 0 && this.#wutTicks === 0) {
@@ -138,6 +163,7 @@ export class CookieSystem {
    *   plus die Handgriffe aus `baueTierKontext`.
    */
   update(world, kontext) {
+    if (!this.#da) return;
     this.#tick += 1;
     const ids = kontext.spielerIds ?? [];
 
@@ -385,7 +411,7 @@ export class CookieSystem {
   /** Serialisierbare Momentaufnahme (Replay-Hash und Anzeige). */
   snapshot() {
     return {
-      aktiv: true,
+      aktiv: this.#da,
       x: Number(this.#x.toFixed(1)),
       y: Number(this.#y.toFixed(1)),
       richtung: this.#richtung,

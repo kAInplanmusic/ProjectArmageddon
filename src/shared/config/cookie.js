@@ -32,10 +32,17 @@ export const COOKIE_FEINSCHLIFF = 3;
 /** Fassung 4: 30 benannte Mali bei Berührung, siehe unten und `config/cookieMali.js`. */
 export const COOKIE_MALI_FASSUNG = 4;
 /** Fassung NEUER Partien (Server und Client geben sie ausdrücklich mit). */
-export const COOKIE_STANDARD = COOKIE_MALI_FASSUNG;
+/**
+ * Fassung 5 (2026-12-01): Götter-Launen (`config/goetter.js`, TODO 2.13o). Cookie ist nicht mehr die ganze Partie da,
+ * sondern kommt und geht nach der Laune der Partie (Zweig `GOETTER`, gemeinsamer Plan mit Günther). Abwesend wirkt er nicht
+ * (kein Hunger, keine Berührung, kein Spielen) und steht im Zustand mit `aktiv: false`. Sonst wie Fassung 4.
+ */
+export const COOKIE_GOETTER = 5;
+export const COOKIE_STANDARD = COOKIE_GOETTER;
 
 /** Fehlende oder unbekannte Werte sind `COOKIE_ALT` (siehe `normalisiereGuenther`). */
 export function normalisiereCookie(fassung) {
+  if (fassung === COOKIE_GOETTER) return COOKIE_GOETTER;
   if (fassung === COOKIE_MALI_FASSUNG) return COOKIE_MALI_FASSUNG;
   if (fassung === COOKIE_FEINSCHLIFF) return COOKIE_FEINSCHLIFF;
   return fassung === COOKIE_KATER ? COOKIE_KATER : COOKIE_ALT;

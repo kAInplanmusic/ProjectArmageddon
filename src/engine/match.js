@@ -52,7 +52,7 @@ import { GuentherSystem } from './systems/guentherSystem.js';
 import { EreignisSystem } from './systems/ereignisSystem.js'; import { EREIGNISSE_ALT, EREIGNISSE_START, normalisiereEreignisse } from '../shared/config/ereignisse.js';
 import { CookieSystem } from './systems/cookieSystem.js';
 import { baueTierKontext } from './tierKontext.js';
-import { GUENTHER_ALT, GUENTHER_AKTIONEN, normalisiereGuenther } from '../shared/config/guenther.js';
+import { GUENTHER_ALT, GUENTHER_AKTIONEN, GUENTHER_GOETTER, normalisiereGuenther } from '../shared/config/guenther.js';
 import { COOKIE_ALT, COOKIE_KATER, normalisiereCookie } from '../shared/config/cookie.js';
 import { FEUER_ALT, FEUER_ENTFACHT, FEUER, normalisiereFeuer } from '../shared/config/feuer.js';
 import { BEWEGUNG, BEWEGUNG_ALT, BEWEGUNG_GEHEN, normalisiereBewegung } from '../shared/config/bewegung.js';
@@ -633,8 +633,9 @@ export class MatchController {
       fassung: this.guenther,
       aktionRng: this.guenther >= GUENTHER_AKTIONEN ? this.#seedManager.getSubRng('GUENTHER_AKTION') : null,
       perkRng: this.#guentherPerkRng,
+      goetterRng: this.guenther >= GUENTHER_GOETTER ? this.#seedManager.getSubRng('GOETTER') : null, // Götter-Launen (TODO 2.13o)
     });
-    if (this.cookie >= COOKIE_KATER) this.#cookie = new CookieSystem({ rng: this.#seedManager.getSubRng('COOKIE'), width: this.width, height: this.height, fassung: this.cookie });
+    if (this.cookie >= COOKIE_KATER) this.#cookie = new CookieSystem({ rng: this.#seedManager.getSubRng('COOKIE'), width: this.width, height: this.height, fassung: this.cookie, goetterPlan: this.#guenther.goetterPlan });
 
     this.#world = createGameWorld({ playerCount: Math.max(2, teams * playersPerTeam) });
     this.teams = teams;

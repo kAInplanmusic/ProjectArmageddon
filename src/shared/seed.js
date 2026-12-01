@@ -65,6 +65,8 @@ export const SEED_OFFSETS = Object.freeze({
   HAGEL_KORN: 14_500_000,
   /** Ereignisse und Besucher (Ereignisfassung 2, TODO 2.13): eigener Zweig; Fassung 1 holt ihn nie. */
   EREIGNISSE: 16_000_000,
+  /** Götter-Launen (Günther-/Cookie-Fassung 5, TODO 2.13o): eine Ziehung beim Aufbau; ältere Fassungen holen ihn nie. */
+  GOETTER: 17_000_000,
 });
 
 /**

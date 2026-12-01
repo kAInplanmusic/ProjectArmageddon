@@ -131,14 +131,14 @@ test('Perks: 30 Einträge, eindeutig, vollständig, Gewichte ergeben 100', () =>
     'Günther verteilt überwiegend Gutes');
 });
 
-test('Fassungen: Standard ist 4, 3 bleibt 3, Unbekanntes bleibt 1', () => {
-  assert.equal(GUENTHER_FASSUNG_STANDARD, GUENTHER_PERKS_FASSUNG);
+test('Fassungen: Fassung 4 bleibt gültig (Standard ist neuer), 3 bleibt 3, Unbekanntes bleibt 1', () => {
+  assert.ok(GUENTHER_FASSUNG_STANDARD >= GUENTHER_PERKS_FASSUNG);
   assert.equal(GUENTHER_PERKS_FASSUNG, 4);
   assert.equal(normalisiereGuenther(4), GUENTHER_PERKS_FASSUNG);
   assert.equal(normalisiereGuenther(GUENTHER_FEINSCHLIFF), GUENTHER_FEINSCHLIFF);
   assert.equal(normalisiereGuenther(undefined), 1);
   assert.equal(normalisiereGuenther(9), 1);
-  const kopf = new ReplayRecorder({ kit: 4, seed: 5, guenther: GUENTHER_FASSUNG_STANDARD }).toJSON().config;
+  const kopf = new ReplayRecorder({ kit: 4, seed: 5, guenther: GUENTHER_PERKS_FASSUNG }).toJSON().config;
   assert.equal(kopf.guenther, 4, 'Replay-Kopf trägt die Fassung');
 });
 

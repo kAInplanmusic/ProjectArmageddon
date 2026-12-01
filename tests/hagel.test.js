@@ -208,7 +208,8 @@ test('Schaden: 1 bis 2 LP über den gewöhnlichen Weg (ohne Urheber, Art physisc
 
 const STANDARD_FASSUNGEN = {
   waffen: waffen.WAFFEN_STANDARD, zerstoerung: zerstoerung.ZERSTOERUNG_STANDARD, kisten: kisten.KISTEN_STANDARD, kit: loadouts.KIT_SCHARF, // Goldwerte mit dem Start-Kit vor TODO 2.17 gemessen
-  schaden: schaden.SCHADEN_STANDARD, guenther: guenther.GUENTHER_FASSUNG_STANDARD, cookie: cookie.COOKIE_STANDARD, feuer: feuer.FEUER_STANDARD,
+  // Günther und Cookie fest auf Fassung 4: Die Goldwerte sind davor gemessen; Fassung 5 (Götter-Launen, TODO 2.13o) ändert, wann sie da sind.
+  schaden: schaden.SCHADEN_STANDARD, guenther: guenther.GUENTHER_PERKS_FASSUNG, cookie: cookie.COOKIE_MALI_FASSUNG, feuer: feuer.FEUER_STANDARD,
   // Zugregeln fest auf Fassung 2: Die Goldwerte unten sind mit 5 s Rückzug gemessen; Fassung 3 (TODO 2.8, 3 s) ändert den Verlauf.
   bewegung: bewegung.BEWEGUNG_STANDARD, zugregeln: zugregeln.ZUGREGELN_RUECKZUG, klassen: klassen.KLASSEN_STANDARD,
   bodenobjekte: bodenobjekte.BODENOBJEKTE_STANDARD, seil: seil.SEIL_STANDARD, wind: wind.WIND_STANDARD,

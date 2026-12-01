@@ -48,18 +48,19 @@ test.setTimeout(120_000);
  * Online läuft die Simulation in Echtzeit (60 Hz des Servers), und die Zugzeit
  * beträgt 30 s. Ein Günther, der erst in Runde 12 auftritt, wäre im Test nicht
  * erreichbar. Offline ausgemessen (`node`, derselbe Motorbau wie der Server,
- * `teams: 2`, `playersPerTeam: 1`, `preset: 'hills'`, `maxRounds: 30`) liegt der
- * Auftrittsplan für Seed 2 bei `[1, 15, 17, 18]` — Günther ist ab dem ERSTEN
- * Simulationsschritt aktiv und macht seinen ersten Haufen bei Tick 187 (~3 s).
- * Der Plan hängt nur am Seed (`getSubRng('GUENTHER')`) und an `maxRounds`, nicht
- * am Gelände.
+ * `teams: 2`, `playersPerTeam: 1`, `preset: 'hills'`, `maxRounds: 30`): Seit
+ * Günther-Fassung 5 (Götter-Launen, TODO 2.13o) bestimmt die Laune der Partie
+ * (Zweig `GOETTER`) seine Auftritte. Seed 5 zieht „Günther als Dauergast“ — er
+ * ist ab dem ERSTEN Simulationsschritt aktiv und macht seinen ersten Haufen bei
+ * Tick 315 (~5 s). (Bis Fassung 4 war es Seed 2 mit dem Plan `[1, 15, 17, 18]`.)
+ * Der Plan hängt nur am Seed, nicht am Gelände.
  */
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
 const SERVER_PORT = await freierPort(); // frei vom Betriebssystem (früher fest 3228): parallele Läufe kollidieren nicht
 const SERVER_URL = `http://127.0.0.1:${SERVER_PORT}`;
-const SEED = 2;
+const SEED = 5;
 
 let server = null;
 
@@ -72,7 +73,7 @@ test.afterAll(async () => {
   server = null;
 });
 
-/** Startet den Server (falls nötig) und ein Online-Match mit Seed 2. */
+/** Startet den Server (falls nötig) und ein Online-Match mit Seed 5. */
 async function matchMitGuenther(page) {
   const nachrichten = await schneideServernachrichtenMit(page);
   const zweiter = await starteOnlineMatch(page, {

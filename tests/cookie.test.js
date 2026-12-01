@@ -63,8 +63,8 @@ function bisHunger(c, w, ctx, ziel, grenze = 40_000) {
   return i;
 }
 
-test('Fassungen: neue Partien sind Fassung 4, 3 bleibt Fassung 3, fehlend oder unbekannt ist Fassung 1', () => {
-  assert.equal(COOKIE_STANDARD, COOKIE_MALI_FASSUNG);
+test('Fassungen: Fassung 4 bleibt gültig (neue Partien bekommen die neueste), 3 bleibt Fassung 3, fehlend oder unbekannt ist Fassung 1', () => {
+  assert.ok(COOKIE_STANDARD >= COOKIE_MALI_FASSUNG);
   assert.equal(COOKIE_MALI_FASSUNG, 4);
   assert.equal(normalisiereCookie(4), COOKIE_MALI_FASSUNG);
   assert.equal(COOKIE_FEINSCHLIFF, 3);

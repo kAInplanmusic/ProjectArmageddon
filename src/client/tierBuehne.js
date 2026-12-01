@@ -67,6 +67,8 @@ export class TierBuehne {
   #guenther = null;
   #cookie = null;
   #guentherWarAktiv = false;
+  /** Götter-Launen (Cookie-Fassung 5): Cookie kommt und geht; letzte bekannte Stelle für das Verschwinden. */
+  #cookieWar = null;
   #miauPegel = 0;
 
   /** Zähler statt Zufall: dieselbe Eingabe ergibt dieselbe Streuung. */
@@ -85,7 +87,7 @@ export class TierBuehne {
 
   reset() {
     this.#teilchen = []; this.#blasen = []; this.#auftritt = null; this.#beben = { staerke: 0, rest: 0, dauer: 1 };
-    this.#miauPegel = 0; this.#guentherWarAktiv = false; this.#sperre = 0; this.#besucher = []; this.#schwarm = null; this.#wartend = null;
+    this.#miauPegel = 0; this.#guentherWarAktiv = false; this.#cookieWar = null; this.#sperre = 0; this.#besucher = []; this.#schwarm = null; this.#wartend = null;
   }
 
   #teilchenDazu(art, x, y, anzahl, opt = {}) {
@@ -259,6 +261,15 @@ export class TierBuehne {
       this.#starteAuftritt('guenther_auftritt', this.#guenther.x, this.#guenther.y);
     }
     this.#guentherWarAktiv = aktiv;
+    // Götter-Launen: Cookie erscheint mit Sternen und verschwindet in einer Staubwolke.
+    if (this.#cookie && !this.#cookieWar) {
+      this.#blase('Miau. Die Götter sind da.', 'cookie', this.#cookie.x, this.#cookie.y - 56, { pegel: 0.5, rest: 2.2 });
+      this.#teilchenDazu('stern', this.#cookie.x, this.#cookie.y - 24, 6, { streuX: 20, abnahme: 0.03, r: 6 });
+    } else if (!this.#cookie && this.#cookieWar) {
+      this.#blase('Tschüss, Sterbliche.', 'cookie', this.#cookieWar.x, this.#cookieWar.y - 56, { pegel: 0.4, rest: 2 });
+      this.#teilchenDazu('staub', this.#cookieWar.x, this.#cookieWar.y - 10, 10, { streuX: 22, abnahme: 0.02, r: 9 });
+    }
+    this.#cookieWar = this.#cookie ? { x: this.#cookie.x, y: this.#cookie.y } : null;
 
     if (this.#sperre > 0) this.#sperre = Math.max(0, this.#sperre - zeit);
     this.#miauPegel = Math.max(0, this.#miauPegel - zeit * 0.6);
