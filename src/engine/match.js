@@ -63,7 +63,7 @@ import { trockenerStartX, pruefeKartenErreichbarkeit } from './karteStart.js';
 import { BewegungSystem } from './systems/bewegungSystem.js'; import { waehlePortal } from './portal.js';
 import { SEIL_ALT, SEIL_NINJA, normalisiereSeil } from '../shared/config/seil.js';
 import { WIND_ALT, WIND_JE_ZUG, MAX_WIND, normalisiereWind } from '../shared/config/wind.js';
-import { BIOMREGELN_ALT, BIOMREGELN_SCHWACH, normalisiereBiomregeln, stroemungFuer, verschiebeWind, schwerkraftFuer, wasserWirkungFuer, treibsandFuer, splitterRegelFuer, wasserTeilschritte, wasserSchubFuer, treibenAktiv } from '../shared/config/biomregeln.js'; // Biomregeln (QV-6)
+import { BIOMREGELN_ALT, BIOMREGELN_SCHWACH, BIOMREGELN_MITTE, normalisiereBiomregeln, stroemungFuer, verschiebeWind, schwerkraftFuer, wasserWirkungFuer, treibsandFuer, splitterRegelFuer, wasserTeilschritte, wasserSchubFuer, treibenAktiv } from '../shared/config/biomregeln.js'; // Biomregeln (QV-6)
 import { SeilSystem } from './seil.js';
 import { KLASSEN_ALT, normalisiereKlassen } from '../shared/config/klassen-fassung.js';
 import { ZUGREGELN_ALT, ZUGREGELN_RUECKZUG, normalisiereZugregeln } from '../shared/config/zugregeln.js';
@@ -80,7 +80,7 @@ import { OberflaechenCache, wasserstandAn, setzeWasserstandAn, flutBereich } fro
 import { wirfWaffe, schrittFliegendeKisten } from './kistenWurf.js';
 import { wendeZielwirkungAn, wendeBodenmaterialAn } from './zieleffekte.js';
 import { ccdRaycast } from './physics/ballistics.js';
-import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js';
+import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js'; import { mitteAktiv, schwerpunkt } from '../shared/schwerkraftMitte.js';
 import { launchSpeedMultiplier } from '../shared/launchSpeed.js';
 import {
   fire, projectileLifetime, aimPreview, hasLineOfSight, launchOrigin,
@@ -653,7 +653,7 @@ export class MatchController {
         wind: this.#wind,
         currentStrength: this.#currentStrength,
         knockbackMultiplier: 1,
-        figurSchwerkraft: () => (this.biomregeln >= BIOMREGELN_SCHWACH ? this.schwerkraft : 1), // Biomregel 11: auch Figuren (TODO 2.12a, Schritt A)
+        figurSchwerkraft: () => (this.biomregeln >= BIOMREGELN_SCHWACH ? this.schwerkraft : 1), schwerkraftZentrum: () => this.schwerkraftZentrum, // Biomregel 11: auch Figuren; 12: Mitte (TODO 2.12a)
         safeInset: 0,
         // Waffenfassung 5: eigene Flächenwirkung nimmt dem Schützen höchstens diesen Anteil seiner Höchstgesundheit.
         selbstschadenGrenze: this.waffen >= WAFFEN_FAIR ? SELBSTSCHADEN_GRENZE : 0,
@@ -801,7 +801,7 @@ export class MatchController {
     this.#terrain = CollisionMask.fromBitmap(this.#bitmap, this.width, this.height);
     this.#material = ergebnis.material;
     this.stoffkarte = ergebnis.stoffkarte ?? null;
-    this.kartencharakter = ergebnis.kartencharakter;
+    this.kartencharakter = ergebnis.kartencharakter; this.schwerkraftZentrum = this.biomregeln >= BIOMREGELN_MITTE && mitteAktiv({ kartenart: this.kartencharakter?.kartenart, biom: this.sonderbiom }) ? schwerpunkt((x, y) => this.#terrain.isSolid(x, y), this.width, this.height) : null; // TODO 2.12a Schritt B
     this.kartenkennzahlen = ergebnis.kartenkennzahlen;
     this.#waterBaseY = ergebnis.waterBaseY;
 
@@ -1449,7 +1449,7 @@ export class MatchController {
       waffenFassung: this.waffen,
       // AERO: Windfassung für Waffenfaktor und Vorhersage (`shooting.js`).
       windFassung: this.windFassung,
-      schwerkraft: this.schwerkraft, // Biomregel B: Faktor der laufenden Runde (1 ohne Regel)
+      schwerkraft: this.schwerkraft, zentrum: this.schwerkraftZentrum, // Biomregel B: Faktor der laufenden Runde (1 ohne Regel); Fassung 12: Mitte
       klassen: this.klassen,
       world: this.#world,
       terrain: this.#terrain,
@@ -1902,7 +1902,7 @@ export class MatchController {
        * dieselben wie beim echten Geschoss (`TURRET_WEAPON` führt keinen
        * eigenen Windfaktor).
        */
-      const naechste = integrateStep({ vx, vy, gravity: gravitation, wind, drag });
+      const naechste = integrateStep({ vx, vy, gravity: gravitation, wind, drag, x, y, zentrum: this.schwerkraftZentrum });
       vx = naechste.vx;
       vy = naechste.vy;
       x += vx;

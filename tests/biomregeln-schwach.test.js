@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { MatchController } from '../src/engine/match.js';
 import { BIOMREGELN_SPLITTER, BIOMREGELN_SCHWACH, BIOMREGELN_STANDARD, schwerkraftFuer, schwerkraftHoechstwert, normalisiereBiomregeln } from '../src/shared/config/biomregeln.js';
 
-test('Fassung 11 ist der Standard, 10 bleibt gültig', () => {
-  assert.equal(BIOMREGELN_STANDARD, BIOMREGELN_SCHWACH);
+test('Fassung 11 bleibt gültig (Standard ist neuer), 10 ebenso', () => {
+  assert.ok(BIOMREGELN_STANDARD >= BIOMREGELN_SCHWACH);
   assert.equal(normalisiereBiomregeln(BIOMREGELN_SPLITTER), BIOMREGELN_SPLITTER);
 });
 

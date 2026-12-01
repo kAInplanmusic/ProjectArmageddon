@@ -103,6 +103,7 @@ export function predictTrajectory({
   steps = MAX_PREDICTION_STEPS,
   isSolid = null,
   sampleEvery = 3,
+  zentrum = null,
 } = {}) {
   if (!Number.isFinite(x) || !Number.isFinite(y)) {
     return { points: [], impact: null, steps: 0, truncated: false };
@@ -120,6 +121,7 @@ export function predictTrajectory({
     speedMultiplier,
     gravityScale,
     wind,
+    zentrum,
     steps: schritte,
     sampleEvery,
     isSolid,

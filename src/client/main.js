@@ -13,6 +13,7 @@ import { FOTOS, panorama, fotoFuerBiom, fotoFuerKarte, findeKulisse } from './pa
  *
  * @module main
  */
+import { gueltigesZentrum } from './schwerkraftZentrum.js';
 import { DealerFenster } from './dealerFenster.js';
 import { dekodiereWasser } from '../shared/wasserNetz.js';
 import { MALI_LEITUNGSMARKE, maskeZuMali } from '../shared/config/schaden.js';
@@ -1485,7 +1486,7 @@ class Game {
       // Neue Sitzung beim Server: die Takte zählen von vorn, alte Dedup-Schlüssel gelten nicht mehr.
       if (!payload.resumed) this.ereignisDedup.zuruecksetzen();
       // AERO: Windfassung der Partie für die Bahnvorschau (fehlt sie: alte Partie, Faktor 1).
-      this.remoteWindFassung = payload.windFassung ?? null; meldeBiomregel(this.hud, { biom: payload.biom, biomregeln: payload.biomregeln, seed: payload.seed });
+      this.remoteWindFassung = payload.windFassung ?? null; this.remoteZentrum = gueltigesZentrum(payload.schwerkraftZentrum); meldeBiomregel(this.hud, { biom: payload.biom, biomregeln: payload.biomregeln, seed: payload.seed });
       if (payload.seed !== null && payload.seed !== undefined) {
         // Die Ausrichtung kommt vom Server (neue Lobbys: immer Querformat; eine wiederhergestellte alte ggf. Hochformat).
         this.#buildRemoteTerrain(terrainQuelleFuer(payload, { preset, kartentyp }));
@@ -1888,7 +1889,7 @@ class Game {
       maxRounds: MATCH_RULES.roundLimitBackstop,
       wind: snapshot.wind,
       // AERO: Fassung für die Vorhersage (Waffenfaktor); `null` = alte Partie.
-      windFassung: this.remoteWindFassung ?? null,
+      windFassung: this.remoteWindFassung ?? null, schwerkraftZentrum: this.remoteZentrum ?? null,
       tick: snapshot.tick,
       turnElapsedMs: Math.max(0, turnDurationMs - remaining),
       rueckzugMs: this.#rueckzugRest(snapshot.activePlayerId),
@@ -2631,7 +2632,7 @@ class Game {
        */
       windFactor: (zustand.windFassung ?? 1) >= WIND_JE_ZUG && Number.isFinite(WINDFAKTOR_JE_WAFFE[waffe?.id])
         ? WINDFAKTOR_JE_WAFFE[waffe.id] : 1,
-      wind: zustand.wind ?? 0,
+      wind: zustand.wind ?? 0, zentrum: zustand.schwerkraftZentrum ?? null, // Biomregel 12: Planeten ziehen zur Mitte
       width: breite,
       height: hoehe,
       isSolid,

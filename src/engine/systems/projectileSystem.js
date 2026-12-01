@@ -212,6 +212,9 @@ export class ProjectileSystem {
         wind: match.wind || 0,
         windFactor,
         drag,
+        x: startX,
+        y: startY,
+        zentrum: services.match?.schwerkraftZentrum?.() ?? null, // Biomregel-Fassung 12: Geschosse zur Mitte (TODO 2.12a)
       });
       vx = naechsteGeschwindigkeit.vx;
       vy = naechsteGeschwindigkeit.vy;

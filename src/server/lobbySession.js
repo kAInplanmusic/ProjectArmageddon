@@ -774,7 +774,7 @@ export class LobbySession {
   }
 
   gelaendeFelder() {
-    return { gelaende: this.match.gelaende, biom: this.match.sonderbiom ?? this.match.biomWahl, kartenart: this.match.kartenart, zerstoerung: this.match.zerstoerung, klassen: this.match.klassen, windFassung: this.match.windFassung, hagel: this.match.hagel, biomregeln: this.match.biomregeln };
+    return { gelaende: this.match.gelaende, biom: this.match.sonderbiom ?? this.match.biomWahl, kartenart: this.match.kartenart, zerstoerung: this.match.zerstoerung, klassen: this.match.klassen, windFassung: this.match.windFassung, hagel: this.match.hagel, biomregeln: this.match.biomregeln, schwerkraftZentrum: this.match.schwerkraftZentrum ?? null }; // Zentrum: Biomregel 12, Vorhersage im Client
   }
 
   /** Fügt einen Client hinzu und schickt ihm den Startzustand. */

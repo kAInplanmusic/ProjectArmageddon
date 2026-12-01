@@ -741,6 +741,7 @@ export function aimPreview(quelle, playerId, angle, power, steps = 180, weapon =
     // mit einem anderen Faktor, und ohne ihn zeigte die Vorschau dort eine
     // Bahn, die das Projektil nicht fliegt.
     gravityScale: (waffe?.gravityScale ?? 1) * (quelle.schwerkraft ?? 1), // Biomregel B
+    zentrum: quelle.zentrum ?? null, // Biomregel-Fassung 12: Planeten ziehen zur Mitte
     /*
      * AERO: Der Wind der VORSCHAU ist der Wind der Waffe. Ohne den Faktor zeigte
      * die Bahn bei einer Rakete (1,8) und einem Strahl (0) dieselbe Kurve — und

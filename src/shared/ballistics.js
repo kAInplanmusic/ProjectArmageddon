@@ -44,6 +44,7 @@
  *
  * @module ballistics
  */
+import { zugZurMitte } from './schwerkraftMitte.js';
 
 /** Kraft in Geschwindigkeit (px/Tick je Krafteinheit). */
 export const POWER_TO_SPEED = 0.14;
@@ -94,6 +95,9 @@ export function integrateStep({
   wind = 0,
   windFactor = 1,
   drag = PROJECTILE_DRAG,
+  x = 0,
+  y = 0,
+  zentrum = null,
 } = {}) {
   /*
    * `gravityScale || 1` ist KEINE Kosmetik: Der Motor liest das Feld aus
@@ -110,6 +114,11 @@ export function integrateStep({
    */
   const skala = gravityScale || 1;
   const windFaktor = windFactor === undefined || windFactor === null ? 1 : windFactor;
+  if (zentrum) {
+    // Biomregel-Fassung 12 (TODO 2.12a, Schritt B): auf Planeten zieht die Schwerkraft zur Mitte; Wind bleibt waagrecht.
+    const { gx, gy } = zugZurMitte(x, y, gravity * skala, zentrum);
+    return { vx: (vx + gx + (wind || 0) * windFaktor) * drag, vy: (vy + gy) * drag };
+  }
   const neuesVy = (vy + gravity * skala) * drag;
   const neuesVx = (vx + (wind || 0) * windFaktor) * drag;
   return { vx: neuesVx, vy: neuesVy };
@@ -241,6 +250,7 @@ export function simulateFlight(optionen = {}) {
     hitTest = null,
     bounds = null,
     exact = true,
+    zentrum = null,
   } = optionen;
 
   const start = launchVelocity({ angle, power, speed, speedMultiplier });
@@ -261,7 +271,7 @@ export function simulateFlight(optionen = {}) {
   const schritte = Math.max(1, Math.round(steps));
 
   for (let schritt = 0; schritt < schritte; schritt += 1) {
-    const naechsteGeschwindigkeit = integrateStep({ vx, vy, gravity, gravityScale, wind, windFactor, drag });
+    const naechsteGeschwindigkeit = integrateStep({ vx, vy, gravity, gravityScale, wind, windFactor, drag, x: px, y: py, zentrum });
     vx = naechsteGeschwindigkeit.vx;
     vy = naechsteGeschwindigkeit.vy;
 
