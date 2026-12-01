@@ -189,6 +189,48 @@ Abenden, Stufe 2 nach einigen Wochen, Stufe 3 nach Monaten, Stufe 4 nach Jahren
 | Eigene Würmer verloren | 50 | 500 | 2.500 | 10.000 |
 | Würmer ertrunken (Gegner) | 10 | 100 | 500 | 2.000 |
 | Geheimaufträge erfüllt | 5 | 50 | 250 | 1.000 |
+| Siegesserie (Siege in Folge) | 3 | 5 | 10 | 20 |
+| Spieltage (Tage mit mind. einem Spiel) | 7 | 30 | 180 | 365 |
+| Siege im Versus-Modus | 10 | 100 | 500 | 1.000 |
+| Perfekte Siege (kein eigener Wurm verloren) | 1 | 10 | 50 | 200 |
+| Siege mit dem letzten eigenen Wurm | 1 | 10 | 100 | 500 |
+| Siege in verschiedenen Biomen | 1 | 5 | 10 | 20 |
+| Doppelkills (2 Würmer mit einem Schuss) | 10 | 100 | 500 | 2.000 |
+| Mehrfachkills (3+ Würmer mit einem Schuss) | 1 | 10 | 50 | 200 |
+| Volltreffer (direkter Treffer ohne Abprall) | 50 | 500 | 5.000 | 20.000 |
+| Weitschüsse (Kill über große Distanz) | 5 | 50 | 500 | 2.000 |
+| Kills durch Sturz (Fallschaden/Abgrund) | 10 | 100 | 500 | 2.000 |
+| Kills durch Physik (Trümmer, Felsen, Bäume) | 5 | 50 | 250 | 1.000 |
+| Eigene Würmer selbst erledigt | 10 | 100 | 500 | 2.000 |
+| Teampartner getroffen (Versus) | 5 | 50 | 250 | 1.000 |
+| Fässer gesprengt | 50 | 500 | 5.000 | 20.000 |
+| Heilung gesamt (Lebenspunkte) | 1.000 | 10.000 | 100.000 | 500.000 |
+| Waffen „selten“ oder höher gefunden | 10 | 100 | 1.000 | 5.000 |
+| Legendäre Waffen gefunden | 1 | 10 | 100 | 500 |
+| Verschiedene Waffen eingesetzt | 10 | 50 | 100 | 150 |
+| Druckschalter ausgelöst | 10 | 100 | 1.000 | 5.000 |
+| Teleportiert | 10 | 100 | 500 | 2.000 |
+| Versteckte Bereiche entdeckt | 1 | 10 | 50 | 200 |
+| Heldenstatus erreicht | 1 | 10 | 50 | 200 |
+| Helden besiegt | 1 | 10 | 50 | 200 |
+| Geheimauftrag-Punkte eingelöst | 10 | 100 | 1.000 | 5.000 |
+| Einheiten wiederbelebt | 1 | 10 | 100 | 500 |
+| Kills mit Klasse 1 (Name einsetzen) | 25 | 250 | 1.500 | 5.000 |
+| Kills mit Klasse 2 (Name einsetzen) | 25 | 250 | 1.500 | 5.000 |
+| Kills mit Klasse 3 (Name einsetzen) | 25 | 250 | 1.500 | 5.000 |
+| Siege mit Fraktion 1 (Name einsetzen) | 5 | 50 | 250 | 1.000 |
+| Siege mit Fraktion 2 (Name einsetzen) | 5 | 50 | 250 | 1.000 |
+| Siege mit Fraktion 3 (Name einsetzen) | 5 | 50 | 250 | 1.000 |
+| Siege mit Fraktion 4 (Name einsetzen) | 5 | 50 | 250 | 1.000 |
+| Siege mit Fraktion 5 (Name einsetzen) | 5 | 50 | 250 | 1.000 |
+| Siege mit Fraktion 6 (Name einsetzen) | 5 | 50 | 250 | 1.000 |
+| Siege mit Fraktion 7 (Name einsetzen) | 5 | 50 | 250 | 1.000 |
+| Siege mit Fraktion 8 (Name einsetzen) | 5 | 50 | 250 | 1.000 |
+| Siege mit Fraktion 9 (Name einsetzen) | 5 | 50 | 250 | 1.000 |
+
+Damit sind es 50 allgemeine Kategorien (12 + 29 + 9 Fraktionen). Kategorien zu
+Druckschaltern, Physik, Heldenstatus, Geheimaufträgen und versteckten Bereichen
+setzen die Ideen 1, 4, 5 und 9 voraus; ohne diese Systeme werden sie durch andere ersetzt.
 
 **Stufenwerte Waffenkategorien (Vorschlag).** Gezählt werden Kills mit der Waffe.
 Die Werte richten sich nach der Seltenheit, damit seltene Waffen nicht unerreichbar sind:
