@@ -112,3 +112,5 @@ integration/regen-dichter
 integration/ereignis-strickoma
 integration/figur-umriss
 integration/ereignis-blizzard
+integration/besucher-im-spiel
+integration/ereignis-vulkan
