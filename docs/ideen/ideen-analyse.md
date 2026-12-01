@@ -299,34 +299,29 @@ Physiksimulation ist für eine deterministische 60-Hz-Engine im Browser riskant
    Kosten nach §5/§7.
 5. **Physik:** begrenzt auf markierte Objekte und haltlose Landstücke.
 
-## C. Eigene Ergänzungsideen (Vorschläge, nicht beschlossen)
+## C. Eigene Ergänzungsideen: Entscheidungen (Auftraggeber, 2026-12-01)
 
-1. **Tagesherausforderung mit festem Seed:** Alle Spieler spielen täglich dieselbe
-   Karte mit demselben Seed (z. B. „Besiege 3 Bots in 5 Zügen“). Eigene Rangliste pro
-   Tag. Wegen Replay = Seed + Eingaben fair und per Replay prüfbar.
-2. **Killcam und Highlight-Replays:** Kettenreaktionen (Physik, Fässer, Schalter)
-   automatisch als kurze Wiederholung zeigen, als Replay-Datei teilbar. Kostet fast
-   nichts, weil Replays nur Seed + Eingaben sind.
-3. **Almanach (Entdeckerbuch):** Biomregeln, Schalter, Wesen und Waffenstärken werden
-   beim ersten Erleben freigeschaltet und nachlesbar. Belohnt Wissen direkt und macht
-   die vielen Systeme lernbar. Eigene Erfolge für Vollständigkeit.
-4. **Wochen-Mutatoren:** jede Woche eine Sonderregel (z. B. niedrige Schwerkraft
-   überall, nur Feuerwaffen, Bienen-Invasion). Hält das Spiel frisch ohne neue Inhalte.
-5. **Bots (KI-Gegner)** in drei Stärken: Lückenfüller, wenn Spieler fehlen, Übungsmodus
-   und Grundlage der Tagesherausforderung.
-6. **Sudden Death:** nach X Runden steigt das Wasser oder die Karte schrumpft, damit
-   Spiele nicht endlos werden.
-7. **Fraktions-Synergien im Versus:** bestimmte Fraktionspaare bekommen einen kleinen
-   gemeinsamen Bonus. Neue Taktik bei der Teamwahl.
-8. **Zuschauermodus:** ausgeschiedene Spieler und Gäste schauen live zu, mit Sicht auf
-   alle Geheimaufträge (Spannung für Zuschauer).
-9. **Emotes und Sprüche:** kurze Reaktionen und Wurmsprüche als Belohnung neben den
-   Visitenkarten.
+**Angenommen:**
 
-## D. Weitere offene Fragen
+- **Killcam und Highlight-Replays:** Kettenreaktionen als kurze Wiederholung, als
+  Replay teilbar. Vermutlich teilweise schon eingebaut: Ist-Stand prüfen.
+- **Almanach (Entdeckerbuch):** Biomregeln, Schalter, Wesen und Waffenstärken werden
+  beim ersten Erleben freigeschaltet und sind nachlesbar. Erfolge für Vollständigkeit.
+- **Fraktions-Synergien im Versus:** bestimmte Fraktionspaare erhalten einen kleinen
+  gemeinsamen Bonus.
+- **Zuschauen:** nur für ausgeschiedene Spieler (keine Gäste). Ob sie die
+  Geheimaufträge aller Teams sehen, ist noch offen.
 
-1. Soll es Bots geben (für Einzelspiel, Übung, Lückenfüller)?
-2. Gibt es Saisonbelohnungen (Sonderkarten, Titel)?
-3. Bleibt alles rein kosmetisch und kostenlos, oder ist später ein Shop denkbar?
-4. Soll das Spiel auf Handy/Tablet spielbar sein (Bedienung, Bildschirmgröße)?
-5. Gibt es eine maximale Spieldauer pro Match als Ziel (z. B. 15–25 Minuten)?
+**Bereits vorhanden:** Sudden Death.
+
+**Abgelehnt:** Tagesherausforderung, Wochen-Mutatoren, Bots, Emotes/Sprüche.
+
+## D. Weitere Rahmenbedingungen (Auftraggeber, 2026-12-01)
+
+1. **Keine Bots.** Es spielen nur 2–6 Menschen in den genannten Modi.
+2. **Keine Saisonbelohnungen.** Damit entfallen in Abschnitt 6 die Saison-Sonderkarten;
+   ob es Saison-Ranglisten ohne Belohnung geben soll, ist offen.
+3. **Kostenlos, nicht kommerziell.** Kein Shop, alle Belohnungen nur durch Spielen.
+4. **Handy und Tablet: ja, vorrangig.** Alle neuen Ideen (HUD für Geheimaufträge,
+   Almanach, Visitenkarten, Biom-Anzeige) zuerst für Touch und kleine Bildschirme planen.
+5. **Matchdauer:** unterschiedlich, bereits im Repo hinterlegt.
