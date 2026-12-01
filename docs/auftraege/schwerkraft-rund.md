@@ -70,7 +70,17 @@ Die Kamera dreht nicht (Entscheidung 2026-11-28).
 
 Bot-Messung über 48 Seeds je Modus (Partiedauer, Schaden, Siegverteilung, Geschosse außerhalb), Fallschaden, Seil.
 
-## 4. Offene Fragen an den Auftraggeber
+## 4. Entschieden (Auftraggeber, 2026-12-01)
+
+1. Schwebekarten: **0,1–0,3** der normalen Schwerkraft.
+2. Figuren drehen sich auf dem Planeten **sichtbar mit** (Kopf nach außen).
+3. Anziehung zur Mitte **nur auf Planeten** (und schwebender Insel); runde Höhlen bleiben `unten`.
+
+**Schritt A steht** (Biomregel-Fassung 11, 2026-12-01): Faktor 0,1–0,3 für Schwebinseln, Kosmos (je Partie) und Surreal
+(je Runde), wirkt auf Geschosse und Figuren. Bot-Messung (10 Seeds je Biom): Partiedauer Schwebinseln 6,71 → 7,52 min,
+Kosmos 6,52 → 7,01 min, Schaden gleich, keine offene Partie. Test `tests/biomregeln-schwach.test.js`.
+
+## 4a. Ursprüngliche Fragen
 
 1. Schritt A: Ist 0,1–0,3 der normalen Schwerkraft für Schwebinseln, Kosmos und Surreal richtig (heute 0,75 / 0,6 / 0,7–1,3)?
 2. Schritt C: Sollen sich die Figuren auf dem Planeten sichtbar mitdrehen (Kopf zeigt nach außen)? Vorschlag: ja.

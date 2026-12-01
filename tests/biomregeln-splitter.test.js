@@ -14,7 +14,7 @@ import { spiele } from '../scripts/bot-partien.mjs';
 
 test('Marke: 10 ist der Standard, 9 bleibt gültig', () => {
   assert.equal(BIOMREGELN_SPLITTER, 10);
-  assert.equal(BIOMREGELN_STANDARD, BIOMREGELN_SPLITTER);
+  assert.ok(BIOMREGELN_STANDARD >= BIOMREGELN_SPLITTER);
   assert.equal(normalisiereBiomregeln(10), 10);
   assert.equal(normalisiereBiomregeln(9), BIOMREGELN_BODEN);
   assert.equal(splitterRegelFuer(9), null);

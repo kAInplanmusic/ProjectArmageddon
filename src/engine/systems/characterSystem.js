@@ -135,7 +135,8 @@ export class CharacterSystem {
         : 0;
       const inWater = waterLevel > WET_LEVEL;
 
-      vy += this.#gravity * (inWater ? 0.25 : 1);
+      // Biomregel 11 (schwache Atmosphäre): der Schwerkraftfaktor wirkt auch auf Figuren; ältere Fassungen liefern 1.
+      vy += this.#gravity * (services.match?.figurSchwerkraft?.() ?? 1) * (inWater ? 0.25 : 1);
       if (inWater) {
         vy *= 0.72;
         vx *= 0.8;
