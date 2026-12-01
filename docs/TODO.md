@@ -70,7 +70,7 @@ Moment), bleibt sie 0 bis Runde 2. Lösung: Runde zusätzlich aus dem Snapshot (
 **Reihenfolge ab 2026-11-28 (Vorschlag des Agenten, nach Spaß und Aufwand):**
 1. 2.12c Revanche auf neuer Karte (steht, 2026-11-28).
 2. 2.12b Kartengröße aus Spielerzahl plus Zufall (steht für „Spielen“, 2026-11-28; Menü-Vorgabe offen).
-3. 2.13 Ereignissystem: steht bis Fassung 12 (Blondine, Gewitter, Erdbeben, Heiler, Starkregen, Strickoma, Blizzard, Vulkanausbruch, Rattenplage; Besucher als Ziele mit Grabstein-Kiste; Unglücke Flugzeug, UFO, U-Boot; Gewichte je Biom). Götter-Launen für Günther und Cookie stehen (2.13o). Als Nächstes: Tsunami/Hurrikan (2.13c), zuletzt Dealer (2.13m, braucht Tauschfenster und Serverprüfung).
+3. 2.13 Ereignissystem: steht bis Fassung 13 (Blondine, Gewitter, Erdbeben, Heiler, Starkregen, Strickoma, Blizzard, Vulkanausbruch, Rattenplage; Besucher als Ziele mit Grabstein-Kiste; Unglücke Flugzeug, UFO, U-Boot; Gewichte je Biom; Biom-Ereignisse und Biom-Besucher). Götter-Launen für Günther und Cookie stehen (2.13o). Als Nächstes: Tsunami/Hurrikan (2.13c), zuletzt Dealer (2.13m, braucht Tauschfenster und Serverprüfung).
 4. 2.12d Biomelemente und 2.12e Gefrieren/Schmelzen (viel Spielspaß, mittlerer Aufwand).
 5. 2.4 Landhöhe variieren (Geländefassung 20).
 6. 2.12f Boote, Geheimtunnel, Auslöser.
@@ -179,7 +179,7 @@ U-Boot nur mit Wasser, Blizzard nur in kalten Biomen). Neue Regelfassung `src/sh
 im Client (`src/client/effects.js`, `sound.js`). Jedes Ereignis: Unit-Test (Wirkung, Replay-Hash gleich), Bot-Messung
 (`scripts/bot-partien.mjs`: Partiedauer, Schaden je Partie), Sichtabnahme (Abschnitt 8).
 
-**Stand 2026-12-01: Ereignisfassung 12 ist Standard** (2: Blondine, Gewitter, Erdbeben; 3: Blitz entzündet, Beben reißt Risse; 4: Heiler; 5: Starkregen; 6: Strickoma; 7: Blizzard; 8: Vulkanausbruch; 9: Rattenplage; 10: Besucher sind Ziele, siehe unten; 11: Unglücke; 12: Gewichte je Biom). Grundlage seit Fassung 2 (`src/shared/config/ereignisse.js`, `src/engine/systems/ereignisSystem.js`,
+**Stand 2026-12-01: Ereignisfassung 13 ist Standard** (2: Blondine, Gewitter, Erdbeben; 3: Blitz entzündet, Beben reißt Risse; 4: Heiler; 5: Starkregen; 6: Strickoma; 7: Blizzard; 8: Vulkanausbruch; 9: Rattenplage; 10: Besucher sind Ziele, siehe unten; 11: Unglücke; 12: Gewichte je Biom; 13: Biom-Ereignisse und Biom-Besucher). Grundlage seit Fassung 2 (`src/shared/config/ereignisse.js`, `src/engine/systems/ereignisSystem.js`,
 Zweig `EREIGNISSE` in `src/shared/seed.js`, Aufruf in `match.js#onRoundStart`, Replay-Kopf, Server, Sicherung, Menü):
 ab Runde 2 mit 30 % Chance je Runde ein Ereignis, gewichtet Blondine 1, Gewitter 1, Erdbeben 0,8. Gewitter und Erdbeben töten
 nie (wie Hagel), die Blondine darf. Anzeige bisher nur als Protokollzeile (`client/ereignisse.js`, Art `ereignis`); Schaden,
@@ -208,6 +208,26 @@ Sichtabnahme (Abschnitt 8).
 3 Blätter mit je drei Posen (intakt, Angriff/Sturz, Wrack), Budget des Auftraggebers höchstens 2 $ (freigegeben 2026-12-01),
 **echte Kosten aus der Abrechnung nachtragen**; geschnitten nach `src/client/assets/besucher/<flugzeug|ufo|uboot>/`
 (`scripts/besucher-erzeugen/`). Test `tests/ereignisse-ungluecke.test.js`. Offen: Bot-Messung, Sichtabnahme.
+
+**Fassung 13 (2026-12-01, Wunsch des Auftraggebers: „3–5 Unglücktypen, die das ein oder andere Biom betreffen oder
+überschneiden, und 2–3 neue Besucher“):** nur in ihren Biomen (`BIOM_NUR` in `src/shared/config/ereignisse.js`), Gewicht 1,6
+bzw. 1,4, alle Schäden nie tödlich.
+
+| ID | Art | Biome | Wirkung |
+|---|---|---|---|
+| 2.13p METEORITENSCHAUER | Unglück | All, alle Planeten, Schwebinseln, Dimensionsriss, Kristallarchipel | 4–7 Einschläge vom Himmel (Strahl, Feuer), Krater 22, Brand, 12–22 Schaden im Umkreis 50 |
+| 2.13q SANDSTURM | Unglück | Dünen, Sandplanet, Schrott, Rostplanet | volle Windstärke, Sandwind im Bild, 3 Schaden für jede Figur im Freien |
+| 2.13r LAWINE | Unglück | Eiswüste, Gebirge, Eisplanet | Figuren im Freien nehmen 8–15 und werden mitgerissen; Schneetreiben, starkes Beben |
+| 2.13s SPORENWOLKE | Unglück | Pilzwald, Dschungel, Dschungelplanet, Surreal | Gift 3 je Zug für 2 Züge im Umkreis 220 einer zufälligen Figur; grün-violette Wolke |
+| 2.13t KRISTALLREGEN | Unglück | Kristallhöhle, -wald, -archipel, Dimensionsriss | 6–10 Splitter, kleine Krater, 6–10 Schaden, Getroffene frieren zu 30 % einen Zug ein |
+| 2.13u YETI | Besucher (Ziel) | Eiswüste, Gebirge, Eisplanet | am Rundenende je Figur im Umkreis 220: Umarmung (+15) oder Schneeball (1 Zug eingefroren) |
+| 2.13v PILZSCHAMANIN MORCHELLA | Besucher (Ziel) | Pilzwald, Dschungel, Dschungelplanet, Surreal | am Rundenende je Figur im Umkreis 200: Heiltrank (+20, 60 %) oder Gift |
+| 2.13w SCHROTTI, DER SCHROTTHÄNDLER | Besucher (Ziel) | Fabrik, Schrott, Rostplanet, Burg | am Rundenende 2–3 Kisten an seiner Stelle |
+
+Besucher wie in Fassung 10 (40 Leben, abschießbar, Grabstein-Kiste). Test `tests/ereignisse-biomwelt.test.js`. **Offen:**
+Bilder der drei Besucher (bis dahin zeichnet die Bühne ein Zeichen: 🦍, 🍄, 🧰; Skript-Vorlagen in
+`scripts/besucher-erzeugen/blatt-gpt-image-2.py` fehlen noch, Kosten etwa 0,15–0,60 $, braucht Freigabe); Lawine als echter
+Schnee im Gelände; Bot-Messung; Sichtabnahme.
 
 **Naturereignisse und Unglücke:**
 

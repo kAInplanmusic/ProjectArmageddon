@@ -159,12 +159,12 @@ function zustand(r) {
   const ziel = bindeHagelZiel(zielAus(z.wetter, zeit / 60, z.saat), r.hagel, zeit, Boolean(r.backdrop && OHNE_WETTER.test(r.backdrop.biomeId ?? String(r.backdrop.key ?? '').split('/')[0])));
   // Ereignisse (TODO 2.13): Starkregen bzw. Gewitter überlagern das Wetter für kurze Zeit (`ereignisse.js` setzt `ereignisWetter`).
   const ew = r.ereignisWetter;
-  if (ew && ew.bis > zeit) { if (ew.art === 'regen') ziel.regen = 1; if (ew.art === 'blizzard') { ziel.schnee = 1; ziel.sturm = 1; } if (ew.art === 'gewitter') { ziel.sturm = 1; ziel.regen = Math.max(ziel.regen, 0.6); } }
+  if (ew && ew.bis > zeit) { if (ew.art === 'regen') ziel.regen = 1; if (ew.art === 'blizzard') { ziel.schnee = 1; ziel.sturm = 1; } if (ew.art === 'gewitter') { ziel.sturm = 1; ziel.regen = Math.max(ziel.regen, 0.6); } if (ew.art === 'sandsturm') ziel.wind = 1; if (ew.art === 'lawine') ziel.schnee = 1; }
   const { richtung, spielStaerke } = windRichtung(r.sichtWind, z.saat);
   if (!z.stand) { z.stand = neuerZustand(ziel, zeit); z.stand.richtung = richtung; }
   schreiteFort(z.stand, ziel, zeit, Boolean(r.reducedMotion), richtung);
   // Ereigniswetter setzt sofort voll ein (die übliche Überblendung brauchte Sekunden, der Regen war kaum zu sehen).
-  if (ew && ew.bis > zeit) { z.stand.regen = Math.max(z.stand.regen, ziel.regen); z.stand.sturm = Math.max(z.stand.sturm, ziel.sturm); z.stand.schnee = Math.max(z.stand.schnee, ziel.schnee); }
+  if (ew && ew.bis > zeit) { z.stand.regen = Math.max(z.stand.regen, ziel.regen); z.stand.sturm = Math.max(z.stand.sturm, ziel.sturm); z.stand.schnee = Math.max(z.stand.schnee, ziel.schnee); z.stand.wind = Math.max(z.stand.wind ?? 0, ziel.wind ?? 0); }
   z.spielStaerke = spielStaerke;
   // Die Lichter stammen aus dem fertig zugeschnittenen Kulissenbild (`kulissenCache`), nicht aus der Rohdatei: Zuschnitt und
   // Verschiebung (Pan) der Stimmungsbilder gelten dann für Bild und Licht gleich. Neu gelesen wird bei jedem neuen Zuschnitt.
@@ -266,7 +266,7 @@ export function zeichneWetterVorn(r, dichte = 1) {
     zeichneRegen(p, s.regen, dichte, starkregen ? 3 : 1);
     zeichneSchnee(p, s.schnee, dichte);
     zeichneHagelLuft(p, s.hagel, dichte, Boolean(r.hagel?.gebunden));
-    zeichneWind(p, Math.max(s.wind, 0.8 * s.sturm), z.wetter.windTon ?? 'staub', dichte);
+    zeichneWind(p, Math.max(s.wind, 0.8 * s.sturm), r.ereignisWetter?.art === 'sandsturm' && r.ereignisWetter.bis > (r.time ?? 0) ? 'sand' : z.wetter.windTon ?? 'staub', dichte); // Sandsturm (Fassung 13)
     if (s.sturm > 0.5 && !r.reducedMotion) {
       const bl = blitzZustand(sekunden(r), z.saat);
       if (bl.hell > 0.02) {

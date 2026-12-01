@@ -977,7 +977,7 @@ export const EREIGNIS_WIRKUNGEN = {
   // Ereignisse und Besucher (TODO 2.13, `engine/systems/ereignisSystem.js`): eine Protokollzeile; Schaden, Heilung und
   // Krater zeigt der Client über ihre eigenen Ereignisse.
   ereignis: mitBuehne('ereignis', (k, n) => {
-    if ((n.art === 'regen' || n.art === 'gewitter' || n.art === 'blizzard') && k.renderer) k.renderer.ereignisWetter = { art: n.art, bis: (k.renderer.time ?? 0) + (n.art === 'gewitter' ? 480 : 720) };
+    if ((n.art === 'regen' || n.art === 'gewitter' || n.art === 'blizzard' || n.art === 'sandsturm' || n.art === 'lawine') && k.renderer) k.renderer.ereignisWetter = { art: n.art, bis: (k.renderer.time ?? 0) + (n.art === 'gewitter' ? 480 : 720) };
     if (n.art === 'gewitter') {
       // Blitzstrahl vom Himmel in die Einschlagstelle: die Strahloptik des Tesla-Turms (pa_129, Familie „blitz“).
       for (const b of n.blitze ?? []) {
@@ -990,12 +990,21 @@ export const EREIGNIS_WIRKUNGEN = {
     // Unglücke (Fassung 11): Einschlag mit Feuer und Explosionsklang an der Wirkstelle.
     const knall = n.art === 'flugzeugabsturz' ? { x: n.x, y: n.y, r: 80 } : n.art === 'ufo' && n.ausgang === 'absturz' ? { x: n.x, y: n.y, r: 55 }
       : n.art === 'uboot' ? (n.ausgang === 'torpedo' ? { x: n.ziel?.x, y: n.ziel?.y, r: 50 } : { x: n.x, y: n.y, r: 55 }) : null;
+    // Fassung 13: Meteore und Kristallsplitter.
+    for (const m of n.art === 'meteoritenschauer' ? n.einschlaege ?? [] : []) {
+      k.renderer?.addBeam(m.x - 260, Math.max(0, m.y - 900), m.x, m.y, { waffeId: 'pa_129', hit: true });
+      k.renderer?.sheetEinschlag(m.x, m.y, 45, 'feuer');
+    }
+    if (n.art === 'meteoritenschauer' && n.einschlaege?.length) k.sound?.verarbeite({ type: 'explosion', x: n.einschlaege[0].x, y: n.einschlaege[0].y, radius: 50 });
+    for (const sp of n.art === 'kristallregen' ? n.splitter ?? [] : []) k.renderer?.sheetEinschlag(sp.x, sp.y, 18, 'blitz');
+    if (n.art === 'lawine' || n.art === 'sandsturm') k.sound?.verarbeite({ type: 'lava_grollen' });
     if (knall && Number.isFinite(knall.x)) {
       k.renderer?.sheetEinschlag(knall.x, knall.y, knall.r, 'feuer');
       k.sound?.verarbeite({ type: 'explosion', x: knall.x, y: knall.y, radius: knall.r });
     }
     else if ((n.art === 'blondine' && n.ausgang === 'kuss') || n.art === 'heiler' || n.art === 'strickoma') k.sound?.verarbeite({ type: 'heilung' });
-    const wer = { blondine: 'Die Blondine', heiler: 'Dr. Stilzchen-Rumpel', strickoma: 'Die Strickoma' }[n.besucher] ?? 'Ein Besucher';
+    const wer = { blondine: 'Die Blondine', heiler: 'Dr. Stilzchen-Rumpel', strickoma: 'Die Strickoma', yeti: 'Der Yeti', pilzschamanin: 'Pilzschamanin Morchella', schrotthaendler: 'Schrotti, der Schrotthändler' }[n.besucher] ?? 'Ein Besucher';
+    const anzahl = liste => (liste ?? []).length;
     if (n.art === 'besucher_kommt') {
       k.hud?.log(`👀 ${wer} ist aufgetaucht und wirkt am Ende der Runde (${n.leben} Leben, abschießbar)`, 'neutral');
     } else if (n.art === 'besucher_tot') {
@@ -1008,6 +1017,29 @@ export const EREIGNIS_WIRKUNGEN = {
     } else if (n.art === 'gewitter') {
       const treffer = (n.blitze ?? []).reduce((s, b) => s + (b.getroffen?.length ?? 0), 0);
       k.hud?.log(`⚡ Gewitter: ${n.blitze?.length ?? 0} Blitz(e)${treffer ? `, ${treffer} Figur(en) getroffen` : ''}`, 'neutral');
+    } else if (n.art === 'meteoritenschauer') {
+      const t = (n.einschlaege ?? []).reduce((s2, e) => s2 + anzahl(e.getroffen), 0);
+      k.hud?.log(`☄️ Meteoritenschauer! ${anzahl(n.einschlaege)} Einschläge${t ? `, ${t} Figur(en) getroffen` : ''}`, 'bad');
+    } else if (n.art === 'sandsturm') {
+      k.hud?.log(`🏜️ Sandsturm ${n.richtung < 0 ? 'nach links' : 'nach rechts'}${anzahl(n.getroffen) ? `, ${anzahl(n.getroffen)} Figur(en) im Freien werden sandgestrahlt` : ''}`, 'neutral');
+    } else if (n.art === 'lawine') {
+      k.hud?.log(`🏔️ Lawine!${anzahl(n.getroffen) ? ` ${anzahl(n.getroffen)} Figur(en) werden mitgerissen` : ' Sie donnert ins Leere'}`, 'bad');
+    } else if (n.art === 'sporenwolke') {
+      k.hud?.log(`🍄 Sporenwolke!${anzahl(n.vergiftet) ? ` ${anzahl(n.vergiftet)} Figur(en) husten giftige Sporen` : ' Sie verweht'}`, 'bad');
+    } else if (n.art === 'kristallregen') {
+      const t = (n.splitter ?? []).flatMap(sp => sp.getroffen ?? []);
+      k.hud?.log(`💎 Kristallregen! ${anzahl(n.splitter)} Splitter${t.length ? `, ${t.length} Treffer, ${t.filter(g => g.eingefroren).length} eingefroren` : ''}`, 'neutral');
+    } else if (n.art === 'yeti') {
+      const teile = (n.wirkung ?? []).map(w => `${k.nameOf?.(w.playerId)} ${w.was === 'umarmung' ? `wird umarmt${w.betrag > 0 ? ` (+${w.betrag})` : ''}` : 'kriegt einen Schneeball (1 Zug eingefroren)'}`);
+      k.hud?.log(`❄️ Der Yeti ${teile.length ? teile.join(', ') : 'brüllt und stapft davon'}`, 'neutral');
+      k.sound?.verarbeite({ type: 'heilung' });
+    } else if (n.art === 'pilzschamanin') {
+      const teile = (n.wirkung ?? []).map(w => `${k.nameOf?.(w.playerId)} ${w.was === 'heiltrank' ? `trinkt Heiltrank${w.betrag > 0 ? ` (+${w.betrag})` : ''}` : 'erwischt Gift'}`);
+      k.hud?.log(`🍄 Morchella braut ${teile.length ? `: ${teile.join(', ')}` : ' und kichert'}`, 'neutral');
+      k.sound?.verarbeite({ type: 'heilung' });
+    } else if (n.art === 'schrotthaendler') {
+      k.hud?.log(`🧰 Schrotti lässt ${n.kisten ?? 0} Kiste(n) zurück`, 'good');
+      k.sound?.verarbeite({ type: 'kiste', x: n.x, y: n.y });
     } else if (n.art === 'flugzeugabsturz') {
       const t = (n.getroffen ?? []).length;
       k.hud?.log(`✈️ Flugzeugabsturz!${t ? ` ${t} Figur(en) getroffen,` : ''} ${n.kisten ?? 0} Kiste(n) aus dem Frachtraum`, 'bad');

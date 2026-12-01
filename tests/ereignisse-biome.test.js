@@ -9,8 +9,8 @@ import { createRng } from '../src/shared/prng.js';
 import { waehleSonderbiom } from '../src/shared/config/gelaende.js';
 import { EREIGNISSE, EREIGNISSE_UNGLUECKE, EREIGNISSE_BIOME, EREIGNISSE_STANDARD, BIOM_EREIGNIS_FAKTOREN, normalisiereEreignisse } from '../src/shared/config/ereignisse.js';
 
-test('Fassung 12 ist der Standard; jede Faktorzeile gehört zu einem echten Biom', () => {
-  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_BIOME);
+test('Fassung 12 bleibt gültig (Standard ist neuer); jede Faktorzeile gehört zu einem echten Biom', () => {
+  assert.ok(EREIGNISSE_STANDARD >= EREIGNISSE_BIOME);
   assert.equal(normalisiereEreignisse(EREIGNISSE_UNGLUECKE), EREIGNISSE_UNGLUECKE);
   const biome = new Set(['forest', 'deluge', 'caverns', 'island', 'alpine']);
   for (let i = 0; i < 3000; i += 1) { const b = waehleSonderbiom(i); if (b) biome.add(b); }

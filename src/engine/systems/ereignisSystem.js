@@ -13,7 +13,7 @@ import { KISTE_KANTE } from '../../shared/config/kisten.js';
 import { WET_LEVEL } from '../../shared/config/water.js';
 import { PLAYER_HALF_HEIGHT } from '../../shared/config/player.js';
 import { beameZumPortal } from '../portal.js';
-import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_BESUCHER, EREIGNISSE_UNGLUECKE, EREIGNISSE_BIOME, BIOM_EREIGNIS_FAKTOREN, VULKAN_BIOME_12, ZIEL_BESUCHER, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
+import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_BESUCHER, EREIGNISSE_UNGLUECKE, EREIGNISSE_BIOME, EREIGNISSE_BIOMWELT, ZIEL_BESUCHER_13, BIOM_NUR, BIOM_EREIGNIS_FAKTOREN, VULKAN_BIOME_12, ZIEL_BESUCHER, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
 
 export class EreignisSystem {
   #match;
@@ -76,6 +76,9 @@ export class EreignisSystem {
     const ort = { x: b.x, y };
     if (b.art === 'blondine') this.#blondine(h, figuren);
     else if (b.art === 'heiler') this.#heiler(h, figuren, ort);
+    else if (b.art === 'yeti') this.#yeti(h, figuren, ort);
+    else if (b.art === 'pilzschamanin') this.#schamanin(h, figuren, ort);
+    else if (b.art === 'schrotthaendler') this.#schrotti(h, ort);
     else this.#strickoma(h, figuren, ort);
   }
 
@@ -114,7 +117,8 @@ export class EreignisSystem {
     if (runde < r.abRunde || this.#match.status !== 'playing') return null;
     if (this.#rng.next() >= r.chance) return null;
     const wasser = this.#fassung >= EREIGNISSE_UNGLUECKE ? this.#wasserstellen() : [];
-    const gewichte = this.#fassung >= EREIGNISSE_BIOME && r.gewichte11 ? this.#mitWasser(this.#jeBiom(r.gewichte11), wasser)
+    const gewichte = this.#fassung >= EREIGNISSE_BIOMWELT && r.gewichte13 ? this.#mitWasser(this.#jeBiom(r.gewichte13), wasser)
+      : this.#fassung >= EREIGNISSE_BIOME && r.gewichte11 ? this.#mitWasser(this.#jeBiom(r.gewichte11), wasser)
       : this.#fassung >= EREIGNISSE_UNGLUECKE && r.gewichte11 ? this.#mitWasser(this.#mitBiom(r.gewichte11), wasser)
       : this.#fassung >= EREIGNISSE_RATTEN && r.gewichte9 ? this.#mitBiom(r.gewichte9)
       : this.#fassung >= EREIGNISSE_VULKAN && r.gewichte8 ? this.#mitBiom(r.gewichte8)
@@ -130,7 +134,7 @@ export class EreignisSystem {
     const figuren = this.#figuren();
     if (figuren.length === 0) return null;
     const h = this.#match.tierKontext;
-    if (this.#fassung >= EREIGNISSE_BESUCHER && ZIEL_BESUCHER.includes(art)) this.#besucherKommt(h, art, figuren);
+    if (this.#fassung >= EREIGNISSE_BESUCHER && (this.#fassung >= EREIGNISSE_BIOMWELT ? ZIEL_BESUCHER_13 : ZIEL_BESUCHER).includes(art)) this.#besucherKommt(h, art, figuren);
     else if (art === 'blondine') this.#blondine(h, figuren);
     else if (art === 'gewitter') this.#gewitter(h, figuren);
     else if (art === 'heiler') this.#heiler(h, figuren);
@@ -142,6 +146,11 @@ export class EreignisSystem {
     else if (art === 'flugzeugabsturz') this.#flugzeug(h, figuren);
     else if (art === 'ufo') this.#ufo(h, figuren);
     else if (art === 'uboot') this.#uboot(h, figuren, wasser);
+    else if (art === 'meteoritenschauer') this.#meteore(h, figuren);
+    else if (art === 'sandsturm') this.#sandsturm(h, figuren);
+    else if (art === 'lawine') this.#lawine(h, figuren);
+    else if (art === 'sporenwolke') this.#sporen(h, figuren);
+    else if (art === 'kristallregen') this.#kristalle(h, figuren);
     else this.#erdbeben(h, figuren);
     return art;
   }
@@ -273,6 +282,7 @@ export class EreignisSystem {
     const neu = {};
     for (const [art, g] of Object.entries(gewichte)) {
       if (art === 'vulkanausbruch' && !VULKAN_BIOME_12.includes(biom)) continue;
+      if (BIOM_NUR[art] && !BIOM_NUR[art].includes(biom)) continue; // Fassung 13: nur in seinen Biomen
       const w = g * (faktoren[art] ?? 1);
       if (w > 0) neu[art] = w;
     }
@@ -424,6 +434,122 @@ export class EreignisSystem {
       const getroffen = this.#einschlag(h, figuren, stelle.x, stelle.y, r.ubootKrater, r.ubootRadius, schaden, { brand: true });
       this.#match.events.emit('ereignis', { art: 'uboot', ausgang: 'explosion', x: stelle.x, y: stelle.y, getroffen });
     }
+  }
+
+  /** Fassung 13: Meteoritenschauer — Einschläge an zufälligen Stellen (nie tödlich). */
+  #meteore(h, figuren) {
+    const r = this.#regeln;
+    const einschlaege = [];
+    const anzahl = this.#zahl(r.meteorMin, r.meteorMax);
+    for (let i = 0; i < anzahl; i += 1) {
+      const x = Math.round(20 + this.#rng.next() * (this.#match.width - 40));
+      const y = h.surfaceYAt(x);
+      if (!Number.isFinite(y) || y >= this.#match.height - 2) continue;
+      const getroffen = this.#einschlag(h, figuren, x, y, r.meteorKrater, r.meteorRadius, this.#zahl(r.meteorSchadenMin, r.meteorSchadenMax), { brand: true });
+      einschlaege.push({ x, y, getroffen });
+    }
+    this.#match.events.emit('ereignis', { art: 'meteoritenschauer', einschlaege });
+  }
+
+  /** Fassung 13: Sandsturm — volle Windstärke, Schaden für alle im Freien (nie tödlich). */
+  #sandsturm(h, figuren) {
+    const r = this.#regeln;
+    const richtung = this.#rng.next() < 0.5 ? -1 : 1;
+    this.#match.windSetzen?.(richtung * MAX_WIND);
+    const getroffen = [];
+    for (const f of figuren) if (this.#imFreien(f)) getroffen.push({ playerId: f.id, betrag: this.#nichtToedlich(h, f.id, r.sandsturmSchaden) });
+    this.#match.events.emit('ereignis', { art: 'sandsturm', richtung, getroffen });
+  }
+
+  /** Fassung 13: Lawine — Figuren im Freien werden mitgerissen (nie tödlich). */
+  #lawine(h, figuren) {
+    const r = this.#regeln;
+    const richtung = this.#rng.next() < 0.5 ? -1 : 1;
+    const getroffen = [];
+    for (const f of figuren) {
+      if (!this.#imFreien(f)) continue;
+      getroffen.push({ playerId: f.id, betrag: this.#nichtToedlich(h, f.id, this.#zahl(r.lawineSchadenMin, r.lawineSchadenMax)) });
+      h.stosse(f.id, richtung * r.lawineStoss, -r.lawineStoss * 0.4);
+    }
+    this.#match.events.emit('ereignis', { art: 'lawine', richtung, getroffen });
+  }
+
+  /** Fassung 13: Sporenwolke — Gift über Züge im Umkreis einer zufälligen Figur. */
+  #sporen(h, figuren) {
+    const r = this.#regeln;
+    const mitte = figuren[Math.floor(this.#rng.next() * figuren.length)];
+    const vergiftet = [];
+    for (const f of figuren) {
+      if (Math.hypot(f.x - mitte.x, f.y - mitte.y) > r.sporenRadius) continue;
+      this.#match.statuses?.addDot(f.id, { damagePerTurn: r.sporenGift, turns: r.sporenZuege, element: 'poison' });
+      vergiftet.push({ playerId: f.id, betrag: r.sporenGift });
+    }
+    this.#match.events.emit('ereignis', { art: 'sporenwolke', x: mitte.x, y: mitte.y, radius: r.sporenRadius, vergiftet });
+  }
+
+  /** Fassung 13: Kristallregen — Splitter (nie tödlich), Getroffene frieren manchmal ein. */
+  #kristalle(h, figuren) {
+    const r = this.#regeln;
+    const splitter = [];
+    const anzahl = this.#zahl(r.kristallMin, r.kristallMax);
+    for (let i = 0; i < anzahl; i += 1) {
+      const x = Math.round(20 + this.#rng.next() * (this.#match.width - 40));
+      const y = h.surfaceYAt(x);
+      if (!Number.isFinite(y) || y >= this.#match.height - 2) continue;
+      const getroffen = this.#einschlag(h, figuren, x, y, r.kristallKrater, r.kristallRadius, this.#zahl(r.kristallSchadenMin, r.kristallSchadenMax));
+      for (const g of getroffen) if (this.#rng.next() < r.kristallFrostChance) { this.#match.statuses?.freeze(g.playerId, 1); g.eingefroren = true; }
+      splitter.push({ x, y, getroffen });
+    }
+    this.#match.events.emit('ereignis', { art: 'kristallregen', splitter });
+  }
+
+  /** Fassung 13: Der Yeti umarmt (Heilung) oder wirft Schneebälle (Einfrieren) im Umkreis. */
+  #yeti(h, figuren, ort) {
+    const r = this.#regeln;
+    const wirkung = [];
+    for (const f of figuren) {
+      if (Math.hypot(f.x - ort.x, f.y - ort.y) > r.yetiRadius) continue;
+      if (this.#rng.next() < 0.5) {
+        const vorher = h.leben(f.id);
+        h.heile(f.id, r.yetiUmarmung);
+        wirkung.push({ playerId: f.id, was: 'umarmung', betrag: h.leben(f.id) - vorher });
+      } else {
+        this.#match.statuses?.freeze(f.id, 1);
+        wirkung.push({ playerId: f.id, was: 'schneeball', betrag: 1 });
+      }
+    }
+    this.#match.events.emit('ereignis', { art: 'yeti', x: ort.x, y: ort.y, wirkung });
+  }
+
+  /** Fassung 13: Pilzschamanin Morchella braut: Heiltrank oder Gift für jede Figur im Umkreis. */
+  #schamanin(h, figuren, ort) {
+    const r = this.#regeln;
+    const wirkung = [];
+    for (const f of figuren) {
+      if (Math.hypot(f.x - ort.x, f.y - ort.y) > r.schamaneRadius) continue;
+      if (this.#rng.next() < r.schamaneHeilAnteil) {
+        const vorher = h.leben(f.id);
+        h.heile(f.id, r.schamaneHeil);
+        wirkung.push({ playerId: f.id, was: 'heiltrank', betrag: h.leben(f.id) - vorher });
+      } else {
+        this.#match.statuses?.addDot(f.id, { damagePerTurn: r.sporenGift, turns: r.sporenZuege, element: 'poison' });
+        wirkung.push({ playerId: f.id, was: 'gift', betrag: r.sporenGift });
+      }
+    }
+    this.#match.events.emit('ereignis', { art: 'pilzschamanin', x: ort.x, y: ort.y, wirkung });
+  }
+
+  /** Fassung 13: Schrotti lässt Kisten fallen. */
+  #schrotti(h, ort) {
+    const r = this.#regeln;
+    let kisten = 0;
+    const anzahl = this.#zahl(r.schrottKistenMin, r.schrottKistenMax);
+    for (let i = 0; i < anzahl; i += 1) {
+      const kx = Math.round(Math.max(20, Math.min(this.#match.width - 20, ort.x + (i - (anzahl - 1) / 2) * 40)));
+      const ky = h.surfaceYAt(kx);
+      if (Number.isFinite(ky) && ky < this.#match.height - 2 && h.legeKiste?.(this.#rng, kx, ky - KISTE_KANTE) != null) kisten += 1;
+    }
+    this.#match.events.emit('ereignis', { art: 'schrotthaendler', x: ort.x, y: ort.y, kisten });
   }
 
   /** Unter freiem Himmel? Von der Figur senkrecht nach oben bis zum Kartenrand kein festes Gelände (wie beim Hagel). */

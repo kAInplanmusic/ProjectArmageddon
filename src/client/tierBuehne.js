@@ -35,6 +35,11 @@ const SCHWACH = 0.35;
  * Kameraauftritt je Ereignis: Zoomfaktor auf den Standardzoom, Dauer in Sekunden, Stärke des Bebens (0–1).
  * Nur wenige Ereignisse bekommen einen: Es soll ein Höhepunkt bleiben, kein Dauerzucken.
  */
+/** Besucher, deren Wirkung den wartenden Besucher abräumt (Fassung 10 und 13). */
+const BESUCHER_ARTEN = Object.freeze(['blondine', 'heiler', 'strickoma', 'yeti', 'pilzschamanin', 'schrotthaendler']);
+/** Ersatz, solange ein Besucher kein Bild hat. */
+const ERSATZZEICHEN = Object.freeze({ yeti: '🦍', pilzschamanin: '🍄', schrotthaendler: '🧰' });
+
 export const AUFTRITTE = Object.freeze({
   cookie_tobt: { zoom: 1.18, dauer: 1.9, beben: 0.7 },
   cookie_spielt: { zoom: 1.12, dauer: 2.6, beben: 0.15 },
@@ -174,10 +179,42 @@ export class TierBuehne {
           this.#teilchenDazu('stern', x, y - 30, 3, { streuX: 10, abnahme: 0.04, r: 5 });
           break;
         }
-        if (n.art === 'blondine' || n.art === 'heiler' || n.art === 'strickoma') this.#wartend = null;
+        if (BESUCHER_ARTEN.includes(n.art)) this.#wartend = null;
+        if (n.art === 'yeti' || n.art === 'pilzschamanin' || n.art === 'schrotthaendler') {
+          // Fassung 13: Biom-Besucher wirken an ihrer Stelle (Auftritt wie Heiler und Strickoma).
+          this.#besucher = this.#besucher.filter(b => b.art !== n.art);
+          this.#besucher.push({ art: n.art, x: x - 46, y, blick: 1, alter: 0, dauer: 3.4, wirkung: 'wirkung' });
+          const spruch = { yeti: 'Kuscheln oder Schneeball?', pilzschamanin: 'Ein Schlückchen gefällig?', schrotthaendler: 'Zum Mitnehmen, gratis!' }[n.art];
+          const farbe = { yeti: '#9fd8ff', pilzschamanin: '#b07cc6', schrotthaendler: '#d9a441' }[n.art];
+          this.#blase(spruch, n.art, x - 46, y - 92 * (this.figurSkala || 1), { pegel: 0.7, rest: 2.6, farbe });
+          this.#teilchenDazu(n.art === 'yeti' ? 'stern' : n.art === 'pilzschamanin' ? 'herz' : 'kruemel', x, y - 24, 8, { streuX: 40, abnahme: 0.02, farbe });
+          this.#starteAuftritt('ereignis_blondine', x, y);
+          break;
+        }
+        if (n.art === 'meteoritenschauer' || n.art === 'kristallregen') {
+          const liste = n.einschlaege ?? n.splitter ?? [];
+          for (const e of liste) this.#teilchenDazu('stern', e.x, e.y - 8, 4, { streuX: 14, abnahme: 0.035, r: 6, farbe: n.art === 'kristallregen' ? '#a8f0ff' : '#ffb347' });
+          this.#beben = { staerke: Math.max(this.#beben.staerke, n.art === 'meteoritenschauer' ? 1.2 : 0.4), rest: 1, dauer: 1 };
+          if (liste.length) this.#starteAuftritt('ereignis_gewitter', liste[0].x, liste[0].y);
+          break;
+        }
+        if (n.art === 'lawine') {
+          this.#beben = { staerke: Math.max(this.#beben.staerke, 1.5), rest: 1.8, dauer: 1.8 };
+          break;
+        }
+        if (n.art === 'sandsturm') {
+          this.#beben = { staerke: Math.max(this.#beben.staerke, 0.2), rest: 0.8, dauer: 0.8 };
+          break;
+        }
+        if (n.art === 'sporenwolke') {
+          this.#teilchenDazu('staub', x, y - 30, 22, { streuX: (n.radius ?? 220) * 0.7, abnahme: 0.008, r: 14, farbe: '#9fbf5a' });
+          this.#teilchenDazu('staub', x, y - 50, 10, { streuX: (n.radius ?? 220) * 0.5, abnahme: 0.01, r: 10, farbe: '#b07cc6' });
+          this.#starteAuftritt('ereignis_gewitter', x, y);
+          break;
+        }
         if (n.art === 'besucher_kommt') {
           this.#wartend = { art: n.besucher, x, y, leben: n.leben, max: n.leben };
-          const gruss = { blondine: 'Huhu! 💅', heiler: 'Wer braucht Medizin?', strickoma: 'Wo bin ich hier?' }[n.besucher] ?? 'Hallo!';
+          const gruss = { blondine: 'Huhu! 💅', heiler: 'Wer braucht Medizin?', strickoma: 'Wo bin ich hier?', yeti: 'HUUAARGH!', pilzschamanin: 'Die Sporen flüstern …', schrotthaendler: 'Alles muss raus!' }[n.besucher] ?? 'Hallo!';
           this.#blase(gruss, n.besucher, x, y - 95 * (this.figurSkala || 1), { pegel: 0.6, rest: 2.4 });
           this.#teilchenDazu('staub', x, y - 6, 6, { streuX: 18, abnahme: 0.03, r: 7 });
           this.#starteAuftritt('ereignis_blondine', x, y);
@@ -337,7 +374,7 @@ export class TierBuehne {
   #zeichneBesucher(ctx, b) {
     const pose = b.alter < 0.5 ? 'auftritt' : b.alter < b.dauer - 0.7 ? b.wirkung : 'stehen';
     const p = this.besucherBild?.(b.art, pose) ?? this.besucherBild?.(b.art, 'stehen');
-    if (!p?.bild) return;
+    if (!p?.bild) { this.#ersatzzeichen(ctx, b.art, b.x, b.y, Math.min(1, b.alter / 0.3, (b.dauer - b.alter) / 0.6)); return; }
     const ein = Math.min(1, b.alter / 0.3);
     const aus = Math.min(1, (b.dauer - b.alter) / 0.6);
     const s = (p.kante / 256) * (this.figurSkala || 1);
@@ -413,7 +450,8 @@ export class TierBuehne {
     const p = this.besucherBild?.(b.art, 'stehen');
     const s = ((p?.kante ?? 72) / 256) * (this.figurSkala || 1);
     const atmen = this.#reduziert ? 0 : Math.sin(this.#zeit * 2.4) * 1.2;
-    if (p?.bild) {
+    if (!p?.bild) this.#ersatzzeichen(ctx, b.art, b.x, b.y + atmen, 1);
+    else {
       ctx.save();
       ctx.translate(b.x, b.y + atmen);
       if (p.spiegeln) ctx.scale(-1, 1);
@@ -428,6 +466,19 @@ export class TierBuehne {
     ctx.fillRect(b.x - breite / 2 - 1, oben - 1, breite + 2, 6);
     ctx.fillStyle = anteil > 0.5 ? '#3fbf6a' : anteil > 0.25 ? '#e5a13a' : '#e5484d';
     ctx.fillRect(b.x - breite / 2, oben, breite * anteil, 4);
+    ctx.restore();
+  }
+
+  /** Solange ein Besucher kein Bild hat (Biom-Besucher der Fassung 13): ein großes Zeichen statt der Figur. */
+  #ersatzzeichen(ctx, art, x, y, alpha) {
+    const zeichen = ERSATZZEICHEN[art];
+    if (!zeichen) return;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.font = `${Math.round(54 * (this.figurSkala || 1))}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(zeichen, x, y);
     ctx.restore();
   }
 

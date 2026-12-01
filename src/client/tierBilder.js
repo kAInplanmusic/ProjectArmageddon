@@ -38,6 +38,10 @@ function bilderTabelle() {
         flugzeug: import.meta.glob('./assets/besucher/flugzeug/*.png', { query: '?url', import: 'default' }),
         ufo: import.meta.glob('./assets/besucher/ufo/*.png', { query: '?url', import: 'default' }),
         uboot: import.meta.glob('./assets/besucher/uboot/*.png', { query: '?url', import: 'default' }),
+        // Biom-Besucher (Fassung 13); ohne Bild zeichnet die Bühne ein Zeichen als Ersatz.
+        yeti: import.meta.glob('./assets/besucher/yeti/*.png', { query: '?url', import: 'default' }),
+        pilzschamanin: import.meta.glob('./assets/besucher/pilzschamanin/*.png', { query: '?url', import: 'default' }),
+        schrotthaendler: import.meta.glob('./assets/besucher/schrotthaendler/*.png', { query: '?url', import: 'default' }),
       };
     } catch {
       bilder = {};
@@ -60,6 +64,9 @@ function manifestTabelle() {
         flugzeug: import.meta.glob('./assets/besucher/flugzeug/manifest.json', { eager: true, import: 'default' }),
         ufo: import.meta.glob('./assets/besucher/ufo/manifest.json', { eager: true, import: 'default' }),
         uboot: import.meta.glob('./assets/besucher/uboot/manifest.json', { eager: true, import: 'default' }),
+        yeti: import.meta.glob('./assets/besucher/yeti/manifest.json', { eager: true, import: 'default' }),
+        pilzschamanin: import.meta.glob('./assets/besucher/pilzschamanin/manifest.json', { eager: true, import: 'default' }),
+        schrotthaendler: import.meta.glob('./assets/besucher/schrotthaendler/manifest.json', { eager: true, import: 'default' }),
       };
     } catch {
       manifeste = {};
@@ -84,6 +91,9 @@ const TIER_ANSICHT = Object.freeze({
   flugzeug: Object.freeze({ ordner: 'besucher/flugzeug', kante: 230 }),
   ufo: Object.freeze({ ordner: 'besucher/ufo', kante: 170 }),
   uboot: Object.freeze({ ordner: 'besucher/uboot', kante: 150 }),
+  yeti: Object.freeze({ ordner: 'besucher/yeti', kante: 110 }),
+  pilzschamanin: Object.freeze({ ordner: 'besucher/pilzschamanin', kante: 76 }),
+  schrotthaendler: Object.freeze({ ordner: 'besucher/schrotthaendler', kante: 82 }),
 });
 
 // art -> pose -> Eintrag | 'laedt' | 'fehlt'

@@ -96,7 +96,39 @@ export const EREIGNISSE_UNGLUECKE = 11;
  * sonst das Biom aus dem Kartencharakter (`match.biomId`). Der Vulkanausbruch kommt ab Fassung 12 auch auf dem Lavaplaneten.
  */
 export const EREIGNISSE_BIOME = 12;
-export const EREIGNISSE_STANDARD = EREIGNISSE_BIOME;
+/**
+ * Fassung 13 (2026-12-01): **Biom-Ereignisse und Biom-Besucher** (Wunsch des Auftraggebers: Unglücke und Besucher, die einzelne
+ * der 20 Biome betreffen oder sich überschneiden). Sie kommen nur in den Biomen aus `BIOM_NUR`; alle übrigen Regeln wie Fassung 12.
+ * - **Meteoritenschauer** (All, Planeten, Schwebinseln, Dimensionsriss, Kristallarchipel): `meteorMin`–`meteorMax` Einschläge
+ *   aus dem Himmel, Krater, Brand, `meteorSchadenMin`–`meteorSchadenMax` im Umkreis `meteorRadius` (nie tödlich).
+ * - **Sandsturm** (Dünen, Sandplanet, Schrott, Rostplanet): volle Windstärke und `sandsturmSchaden` für jede Figur im Freien.
+ * - **Lawine** (Eiswüste, Gebirge, Eisplanet): Schnee rauscht in eine Richtung; Figuren im Freien nehmen
+ *   `lawineSchadenMin`–`lawineSchadenMax` und werden mitgerissen (nie tödlich).
+ * - **Sporenwolke** (Pilzwald, Dschungel, Dschungelplanet, Surreal): Gift `sporenGift` je Zug für `sporenZuege` Züge im Umkreis
+ *   `sporenRadius` einer zufälligen Figur.
+ * - **Kristallregen** (Kristallhöhle, -wald, -archipel, Dimensionsriss): `kristallMin`–`kristallMax` Splitter, kleine Krater,
+ *   `kristallSchadenMin`–`kristallSchadenMax` (nie tödlich), getroffene Figuren frieren mit `kristallFrostChance` einen Zug ein.
+ * - **Besucher** (Ziele wie in Fassung 10, wirken am Rundenende, Grabstein-Kiste): der **Yeti** (Kälte) umarmt (+`yetiUmarmung`)
+ *   oder wirft Schneebälle (Einfrieren 1 Zug); die **Pilzschamanin Morchella** (Pilze, Dschungel, Surreal) braut: Heiltrank
+ *   (+`schamaneHeil`, Anteil `schamaneHeilAnteil`) oder Gift; **Schrotti, der Schrotthändler** (Fabrik, Schrott, Rost, Burg)
+ *   lässt `schrottKistenMin`–`schrottKistenMax` Kisten fallen.
+ */
+export const EREIGNISSE_BIOMWELT = 13;
+export const EREIGNISSE_STANDARD = EREIGNISSE_BIOMWELT;
+/** Fassung 13: Besucher, die bis zum Rundenende als Ziel stehen. */
+export const ZIEL_BESUCHER_13 = Object.freeze(['blondine', 'heiler', 'strickoma', 'yeti', 'pilzschamanin', 'schrotthaendler']);
+const PLANETEN = ['planet_dschungel', 'planet_eis', 'planet_lava', 'planet_rost', 'planet_sand', 'planet_stein'];
+/** Fassung 13: Ereignisse, die es nur in bestimmten Biomen gibt. */
+export const BIOM_NUR = Object.freeze({
+  meteoritenschauer: Object.freeze(['kosmos', 'schwebinseln', 'dimensionsriss', 'kristallarchipel', ...PLANETEN]),
+  sandsturm: Object.freeze(['duenen', 'planet_sand', 'schrott', 'planet_rost']),
+  lawine: Object.freeze(['eiswueste', 'alpine', 'planet_eis']),
+  sporenwolke: Object.freeze(['pilzwald', 'dschungel', 'planet_dschungel', 'surreal']),
+  kristallregen: Object.freeze(['kristallhoehle', 'kristallwald', 'kristallarchipel', 'dimensionsriss']),
+  yeti: Object.freeze(['eiswueste', 'alpine', 'planet_eis']),
+  pilzschamanin: Object.freeze(['pilzwald', 'dschungel', 'planet_dschungel', 'surreal']),
+  schrotthaendler: Object.freeze(['fabrik', 'schrott', 'planet_rost', 'burg']),
+});
 /** Fassung 12: Vulkanausbruch zusätzlich auf dem Lavaplaneten. */
 export const VULKAN_BIOME_12 = Object.freeze(['vulkan', 'schlackeschmiede', 'planet_lava']);
 const KEIN_WETTER = Object.freeze({ regen: 0, gewitter: 0, blizzard: 0 });
@@ -179,6 +211,36 @@ export const EREIGNISSE = Object.freeze({
   ubootRadius: 55,
   ubootSchadenMin: 20,
   ubootSchadenMax: 30,
+  /** Ab Fassung 13: Biom-Ereignisse und Biom-Besucher (nur in `BIOM_NUR`). */
+  gewichte13: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1, strickoma: 1, blizzard: 0.8, vulkanausbruch: 1.5, ratten: 1, flugzeugabsturz: 0.6, ufo: 0.7, uboot: 0.8,
+    meteoritenschauer: 1.6, sandsturm: 1.6, lawine: 1.6, sporenwolke: 1.6, kristallregen: 1.6, yeti: 1.4, pilzschamanin: 1.4, schrotthaendler: 1.4 }),
+  meteorMin: 4,
+  meteorMax: 7,
+  meteorKrater: 22,
+  meteorRadius: 50,
+  meteorSchadenMin: 12,
+  meteorSchadenMax: 22,
+  sandsturmSchaden: 3,
+  lawineSchadenMin: 8,
+  lawineSchadenMax: 15,
+  lawineStoss: 4,
+  sporenRadius: 220,
+  sporenGift: 3,
+  sporenZuege: 2,
+  kristallMin: 6,
+  kristallMax: 10,
+  kristallKrater: 8,
+  kristallRadius: 30,
+  kristallSchadenMin: 6,
+  kristallSchadenMax: 10,
+  kristallFrostChance: 0.3,
+  yetiRadius: 220,
+  yetiUmarmung: 15,
+  schamaneRadius: 200,
+  schamaneHeil: 20,
+  schamaneHeilAnteil: 0.6,
+  schrottKistenMin: 2,
+  schrottKistenMax: 3,
   besucherLeben: 40,
   besucherTrefferRadius: 18,
   besucherStreuung: 120,
@@ -223,5 +285,5 @@ export const EREIGNISSE = Object.freeze({
 
 /** Unbekannte Werte fallen auf die alte Fassung (keine Ereignisse), damit eine fremde Angabe nichts einschaltet. */
 export function normalisiereEreignisse(fassung) {
-  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN || fassung === EREIGNISSE_BESUCHER || fassung === EREIGNISSE_UNGLUECKE || fassung === EREIGNISSE_BIOME ? fassung : EREIGNISSE_ALT;
+  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN || fassung === EREIGNISSE_BESUCHER || fassung === EREIGNISSE_UNGLUECKE || fassung === EREIGNISSE_BIOME || fassung === EREIGNISSE_BIOMWELT ? fassung : EREIGNISSE_ALT;
 }
