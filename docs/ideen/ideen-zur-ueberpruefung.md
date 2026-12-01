@@ -1,5 +1,8 @@
 # Ideen zur Überprüfung
 
+> **Rohfassung.** Gültige, konsolidierte Fassung und Entscheidungen:
+> `ideen-analyse.md` (Abschnitt 0 und B–F). Bei Widersprüchen gilt diese.
+
 Stand: 2026-12-01. Ideensammlung des Auftraggebers, ausformuliert zur späteren
 Prüfung und gegebenenfalls Umsetzung in einer eigenen Sitzung. **Nichts davon ist
 beschlossen oder umgesetzt.** Jede Idee nennt Ziel, Bausteine, Berührungspunkte mit
@@ -103,7 +106,7 @@ Fliegen, Schwimmen, eine ultimative Fähigkeit.
 
 - eine seltene Waffe, die die Verwandlung aufhebt
 - eine eigene Schwäche (Element/Schadensart), mit der der Held tötbar bleibt
-- optional: Status endet nach X Zügen oder bei bestimmter Bedingung
+- entschieden: Status hält bis Spielende (siehe `ideen-analyse.md`, B)
 
 **Offene Fragen:** Wie selten genau? Höchstens ein Held pro Spiel? Wie sichtbar ist der
 Status für alle?
