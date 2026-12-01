@@ -977,7 +977,7 @@ export const EREIGNIS_WIRKUNGEN = {
   // Ereignisse und Besucher (TODO 2.13, `engine/systems/ereignisSystem.js`): eine Protokollzeile; Schaden, Heilung und
   // Krater zeigt der Client über ihre eigenen Ereignisse.
   ereignis: mitBuehne('ereignis', (k, n) => {
-    if ((n.art === 'regen' || n.art === 'gewitter' || n.art === 'blizzard' || n.art === 'sandsturm' || n.art === 'lawine') && k.renderer) k.renderer.ereignisWetter = { art: n.art, bis: (k.renderer.time ?? 0) + (n.art === 'gewitter' ? 480 : 720) };
+    if ((n.art === 'regen' || n.art === 'gewitter' || n.art === 'blizzard' || n.art === 'sandsturm' || n.art === 'lawine' || n.art === 'hurrikan') && k.renderer) k.renderer.ereignisWetter = { art: n.art, bis: (k.renderer.time ?? 0) + (n.art === 'gewitter' ? 480 : 720) };
     if (n.art === 'gewitter') {
       // Blitzstrahl vom Himmel in die Einschlagstelle: die Strahloptik des Tesla-Turms (pa_129, Familie „blitz“).
       for (const b of n.blitze ?? []) {
@@ -997,7 +997,7 @@ export const EREIGNIS_WIRKUNGEN = {
     }
     if (n.art === 'meteoritenschauer' && n.einschlaege?.length) k.sound?.verarbeite({ type: 'explosion', x: n.einschlaege[0].x, y: n.einschlaege[0].y, radius: 50 });
     for (const sp of n.art === 'kristallregen' ? n.splitter ?? [] : []) k.renderer?.sheetEinschlag(sp.x, sp.y, 18, 'blitz');
-    if (n.art === 'lawine' || n.art === 'sandsturm') k.sound?.verarbeite({ type: 'lava_grollen' });
+    if (n.art === 'lawine' || n.art === 'sandsturm' || n.art === 'hurrikan') k.sound?.verarbeite({ type: 'lava_grollen' });
     if (knall && Number.isFinite(knall.x)) {
       k.renderer?.sheetEinschlag(knall.x, knall.y, knall.r, 'feuer');
       k.sound?.verarbeite({ type: 'explosion', x: knall.x, y: knall.y, radius: knall.r });
@@ -1017,6 +1017,8 @@ export const EREIGNIS_WIRKUNGEN = {
     } else if (n.art === 'gewitter') {
       const treffer = (n.blitze ?? []).reduce((s, b) => s + (b.getroffen?.length ?? 0), 0);
       k.hud?.log(`⚡ Gewitter: ${n.blitze?.length ?? 0} Blitz(e)${treffer ? `, ${treffer} Figur(en) getroffen` : ''}`, 'neutral');
+    } else if (n.art === 'hurrikan') {
+      k.hud?.log(`🌀 Hurrikan ${n.richtung < 0 ? 'nach links' : 'nach rechts'}!${anzahl(n.gestossen) ? ` ${anzahl(n.gestossen)} Figur(en) weggeweht` : ''}${anzahl(n.kisten) ? `, ${anzahl(n.kisten)} Kiste(n) fliegen mit` : ''}`, 'bad');
     } else if (n.art === 'meteoritenschauer') {
       const t = (n.einschlaege ?? []).reduce((s2, e) => s2 + anzahl(e.getroffen), 0);
       k.hud?.log(`☄️ Meteoritenschauer! ${anzahl(n.einschlaege)} Einschläge${t ? `, ${t} Figur(en) getroffen` : ''}`, 'bad');
@@ -1046,7 +1048,7 @@ export const EREIGNIS_WIRKUNGEN = {
     } else if (n.art === 'ufo') {
       k.hud?.log(n.ausgang === 'entfuehrung'
         ? `🛸 Ein UFO entführt ${k.nameOf?.(n.playerId)} und setzt die Figur woanders ab`
-        : `🛸 UFO-Absturz!${(n.getroffen ?? []).length ? ` ${(n.getroffen ?? []).length} Figur(en) getroffen,` : ''} eine Kiste aus dem All`, n.ausgang === 'entfuehrung' ? 'neutral' : 'bad');
+        : `🛸 UFO-Absturz!${(n.getroffen ?? []).length ? ` ${(n.getroffen ?? []).length} Figur(en) getroffen,` : ''} eine Kiste aus dem All (vielleicht mit Alien-Technik)`, n.ausgang === 'entfuehrung' ? 'neutral' : 'bad');
     } else if (n.art === 'uboot') {
       const t = (n.getroffen ?? []).length;
       k.hud?.log(n.ausgang === 'torpedo' ? `🚢 Ein U-Boot taucht auf und feuert einen Torpedo${t ? `: ${t} Figur(en) getroffen` : ''}`

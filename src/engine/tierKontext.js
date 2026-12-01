@@ -10,7 +10,7 @@
  * @module tierKontext
  */
 import { COMPONENT_SIGNATURES } from './ecs/world.js';
-import { legeKiste } from './systems/lootSystem.js';
+import { legeKiste, legeSelteneWaffenkiste } from './systems/lootSystem.js';
 
 /** Liegende, unaufgehobene Kisten in fester Reihenfolge (Entity-ID aufsteigend). */
 function liegendeKisten(world) {
@@ -49,6 +49,14 @@ export function baueTierKontext(q) {
     kisten: () => liegendeKisten(world),
     kisteVerzehren: id => { if (world.isActive(id)) world.removeEntity(id); },
     legeKiste: (rng, x, y) => legeKiste(world, rng, x, y, q.kisten),
+    /** Ereignisfassung 14: Kiste mit epischer oder legendärer Waffe (UFO-Absturz). */
+    legeSelteneKiste: (rng, x, y) => legeSelteneWaffenkiste(world, rng, x, y),
+    /** Ereignisfassung 14: liegende Kiste versetzen (Hurrikan). */
+    verschiebeKiste: (id, x, y) => {
+      if (!world.isActive(id)) return;
+      world.setComponent(id, 'Position', 'x', x); world.setComponent(id, 'Position', 'y', y);
+      world.setComponent(id, 'Crate', 'crateX', x); world.setComponent(id, 'Crate', 'crateY', y);
+    },
     heile: (id, betrag) => schaden()?.heal?.(world, id, betrag) ?? 0,
     schaden: (id, betrag) => { schaden()?.applyDamage(world, id, betrag, null); },
     /** Schaden, der nie tötet (Schockwelle): lässt mindestens 1 Leben übrig. */

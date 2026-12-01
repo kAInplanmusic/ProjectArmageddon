@@ -159,7 +159,7 @@ function zustand(r) {
   const ziel = bindeHagelZiel(zielAus(z.wetter, zeit / 60, z.saat), r.hagel, zeit, Boolean(r.backdrop && OHNE_WETTER.test(r.backdrop.biomeId ?? String(r.backdrop.key ?? '').split('/')[0])));
   // Ereignisse (TODO 2.13): Starkregen bzw. Gewitter überlagern das Wetter für kurze Zeit (`ereignisse.js` setzt `ereignisWetter`).
   const ew = r.ereignisWetter;
-  if (ew && ew.bis > zeit) { if (ew.art === 'regen') ziel.regen = 1; if (ew.art === 'blizzard') { ziel.schnee = 1; ziel.sturm = 1; } if (ew.art === 'gewitter') { ziel.sturm = 1; ziel.regen = Math.max(ziel.regen, 0.6); } if (ew.art === 'sandsturm') ziel.wind = 1; if (ew.art === 'lawine') ziel.schnee = 1; }
+  if (ew && ew.bis > zeit) { if (ew.art === 'regen') ziel.regen = 1; if (ew.art === 'blizzard') { ziel.schnee = 1; ziel.sturm = 1; } if (ew.art === 'gewitter') { ziel.sturm = 1; ziel.regen = Math.max(ziel.regen, 0.6); } if (ew.art === 'sandsturm') ziel.wind = 1; if (ew.art === 'lawine') ziel.schnee = 1; if (ew.art === 'hurrikan') { ziel.sturm = 1; ziel.wind = 1; ziel.regen = Math.max(ziel.regen, 0.5); } }
   const { richtung, spielStaerke } = windRichtung(r.sichtWind, z.saat);
   if (!z.stand) { z.stand = neuerZustand(ziel, zeit); z.stand.richtung = richtung; }
   schreiteFort(z.stand, ziel, zeit, Boolean(r.reducedMotion), richtung);

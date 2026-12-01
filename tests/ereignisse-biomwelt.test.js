@@ -33,8 +33,8 @@ function zaehle(biom, fassung, runden = 200) {
   return n;
 }
 
-test('Fassung 13 ist der Standard; jede neue Art hat ihre Biome, Besucher sind Ziele', () => {
-  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_BIOMWELT);
+test('Fassung 13 bleibt gültig (Standard ist neuer); jede neue Art hat ihre Biome, Besucher sind Ziele', () => {
+  assert.ok(EREIGNISSE_STANDARD >= EREIGNISSE_BIOMWELT);
   assert.equal(normalisiereEreignisse(EREIGNISSE_BIOME), EREIGNISSE_BIOME);
   for (const art of NEU) assert.ok(BIOM_NUR[art]?.length >= 3, `${art} hat Biome`);
   for (const art of ['yeti', 'pilzschamanin', 'schrotthaendler']) assert.ok(ZIEL_BESUCHER_13.includes(art));

@@ -114,7 +114,14 @@ export const EREIGNISSE_BIOME = 12;
  *   lässt `schrottKistenMin`–`schrottKistenMax` Kisten fallen.
  */
 export const EREIGNISSE_BIOMWELT = 13;
-export const EREIGNISSE_STANDARD = EREIGNISSE_BIOMWELT;
+/**
+ * Fassung 14 (2026-12-01): **Hurrikan** (TODO 2.13c) und die **UFO-Kiste mit seltener Waffe** (2.13i). Der Hurrikan setzt volle
+ * Windstärke, stößt Figuren im Freien (`hurrikanStoss`, kein Schaden) und weht liegende Kisten `hurrikanKisteMin`–
+ * `hurrikanKisteMax` px in Windrichtung; kein Hurrikan dort, wo kein Wetter ist (All, Höhle, Tiefsee). Der UFO-Absturz lässt
+ * eine Kiste mit epischer oder legendärer Waffe zurück.
+ */
+export const EREIGNISSE_HURRIKAN = 14;
+export const EREIGNISSE_STANDARD = EREIGNISSE_HURRIKAN;
 /** Fassung 13: Besucher, die bis zum Rundenende als Ziel stehen. */
 export const ZIEL_BESUCHER_13 = Object.freeze(['blondine', 'heiler', 'strickoma', 'yeti', 'pilzschamanin', 'schrotthaendler']);
 const PLANETEN = ['planet_dschungel', 'planet_eis', 'planet_lava', 'planet_rost', 'planet_sand', 'planet_stein'];
@@ -131,7 +138,7 @@ export const BIOM_NUR = Object.freeze({
 });
 /** Fassung 12: Vulkanausbruch zusätzlich auf dem Lavaplaneten. */
 export const VULKAN_BIOME_12 = Object.freeze(['vulkan', 'schlackeschmiede', 'planet_lava']);
-const KEIN_WETTER = Object.freeze({ regen: 0, gewitter: 0, blizzard: 0 });
+const KEIN_WETTER = Object.freeze({ regen: 0, gewitter: 0, blizzard: 0, hurrikan: 0 });
 /** Fassung 12: Faktor je Biom und Ereignis (fehlend = 1). */
 export const BIOM_EREIGNIS_FAKTOREN = Object.freeze({
   // heiß und trocken
@@ -214,6 +221,12 @@ export const EREIGNISSE = Object.freeze({
   /** Ab Fassung 13: Biom-Ereignisse und Biom-Besucher (nur in `BIOM_NUR`). */
   gewichte13: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1, strickoma: 1, blizzard: 0.8, vulkanausbruch: 1.5, ratten: 1, flugzeugabsturz: 0.6, ufo: 0.7, uboot: 0.8,
     meteoritenschauer: 1.6, sandsturm: 1.6, lawine: 1.6, sporenwolke: 1.6, kristallregen: 1.6, yeti: 1.4, pilzschamanin: 1.4, schrotthaendler: 1.4 }),
+  /** Ab Fassung 14: Hurrikan. */
+  gewichte14: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1, strickoma: 1, blizzard: 0.8, vulkanausbruch: 1.5, ratten: 1, flugzeugabsturz: 0.6, ufo: 0.7, uboot: 0.8,
+    meteoritenschauer: 1.6, sandsturm: 1.6, lawine: 1.6, sporenwolke: 1.6, kristallregen: 1.6, yeti: 1.4, pilzschamanin: 1.4, schrotthaendler: 1.4, hurrikan: 0.8 }),
+  hurrikanStoss: 3.5,
+  hurrikanKisteMin: 80,
+  hurrikanKisteMax: 220,
   meteorMin: 4,
   meteorMax: 7,
   meteorKrater: 22,
@@ -285,5 +298,5 @@ export const EREIGNISSE = Object.freeze({
 
 /** Unbekannte Werte fallen auf die alte Fassung (keine Ereignisse), damit eine fremde Angabe nichts einschaltet. */
 export function normalisiereEreignisse(fassung) {
-  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN || fassung === EREIGNISSE_BESUCHER || fassung === EREIGNISSE_UNGLUECKE || fassung === EREIGNISSE_BIOME || fassung === EREIGNISSE_BIOMWELT ? fassung : EREIGNISSE_ALT;
+  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN || fassung === EREIGNISSE_BESUCHER || fassung === EREIGNISSE_UNGLUECKE || fassung === EREIGNISSE_BIOME || fassung === EREIGNISSE_BIOMWELT || fassung === EREIGNISSE_HURRIKAN ? fassung : EREIGNISSE_ALT;
 }

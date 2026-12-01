@@ -15,7 +15,8 @@ test('Fassung 12 bleibt gültig (Standard ist neuer); jede Faktorzeile gehört z
   const biome = new Set(['forest', 'deluge', 'caverns', 'island', 'alpine']);
   for (let i = 0; i < 3000; i += 1) { const b = waehleSonderbiom(i); if (b) biome.add(b); }
   for (const b of Object.keys(BIOM_EREIGNIS_FAKTOREN)) assert.ok(biome.has(b), `unbekanntes Biom ${b}`);
-  const arten = new Set(Object.keys(EREIGNISSE.gewichte11));
+  // Alle Arten aller Gewichtstabellen (spätere Fassungen bringen neue Arten mit, z. B. den Hurrikan der Fassung 14).
+  const arten = new Set(Object.entries(EREIGNISSE).filter(([k]) => k.startsWith('gewichte')).flatMap(([, g]) => Object.keys(g)));
   for (const [b, f] of Object.entries(BIOM_EREIGNIS_FAKTOREN)) for (const a of Object.keys(f)) assert.ok(arten.has(a), `${b}: unbekannte Art ${a}`);
 });
 

@@ -204,6 +204,23 @@ function legeKiste3(world, rng, x, y, contents, kisten = KISTEN_WAFFEN) {
 }
 
 /**
+ * Kiste mit seltener Waffe (Ereignisfassung 14: UFO-Absturz). Stufe nur episch oder legendär (`gewichte`), sonst wie eine
+ * Waffenkiste der Kistenfassung 3 (volles Magazin).
+ */
+export function legeSelteneWaffenkiste(world, rng, x, y, gewichte = { epic: 3, legendary: 1 }) {
+  const weapon = waehleWaffeNachStufe(rng, gewichte);
+  const entityId = world.createEntity();
+  world.addComponent(entityId, 'Position', { x, y });
+  world.addComponent(entityId, 'Velocity', { x: 0, y: 0 });
+  world.addComponent(entityId, 'Crate', {
+    crateType: CRATE_TYPES.weapon, crateX: x, crateY: y,
+    rarity: STUFE_ZU_FARBE[weapon.powerTier], weaponId: weapon.index,
+    picked: 0, ammo: 0, inFlight: 0, flightTicks: 0,
+  });
+  return entityId;
+}
+
+/**
  * Munitionskiste (Kistenfassung 4): Menge 1 bis 5 gleichverteilt (`ammo`) und eine Zufallswahl 1 bis 1000 (`weaponId`),
  * aus der das Aufheben deterministisch EINE begrenzte Waffe des Spielers wählt (kein Zufall beim Aufheben nötig).
  */

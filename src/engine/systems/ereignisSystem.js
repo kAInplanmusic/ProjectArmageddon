@@ -13,7 +13,7 @@ import { KISTE_KANTE } from '../../shared/config/kisten.js';
 import { WET_LEVEL } from '../../shared/config/water.js';
 import { PLAYER_HALF_HEIGHT } from '../../shared/config/player.js';
 import { beameZumPortal } from '../portal.js';
-import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_BESUCHER, EREIGNISSE_UNGLUECKE, EREIGNISSE_BIOME, EREIGNISSE_BIOMWELT, ZIEL_BESUCHER_13, BIOM_NUR, BIOM_EREIGNIS_FAKTOREN, VULKAN_BIOME_12, ZIEL_BESUCHER, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
+import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_BESUCHER, EREIGNISSE_UNGLUECKE, EREIGNISSE_BIOME, EREIGNISSE_BIOMWELT, EREIGNISSE_HURRIKAN, ZIEL_BESUCHER_13, BIOM_NUR, BIOM_EREIGNIS_FAKTOREN, VULKAN_BIOME_12, ZIEL_BESUCHER, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
 
 export class EreignisSystem {
   #match;
@@ -117,7 +117,8 @@ export class EreignisSystem {
     if (runde < r.abRunde || this.#match.status !== 'playing') return null;
     if (this.#rng.next() >= r.chance) return null;
     const wasser = this.#fassung >= EREIGNISSE_UNGLUECKE ? this.#wasserstellen() : [];
-    const gewichte = this.#fassung >= EREIGNISSE_BIOMWELT && r.gewichte13 ? this.#mitWasser(this.#jeBiom(r.gewichte13), wasser)
+    const gewichte = this.#fassung >= EREIGNISSE_HURRIKAN && r.gewichte14 ? this.#mitWasser(this.#jeBiom(r.gewichte14), wasser)
+      : this.#fassung >= EREIGNISSE_BIOMWELT && r.gewichte13 ? this.#mitWasser(this.#jeBiom(r.gewichte13), wasser)
       : this.#fassung >= EREIGNISSE_BIOME && r.gewichte11 ? this.#mitWasser(this.#jeBiom(r.gewichte11), wasser)
       : this.#fassung >= EREIGNISSE_UNGLUECKE && r.gewichte11 ? this.#mitWasser(this.#mitBiom(r.gewichte11), wasser)
       : this.#fassung >= EREIGNISSE_RATTEN && r.gewichte9 ? this.#mitBiom(r.gewichte9)
@@ -151,6 +152,7 @@ export class EreignisSystem {
     else if (art === 'lawine') this.#lawine(h, figuren);
     else if (art === 'sporenwolke') this.#sporen(h, figuren);
     else if (art === 'kristallregen') this.#kristalle(h, figuren);
+    else if (art === 'hurrikan') this.#hurrikan(h, figuren);
     else this.#erdbeben(h, figuren);
     return art;
   }
@@ -416,7 +418,8 @@ export class EreignisSystem {
     const y = h.surfaceYAt(x);
     if (!Number.isFinite(y) || y >= this.#match.height - 2) return;
     const getroffen = this.#einschlag(h, figuren, x, y, r.ufoKrater, r.ufoRadius, this.#zahl(r.ufoSchadenMin, r.ufoSchadenMax), { brand: true });
-    const kiste = h.legeKiste?.(this.#rng, x, y - r.ufoKrater - KISTE_KANTE) != null;
+    const legen = this.#fassung >= EREIGNISSE_HURRIKAN && h.legeSelteneKiste ? h.legeSelteneKiste : h.legeKiste; // Fassung 14: seltene Waffe
+    const kiste = legen?.(this.#rng, x, y - r.ufoKrater - KISTE_KANTE) != null;
     this.#match.events.emit('ereignis', { art: 'ufo', ausgang: 'absturz', x, y, getroffen, kiste });
   }
 
@@ -550,6 +553,29 @@ export class EreignisSystem {
       if (Number.isFinite(ky) && ky < this.#match.height - 2 && h.legeKiste?.(this.#rng, kx, ky - KISTE_KANTE) != null) kisten += 1;
     }
     this.#match.events.emit('ereignis', { art: 'schrotthaendler', x: ort.x, y: ort.y, kisten });
+  }
+
+  /** Fassung 14: Hurrikan — volle Windstärke, Figuren im Freien werden gestoßen, Kisten fliegen ein Stück mit. */
+  #hurrikan(h, figuren) {
+    const r = this.#regeln;
+    const richtung = this.#rng.next() < 0.5 ? -1 : 1;
+    this.#match.windSetzen?.(richtung * MAX_WIND);
+    const gestossen = [];
+    for (const f of figuren) {
+      if (!this.#imFreien(f)) continue;
+      h.stosse(f.id, richtung * r.hurrikanStoss, -r.hurrikanStoss * 0.5);
+      gestossen.push(f.id);
+    }
+    const kisten = [];
+    for (const k of h.kisten?.() ?? []) {
+      if (!this.#imFreien(k)) continue;
+      const x = Math.round(Math.max(20, Math.min(this.#match.width - 20, k.x + richtung * this.#zahl(r.hurrikanKisteMin, r.hurrikanKisteMax))));
+      const boden = h.surfaceYAt(x);
+      if (!Number.isFinite(boden) || boden >= this.#match.height - 2) continue;
+      h.verschiebeKiste?.(k.id, x, boden - KISTE_KANTE);
+      kisten.push({ von: { x: k.x, y: k.y }, nach: { x, y: boden - KISTE_KANTE } });
+    }
+    this.#match.events.emit('ereignis', { art: 'hurrikan', richtung, gestossen, kisten });
   }
 
   /** Unter freiem Himmel? Von der Figur senkrecht nach oben bis zum Kartenrand kein festes Gelände (wie beim Hagel). */
