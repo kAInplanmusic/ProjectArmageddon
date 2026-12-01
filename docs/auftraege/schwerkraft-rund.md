@@ -1,0 +1,82 @@
+# Spezifikation: Schwerkraft zur Kartenmitte und schwache Schwerkraft (TODO 2.12a)
+
+Stand 2026-12-01. Grundlage: Entscheidung des Auftraggebers vom 2026-11-28 (`docs/SSOT.md`, Teil D): „Runde Karten:
+Schwerkraft zur Kartenmitte; Schwebekarten: keine oder schwache Atmosphäre.“ Diese Datei beschreibt, was gebaut wird, in
+welcher Reihenfolge, mit welchen Fassungsmarken und Prüfungen. Sie ändert keinen Code.
+
+## 1. Ziel
+
+| Kartenart | Modus | Wirkung im Spiel |
+|---|---|---|
+| Runde Karten (Planet, runde Höhle, schwebende Insel in 1:1; `rund: true` aus `terrainRund.js`/`terrainPlanet.js`) | `mitte` | Schwerkraft zeigt überall zum Kartenmittelpunkt; Figuren stehen „auf“ dem Planeten, Geschosse fliegen um ihn herum |
+| Schwebekarten (Sonderbiome `schwebinseln`, `surreal`, `kosmos`) | `schwach` | Schwerkraft nach unten, aber nur 0,1 bis 0,3 der normalen (Seed); Sprünge und Rückstoß tragen weit, Geschosse fliegen fast gerade |
+| Alle anderen | `unten` | wie heute |
+
+Die Kamera dreht nicht (Entscheidung 2026-11-28).
+
+## 2. Heutiger Stand im Code
+
+- Schwerkraft ist überall ein **Betrag nach unten** (+y):
+  - Geschosse: `src/shared/ballistics.js` (`schrittGeschoss`: `vy += gravity * gravityScale`), Motor in
+    `src/engine/systems/projectileSystem.js`, Vorschau im Client (`src/client/shotPrediction.js`), Zielhilfe
+    `src/engine/physics/ballistics.js`.
+  - Figuren: `src/engine/systems/characterSystem.js` (`vy += gravity`, im Wasser ein Viertel), Gehen
+    `src/engine/systems/bewegungSystem.js`, Bodenfindung `match.surfaceYAt(x)` / `bodenNahe(x, y)` (immer senkrecht).
+  - Weitere Nutzer: Physik der Objekte (`physicsSystem.js`), Seil (`seil.js`), Kistenwurf, Feuerwesen, Trümmer
+    (`zerstoerung.js`), Geschütze (`turret.js`), Erreichbarkeit (`src/shared/erreichbarkeit.js`, `reichweite.js`).
+- Ein Faktor je Biom existiert schon (Biomregel-Fassung, `BIOM_SCHWERKRAFT` in `src/shared/config/biomregeln.js`):
+  Kosmos 0,6, Schwebinseln 0,75, Planeten 0,85, Surreal 0,7–1,3 je Runde. `match.schwerkraft` liefert ihn.
+
+## 3. Reihenfolge (je Schritt ein eigenes Paket mit eigener Fassung)
+
+### Schritt A: schwache Schwerkraft (klein, sofort machbar)
+
+- **Neue Biomregel-Fassung** (`BIOMREGELN_*` in `biomregeln.js`): `BIOM_SCHWERKRAFT` bekommt für `schwebinseln`, `kosmos`
+  und `surreal` eine Spanne **0,1–0,3** (aus `mische(seed, 1)`, je Partie fest; Surreal bleibt je Runde wechselnd, aber in
+  0,1–0,3). Untergrenze 0,1, damit nichts endlos davonfliegt.
+- Keine Änderung an Physik oder Geschossen nötig (der Faktor wirkt dort schon).
+- **Prüfen:** Erreichbarkeit (`check:erreichbarkeit` mit `schwerkraftHoechstwert`), Fallschaden (`config/fallschaden.js`:
+  bei geringer Schwerkraft fallen Figuren langsamer, Schaden prüfen), Bot-Messung (Partiedauer, Treffer je Schuss) auf
+  den drei Biomen, Sichtabnahme.
+- Aufwand: klein. Risiko: Geschosse verlassen öfter die Karte (Rand prüfen).
+
+### Schritt B: Geschosse zur Mitte (mittel)
+
+- **Schwerkraft als Vektor** `g(x, y)`: neue reine Funktion `schwerkraftVektor(modus, x, y, karte)` in
+  `src/shared/ballistics.js`; `unten` liefert `(0, g)` (bitgleich), `mitte` liefert `g · (m − p) / |m − p|` mit
+  Kartenmitte `m`, innerhalb eines Kernradius linear abnehmend (keine Division durch 0).
+- `schrittGeschoss` nimmt den Vektor statt des Betrags (`vx += gx·s`, `vy += gy·s`); alle Aufrufer übergeben ihn.
+  Die Vorschau im Client nutzt dieselbe Funktion (eine Quelle).
+- **Neue Waffenfassung** oder Bewegungsfassung als Marke (AGENTS.md §2); ältere Partien rufen weiter mit `unten`.
+- Determinismus: nur `+ − · /` und `Math.sqrt` (in IEEE 754 exakt gerundet, auf allen Plattformen gleich); **keine
+  neuen `Math.sin/cos/atan2` im Schritt** (deren Ergebnisse sind nicht garantiert plattformgleich).
+- **Prüfen:** Unit-Tests (Kreisbahn um die Mitte, Bitgleichheit `unten`), Replay-Hash, Bot-Messung auf Planetenkarten.
+
+### Schritt C: Figuren stehen auf dem Planeten (groß)
+
+- „Oben“ einer Figur ist `−g(x, y)`. Bodenfindung **radial**: neue Abfrage `bodenEntlang(x, y, richtung)` (sucht entlang
+  `g` statt senkrecht); `surfaceYAt` bleibt für `unten`.
+- Charakterphysik (`characterSystem.js`): Fallen entlang `g`, Stehen, wenn in Richtung `g` Boden ist; Gehen entlang der
+  Tangente (senkrecht zu `g`), Sprung entlang `−g` plus Seitenanteil.
+- Zielwinkel **relativ zur Oberfläche** (0° = waagrecht zur Tangente), in der Anzeige gedreht.
+- Startplätze (`karteStart.js`), Kisten, Minen, Fässer, Geschütze, Seil: alle „auf dem Boden“-Stellen radial.
+- Client: Figur und Gegenstände um den Winkel von `−g` gedreht zeichnen (`renderer.js`, `figuren*.js`); die Kamera dreht
+  nicht.
+- **Neue Bewegungsfassung** (`config/bewegung.js`). Erst Planetenkarten, danach runde Höhle und schwebende Insel.
+- **Prüfen:** neue Unit-Tests je System, Erreichbarkeit mit radialer Bodenfindung, alle Browser-Specs mit runden Karten,
+  Sichtabnahme am Gerät.
+
+### Schritt D: Messen und Feinschliff
+
+Bot-Messung über 48 Seeds je Modus (Partiedauer, Schaden, Siegverteilung, Geschosse außerhalb), Fallschaden, Seil.
+
+## 4. Offene Fragen an den Auftraggeber
+
+1. Schritt A: Ist 0,1–0,3 der normalen Schwerkraft für Schwebinseln, Kosmos und Surreal richtig (heute 0,75 / 0,6 / 0,7–1,3)?
+2. Schritt C: Sollen sich die Figuren auf dem Planeten sichtbar mitdrehen (Kopf zeigt nach außen)? Vorschlag: ja.
+3. Gilt `mitte` auch für runde Höhlen (Höhle als Hohlkugel: „unten“ wäre dann außen) oder nur für Planeten?
+   Vorschlag: nur Planeten und schwebende Insel; runde Höhle bleibt `unten`.
+
+## 5. Nicht Teil dieser Arbeit
+
+Wind und Strömung als Vektor (bleiben waagrecht), Wasser auf runden Karten (Wasserfeld bleibt nach unten), Mahlstrom.
