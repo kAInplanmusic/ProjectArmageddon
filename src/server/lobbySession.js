@@ -20,6 +20,7 @@
  *
  * @module lobbySession
  */
+import { kodiereWasser } from '../shared/wasserNetz.js';
 import { MatchController } from '../engine/match.js';
 import { kistenInhalt } from '../engine/kistenSicht.js';
 import { LOBBY_STATUS } from './lobby.js';
@@ -89,6 +90,8 @@ const UNLIMITED_AMMO = 'unbegrenzt';
 const DEDUP_EREIGNISARTEN = new Set(['explosion', 'terrain_detached', 'terrain_settled']);
 /** Nach so vielen Snapshots geht wieder ein Vollsnapshot raus (Resync). */
 const FULL_SNAPSHOT_INTERVAL = SNAPSHOT_HZ * 2;
+/** Wasserfeld zur Anzeige höchstens alle ~0,5 s (TODO 2.13b). */
+const WASSER_INTERVALL = Math.max(1, Math.round(SNAPSHOT_HZ / 2));
 
 export class LobbySession {
   /** Wurde das Match-Ende schon gemeldet? Siehe #finish. */
@@ -1423,6 +1426,7 @@ export class LobbySession {
 
     // Terrain-Hash zusammen mit dem Vollsnapshot (siehe CONTROL.TERRAIN_HASH).
     if (forceFull) this.#broadcastControl(CONTROL.TERRAIN_HASH, this.terrainStand(false));
+    this.#sendeWasser(forceFull);
 
     /*
      * Die Delta-Basis gilt NUR für Empfänger, die diesen Snapshot bekommen haben
@@ -1484,6 +1488,21 @@ export class LobbySession {
     }
     return stand;
   }
+
+  /**
+   * Wasserfeld zur Anzeige (TODO 2.13b): alle ~0,5 s, wenn es sich geändert hat, und mit jedem Vollsnapshot (später Beitritt).
+   * Kodiert wird nur alle ~0,5 s (rund 1 ms bei der größten Karte).
+   */
+  #sendeWasser(forceFull) {
+    const feld = this.match.water;
+    if (!feld?.levels || (!forceFull && this.snapshotCounter % WASSER_INTERVALL !== 0)) return;
+    const nutzlast = kodiereWasser(feld.levels, feld.width, feld.height);
+    const kennung = nutzlast.rle.join(',');
+    if (!forceFull && kennung === this.#wasserKennung) return;
+    this.#wasserKennung = kennung;
+    this.#broadcastControl(CONTROL.WASSER, nutzlast);
+  }
+  #wasserKennung = null;
 
   #broadcastControl(type, payload) {
     const message = controlMessage(type, payload);
