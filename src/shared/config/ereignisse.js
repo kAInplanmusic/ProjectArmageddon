@@ -89,7 +89,53 @@ export const EREIGNISSE_BESUCHER = 10;
  *   sonst explodiert es an der Wasserstelle (gleiche Werte).
  */
 export const EREIGNISSE_UNGLUECKE = 11;
-export const EREIGNISSE_STANDARD = EREIGNISSE_UNGLUECKE;
+/**
+ * Fassung 12 (2026-12-01): **Ereignisgewichte je Biom** (TODO 2.13f). Die Gewichte der Fassung 11 werden je Biom mit
+ * `BIOM_EREIGNIS_FAKTOREN` malgenommen (0 = kommt dort nie): kein Blizzard im Vulkan, kein Regen in der Wüste, im All kein
+ * Wetter und kein Flugzeug, dafür öfter UFOs; im Meer öfter U-Boote, in kalten Biomen öfter Blizzard. Biom = Sonderbiom,
+ * sonst das Biom aus dem Kartencharakter (`match.biomId`). Der Vulkanausbruch kommt ab Fassung 12 auch auf dem Lavaplaneten.
+ */
+export const EREIGNISSE_BIOME = 12;
+export const EREIGNISSE_STANDARD = EREIGNISSE_BIOME;
+/** Fassung 12: Vulkanausbruch zusätzlich auf dem Lavaplaneten. */
+export const VULKAN_BIOME_12 = Object.freeze(['vulkan', 'schlackeschmiede', 'planet_lava']);
+const KEIN_WETTER = Object.freeze({ regen: 0, gewitter: 0, blizzard: 0 });
+/** Fassung 12: Faktor je Biom und Ereignis (fehlend = 1). */
+export const BIOM_EREIGNIS_FAKTOREN = Object.freeze({
+  // heiß und trocken
+  vulkan: Object.freeze({ blizzard: 0, regen: 0.3 }),
+  schlackeschmiede: Object.freeze({ blizzard: 0, regen: 0.3 }),
+  planet_lava: Object.freeze({ blizzard: 0, regen: 0, uboot: 0 }),
+  duenen: Object.freeze({ regen: 0, blizzard: 0, gewitter: 0.5, ratten: 0.5 }),
+  planet_sand: Object.freeze({ regen: 0, blizzard: 0, ufo: 2 }),
+  // kalt
+  eiswueste: Object.freeze({ blizzard: 3, regen: 0.2, ratten: 0.3 }),
+  planet_eis: Object.freeze({ blizzard: 3, regen: 0, ufo: 2 }),
+  alpine: Object.freeze({ blizzard: 2 }),
+  // nass und grün
+  dschungel: Object.freeze({ regen: 2, gewitter: 1.5, blizzard: 0, ratten: 1.5 }),
+  planet_dschungel: Object.freeze({ regen: 2, gewitter: 1.5, blizzard: 0, ufo: 2 }),
+  pilzwald: Object.freeze({ regen: 1.5, blizzard: 0.5 }),
+  deluge: Object.freeze({ regen: 1.5, uboot: 1.5 }),
+  riff: Object.freeze({ uboot: 3, flugzeugabsturz: 0.5, blizzard: 0 }),
+  tiefsee: Object.freeze({ ...KEIN_WETTER, uboot: 3, flugzeugabsturz: 0, erdbeben: 1.5 }),
+  // unter der Erde
+  kristallhoehle: Object.freeze({ ...KEIN_WETTER, flugzeugabsturz: 0, ufo: 0.3, erdbeben: 2, ratten: 1.5 }),
+  caverns: Object.freeze({ erdbeben: 1.5, ratten: 1.5 }),
+  // Weltraum und Seltsames
+  kosmos: Object.freeze({ ...KEIN_WETTER, flugzeugabsturz: 0, ratten: 0, ufo: 3, uboot: 0 }),
+  schwebinseln: Object.freeze({ erdbeben: 0.3, ufo: 1.5, uboot: 0 }),
+  planet_stein: Object.freeze({ regen: 0, blizzard: 0, ufo: 2 }),
+  planet_rost: Object.freeze({ regen: 0.3, blizzard: 0, ufo: 2 }),
+  surreal: Object.freeze({ ufo: 3 }),
+  dimensionsriss: Object.freeze({ ufo: 3, erdbeben: 1.5 }),
+  kristallarchipel: Object.freeze({ uboot: 1.5 }),
+  // Städte und Werke
+  fabrik: Object.freeze({ ratten: 2, gewitter: 1.3 }),
+  schrott: Object.freeze({ ratten: 2, flugzeugabsturz: 1.5 }),
+  burg: Object.freeze({ ratten: 1.5 }),
+  tempelstadt: Object.freeze({ ratten: 1.5, erdbeben: 1.3 }),
+});
 /** Besucher, die ab Fassung 10 als Ziel bis zum Rundenende stehen bleiben. */
 export const ZIEL_BESUCHER = Object.freeze(['blondine', 'heiler', 'strickoma']);
 /** Sonderbiome mit Vulkanausbruch. */
@@ -177,5 +223,5 @@ export const EREIGNISSE = Object.freeze({
 
 /** Unbekannte Werte fallen auf die alte Fassung (keine Ereignisse), damit eine fremde Angabe nichts einschaltet. */
 export function normalisiereEreignisse(fassung) {
-  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN || fassung === EREIGNISSE_BESUCHER || fassung === EREIGNISSE_UNGLUECKE ? fassung : EREIGNISSE_ALT;
+  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN || fassung === EREIGNISSE_BESUCHER || fassung === EREIGNISSE_UNGLUECKE || fassung === EREIGNISSE_BIOME ? fassung : EREIGNISSE_ALT;
 }

@@ -13,7 +13,7 @@ import { KISTE_KANTE } from '../../shared/config/kisten.js';
 import { WET_LEVEL } from '../../shared/config/water.js';
 import { PLAYER_HALF_HEIGHT } from '../../shared/config/player.js';
 import { beameZumPortal } from '../portal.js';
-import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_BESUCHER, EREIGNISSE_UNGLUECKE, ZIEL_BESUCHER, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
+import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_BESUCHER, EREIGNISSE_UNGLUECKE, EREIGNISSE_BIOME, BIOM_EREIGNIS_FAKTOREN, VULKAN_BIOME_12, ZIEL_BESUCHER, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
 
 export class EreignisSystem {
   #match;
@@ -114,7 +114,8 @@ export class EreignisSystem {
     if (runde < r.abRunde || this.#match.status !== 'playing') return null;
     if (this.#rng.next() >= r.chance) return null;
     const wasser = this.#fassung >= EREIGNISSE_UNGLUECKE ? this.#wasserstellen() : [];
-    const gewichte = this.#fassung >= EREIGNISSE_UNGLUECKE && r.gewichte11 ? this.#mitWasser(this.#mitBiom(r.gewichte11), wasser)
+    const gewichte = this.#fassung >= EREIGNISSE_BIOME && r.gewichte11 ? this.#mitWasser(this.#jeBiom(r.gewichte11), wasser)
+      : this.#fassung >= EREIGNISSE_UNGLUECKE && r.gewichte11 ? this.#mitWasser(this.#mitBiom(r.gewichte11), wasser)
       : this.#fassung >= EREIGNISSE_RATTEN && r.gewichte9 ? this.#mitBiom(r.gewichte9)
       : this.#fassung >= EREIGNISSE_VULKAN && r.gewichte8 ? this.#mitBiom(r.gewichte8)
       : this.#fassung >= EREIGNISSE_BLIZZARD && r.gewichte7 ? r.gewichte7
@@ -263,6 +264,19 @@ export class EreignisSystem {
     const ohne = { ...gewichte };
     delete ohne.vulkanausbruch;
     return ohne;
+  }
+
+  /** Fassung 12: Gewichte mit den Faktoren des Bioms; Arten mit Faktor 0 fallen weg. */
+  #jeBiom(gewichte) {
+    const biom = this.#match.sonderbiom ?? this.#match.biomId ?? null;
+    const faktoren = BIOM_EREIGNIS_FAKTOREN[biom] ?? {};
+    const neu = {};
+    for (const [art, g] of Object.entries(gewichte)) {
+      if (art === 'vulkanausbruch' && !VULKAN_BIOME_12.includes(biom)) continue;
+      const w = g * (faktoren[art] ?? 1);
+      if (w > 0) neu[art] = w;
+    }
+    return neu;
   }
 
   /** Fassung 8: Lavabomben reißen Krater, setzen Brennbares in Brand und treffen Figuren im Umkreis (nie tödlich). */

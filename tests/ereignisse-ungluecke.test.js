@@ -20,8 +20,8 @@ function bereit(gewichte11, preset = 'hills', zufall = 0.1) {
 const ereignis = m => m.consumeEvents().filter(e => e.type === 'ereignis').map(e => e.payload);
 const leben = m => m.players.map(p => m.world.getComponent(p.entityId ?? p.id, 'Health', 'current'));
 
-test('Fassung 11 ist der Standard, Fassung 10 bleibt gültig', () => {
-  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_UNGLUECKE);
+test('Fassung 11 bleibt gültig (Standard ist neuer), Fassung 10 ebenso', () => {
+  assert.ok(EREIGNISSE_STANDARD >= EREIGNISSE_UNGLUECKE);
   assert.equal(normalisiereEreignisse(EREIGNISSE_BESUCHER), EREIGNISSE_BESUCHER);
   assert.equal(normalisiereEreignisse(EREIGNISSE_UNGLUECKE), EREIGNISSE_UNGLUECKE);
 });
