@@ -202,6 +202,12 @@ export class TierBuehne {
           this.#beben = { staerke: Math.max(this.#beben.staerke, 1.5), rest: 1.8, dauer: 1.8 };
           break;
         }
+        if (n.art === 'tsunami') {
+          this.#beben = { staerke: Math.max(this.#beben.staerke, 1.1), rest: 1.6, dauer: 1.6 };
+          this.#teilchenDazu('ring', x, y, 3, { vx: 0, vy: 0, abnahme: 0.012, r: 140, streuX: 0, streuY: 0, farbe: '#7fc8ff' });
+          this.#starteAuftritt('ereignis_gewitter', x, y);
+          break;
+        }
         if (n.art === 'hurrikan') {
           this.#beben = { staerke: Math.max(this.#beben.staerke, 0.6), rest: 1.4, dauer: 1.4 };
           for (const kk of n.kisten ?? []) this.#teilchenDazu('staub', kk.nach.x, kk.nach.y - 6, 5, { streuX: 16, abnahme: 0.03, r: 7 });

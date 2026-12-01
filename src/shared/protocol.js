@@ -200,6 +200,11 @@ export const CONTROL = Object.freeze({
   TERRAIN_REQUEST: 'terrain_request',
   /** Server -> Client: Antwort auf `terrain_request`: `{craters, inset, hash}`. */
   TERRAIN_STATE: 'terrain_state',
+  /**
+   * Server -> Client: Wasserfeld zur Anzeige (`{w, h, rle}`, `shared/wasserNetz.js`, TODO 2.13b). Alle ~0,5 s, wenn es sich
+   * geändert hat, und mit jedem Vollsnapshot (später Beitritt).
+   */
+  WASSER: 'wasser',
 });
 
 const COORD_SCALE = 4;      // 0.25 px Auflösung

@@ -20,8 +20,8 @@ function welt(gewichte14, fassung = EREIGNISSE_HURRIKAN, zufall = 0.1, biom = un
 }
 const ereignis = (m, art) => m.consumeEvents().filter(e => e.type === 'ereignis').map(e => e.payload).find(e => e.art === art);
 
-test('Fassung 14 ist der Standard, Fassung 13 bleibt gültig', () => {
-  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_HURRIKAN);
+test('Fassung 14 bleibt gültig (Standard ist neuer), Fassung 13 ebenso', () => {
+  assert.ok(EREIGNISSE_STANDARD >= EREIGNISSE_HURRIKAN);
   assert.equal(normalisiereEreignisse(EREIGNISSE_BIOMWELT), EREIGNISSE_BIOMWELT);
 });
 

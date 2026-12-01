@@ -35,7 +35,13 @@
 
 export const FEUER_ALT = 1;
 export const FEUER_ENTFACHT = 2;
-export const FEUER_STANDARD = FEUER_ENTFACHT;
+/**
+ * Fassung 3 (2026-12-01, TODO 2.12e): **Gefrieren und Schmelzen.** Ein Kältetreffer (Gruppe `kaelte`, Eiswaffen) lässt Wasser
+ * im Radius zu Eis gefrieren (begehbares Gelände, Stoff `eis` als Überlagerung); ein Hitzetreffer (`hitze`) schmilzt Eis im
+ * Radius wieder zu Wasser. Sonst wie Fassung 2.
+ */
+export const FEUER_EIS = 3;
+export const FEUER_STANDARD = FEUER_EIS;
 
 /**
  * Kantenlänge einer Feuerzelle in Pixeln. Der Motor rechnet Brand und Lava in diesem Raster,
@@ -45,7 +51,7 @@ export const FEUER_ZELLE = 8;
 
 /** Unbekannte Werte fallen auf den Standard (wie `normalisiereKit`). */
 export function normalisiereFeuer(fassung) {
-  return fassung === FEUER_ALT || fassung === FEUER_ENTFACHT ? fassung : FEUER_STANDARD;
+  return fassung === FEUER_ALT || fassung === FEUER_ENTFACHT || fassung === FEUER_EIS ? fassung : FEUER_STANDARD;
 }
 
 export const FEUER = Object.freeze({
@@ -116,4 +122,4 @@ export function feuerfestFaktor(archetypeId) {
   return FEUERFEST[archetypeId] ?? 1;
 }
 
-export default { FEUER_ALT, FEUER_ENTFACHT, FEUER_STANDARD, FEUER, FEUERFEST, normalisiereFeuer, feuerfestFaktor };
+export default { FEUER_ALT, FEUER_ENTFACHT, FEUER_EIS, FEUER_STANDARD, FEUER, FEUERFEST, normalisiereFeuer, feuerfestFaktor };

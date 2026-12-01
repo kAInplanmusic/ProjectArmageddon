@@ -572,6 +572,11 @@ export class NetworkClient {
         this.#emit('terrain_state', message);
         break;
 
+      case CONTROL.WASSER:
+        // Wasserfeld zur Anzeige (TODO 2.13b); geprüft wird beim Dekodieren (`shared/wasserNetz.js`).
+        this.#emit('wasser', message);
+        break;
+
       case CONTROL.RESUME_FAILED: {
         /*
          * RT-1: Das Fortsetzen ging nicht. Der Client entscheidet — und zwar

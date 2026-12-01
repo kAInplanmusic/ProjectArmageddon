@@ -13,6 +13,7 @@ import { FOTOS, panorama, fotoFuerBiom, fotoFuerKarte, findeKulisse } from './pa
  *
  * @module main
  */
+import { dekodiereWasser } from '../shared/wasserNetz.js';
 import { MALI_LEITUNGSMARKE, maskeZuMali } from '../shared/config/schaden.js';
 import { MENUE_KARTENTYP, MENUE_FASSUNGEN } from '../shared/config/menueStart.js';
 import { fokusNachKlickFreigeben, isTextEntry } from './dom.js';
@@ -1338,6 +1339,7 @@ class Game {
     this.hud.log('Verbinde mit Server …', 'accent');
     this.mode = 'online';
     this.stats = null; // TODO 2.16: Online-Kennzahlen beginnen je Partie neu (`#onlineStatistik`)
+    this.onlineWasser = null; // TODO 2.13b: Wasserfeld der neuen Partie kommt vom Server
     // UI-1: Anzeigewerte der VORIGEN Online-Partie verwerfen (Mahlstrom-Einschnitt, geschätzte Zugdauer).
     this.remoteInset = 0;
     this.remoteTurnDurationMs = 0;
@@ -1507,6 +1509,7 @@ class Game {
     }));
     // Terrain-Hash: Abgleich der eigenen Karte mit der des Servers (alle ~2 s).
     this.terrainAbweichungOffen = false;
+    client.on('wasser', meldung => { this.onlineWasser = dekodiereWasser(meldung) ?? this.onlineWasser ?? null; }); // TODO 2.13b
     client.on('terrain_hash', meldung => { this.renderer.feuerOptik?.uebernimmMeldung(meldung.feuer, this.renderer.stoffkarte); this.#pruefeTerrainHash(meldung); }); // Feuer/Lava: EREIGNIS-1
     client.on('terrain_state', stand => { this.#baueKarteNeu(stand); this.renderer.feuerOptik?.uebernimmMeldung(stand.feuer, this.renderer.stoffkarte); });
     client.on('lobby_state', payload => {
@@ -3256,7 +3259,7 @@ class Game {
        * ImageData; die teure Uferkarte hat ihre eigene Drosselung
        * (`Renderer#uferMaske`, nur bei geänderter Geländeebene).
        */
-      water: this.mode === 'online' ? null : this.match.water,
+      water: this.mode === 'online' ? this.onlineWasser ?? null : this.match.water, // online: Feld vom Server (TODO 2.13b)
       wasserNeu: true,
       blastRadius: activeWeapon?.blastRadius ?? 0,
       dt,

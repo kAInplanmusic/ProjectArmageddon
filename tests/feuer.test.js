@@ -54,8 +54,9 @@ function bauSystem({ ragnarok = false, sonderbiom = null, figuren = [], wasserY 
 
 const tick = (sys, n) => { for (let i = 0; i < n; i += 1) sys.update(); };
 
-test('Fassung: Standard ist 2, Unbekanntes fällt darauf, Altwert bleibt', () => {
-  assert.equal(FEUER_STANDARD, FEUER_ENTFACHT);
+test('Fassung: Fassung 2 bleibt gültig (Standard ist neuer), Unbekanntes fällt auf den Standard, Altwert bleibt', () => {
+  assert.ok(FEUER_STANDARD >= FEUER_ENTFACHT);
+  assert.equal(normalisiereFeuer(FEUER_ENTFACHT), FEUER_ENTFACHT);
   assert.equal(normalisiereFeuer(FEUER_ALT), FEUER_ALT);
   assert.equal(normalisiereFeuer(undefined), FEUER_STANDARD);
   assert.equal(normalisiereFeuer(99), FEUER_STANDARD);

@@ -176,7 +176,8 @@ test('B-2: Wasser wird in jedem Bild gezeichnet, nicht nur in jedem vierten', ()
     'Die waterFrame-Drosselung muss weg — Wasser gehört in jedes Bild'
   );
   assert.ok(
-    mainQuelle.includes("water: this.mode === 'online' ? null : this.match.water"),
+    // Seit TODO 2.13b bekommt der Renderer online das Wasserfeld des Servers (`onlineWasser`), lokal das des Matches.
+    mainQuelle.includes("water: this.mode === 'online' ? this.onlineWasser ?? null : this.match.water"),
     'Der Renderer muss das Wasser in jedem Bild bekommen'
   );
 });

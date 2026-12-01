@@ -387,6 +387,12 @@ export const EREIGNIS_WIRKUNGEN = {
     const sp = k.renderer?.stoffkarte?.spalten || 1;
     k.sound?.verarbeite({ type: 'zischen', x: (n.zellen[0] % sp) * 8, y: Math.floor(n.zellen[0] / sp) * 8 });
   }),
+  // Feuerfassung 3 (TODO 2.12e): Wasser gefriert zu Eis — dieselbe Überlagerung wie erstarrte Lava (Stoff je Zelle in `zellen`).
+  wasser_gefriert: beide((k, n) => {
+    k.renderer?.lavaErstarrt(n);
+    const sp = k.renderer?.stoffkarte?.spalten || 1;
+    k.sound?.verarbeite({ type: 'zischen', x: (n.zellen[0] % sp) * 8, y: Math.floor(n.zellen[0] / sp) * 8 });
+  }),
   lava_ausbruch: beide((k, n) => {
     k.renderer?.feuerAusbruch(n, false);
     k.renderer?.addFlash?.(n.x, n.y, 40);
@@ -997,7 +1003,7 @@ export const EREIGNIS_WIRKUNGEN = {
     }
     if (n.art === 'meteoritenschauer' && n.einschlaege?.length) k.sound?.verarbeite({ type: 'explosion', x: n.einschlaege[0].x, y: n.einschlaege[0].y, radius: 50 });
     for (const sp of n.art === 'kristallregen' ? n.splitter ?? [] : []) k.renderer?.sheetEinschlag(sp.x, sp.y, 18, 'blitz');
-    if (n.art === 'lawine' || n.art === 'sandsturm' || n.art === 'hurrikan') k.sound?.verarbeite({ type: 'lava_grollen' });
+    if (n.art === 'lawine' || n.art === 'sandsturm' || n.art === 'hurrikan' || n.art === 'tsunami') k.sound?.verarbeite({ type: 'lava_grollen' });
     if (knall && Number.isFinite(knall.x)) {
       k.renderer?.sheetEinschlag(knall.x, knall.y, knall.r, 'feuer');
       k.sound?.verarbeite({ type: 'explosion', x: knall.x, y: knall.y, radius: knall.r });
@@ -1017,6 +1023,8 @@ export const EREIGNIS_WIRKUNGEN = {
     } else if (n.art === 'gewitter') {
       const treffer = (n.blitze ?? []).reduce((s, b) => s + (b.getroffen?.length ?? 0), 0);
       k.hud?.log(`⚡ Gewitter: ${n.blitze?.length ?? 0} Blitz(e)${treffer ? `, ${treffer} Figur(en) getroffen` : ''}`, 'neutral');
+    } else if (n.art === 'tsunami') {
+      k.hud?.log(`🌊 Tsunami ${n.richtung < 0 ? 'von rechts' : 'von links'}! Das Wasser steigt${anzahl(n.getroffen) ? `, ${anzahl(n.getroffen)} Figur(en) werden weggespült` : ''}`, 'bad');
     } else if (n.art === 'hurrikan') {
       k.hud?.log(`🌀 Hurrikan ${n.richtung < 0 ? 'nach links' : 'nach rechts'}!${anzahl(n.gestossen) ? ` ${anzahl(n.gestossen)} Figur(en) weggeweht` : ''}${anzahl(n.kisten) ? `, ${anzahl(n.kisten)} Kiste(n) fliegen mit` : ''}`, 'bad');
     } else if (n.art === 'meteoritenschauer') {
