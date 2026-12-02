@@ -99,7 +99,19 @@ export const BIOMREGELN_GLAETTE = 16;
  * dämpfen, harter Stein, Beton und Metall verstärken. Schwelle und Wasser bleiben. Fassung 16 bleibt bitgleich.
  */
 export const BIOMREGELN_AUFPRALL = 17;
-export const BIOMREGELN_STANDARD = BIOMREGELN_AUFPRALL;
+/**
+ * Fassung 18 (2026-12-02, Wunsch des Auftraggebers): **Wind verweht Sand.** Zu jedem Zugbeginn trägt der Wind lose Oberfläche
+ * (`SANDWEHE.stoffe`) ein Stück in Windrichtung, im Sandsturm mehr (`engine/sandWehe.js`). Nicht auf Planeten (dort zeigt
+ * die Schwerkraft zur Mitte). Fassung 17 bleibt bitgleich.
+ */
+export const BIOMREGELN_WEHE = 18;
+export const BIOMREGELN_STANDARD = BIOMREGELN_WEHE;
+/** Fassung 18: Sandverwehung (siehe `BIOMREGELN_WEHE`). */
+export const SANDWEHE = Object.freeze({
+  stoffe: Object.freeze(['sand', 'feinsand', 'asche', 'pulverschnee', 'regolith_staub']),
+  abAnteil: 0.5, starkAb: 0.85, sturmTiefe: 5, weiteMin: 6, weiteJeAnteil: 18, maxPixel: 4000,
+  name: 'Flugsand', text: 'Starker Wind verweht losen Sand, Asche und Pulverschnee; im Sandsturm wandern ganze Dünen.',
+});
 /** Fassung 17: Faktor auf den Fallschaden nach Härte des Landestoffs, Ausnahmen je Stoff. */
 export const AUFPRALL_BODEN = Object.freeze({
   haerte: Object.freeze({ weich: 0.6, normal: 1, hart: 1.3, sehr_hart: 1.45, unzerstoerbar: 1.45 }),
@@ -122,7 +134,7 @@ export const BIOM_SCHWERKRAFT_SCHWACH = Object.freeze({
 export function normalisiereBiomregeln(fassung) {
   return fassung === BIOMREGELN_ALT || fassung === BIOMREGELN_STROEMUNG || fassung === BIOMREGELN_SCHWERKRAFT
     || fassung === BIOMREGELN_WASSER || fassung === BIOMREGELN_WASSERLAUF || fassung === BIOMREGELN_TREIBEN
-    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM || fassung === BIOMREGELN_GLAETTE || fassung === BIOMREGELN_AUFPRALL
+    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM || fassung === BIOMREGELN_GLAETTE || fassung === BIOMREGELN_AUFPRALL || fassung === BIOMREGELN_WEHE
     ? fassung : BIOMREGELN_STANDARD;
 }
 

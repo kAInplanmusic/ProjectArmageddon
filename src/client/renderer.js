@@ -31,7 +31,7 @@ import {
   materialStil, zeichneBrandspur, zeichneBohrwand, zeichneBebenRisse, kraterRisse, geroellZellen, zeichneKraterRisse, zeichneGeroell, loescheLaeufe, setzeSchuttZellen, verschiebeZellen,
   erzeugeFlugSchutt, schreiteFlugSchutt, zeichneFlugSchutt,
 } from './schuttOptik.js';
-import { kraterUmriss, erzeugeTruemmer, schreiteTruemmerFort, erzeugeStaub, inselGrenzen, inselStaub, inselTruemmer, aufprallEffekt } from './zerstoerungOptik.js';
+import { kraterUmriss, erzeugeTruemmer, schreiteTruemmerFort, erzeugeStaub, inselGrenzen, inselStaub, inselTruemmer, aufprallEffekt, windStaub } from './zerstoerungOptik.js';
 import { Inselfall } from './inselfall.js';
 import { FeuerOptik, faerbeZellen, ZELLFARBE } from './feuerOptik.js';
 import { leseUeberStand } from '../shared/feuerStand.js';
@@ -896,9 +896,9 @@ export class Renderer {
   }
 
   /** `terrain_slumped`: Setzrutsch, Pixel wandern samt Farbe. */
-  setzeRutsch(zuege) {
+  setzeRutsch(zuege, art = null) {
     if (!this.terrainLayer) return;
-    verschiebeZellen(this.terrainLayer.getContext('2d'), this.terrainLayer, zuege);
+    verschiebeZellen(this.terrainLayer.getContext('2d'), this.terrainLayer, zuege); if (art === 'wind' && !this.reducedMotion) this.#zerstoerungsOptik([], windStaub(zuege, this.#erdfarbe())); // Biomregel 18: Flugsand
     const weg = [];
     if (entfernePflanzenAufRutsch(this.pflanzen, zuege, weg)) this.#zeichnePflanzenNeu(weg);
   }

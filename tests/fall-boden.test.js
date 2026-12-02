@@ -10,8 +10,8 @@ import { BIOMREGELN_GLAETTE, BIOMREGELN_AUFPRALL, BIOMREGELN_STANDARD, normalisi
 import { aufprallFaktor, aufprallFaktorAm } from '../src/shared/aufprallBoden.js';
 import { stoffByKey } from '../src/shared/config/stoffe.js';
 
-test('Fassung 17 ist der Standard; 16 bleibt gültig', () => {
-  assert.equal(BIOMREGELN_STANDARD, BIOMREGELN_AUFPRALL);
+test('Fassung 17 bleibt gültig (Standard ist neuer); 16 ebenso', () => {
+  assert.ok(BIOMREGELN_STANDARD >= BIOMREGELN_AUFPRALL);
   assert.equal(normalisiereBiomregeln(BIOMREGELN_GLAETTE), BIOMREGELN_GLAETTE);
 });
 

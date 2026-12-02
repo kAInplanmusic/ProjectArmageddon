@@ -377,7 +377,7 @@ export const EREIGNIS_WIRKUNGEN = {
   }),
   terrain_slumped: beide((k, n) => {
     k.karte?.rutsch(n.zuege);
-    k.renderer?.setzeRutsch(n.zuege);
+    k.renderer?.setzeRutsch(n.zuege, n.art ?? null);
   }),
   terrain_crumble: beide((k, n) => { k.renderer?.bruchOptik(n); }),
   /*

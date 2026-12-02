@@ -293,3 +293,23 @@ export function aufprallEffekt(unten, dy, farbe) {
   const truemmer = inselTruemmer(unten, 6 + Math.round(staerke * 14));
   return { staerke, staub, truemmer };
 }
+
+/**
+ * Flugsand (Biomregel 18): kleine Staubwolken entlang verwehter Pixel, in Windrichtung treibend. `zuege` wie beim Setzrutsch
+ * (`[x1, y1, x2, y2, …]`); höchstens `anzahl` Wolken, gleichmäßig über die Züge verteilt. Nur Anzeige.
+ */
+export function windStaub(zuege, farbe, anzahl = 18) {
+  const n = Math.floor(zuege.length / 4);
+  if (n === 0) return [];
+  const liste = [];
+  const schritt = Math.max(1, Math.floor(n / anzahl));
+  for (let i = 0; i < n && liste.length < anzahl; i += schritt) {
+    const x1 = zuege[i * 4];
+    const richtung = zuege[i * 4 + 2] >= x1 ? 1 : -1;
+    liste.push({
+      x: x1, y: zuege[i * 4 + 1] - 2, vx: richtung * (1.2 + (i % 3) * 0.3), vy: -0.15 - (i % 4) * 0.04,
+      life: 1, decay: 1 / STAUB_BILDER, startRadius: 4 + (i % 3) * 2, farbe,
+    });
+  }
+  return liste;
+}

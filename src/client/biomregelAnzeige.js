@@ -9,7 +9,7 @@
  *
  * @module biomregelAnzeige
  */
-import { stroemungFuer, schwerkraftFuer, wasserWirkungFuer, WASSERLAUF, wasserlaufAktiv, TREIBEN, treibenAktiv, BODENWIRKUNG, BIOMREGELN_BODEN, GLAETTE, BIOMREGELN_GLAETTE } from '../shared/config/biomregeln.js';
+import { stroemungFuer, schwerkraftFuer, wasserWirkungFuer, WASSERLAUF, wasserlaufAktiv, TREIBEN, treibenAktiv, BODENWIRKUNG, BIOMREGELN_BODEN, GLAETTE, BIOMREGELN_GLAETTE, SANDWEHE, BIOMREGELN_WEHE } from '../shared/config/biomregeln.js';
 import { stoffAm } from '../shared/stoffkarte.js';
 import { stoffById } from '../shared/config/stoffe.js';
 import { MAX_WIND } from '../shared/config/wind.js';
@@ -60,6 +60,25 @@ export const BODEN_MELDEN_AB = 0.25;
 export function bodenwirkungText(partie) {
   if (!((partie?.biomregeln ?? 1) >= BIOMREGELN_BODEN) || !(partie?.bodenBremstAnteil >= BODEN_MELDEN_AB)) return null;
   return `${BODENWIRKUNG.name}: ${BODENWIRKUNG.text}`;
+}
+
+/** Hinweiszeile zum Flugsand (Biomregel 18) oder `null`: nur, wenn mindestens ein Viertel der Oberfläche verwehbar ist (`partie.sandAnteil`). */
+export function flugsandText(partie) {
+  if (!((partie?.biomregeln ?? 1) >= BIOMREGELN_WEHE) || !(partie?.sandAnteil >= 0.25)) return null;
+  return `${SANDWEHE.name}: ${SANDWEHE.text}`;
+}
+
+/** Anteil der Oberflächenspalten (jede 8.) mit verwehbarem Stoff (`SANDWEHE.stoffe`); 0 ohne Stoffkarte. */
+export function sandAnteilDerKarte(match) {
+  if (!match?.stoffkarte || !(match.width > 0)) return 0;
+  let n = 0; let sand = 0;
+  for (let x = 0; x < match.width; x += 8) {
+    const y = match.surfaceYAt(x);
+    if (!(y > 0)) continue;
+    n += 1;
+    if (SANDWEHE.stoffe.includes(stoffById(stoffAm(match.stoffkarte, x, y + 1))?.key)) sand += 1;
+  }
+  return n ? sand / n : 0;
 }
 
 /** Ab diesem Anteil glatter Oberfläche wird die Glätte (Biomregel 16) gemeldet. */
@@ -118,4 +137,6 @@ export function meldeWasserregel(hud, wasserId) {
   if (boden) hud.log(boden, 'accent');
   const glatt = glaetteText(aktuellePartie);
   if (glatt) hud.log(glatt, 'accent');
+  const sand = flugsandText(aktuellePartie);
+  if (sand) hud.log(sand, 'accent');
 }
