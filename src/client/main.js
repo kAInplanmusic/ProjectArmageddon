@@ -82,7 +82,7 @@ import { TierHud } from './tierHud.js';
 import { SeilSteuerung } from './seilSteuerung.js';
 import { KLASSEN_STANDARD } from '../shared/config/klassen-fassung.js';
 import { WIND_JE_ZUG } from '../shared/config/wind.js'; import { meldeBiomregel, meldeWasserregel, schwerkraftFaktor, bremsAnteilDerKarte, glattAnteilDerKarte, sandAnteilDerKarte } from './biomregelAnzeige.js'; import { HagelAnzeige } from './hagelAnzeige.js'; // Hagel (HAGEL-1)
-import { LaufVorhersage } from './laufVorhersage.js';
+import { LaufVorhersage } from './laufVorhersage.js'; import { GeheimGaenge, fuelleFuerAnzeige } from './geheimgang.js';
 import { exposeDebugApi } from './debugApi.js';
 import { verarbeiteLokal, verarbeiteOnline, EreignisDedup } from './ereignisse.js';
 import { klassifiziereEinschlag, wasserAusLinie, wasserAusFeld } from '../shared/einschlag.js';
@@ -393,7 +393,7 @@ class Game {
     this.zuendzeit = new ZuendzeitSteuerung({ log: text => this.hud.log(text, 'accent'),
       lage: () => ({ state: this.currentState(), fassung: this.match?.waffen ?? this.renderer?.waffenFassung ?? WAFFEN_STANDARD }) });
     /** Anzeige-Vorhersage für das Gehen im Netzspiel (`laufVorhersage.js`). */
-    this.laufVorhersage = new LaufVorhersage();
+    this.laufVorhersage = new LaufVorhersage(); this.geheim = new GeheimGaenge(); // Geländefassung 23: verdeckte Gänge
 
     // Touch-Aktionen (Sprung links/rechts, Abwurf): rufen dieselben Wege wie Shift+A/D und Q.
     for (const feld of ['touch-aktionen', 'touch-laufen']) document.getElementById(feld)?.addEventListener('click', ereignis => {
@@ -1657,7 +1657,7 @@ class Game {
       } else if (eintrag[0] === 'r') {
         this.renderer.setzeRutsch(eintrag.slice(1));
       } else {
-        this.renderer.applyCrater(eintrag[0], eintrag[1], eintrag[2], eintrag[3] ?? null);
+        this.renderer.applyCrater(eintrag[0], eintrag[1], eintrag[2], eintrag[3] ?? null); this.geheim.pruefe(eintrag[0], eintrag[1], eintrag[2], this.renderer.terrainLayer);
       }
     }
   }
@@ -1728,7 +1728,7 @@ class Game {
       this.setSceneryFromSeed(seed, preset, terrain.sonderbiom);
     }
     this.renderer.stoffkarte = terrain.stoffkarte ?? null; this.renderer.gelaendeBiom = terrain.sonderbiom ?? null;
-    this.renderer.buildTerrainLayer(terrain.bitmap, terrain.width, terrain.height);
+    this.renderer.buildTerrainLayer(fuelleFuerAnzeige(terrain.bitmap, terrain.width, terrain.geheim), terrain.width, terrain.height); this.geheim.setze(terrain.geheim, this.renderer.terrainSource?.bitmap, terrain.width);
     this.renderer.gefuehlZuruecksetzen();
     this.hud.log(`Terrain aus Seed ${seed} rekonstruiert`, 'neutral');
   }
@@ -2304,7 +2304,7 @@ class Game {
       hagel: this.renderer?.hagel, // Anzeige-Liste des Engine-Hagels (`hagelAnzeige.js`)
       tierBuehne: this.renderer?.tierBuehne,
       hud: this.hud,
-      sound: this.sound,
+      sound: this.sound, geheim: this.geheim,
       dedup: this.ereignisDedup,
       match: this.match,
       shotPredictor: this.shotPredictor,
@@ -2886,7 +2886,7 @@ class Game {
 
   #afterWorldReady(bitmap, water) {
     this.renderer.stoffkarte = this.match.stoffkarte ?? null; this.renderer.gelaendeBiom = this.match.sonderbiom ?? null; this.renderer.planetZentrum = this.match.biomregeln >= 13 ? this.match.schwerkraftZentrum ?? null : null; this.zielZentrum = this.match.zielVollkreis ? this.match.schwerkraftZentrum : null; // Biomregel 13: Figuren drehen mit; 14: Zielen relativ
-    this.renderer.buildTerrainLayer(bitmap, this.match.width, this.match.height);
+    this.renderer.buildTerrainLayer(fuelleFuerAnzeige(bitmap, this.match.width, this.match.geheimgaenge), this.match.width, this.match.height); this.geheim.setze(this.match.geheimgaenge, this.renderer.terrainSource?.bitmap, this.match.width);
     /*
      * Neue Karte: Alles, was sich das Gefühl gemerkt hat, gehört zur ALTEN.
      * Das schließt die Splitter ein (`particles`) — sie standen hier vorher

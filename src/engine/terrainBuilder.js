@@ -73,6 +73,7 @@ export function baueTerrain(quelle) {
   let kartencharakter = null;
   let kartenkennzahlen = null;
   let material = null;
+  let geheim = null; // Geländefassung 23: versteckte Gänge (nur Anzeige im Client)
   let stoffkarte = null;
 
   if (quelle.kartentyp === 'autonom') {
@@ -100,6 +101,7 @@ export function baueTerrain(quelle) {
     kartencharakter = k.charakter;
     kartenkennzahlen = k.kennzahlen;
     material = k.material ?? null;
+    geheim = k.geheim ?? null;
   } else if (quelle.kartentyp) {
     /*
      * Zwei Generatoren, ein Schalter.
@@ -139,6 +141,7 @@ export function baueTerrain(quelle) {
   return {
     bitmap,
     material,
+    geheim,
     stoffkarte,
     waterBaseY: waterLevel,
     kartencharakter,

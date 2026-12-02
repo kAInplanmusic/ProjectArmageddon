@@ -345,6 +345,8 @@ export const EREIGNIS_WIRKUNGEN = {
     k.renderer?.applyCrater(n.x, n.y, n.radius || 12, tiefe, n.art ?? null);
     // Auch die Karte, gegen die die Zielvorschau rechnet — nur online vorhanden (lokal ist es die Match-Maske).
     k.karte?.krater(n.x, n.y, n.radius || 12, tiefe);
+    // Geländefassung 23: ein Krater an einem verdeckten Gang macht ihn sichtbar.
+    if (k.geheim?.pruefe(n.x, n.y, n.radius || 12, k.renderer?.terrainLayer)) k.hud?.log('🕳️ Ein Geheimgang tut sich auf!', 'good');
   }),
 
   /*

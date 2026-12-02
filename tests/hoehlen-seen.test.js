@@ -24,8 +24,8 @@ function raster() {
   return { W, H, feld, level, fest: (x, y) => !luft[y * W + x] };
 }
 
-test('Fassung 22 ist der Standard; 21 bleibt gültig', () => {
-  assert.equal(GELAENDE_STANDARD, GELAENDE_SEEN);
+test('Fassung 22 bleibt gültig (Standard ist neuer); 21 ebenso', () => {
+  assert.ok(GELAENDE_STANDARD >= GELAENDE_SEEN);
   assert.equal(normalisiereGelaende(GELAENDE_TUNNEL), GELAENDE_TUNNEL);
 });
 

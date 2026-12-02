@@ -802,7 +802,7 @@ export class MatchController {
     this.#terrain = CollisionMask.fromBitmap(this.#bitmap, this.width, this.height);
     this.#material = ergebnis.material;
     this.stoffkarte = ergebnis.stoffkarte ?? null;
-    this.kartencharakter = ergebnis.kartencharakter; this.schwerkraftZentrum = this.biomregeln >= BIOMREGELN_MITTE && mitteAktiv({ kartenart: this.kartencharakter?.kartenart, biom: this.sonderbiom }) ? schwerpunkt((x, y) => this.#terrain.isSolid(x, y), this.width, this.height) : null; // TODO 2.12a Schritt B
+    this.kartencharakter = ergebnis.kartencharakter; this.geheimgaenge = ergebnis.geheim ?? null; this.schwerkraftZentrum = this.biomregeln >= BIOMREGELN_MITTE && mitteAktiv({ kartenart: this.kartencharakter?.kartenart, biom: this.sonderbiom }) ? schwerpunkt((x, y) => this.#terrain.isSolid(x, y), this.width, this.height) : null; // TODO 2.12a Schritt B
     this.kartenkennzahlen = ergebnis.kartenkennzahlen;
     this.#waterBaseY = ergebnis.waterBaseY;
 

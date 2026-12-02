@@ -159,7 +159,15 @@ export const GELAENDE_TUNNEL = 21;
  * Planetenkarten (dort zeigt die Schwerkraft zur Mitte, das Wasser fällt nach unten). Fassung 21 bleibt bitgleich.
  */
 export const GELAENDE_SEEN = 22;
-export const GELAENDE_STANDARD = GELAENDE_SEEN;
+/**
+ * Fassung 23 (2026-12-02, TODO 2.12f „Geheimtunnel“): Durch bis zu zwei breite Hügel führt ein versteckter Gang, an beiden Enden
+ * durch eine dünne Wand verschlossen (`GEHEIMGANG`, `shared/geheimgang.js`); der Client zeigt ihn erst, wenn ein Krater ihn berührt.
+ * Ohne Zufall (die übrigen Ziehungen bleiben gleich). Nicht auf runden Kartenarten. Fassung 22 bleibt bitgleich.
+ */
+export const GELAENDE_GEHEIM = 23;
+export const GELAENDE_STANDARD = GELAENDE_GEHEIM;
+/** Fassung 23: Ganghöhe, Wand- und Deckenstärke (px), Breite des Hügels (px), Zahl und Abstand der Gänge. */
+export const GEHEIMGANG = Object.freeze({ hoehe: 24, wand: 4, maxWand: 16, decke: 8, minBreite: 80, maxBreite: 1400, anzahl: 2, abstand: 200 });
 /**
  * Fassung 22: Mindestgröße eines Hohlraums (Zellen des Wasserrasters zu 4 px), größte Seetiefe (px) und Anteil der Raumhöhe. Die Tiefe
  * bleibt unter der halben Figurenhöhe (10 px): die Mitte einer stehenden Figur liegt über dem Wasser, niemand ertrinkt darin.
@@ -183,7 +191,7 @@ export const START_ABSTAND_MIN = 100;
 
 /** Unbekannte Werte fallen auf den Standard (wie `normalisiereZerstoerung`). */
 export function normalisiereGelaende(fassung) {
-  return fassung === GELAENDE_ALT || fassung === GELAENDE_BIOME || fassung === GELAENDE_THEMEN || fassung === GELAENDE_PLANET || fassung === GELAENDE_MATERIAL || fassung === GELAENDE_KOMPOSITION || fassung === GELAENDE_BIOME_20 || fassung === GELAENDE_KLAR || fassung === GELAENDE_OHNE_SCHACHT || fassung === GELAENDE_WEIT || fassung === GELAENDE_NAHT || fassung === GELAENDE_RAMPE || fassung === GELAENDE_FORM || fassung === GELAENDE_RUND || fassung === GELAENDE_DURCHGANG || fassung === GELAENDE_START || fassung === GELAENDE_ABSTAND || fassung === GELAENDE_VIELFALT || fassung === GELAENDE_GEWICHTE || fassung === GELAENDE_HOEHE || fassung === GELAENDE_TUNNEL || fassung === GELAENDE_SEEN ? fassung : GELAENDE_STANDARD;
+  return fassung === GELAENDE_ALT || fassung === GELAENDE_BIOME || fassung === GELAENDE_THEMEN || fassung === GELAENDE_PLANET || fassung === GELAENDE_MATERIAL || fassung === GELAENDE_KOMPOSITION || fassung === GELAENDE_BIOME_20 || fassung === GELAENDE_KLAR || fassung === GELAENDE_OHNE_SCHACHT || fassung === GELAENDE_WEIT || fassung === GELAENDE_NAHT || fassung === GELAENDE_RAMPE || fassung === GELAENDE_FORM || fassung === GELAENDE_RUND || fassung === GELAENDE_DURCHGANG || fassung === GELAENDE_START || fassung === GELAENDE_ABSTAND || fassung === GELAENDE_VIELFALT || fassung === GELAENDE_GEWICHTE || fassung === GELAENDE_HOEHE || fassung === GELAENDE_TUNNEL || fassung === GELAENDE_SEEN || fassung === GELAENDE_GEHEIM ? fassung : GELAENDE_STANDARD;
 }
 
 /** Anteil der Seeds, die ohne ausdrückliche Wahl ein Sonderbiom ziehen. */

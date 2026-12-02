@@ -82,7 +82,8 @@ import { istPlanetBiom } from './config/biome-planet.js';
 import { baueGelaendePlanet } from './terrainPlanet.js';
 import { erzeugeKompositionsKarte, erzeugeZonenKarte, fuelleSchaechteKarte, zonenZahl, ZONEN_AB_BREITE } from './terrainKomposition.js';
 import { pruefeErreichbarkeit, findeFlaechen } from './erreichbarkeit.js';
-import { GELAENDE_ABSTAND, GELAENDE_DURCHGANG, GELAENDE_FORM, RUND_AB_BREITE, GELAENDE_KOMPOSITION, GELAENDE_RUND, GELAENDE_WEIT, KARTENARTEN, KARTENARTEN_RUND } from './config/gelaende.js';
+import { grabeGeheimgaenge } from './geheimgang.js';
+import { GELAENDE_GEHEIM, GELAENDE_ABSTAND, GELAENDE_DURCHGANG, GELAENDE_FORM, RUND_AB_BREITE, GELAENDE_KOMPOSITION, GELAENDE_RUND, GELAENDE_WEIT, KARTENARTEN, KARTENARTEN_RUND } from './config/gelaende.js';
 import { pruefeDurchgaenge } from './kartenTor.js';
 import { baueRundeKarte, pruefeRundeKarte } from './terrainRund.js';
 
@@ -729,8 +730,11 @@ function erzeugeBauteilKarte({ rng, width, height, biom, stoffe, fassung, karten
   charakter.kartenart = karte.art;
   Object.assign(charakter, BAUTEIL_CHARAKTER[karte.art] ?? {});
   if (karte.rund) charakter.rund = karte.rund;
+  // Fassung 23: Geheimgänge (ohne Zufall, vor Material und Stoffen, damit beide die fertige Bitmap sehen).
+  const geheim = fassung >= GELAENDE_GEHEIM && !karte.rund ? grabeGeheimgaenge(karte.bitmap, width, height, karte.wasserY) : null;
   const material = typeof rng.fork === 'function' ? baueMaterialfeld(rng.fork(MATERIAL_FORK), width, height, karte.bitmap) : null;
   return {
+    ...(geheim?.length ? { geheim } : {}),
     bitmap: karte.bitmap, surface: karte.surface, wasserY: karte.wasserY, material, kartenart: karte.art, bauteile: karte.bauteile, zonen: karte.zonen ?? null, naehte: karte.naehte ?? null, bruecken: karte.bruecken ?? null,
     charakter, versuche: ok ? versuch : 9, kennzahlen, ablehnungen,
     ...(ok ? {} : { warnung: `Keine spielbare Karte nach 8 Versuchen (zuletzt: ${ablehnungen.at(-1)})` }),

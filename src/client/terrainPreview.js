@@ -94,7 +94,7 @@ export function buildTerrainForSeed(seed, preset = 'hills', orientation = 'lands
     ? (() => {
       const g = loeseGelaende(fassung.gelaende ?? GELAENDE_ALT, fassung.biom ?? null, seed, fassung.kartenart ?? null);
       const k = erzeugeAutonomeKarte({ rng, width: masse.width, height: masse.height, biom: g.sonderbiom, stoffe: g.gelaende >= GELAENDE_BIOME, fassung: g.gelaende, kartenart: g.kartenart });
-      return { bitmap: k.bitmap, waterLevel: k.wasserY, stoffkarte: k.stoffkarte ?? null, sonderbiom: g.sonderbiom, charakter: k.charakter ?? null };
+      return { bitmap: k.bitmap, waterLevel: k.wasserY, stoffkarte: k.stoffkarte ?? null, sonderbiom: g.sonderbiom, charakter: k.charakter ?? null, geheim: k.geheim ?? null };
     })()
     : generateTerrain({ rng, width: masse.width, height: masse.height, preset });
   const { bitmap, waterLevel } = gebaut;
@@ -110,6 +110,7 @@ export function buildTerrainForSeed(seed, preset = 'hills', orientation = 'lands
     schutz,
     sonderbiom: gebaut.sonderbiom ?? null,
     charakter: gebaut.charakter ?? null,
+    geheim: gebaut.geheim ?? null, // Geländefassung 23: versteckte Gänge
     waterLevel,
     width: masse.width,
     height: masse.height,
