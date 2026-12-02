@@ -41,7 +41,20 @@ export const FEUER_ENTFACHT = 2;
  * Radius wieder zu Wasser. Sonst wie Fassung 2.
  */
 export const FEUER_EIS = 3;
-export const FEUER_STANDARD = FEUER_EIS;
+/**
+ * Fassung 4 (2026-12-02, Wunsch des Auftraggebers „Eisen brechen oder schmelzen“): **Metall glüht und schmilzt.** Metallzellen
+ * (`METALL_SCHMELZEN.stoffe`) neben Flammen oder ruhender Lava sammeln Hitze; ab `glutAb` glühen sie (Anzeige), ab `schmelzAb`
+ * schmelzen sie: die Zelle wird frei und an ihrer Stelle fließt Lava (erstarrt wie jede Lava zu Basalt oder Obsidian). Ohne
+ * Hitzequelle kühlt eine Zelle je Feuerschritt um 1 ab. Sonst wie Fassung 3.
+ */
+export const FEUER_METALL = 4;
+export const FEUER_STANDARD = FEUER_METALL;
+/** Fassung 4: welche Stoffe schmelzen und wie schnell (Hitze je Feuerschritt bzw. je Lava-Nachbarprüfung). */
+export const METALL_SCHMELZEN = Object.freeze({
+  stoffe: Object.freeze(['korrodiertes_metall', 'metallfragmente', 'metallgitter', 'metallplatten', 'metallschienen', 'metalltraeger',
+    'metalltruemmer', 'nickel_eisen', 'rohrleitungen', 'rostmetall', 'schrott', 'metallader']),
+  hitzeFlamme: 1, hitzeLava: 3, glutAb: 4, schmelzAb: 10,
+});
 
 /**
  * Kantenlänge einer Feuerzelle in Pixeln. Der Motor rechnet Brand und Lava in diesem Raster,
@@ -51,7 +64,7 @@ export const FEUER_ZELLE = 8;
 
 /** Unbekannte Werte fallen auf den Standard (wie `normalisiereKit`). */
 export function normalisiereFeuer(fassung) {
-  return fassung === FEUER_ALT || fassung === FEUER_ENTFACHT || fassung === FEUER_EIS ? fassung : FEUER_STANDARD;
+  return fassung === FEUER_ALT || fassung === FEUER_ENTFACHT || fassung === FEUER_EIS || fassung === FEUER_METALL ? fassung : FEUER_STANDARD;
 }
 
 export const FEUER = Object.freeze({
@@ -122,4 +135,4 @@ export function feuerfestFaktor(archetypeId) {
   return FEUERFEST[archetypeId] ?? 1;
 }
 
-export default { FEUER_ALT, FEUER_ENTFACHT, FEUER_EIS, FEUER_STANDARD, FEUER, FEUERFEST, normalisiereFeuer, feuerfestFaktor };
+export default { FEUER_ALT, FEUER_ENTFACHT, FEUER_EIS, FEUER_METALL, METALL_SCHMELZEN, FEUER_STANDARD, FEUER, FEUERFEST, normalisiereFeuer, feuerfestFaktor };

@@ -884,15 +884,15 @@ export class Renderer {
 
   /** `terrain_removed`: Zellen sind ersatzlos weg (Riss einer gebrochenen Insel, abgeplatzte Brocken). */
   entferneZellen(runs, art = null) {
-    if (!this.terrainLayer) return;
-    loescheLaeufe(this.terrainLayer.getContext('2d'), runs);
+    if (!this.terrainLayer) return; loescheLaeufe(this.terrainLayer.getContext('2d'), runs);
     if (art === 'bruch' && !this.reducedMotion) this.#zerstoerungsOptik([], inselStaub(runs, this.#erdfarbe(), 8));
   }
 
   /** `terrain_added`: Schutt hat sich abgesetzt. */
+  metallGlueht(zellen) { this.feuerOptik.metallGlueht(zellen); } // Feuerfassung 4: Glut auf Metallzellen (`feuerOptik.js`)
+  metallKalt(zellen) { this.feuerOptik.metallKalt(zellen); }
   setzeSchutt(zellen) {
-    if (!this.terrainLayer) return;
-    setzeSchuttZellen(this.terrainLayer.getContext('2d'), zellen, this.#materialStil().schutt, this.scenery?.seed ?? 0);
+    if (!this.terrainLayer) return; setzeSchuttZellen(this.terrainLayer.getContext('2d'), zellen, this.#materialStil().schutt, this.scenery?.seed ?? 0);
   }
 
   /** `terrain_slumped`: Setzrutsch, Pixel wandern samt Farbe. */

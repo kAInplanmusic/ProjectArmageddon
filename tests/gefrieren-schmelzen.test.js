@@ -33,8 +33,8 @@ function wasserstelle(m) {
   return null;
 }
 
-test('Fassung 3 ist der Standard; 2 bleibt gültig', () => {
-  assert.equal(FEUER_STANDARD, FEUER_EIS);
+test('Fassung 3 bleibt gültig (Standard ist neuer); 2 ebenso', () => {
+  assert.ok(FEUER_STANDARD >= FEUER_EIS);
   assert.equal(normalisiereFeuer(FEUER_ENTFACHT), FEUER_ENTFACHT);
   assert.equal(normalisiereFeuer(FEUER_EIS), FEUER_EIS);
 });

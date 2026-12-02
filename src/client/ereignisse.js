@@ -409,6 +409,8 @@ export const EREIGNIS_WIRKUNGEN = {
   }),
   ragnarok_beginnt: beide((k) => { k.renderer?.startRagnarok(); }),
   feuer_verbrennt: beide((k, n) => { k.sound?.verarbeite({ type: 'flammen', x: n.x, y: n.y }); }),
+  metall_glueht: beide((k, n) => { k.renderer?.metallGlueht(n.zellen); }),
+  metall_kalt: beide((k, n) => { k.renderer?.metallKalt(n.zellen); }),
   feuer_schmilzt: beide((k, n) => { k.renderer?.spawnExplosionParticles?.(n.x, n.y, 6); k.sound?.verarbeite({ type: 'zischen', x: n.x, y: n.y }); }),
   terrain_quake: beide((k, n) => { k.renderer?.bebenOptik(n); }),
   /* Fassung 5: der Einschlag traf unzerstörbaren Stoff (Metall, Grundgestein) und ließ ihn stehen — nur Funken. */

@@ -29,7 +29,9 @@
  * @module FeuerSystem
  */
 import { STOFF, stoffById } from '../../shared/config/stoffe.js';
-import { FEUER, FEUER_ZELLE as ZELLE, FEUER_ENTFACHT, FEUER_EIS, feuerfestFaktor } from '../../shared/config/feuer.js';
+import { FEUER, FEUER_ZELLE as ZELLE, FEUER_ENTFACHT, FEUER_EIS, FEUER_METALL, METALL_SCHMELZEN, feuerfestFaktor } from '../../shared/config/feuer.js';
+
+const METALL = new Set(METALL_SCHMELZEN.stoffe);
 import { WET_LEVEL } from '../../shared/config/water.js';
 import { ARCHETYPE_IDS } from '../../shared/config/classes.js';
 import { geschuetztAm } from '../../shared/stoffkarte.js';
@@ -65,6 +67,9 @@ export class FeuerSystem {
   #nass = new Map();
 
   #lava = new Map();
+
+  /** Fassung 4: Metallzelle → gesammelte Hitze. */
+  #glut = new Map();
 
   #tick = 0;
 
@@ -110,7 +115,7 @@ export class FeuerSystem {
 
   /** Stand für Werkzeuge und Tests. */
   zustand() {
-    return { brennt: [...this.#brennt.keys()], lava: [...this.#lava.keys()], nass: this.#nass.size };
+    return { brennt: [...this.#brennt.keys()], lava: [...this.#lava.keys()], nass: this.#nass.size, glut: [...this.#glut.entries()] };
   }
 
   /**
@@ -335,6 +340,7 @@ export class FeuerSystem {
       }
     }
     this.#melde('feuer_schritt', { neu, aus, asche });
+    if (this.#fassung >= FEUER_METALL) this.#metallSchritt();
     this.#verbrenneFiguren();
   }
 
@@ -437,6 +443,7 @@ export class FeuerSystem {
       const n = this.#nachbar(idx, dx, dy);
       if (n < 0) continue;
       if (this.#brennbar(n)) this.#entzuende(n, neu);
+      if (this.#fassung >= FEUER_METALL) this.#erhitze(n, METALL_SCHMELZEN.hitzeLava);
       const s = this.#stoff(n);
       if (s.schmelzbar && this.#fest(n) && this.#zerstoerung) {
         this.#zerstoerung.krater(this.#mitteX(n), this.#mitteY(n), 6, 100, 'brand');
@@ -444,6 +451,69 @@ export class FeuerSystem {
       }
     }
     this.#melde('feuer_schritt', { neu, aus: [], asche: [] });
+  }
+
+  /* ----------------------------------------------------------- Metall (Fassung 4) */
+
+  /** Ist die Zelle festes Metall, das schmelzen kann? */
+  #metall(idx) {
+    return idx >= 0 && !this.#lava.has(idx) && METALL.has(this.#stoff(idx).key) && this.#fest(idx)
+      && !geschuetztAm(this.#karte, this.#mitteX(idx), this.#mitteY(idx));
+  }
+
+  /** Hitze in eine Metallzelle; schmilzt sie, wird sie frei und fließt als Lava weiter. */
+  #erhitze(idx, betrag) {
+    if (!this.#metall(idx)) return;
+    const vorher = this.#glut.get(idx)?.hitze ?? 0;
+    const hitze = vorher + betrag;
+    this.#glut.set(idx, { hitze, frisch: true });
+    if (vorher < METALL_SCHMELZEN.glutAb && hitze >= METALL_SCHMELZEN.glutAb) this.#events.emit('metall_glueht', { zellen: [idx] });
+    if (hitze >= METALL_SCHMELZEN.schmelzAb) this.#schmelze(idx);
+  }
+
+  /** Feuerschritt: Flammen erhitzen Metall in den vier Nachbarzellen; ohne Hitze kühlt Glut um 1 ab. */
+  #metallSchritt() {
+    for (const z of this.#glut.values()) z.frisch = false;
+    for (const idx of [...this.#brennt.keys()]) {
+      for (const [dx, dy] of VIER) this.#erhitze(this.#nachbar(idx, dx, dy), METALL_SCHMELZEN.hitzeFlamme);
+    }
+    const kalt = [];
+    for (const [idx, z] of [...this.#glut]) {
+      if (z.frisch) continue;
+      z.hitze -= 1;
+      if (z.hitze <= 0 || !this.#metall(idx)) { this.#glut.delete(idx); kalt.push(idx); }
+      else if (z.hitze === METALL_SCHMELZEN.glutAb - 1) kalt.push(idx);
+    }
+    if (kalt.length > 0) this.#events.emit('metall_kalt', { zellen: kalt.slice(0, FEUER.maxZellenJeEreignis) });
+  }
+
+  /** Metall schmilzt: die festen Pixel der Zelle verschwinden (Spaltenläufe `['x', …]`), an ihrer Stelle fließt Lava. */
+  #schmelze(idx) {
+    const gx = idx % this.#karte.spalten;
+    const gy = Math.floor(idx / this.#karte.spalten);
+    const runs = [];
+    for (let px = gx * ZELLE; px < Math.min(this.#terrain.width, (gx + 1) * ZELLE); px += 1) {
+      let y0 = -1;
+      for (let py = gy * ZELLE; py <= Math.min(this.#terrain.height, (gy + 1) * ZELLE); py += 1) {
+        const fest = py < Math.min(this.#terrain.height, (gy + 1) * ZELLE) && this.#terrain.isSolid(px, py);
+        if (fest && y0 < 0) y0 = py;
+        if (!fest && y0 >= 0) { runs.push(px, y0, py - 1); y0 = -1; }
+      }
+    }
+    for (let i = 0; i < runs.length; i += 3) for (let py = runs[i + 1]; py <= runs[i + 2]; py += 1) this.#terrain.setPixel(runs[i], py, false);
+    this.#glut.delete(idx);
+    const x = this.#mitteX(idx);
+    const y = this.#mitteY(idx);
+    const stoff = this.#stoff(idx).key;
+    if (runs.length > 0) {
+      this.#terrain.logEintrag(['x', ...runs]);
+      this.#events.emit('terrain_removed', { runs, art: 'schmelzen' });
+    }
+    this.#events.emit('metall_kalt', { zellen: [idx] });
+    this.#events.emit('feuer_schmilzt', { x, y, stoff });
+    if (this.#lava.size < FEUER.maxLava) {
+      this.#lava.set(idx, { alter: 0, leben: zwischen(this.#rng, FEUER.lava.leben), fliessen: FEUER.lava.fliessen, ruhe: 0 });
+    }
   }
 
   #erstarre(idx, ab) {

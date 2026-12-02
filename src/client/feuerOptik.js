@@ -69,6 +69,8 @@ export class FeuerOptik {
   constructor() {
     this.flammen = new Map();
     this.lava = new Set();
+    /** Feuerfassung 4: glühende Metallzellen (`metall_glueht` / `metall_kalt`). */
+    this.metallGlut = new Set();
     this.ragnarok = false;
     this.spalten = 0;
     this.breite = 0;
@@ -108,6 +110,7 @@ export class FeuerOptik {
     this.flammen.clear();
     this.idsGeaendert = true;
     this.lava.clear();
+    this.metallGlut.clear();
     this.ragnarok = false;
     this.aktiv = 0;
     this.glut = 0;
@@ -176,6 +179,11 @@ export class FeuerOptik {
     this.idsGeaendert = true;
     return true;
   }
+
+  /** `metall_glueht` / `metall_kalt` (Feuerfassung 4): Metallzellen glühen auf oder kühlen ab. */
+  metallGlueht(zellen = []) { for (const idx of zellen) this.metallGlut.add(idx); }
+
+  metallKalt(zellen = []) { for (const idx of zellen) this.metallGlut.delete(idx); }
 
   /** `feuer_lava`: Zellen, in denen Lava jetzt ruht / nicht mehr liegt. */
   lavaStand({ an = [], ab = [] }) {
@@ -254,7 +262,7 @@ export class FeuerOptik {
   /** Zeichnet Glühen, Lava, Flammen, Funken und Rauch (Weltkoordinaten, Kamera bereits gesetzt). */
   zeichne(ctx) {
     if (!ctx) return;
-    if (this.flammen.size === 0 && this.lava.size === 0 && this.aktiv === 0) return;
+    if (this.flammen.size === 0 && this.lava.size === 0 && this.aktiv === 0 && this.metallGlut.size === 0) return;
     if (!this.gluehen) this.gluehen = baueGluehen(32, 'rgba(255,190,80,0.9)', 'rgba(255,90,20,0)');
     if (!this.lavaGluehen) this.lavaGluehen = baueGluehen(40, 'rgba(255,150,40,0.85)', 'rgba(220,40,10,0)');
     ctx.save();
@@ -267,6 +275,20 @@ export class FeuerOptik {
     // Nur was im Bild liegt wird gemalt (Rand = Glühradius): gleiches Bild, Kosten nach Sichtfläche statt nach Zellenzahl.
     const sicht = this.#sicht(ctx, 24);
     const sp = this.spalten;
+    if (this.metallGlut.size > 0) {
+      // Glühendes Metall: rot-orange Schimmer über der Zelle (das Gelände darunter bleibt sichtbar).
+      const weg = new Path2D();
+      for (const idx of this.metallGlut) {
+        const x = (idx % sp) * ZELLE;
+        const y = Math.floor(idx / sp) * ZELLE;
+        if (sicht && (x < sicht.x0 || x > sicht.x1 || y < sicht.y0 || y > sicht.y1)) continue;
+        weg.rect(x, y, ZELLE, ZELLE);
+      }
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = `rgba(255, ${Math.round(80 + 50 * puls)}, 30, ${(0.35 + 0.2 * puls).toFixed(3)})`;
+      ctx.fill(weg);
+      ctx.globalCompositeOperation = 'source-over';
+    }
     if (this.lava.size > 0) {
       /*
        * LOOK-3: Die Fläche war pro Bild EIN Farbton — eine gleichförmige

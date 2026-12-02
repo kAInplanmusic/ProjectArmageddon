@@ -53,6 +53,8 @@ export const EREIGNIS_KATALOG = Object.freeze({
   ragnarok_beginnt: { klasse: 'anzeige', anim: ['startRagnarok'] },
   feuer_verbrennt: { klasse: 'anzeige', klang: ['flammen'] },
   feuer_schmilzt: { klasse: 'anzeige', klang: ['zischen'], anim: ['spawnExplosionParticles'] },
+  metall_glueht: { klasse: 'anzeige', anim: ['metallGlueht'] },
+  metall_kalt: { klasse: 'anzeige', anim: ['metallKalt'] },
   terrain_quake: { klasse: 'anzeige', anim: ['bebenOptik'] },
   terrain_resisted: { klasse: 'anzeige', anim: ['spawnExplosionParticles'] },
   portal_sprung: { klasse: 'anzeige', anim: ['addFlash'] }, // Bodenobjektfassung 8: eine Figur wird zum Kartenportal gebeamt
