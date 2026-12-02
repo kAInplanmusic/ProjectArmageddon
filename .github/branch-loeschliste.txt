@@ -149,3 +149,4 @@ integration/einsturz-last
 integration/metall-hitzewaffen
 integration/planet-tunnel
 integration/sumpf-moor
+integration/hoehlen-seen
