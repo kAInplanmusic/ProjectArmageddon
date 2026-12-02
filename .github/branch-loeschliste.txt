@@ -152,3 +152,4 @@ integration/sumpf-moor
 integration/hoehlen-seen
 integration/platten-ereignis
 integration/geheimgang
+integration/schlauchboot
