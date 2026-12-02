@@ -663,7 +663,7 @@ export class MatchController {
         // Windfassung 2 (AERO): Wasser setzt den Windfaktor 0 (`projectileSystem.js`).
         wasserWindStill: this.windFassung >= WIND_JE_ZUG,
         // Waffenfassung 22: Wurfmine/Wurffass bleiben am Aufprallpunkt liegen (`projectileSystem.js`).
-        landeAlsObjekt: (id, x, y, besitzer) => this.#landeAlsObjekt(id, x, y, besitzer),
+        landeAlsObjekt: (id, x, y, besitzer) => this.#landeAlsObjekt(id, x, y, besitzer), besucherKoerper: (x, y) => this.ereignisSystem?.trifftBesucher(x, y) ?? false, // Ereignisfassung 17
       },
     };
   }
@@ -1544,7 +1544,7 @@ export class MatchController {
       (x, y) => {
         if (this.#terrain.isSolid(Math.floor(x), Math.floor(y))) return true;
         const hitPlayer = this.#playerAt(x, y, shooterId);
-        return hitPlayer !== null;
+        return hitPlayer !== null || (this.ereignisSystem?.trifftBesucher(x, y) ?? false); // Ereignisfassung 17: Besucher hält den Strahl
       }
     );
 
@@ -1581,7 +1581,7 @@ export class MatchController {
       if (zielwirkung || this.#mali) this.#applyTargetEffect(zielwirkung, target, shooterId, weapon);
     }
 
-    return { hitX: result.hitX, hitY: result.hitY, hit: result.hit, target };
+    if (target === null && !nurZiel && this.ereignisSystem?.trifftBesucher(result.hitX, result.hitY)) this.ereignisSystem.direktTreffer(weapon.damage * (this.waffen >= WAFFEN_KLASSE ? this.#klassenSchadensFaktor(shooterId) : 1) * this.#statuses.damageMultiplier(shooterId)); return { hitX: result.hitX, hitY: result.hitY, hit: result.hit, target }; // Ereignisfassung 17: Strahl trifft den Besucher
   }
 
   /**

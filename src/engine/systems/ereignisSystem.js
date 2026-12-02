@@ -14,7 +14,7 @@ import { WET_LEVEL } from '../../shared/config/water.js';
 import { PLAYER_HALF_HEIGHT } from '../../shared/config/player.js';
 import { beameZumPortal } from '../portal.js';
 import { waehleWaffeNachStufe } from './lootSystem.js';
-import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_BESUCHER, EREIGNISSE_UNGLUECKE, EREIGNISSE_BIOME, EREIGNISSE_BIOMWELT, EREIGNISSE_HURRIKAN, EREIGNISSE_TSUNAMI, EREIGNISSE_DEALER, DEALER_ANGEBOTE, ZIEL_BESUCHER_13, BIOM_NUR, BIOM_EREIGNIS_FAKTOREN, VULKAN_BIOME_12, ZIEL_BESUCHER, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
+import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_BESUCHER, EREIGNISSE_UNGLUECKE, EREIGNISSE_BIOME, EREIGNISSE_BIOMWELT, EREIGNISSE_HURRIKAN, EREIGNISSE_TSUNAMI, EREIGNISSE_DEALER, EREIGNISSE_DIREKT, DEALER_ANGEBOTE, ZIEL_BESUCHER_13, BIOM_NUR, BIOM_EREIGNIS_FAKTOREN, VULKAN_BIOME_12, ZIEL_BESUCHER, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
 
 export class EreignisSystem {
   #match;
@@ -107,9 +107,26 @@ export class EreignisSystem {
     const b = this.#offen;
     if (!b || !Number.isFinite(e?.x) || !Number.isFinite(e?.y)) return;
     const reichweite = Math.max(0, e.radius || 0) + this.#regeln.besucherTrefferRadius;
-    const abstand = Math.hypot(e.x - b.x, e.y - (b.y - 16));
+    const abstand = this.trifftBesucher(e.x, e.y) ? 0 : Math.hypot(e.x - b.x, e.y - (b.y - 16)); // Fassung 17: Mitte im Körper = voll
     if (abstand > reichweite || !(e.damage > 0)) return;
-    b.leben -= Math.max(1, Math.round(e.damage * (1 - abstand / reichweite)));
+    this.#verletze(b, e.damage * (1 - abstand / reichweite));
+  }
+
+  /** Fassung 17: Liegt der Punkt im Körper des wartenden Besuchers? Bis Fassung 16 immer `false` (alles fliegt durch). */
+  trifftBesucher(x, y) {
+    const b = this.#offen;
+    if (!b || this.#fassung < EREIGNISSE_DIREKT) return false;
+    return Math.abs(x - b.x) <= this.#regeln.besucherKoerperBreite && y <= b.y && y >= b.y - this.#regeln.besucherKoerperHoehe;
+  }
+
+  /** Fassung 17: Ein Strahl hat den Besucher getroffen und wirkt mit vollem Schaden. */
+  direktTreffer(schaden) {
+    const b = this.#offen;
+    if (b && this.#fassung >= EREIGNISSE_DIREKT && schaden > 0) this.#verletze(b, schaden);
+  }
+
+  #verletze(b, schaden) {
+    b.leben -= Math.max(1, Math.round(schaden));
     if (b.leben <= 0) this.#besucherTot(b, true);
     else this.#match.events.emit('ereignis', { art: 'besucher_treffer', besucher: b.art, x: b.x, y: b.y, leben: b.leben });
   }

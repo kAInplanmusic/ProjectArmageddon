@@ -21,8 +21,9 @@ function welt(zufall, regeln = {}) {
 }
 const angebote = m => m.consumeEvents().filter(e => e.type === 'ereignis' && e.payload.art === 'dealer').map(e => e.payload);
 
-test('Fassung 16 ist der Standard, 15 bleibt gültig und kennt keinen Dealer', () => {
-  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_DEALER);
+test('Fassung 16 bleibt gültig (Standard ist mindestens 16), 15 bleibt gültig und kennt keinen Dealer', () => {
+  assert.ok(EREIGNISSE_STANDARD >= EREIGNISSE_DEALER);
+  assert.equal(normalisiereEreignisse(EREIGNISSE_DEALER), EREIGNISSE_DEALER);
   assert.equal(normalisiereEreignisse(EREIGNISSE_TSUNAMI), EREIGNISSE_TSUNAMI);
   assert.ok(!('dealer' in EREIGNISSE.gewichte15));
 });

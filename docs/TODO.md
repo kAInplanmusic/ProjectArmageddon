@@ -245,9 +245,13 @@ Beobachter `EventBus.beobachte` in `src/engine/events.js`). Stirbt ein Besucher 
 liegt eine zufällige Kiste als **Grabstein** (`besucher_tot`, „Aaargh!“, Protokoll „🪦 … hinterlässt eine Kiste“). Bricht der
 Boden unter ihm weg, ist er ohne Kiste weg. Der wartende Besucher steht im Zustand (`state.besucher`, nur solange einer steht:
 Hashes der Fassungen 1–9 unverändert); die Anzeige folgt den Ereignissen `besucher_kommt`, `besucher_treffer`, `besucher_tot` (online wie lokal, `src/client/tierBuehne.js`). Die Ratten bleiben ein sofortiger Schwarm (kein Ziel). Test
-`tests/ereignisse-besucher.test.js`. **Offen:** direkte Treffer ohne Explosion (Kugeln, Nahkampf) treffen Besucher noch nicht
-(Projektile kennen nur Figuren und Gelände: Besucher als Ziel in `projectileSystem.js` aufnehmen); Bot-Messung der Fassung 10;
-Sichtabnahme (Abschnitt 8).
+`tests/ereignisse-besucher.test.js`. ✅ **Direkte Treffer (Ereignisfassung 17, 2026-12-02):** Der wartende Besucher hat einen
+Körper (`besucherKoerperBreite` 9 px halbe Breite, `besucherKoerperHoehe` 32 px, Füße am Boden; `EreignisSystem.trifftBesucher`).
+Geschosse (Kugeln, Nahkampf, Würfe) halten an ihm an wie an einer Figur und detonieren dort ohne Figurenziel
+(`projectileSystem.js`, Abtaster über `services.match.besucherKoerper`); Strahlen enden an ihm und treffen ihn mit dem vollen
+Schaden samt Klassenfaktor und Buff (`match.js #resolveHitscan` → `direktTreffer`); eine Explosion, deren Mitte im Körper
+liegt, wirkt voll statt mit Abfall. Bis Fassung 16 fliegt alles durch ihn hindurch (bitgleich). Test
+`tests/besucher-direkt.test.js`. **Offen:** Bot-Messung der Fassung 10; Sichtabnahme (Abschnitt 8).
 
 **Fassung 11 (2026-12-01): Unglücke** (Flugzeugabsturz, UFO, U-Boot, je unten). Bilder: Together `openai/gpt-image-2`,
 3 Blätter mit je drei Posen (intakt, Angriff/Sturz, Wrack), Budget des Auftraggebers höchstens 2 $ (freigegeben 2026-12-01),

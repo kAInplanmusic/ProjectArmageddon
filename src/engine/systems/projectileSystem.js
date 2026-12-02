@@ -26,6 +26,9 @@ import { stoffSchluesselAmEinschlag } from '../../shared/einschlag.js';
 import { wendeExplosionAn } from '../explosion.js';
 import { wendeStossAn, stossSeite } from '../stoss.js';
 
+/** Marke im Abtaster für einen Treffer am Besucher (Ereignisfassung 17): kein Figurenziel. */
+const BESUCHER = 'besucher';
+
 /*
  * Die Ausführungsreihenfolge steht in `engine/init.js` (`SYSTEM_PRIORITIES`).
  *
@@ -271,7 +274,7 @@ export class ProjectileSystem {
       }
 
       const hit = this.#raycast(terrain, targets, startX, startY, nextX, nextY,
-        world.getComponent(entityId, 'Projectile', 'trefferRadius') || 0);
+        world.getComponent(entityId, 'Projectile', 'trefferRadius') || 0, services.match?.besucherKoerper);
 
       if (hit && fuseTicks > 0) {
         // Zünderwaffe: Der Aufprall stoppt sie, zündet sie aber nicht. Sie
@@ -431,7 +434,7 @@ export class ProjectileSystem {
    *
    * @returns {{x:number,y:number,target:number|null}|null}
    */
-  #raycast(terrain, targets, startX, startY, endX, endY, trefferRadius = 0) {
+  #raycast(terrain, targets, startX, startY, endX, endY, trefferRadius = 0, besucher = null) {
     const treffer = raycastSegment(startX, startY, endX, endY, {
       isSolid: terrain ? (x, y) => terrain.isSolid(x, y) : null,
       hitTest: (x, y) => {
@@ -457,12 +460,13 @@ export class ProjectileSystem {
             }
           }
         }
-        return null;
+        // Ereignisfassung 17: Der Körper des wartenden Besuchers hält das Geschoss auf; es detoniert dort ohne Figurenziel.
+        return besucher?.(x, y) ? BESUCHER : null;
       },
     });
 
     if (!treffer) return null;
-    return { x: treffer.x, y: treffer.y, target: treffer.hit ?? null };
+    return { x: treffer.x, y: treffer.y, target: treffer.hit === BESUCHER ? null : treffer.hit ?? null };
   }
 
   #explode(world, entityId, x, y, bounces, hitTarget = null) {

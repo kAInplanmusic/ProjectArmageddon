@@ -139,7 +139,15 @@ export const EREIGNISSE_TSUNAMI = 15;
  * Ablehnen heißt nichts tun. Der Dealer ist kein Ziel und geht mit dem Ablauf des Angebots.
  */
 export const EREIGNISSE_DEALER = 16;
-export const EREIGNISSE_STANDARD = EREIGNISSE_DEALER;
+/**
+ * Fassung 17 (2026-12-02): **Direkte Treffer auf Besucher** (TODO 2.13, offener Punkt der Fassung 10). Der wartende Besucher
+ * hat einen Körper (`besucherKoerperBreite` px halbe Breite, `besucherKoerperHoehe` px hoch, Füße auf dem Boden): Geschosse
+ * (Kugeln, Nahkampf, Würfe) und Strahlen halten an ihm an wie an einer Figur. Ein Strahl trifft ihn mit seinem vollen
+ * Schaden (Klassenfaktor und Buff wie bei Figuren), ein Geschoss detoniert an ihm; eine Explosion, deren Mitte in seinem
+ * Körper liegt, trifft ihn mit vollem Schaden statt mit Abfall. Bis Fassung 16 fliegt alles durch ihn hindurch.
+ */
+export const EREIGNISSE_DIREKT = 17;
+export const EREIGNISSE_STANDARD = EREIGNISSE_DIREKT;
 /** Fassung 16: Angebotsarten mit Gewicht. */
 export const DEALER_ANGEBOTE = Object.freeze({ leben: 1, waffe: 1, opfer: 0.6 });
 /** Fassung 13: Besucher, die bis zum Rundenende als Ziel stehen. */
@@ -289,6 +297,8 @@ export const EREIGNISSE = Object.freeze({
   schrottKistenMax: 3,
   besucherLeben: 40,
   besucherTrefferRadius: 18,
+  besucherKoerperBreite: 9,
+  besucherKoerperHoehe: 32,
   besucherStreuung: 120,
   rattenMin: 6,
   rattenMax: 10,
@@ -331,5 +341,5 @@ export const EREIGNISSE = Object.freeze({
 
 /** Unbekannte Werte fallen auf die alte Fassung (keine Ereignisse), damit eine fremde Angabe nichts einschaltet. */
 export function normalisiereEreignisse(fassung) {
-  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN || fassung === EREIGNISSE_BESUCHER || fassung === EREIGNISSE_UNGLUECKE || fassung === EREIGNISSE_BIOME || fassung === EREIGNISSE_BIOMWELT || fassung === EREIGNISSE_HURRIKAN || fassung === EREIGNISSE_TSUNAMI || fassung === EREIGNISSE_DEALER ? fassung : EREIGNISSE_ALT;
+  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN || fassung === EREIGNISSE_BESUCHER || fassung === EREIGNISSE_UNGLUECKE || fassung === EREIGNISSE_BIOME || fassung === EREIGNISSE_BIOMWELT || fassung === EREIGNISSE_HURRIKAN || fassung === EREIGNISSE_TSUNAMI || fassung === EREIGNISSE_DEALER || fassung === EREIGNISSE_DIREKT ? fassung : EREIGNISSE_ALT;
 }
