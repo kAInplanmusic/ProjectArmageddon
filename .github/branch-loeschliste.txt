@@ -136,3 +136,4 @@ integration/schwerkraft-schwach
 integration/schwerkraft-mitte
 integration/planet-figur
 integration/planet-gehen
+integration/planet-drehen
