@@ -34,7 +34,7 @@ sind aber keine Listen.
 
 | Bereich | Stand |
 |---|---|
-| Fassungen (Standard neuer Partien, Stand 2026-12-02) | Gelände 21 (`GELAENDE_TUNNEL`), Ereignisse 16 (`EREIGNISSE_DEALER`), Waffen 23 (`WAFFEN_TURM`), Kit 5 (`KIT_AUSRUESTUNG`), Klassen `KLASSEN_NEU`, Seil 3, Biomregeln 20 (`BIOMREGELN_MOOR`), Bodenobjekte 11 (`BODENOBJEKTE_SACKEN`), Feuer 5 (`FEUER_HITZEWAFFE`), Zerstörung 8 (`ZERSTOERUNG_HOLZ`), Zugregeln 3 |
+| Fassungen (Standard neuer Partien, Stand 2026-12-02) | Gelände 22 (`GELAENDE_SEEN`), Ereignisse 16 (`EREIGNISSE_DEALER`), Waffen 23 (`WAFFEN_TURM`), Kit 5 (`KIT_AUSRUESTUNG`), Klassen `KLASSEN_NEU`, Seil 3, Biomregeln 20 (`BIOMREGELN_MOOR`), Bodenobjekte 11 (`BODENOBJEKTE_SACKEN`), Feuer 5 (`FEUER_HITZEWAFFE`), Zerstörung 8 (`ZERSTOERUNG_HOLZ`), Zugregeln 3 |
 | Zeilenbudgets | `src/engine/match.js` ≤ 2790 Zeilen (`tests/zeilenbudget.test.js`) |
 | Tests | `npm test` 2026-11-28: 3215 grün, 0 rot |
 | Wunschbild | `docs/SSOT.md`, Teil D (verbindliche Fassung); die Lücken stehen hier unter 2.12 und 2.13 |
@@ -89,6 +89,11 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
 - **Offen:** nur die Sichtabnahme am echten Gerät (Abschnitt 8).
 
 ### 2.2 KARTE-WASSER: Seen in Höhlen und auf Inseln, kleine Wasserfälle
+- **Seen in Höhlen stehen (Geländefassung 22, 2026-12-02):** jeder geschlossene Hohlraum über dem Meer (Luft ohne Weg zum Himmel
+  oder Kartenrand, ab 40 Wasserzellen) bekommt beim Partiebeginn einen flachen See am Grund (höchstens 16 px und 35 % der Raumhöhe,
+  niemand ertrinkt); aufgeschossen läuft er mit dem Wasserlauf aus (`src/engine/hoehlenSeen.js`, Test `tests/hoehlen-seen.test.js`).
+  Gemessen (5 Seeds, 2560 × 1440): auf 3 Karten mehr Wasser, Start nicht langsamer; `npm run checks` 23/23 grün.
+  **Offen:** Mulden auf Inseln, Wasserfälle.
 - **Wo:** `src/shared/terrainKomposition.js` (Zonen bauen; dort entstehen Höhlen und Inseln),
   Wasser-Startfeld in `src/engine/waterField.js`, Fassung in `src/shared/config/gelaende.js`.
 - **Wie:** Neue Geländefassung. In Höhlenzonen (Funktion für Höhlen in `terrainKomposition.js`) den tiefsten Hohlraum

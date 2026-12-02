@@ -150,7 +150,15 @@ export const GELAENDE_HOEHE = 20;
  * (`PLANET_TUNNEL`, `shared/terrainRund.js`). Die Ziehungen hängen hinten an; Fassungen 1 bis 20 bleiben bitgleich.
  */
 export const GELAENDE_TUNNEL = 21;
-export const GELAENDE_STANDARD = GELAENDE_TUNNEL;
+/**
+ * Fassung 22 (2026-12-02, TODO 2.2 „Seen in Höhlen“): Jeder geschlossene Hohlraum über dem Meeresspiegel bekommt beim
+ * Partiebeginn einen flachen See am Grund (`HOEHLEN_SEEN`, `engine/hoehlenSeen.js`); aufgeschossen läuft er aus. Nicht auf
+ * Planetenkarten (dort zeigt die Schwerkraft zur Mitte, das Wasser fällt nach unten). Fassung 21 bleibt bitgleich.
+ */
+export const GELAENDE_SEEN = 22;
+export const GELAENDE_STANDARD = GELAENDE_SEEN;
+/** Fassung 22: Mindestgröße eines Hohlraums (Zellen des Wasserrasters zu 4 px), größte Seetiefe (px) und Anteil der Raumhöhe. */
+export const HOEHLEN_SEEN = Object.freeze({ minZellen: 40, maxTiefe: 16, anteil: 0.35 });
 /** Fassung 21: Maße als Anteile des Planetenradius `R` (Kern, Ringhöhle) und der Kartenseite `U` (Tunnelbreite), Abstand zum Stand. */
 export const PLANET_TUNNEL = Object.freeze({
   kern: 0.22, hoehle: 0.5, tunnelBreite: 0.032, tunnel: Object.freeze([2, 3]), standFrei: 0.9,
@@ -164,7 +172,7 @@ export const START_ABSTAND_MIN = 100;
 
 /** Unbekannte Werte fallen auf den Standard (wie `normalisiereZerstoerung`). */
 export function normalisiereGelaende(fassung) {
-  return fassung === GELAENDE_ALT || fassung === GELAENDE_BIOME || fassung === GELAENDE_THEMEN || fassung === GELAENDE_PLANET || fassung === GELAENDE_MATERIAL || fassung === GELAENDE_KOMPOSITION || fassung === GELAENDE_BIOME_20 || fassung === GELAENDE_KLAR || fassung === GELAENDE_OHNE_SCHACHT || fassung === GELAENDE_WEIT || fassung === GELAENDE_NAHT || fassung === GELAENDE_RAMPE || fassung === GELAENDE_FORM || fassung === GELAENDE_RUND || fassung === GELAENDE_DURCHGANG || fassung === GELAENDE_START || fassung === GELAENDE_ABSTAND || fassung === GELAENDE_VIELFALT || fassung === GELAENDE_GEWICHTE || fassung === GELAENDE_HOEHE || fassung === GELAENDE_TUNNEL ? fassung : GELAENDE_STANDARD;
+  return fassung === GELAENDE_ALT || fassung === GELAENDE_BIOME || fassung === GELAENDE_THEMEN || fassung === GELAENDE_PLANET || fassung === GELAENDE_MATERIAL || fassung === GELAENDE_KOMPOSITION || fassung === GELAENDE_BIOME_20 || fassung === GELAENDE_KLAR || fassung === GELAENDE_OHNE_SCHACHT || fassung === GELAENDE_WEIT || fassung === GELAENDE_NAHT || fassung === GELAENDE_RAMPE || fassung === GELAENDE_FORM || fassung === GELAENDE_RUND || fassung === GELAENDE_DURCHGANG || fassung === GELAENDE_START || fassung === GELAENDE_ABSTAND || fassung === GELAENDE_VIELFALT || fassung === GELAENDE_GEWICHTE || fassung === GELAENDE_HOEHE || fassung === GELAENDE_TUNNEL || fassung === GELAENDE_SEEN ? fassung : GELAENDE_STANDARD;
 }
 
 /** Anteil der Seeds, die ohne ausdrückliche Wahl ein Sonderbiom ziehen. */

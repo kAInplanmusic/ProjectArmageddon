@@ -41,8 +41,8 @@ function hoehleOffen(k, w, h) {
   return false;
 }
 
-test('Fassung 21 ist der Standard; 20 bleibt gültig', () => {
-  assert.equal(GELAENDE_STANDARD, GELAENDE_TUNNEL);
+test('Fassung 21 bleibt gültig (Standard ist neuer); 20 ebenso', () => {
+  assert.ok(GELAENDE_STANDARD >= GELAENDE_TUNNEL);
   assert.equal(normalisiereGelaende(GELAENDE_HOEHE), GELAENDE_HOEHE);
 });
 
