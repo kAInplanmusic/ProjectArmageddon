@@ -155,3 +155,4 @@ integration/geheimgang
 integration/schlauchboot
 integration/gelaende-neubau
 integration/besucher-treffer
+integration/wasserfall-gischt
