@@ -152,12 +152,16 @@ const FAELLE = new WeakMap();
  * Wasserfälle (Geländefassung 22, TODO 2.2): Liegt ein Teich am Fuß einer Felswand von mindestens `WASSERFALL.minHoehe` Zellen,
  * quillt Wasser knapp unter der Wandkrone aus dem Fels und stürzt in den Teich. Ein Kreislauf pumpt dieselbe Menge aus dem Teich
  * zurück (die Gesamtmenge bleibt gleich, nichts läuft voll). Höchstens `WASSERFALL.anzahl` je Karte, die höchsten Wände zuerst.
+ * `amFels` (Geländefassung 24): Die Wand wird direkt neben der ersten nassen Spalte gemessen, nicht neben dem ganzen Teichbereich —
+ * so liegt die Quelle am Fels. Bis Fassung 23 stand sie auf Kronenhöhe der Muldenwand über dem Wasser und schwebte, wenn die
+ * Mulde breiter war als der Teich (gemessen: 13 von 15 Fällen auf 12 Menükarten).
  */
-export function planeWasserfaelle(feld, fest, teiche) {
+export function planeWasserfaelle(feld, fest, teiche, amFels = false) {
   const kandidaten = [];
   for (const t of teiche) {
     for (const seite of [-1, 1]) {
-      const rand = seite < 0 ? t.x0 - 1 : t.x1 + 1;
+      // Bis Fassung 23 die Spalte neben dem Teichbereich; ab 24 die Spalte direkt neben der Quelle (die Wand, aus der sie quillt).
+      const rand = amFels ? (seite < 0 ? t.nx0 - 1 : t.nx1 + 1) : seite < 0 ? t.x0 - 1 : t.x1 + 1;
       if (rand < 0 || rand >= feld.width) continue;
       let krone = -1;
       for (let y = 0; y < t.pegel; y += 1) if (fest(rand, y)) { krone = y; break; }
@@ -208,9 +212,9 @@ export function wasserfallSchritt(feld, takt) {
 }
 
 /** Seen in Höhlen, Teiche in Mulden und Wasserfälle in einem Zug (Partiebeginn, Geländefassung 22). */
-export function baueWasserstellen(feld, fest, spiegel) {
+export function baueWasserstellen(feld, fest, spiegel, amFels = false) {
   const hoehlen = fuelleHoehlenSeen(feld, fest, spiegel);
   const teiche = fuelleMulden(feld, fest, spiegel);
-  const faelle = planeWasserfaelle(feld, fest, teiche);
+  const faelle = planeWasserfaelle(feld, fest, teiche, amFels);
   return { ...hoehlen, teiche: teiche.length, faelle: faelle.length };
 }

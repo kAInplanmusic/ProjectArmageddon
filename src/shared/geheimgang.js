@@ -62,3 +62,10 @@ export function grabeGeheimgaenge(bitmap, breite, hoehe, wasserY) {
   }
   return gaenge;
 }
+
+/** Liegt der Punkt `(x, y)` (px) in einem der Gänge `{x0, y0, x1, y1}` (einschließlich)? Geländefassung 24: dort entsteht kein See. */
+export function imGeheimgang(gaenge, x, y) {
+  if (!gaenge) return false;
+  for (const g of gaenge) if (x >= g.x0 && x <= g.x1 && y >= g.y0 && y <= g.y1) return true;
+  return false;
+}

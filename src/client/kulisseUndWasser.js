@@ -357,7 +357,7 @@ export function zeichneWasser(r, water, neu = true) {
       image.data.fill(0);
     }
     const data = image.data;
-    const levels = water.levels;
+    const levels = r.wasserLevels = water.levels;
     const bg = r.waterLayer.width;
     const hg = r.waterLayer.height;
 
@@ -382,6 +382,10 @@ export function zeichneWasser(r, water, neu = true) {
     const oben = r.wasserOben?.length === bg ? r.wasserOben : (r.wasserOben = new Int16Array(bg));
     lauf.fill(-1);
     oben.fill(-1);
+    // Wasserfälle (TODO 2.2): fallende Pakete (nass, darunter Luft) je Spalte merken; `zeichneWasserfaelle` macht ein Band daraus.
+    const faelle = r.wasserFaelle ?? (r.wasserFaelle = new Map());
+    const jetzt = r.time; // in der Schleife ist `r` der Rotkanal
+    const luft = j => levels[j] <= 0.02 && !(ufer && ufer[j]); // weder nass noch Gelände
     // Umschließendes Rechteck der nassen Zellen: Nur dieses Stück wird später aufgelegt.
     let nx0 = bg; let nx1 = -1; let ny0 = hg; let ny1 = -1;
 
@@ -422,6 +426,7 @@ export function zeichneWasser(r, water, neu = true) {
             }
           }
         }
+        if (level < 0.95 && y + 1 < hg && luft(i + bg)) merkeFall(faelle, x, y, jetzt);
         if (spiegel && k < SPIEGEL_TIEFE) {
           const w = spiegelGewicht(x, k, phase);
           r += (spiegel[0] - r) * w; g += (spiegel[1] - g) * w; b += (spiegel[2] - b) * w;
@@ -454,6 +459,8 @@ function legeWasserAuf(r) {
       r.ctx.restore();
     }
 
+    zeichneWasserfaelle(r);
+
     // Struktur der Wasserart NACH der Fläche: Kruste, Wellen, Blasen und Sterne
     // liegen auf dem Wasser, nicht darunter — an den Spiegel der Spalten geheftet.
     if (r.scenery) {
@@ -461,3 +468,123 @@ function legeWasserAuf(r) {
     }
   }
 
+/** Wasserfall-Gedächtnis: so lange (Simulationsschritte) bleibt ein Band ohne neues Paket stehen, und so viele Pakete braucht es. */
+const FALL_HALT = 75;
+const FALL_MINDEST = 3;
+
+/** Ein fallendes Paket in Spalte `x`, Zeile `y` (Wasserzellen) gesehen: Spalte merken (oberstes Paket, Anzahl, Zeit). */
+function merkeFall(faelle, x, y, zeit) {
+  const f = faelle.get(x);
+  if (!f || zeit - f.zeit > FALL_HALT) { faelle.set(x, { oben: y, n: 1, zeit }); return; }
+  if (y < f.oben) f.oben = y;
+  if (zeit - f.zeit > 0.5) f.n += 1; // je Neuberechnung höchstens einmal zählen
+  f.zeit = zeit;
+}
+
+/** Steht neben der Quelle (Spalte `x`, Zeile `y`, bis zwei Zellen seitlich und eine darüber) Gelände? */
+function amFels(ufer, bg, x, y) {
+  for (let dy = -1; dy <= 0; dy += 1) {
+    const zeile = (y + dy) * bg;
+    if (zeile < 0) continue;
+    for (const dx of [-2, -1, 1, 2, 3]) if (x + dx >= 0 && x + dx < bg && ufer[zeile + x + dx]) return true;
+  }
+  return false;
+}
+
+/**
+ * Wasserfälle (TODO 2.2, reine Optik). Die Simulation lässt einen Wasserfall als einzelne Pakete fallen (0,3 Zellen je drei
+ * Takte); im Bild wäre das eine gepunktete Linie. Spalten, in denen immer wieder Pakete fallen, bekommen ein durchgehendes,
+ * halb durchsichtiges Band von der Quelle bis zum Wasser darunter, mit hellen Schlieren, die nach unten wandern, und Gischt am
+ * Fuß. Vereinzelte Tropfen (Spritzer, Regen) bleiben unter `FALL_MINDEST` und zeichnen nichts, ebenso Fälle, deren Quelle
+ * nicht am Fels liegt (Geländefassung 22/23 konnte sie in die Luft setzen). Ohne Zufall.
+ */
+export function zeichneWasserfaelle(r) {
+  const faelle = r.wasserFaelle;
+  const levels = r.wasserLevels;
+  if (!faelle?.size || !levels) return;
+  const bg = r.waterLayer.width;
+  const hg = r.waterLayer.height;
+  const ufer = r.uferStand?.maske ?? null;
+  const sx = r.width / bg;
+  const sy = r.height / hg;
+  const ctx = r.ctx;
+  const art = r.scenery?.water ?? null;
+  const farbe = art ? art.shallow : [120, 190, 235];
+  const fuesse = r.wasserFuesse = [];
+  ctx.save();
+  for (const [x, f] of faelle) {
+    const alter = r.time - f.zeit;
+    if (alter > FALL_HALT) { faelle.delete(x); continue; }
+    if (f.n < FALL_MINDEST || (ufer && !amFels(ufer, bg, x, f.oben))) continue; // Band nur, wo die Quelle am Fels liegt
+    // Fuß: erste nasse oder feste Zelle unter dem obersten Paket (höchstens 120 Zellen tief).
+    let unten = f.oben + 1;
+    while (unten < hg && unten - f.oben < 120) {
+      const j = unten * bg + x;
+      if (levels[j] > 0.5 || (ufer && ufer[j])) break;
+      unten += 1;
+    }
+    const sicht = Math.min(1, (FALL_HALT - alter) / 20);
+    const mitte = (x + 0.5) * sx;
+    const y0 = f.oben * sy;
+    const hoehe = (unten - f.oben) * sy;
+    // Zwei Schichten: ein breiter, blasser Schleier und ein schmaler, dichter Kern.
+    ctx.fillStyle = `rgb(${farbe[0]}, ${farbe[1]}, ${farbe[2]})`;
+    ctx.globalAlpha = 0.28 * sicht;
+    ctx.fillRect(mitte - sx * 1.2, y0, sx * 2.4, hoehe);
+    ctx.globalAlpha = 0.45 * sicht;
+    ctx.fillRect(mitte - sx * 0.6, y0, sx * 1.2, hoehe);
+    // Schlieren: zwei versetzte Reihen heller Striche, die nach unten wandern (bei „Bewegung reduzieren" stehen sie).
+    ctx.fillStyle = 'rgb(246, 251, 255)';
+    for (let reihe = 0; reihe < 2; reihe += 1) {
+      const takt = r.reducedMotion ? 0 : (r.time * (1.5 + reihe * 0.4) + reihe * sy * 1.3) % (sy * 3);
+      const dx = (reihe === 0 ? -0.55 : 0.15) * sx;
+      for (let yy = y0 - sy * 3 + takt; yy < y0 + hoehe; yy += sy * 3) {
+        const a = Math.max(y0, yy);
+        const e = Math.min(y0 + hoehe, yy + sy * (1.2 + reihe * 0.6));
+        if (e <= a) continue;
+        ctx.globalAlpha = (0.35 + 0.2 * reihe) * sicht;
+        ctx.fillRect(mitte + dx, a, sx * 0.4, e - a);
+      }
+    }
+    if (unten < hg && fuesse.length < 48) fuesse.push(x, unten, sicht);
+  }
+  ctx.restore();
+  zeichneGischt(r);
+}
+
+/**
+ * Gischt am Fuß eines Wasserfalls (TODO 2.2, reine Optik; Füße aus `zeichneWasserfaelle` als x, y, Sichtbarkeit): ein Schaumfleck und feine Tropfen, die in Bögen
+ * auffliegen und zurückfallen. Ohne Zufall (Phase aus Zeit und Lage); bei „Bewegung reduzieren" nur der Schaumfleck.
+ */
+export function zeichneGischt(r) {
+  const fuesse = r.wasserFuesse;
+  if (!fuesse?.length) return;
+  const sx = r.width / r.waterLayer.width;
+  const sy = r.height / r.waterLayer.height;
+  const ctx = r.ctx;
+  ctx.save();
+  ctx.fillStyle = 'rgba(246, 251, 255, 0.55)';
+  let letzteX = -99;
+  for (let n = 0; n < fuesse.length; n += 3) {
+    const fx = fuesse[n];
+    const sicht = fuesse[n + 2];
+    if (Math.abs(fx - letzteX) < 3) continue; // nebeneinanderliegende Säulen teilen sich eine Gischt
+    letzteX = fx;
+    const px = (fx + 0.5) * sx;
+    const py = fuesse[n + 1] * sy;
+    ctx.globalAlpha = 0.7 * sicht;
+    ctx.beginPath();
+    ctx.ellipse(px, py + sy * 0.4, sx * 2.2, sy * 0.9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (r.reducedMotion) continue;
+    for (let j = 0; j < 7; j += 1) {
+      const t = (r.time * 0.035 + j / 7 + fx * 0.13) % 1;
+      const seite = j % 2 === 0 ? 1 : -1;
+      ctx.globalAlpha = 0.65 * (1 - t) * sicht;
+      ctx.beginPath();
+      ctx.arc(px + seite * (1 + j * 0.6) * t * sx * 1.4, py - Math.sin(t * Math.PI) * sy * (2 + (j % 3)), Math.max(1, sx * 0.35 * (1 - t * 0.5)), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}

@@ -165,7 +165,14 @@ export const GELAENDE_SEEN = 22;
  * Ohne Zufall (die übrigen Ziehungen bleiben gleich). Nicht auf runden Kartenarten. Fassung 22 bleibt bitgleich.
  */
 export const GELAENDE_GEHEIM = 23;
-export const GELAENDE_STANDARD = GELAENDE_GEHEIM;
+/**
+ * Fassung 24 (2026-12-02, TODO 2.2 „Wasserfall im Bild“): Die Felswand eines Wasserfalls wird direkt neben der ersten nassen Spalte
+ * des Teichs gemessen, die Quelle quillt knapp unter ihrer Krone aus dem Fels. Bis Fassung 23 galt die Wand am Rand des ganzen
+ * Muldenbereichs; war die Mulde breiter als der Teich, stand die Quelle auf deren Kronenhöhe mitten in der Luft (gemessen auf 12
+ * Menükarten: 13 von 15 Fällen). Fassung 23 bleibt bitgleich.
+ */
+export const GELAENDE_FALLWAND = 24;
+export const GELAENDE_STANDARD = GELAENDE_FALLWAND;
 /** Fassung 23: Ganghöhe, Wand- und Deckenstärke (px), Breite des Hügels (px), Zahl und Abstand der Gänge. */
 export const GEHEIMGANG = Object.freeze({ hoehe: 24, wand: 4, maxWand: 16, decke: 8, minBreite: 80, maxBreite: 1400, anzahl: 2, abstand: 200 });
 /**
@@ -191,7 +198,7 @@ export const START_ABSTAND_MIN = 100;
 
 /** Unbekannte Werte fallen auf den Standard (wie `normalisiereZerstoerung`). */
 export function normalisiereGelaende(fassung) {
-  return fassung === GELAENDE_ALT || fassung === GELAENDE_BIOME || fassung === GELAENDE_THEMEN || fassung === GELAENDE_PLANET || fassung === GELAENDE_MATERIAL || fassung === GELAENDE_KOMPOSITION || fassung === GELAENDE_BIOME_20 || fassung === GELAENDE_KLAR || fassung === GELAENDE_OHNE_SCHACHT || fassung === GELAENDE_WEIT || fassung === GELAENDE_NAHT || fassung === GELAENDE_RAMPE || fassung === GELAENDE_FORM || fassung === GELAENDE_RUND || fassung === GELAENDE_DURCHGANG || fassung === GELAENDE_START || fassung === GELAENDE_ABSTAND || fassung === GELAENDE_VIELFALT || fassung === GELAENDE_GEWICHTE || fassung === GELAENDE_HOEHE || fassung === GELAENDE_TUNNEL || fassung === GELAENDE_SEEN || fassung === GELAENDE_GEHEIM ? fassung : GELAENDE_STANDARD;
+  return fassung === GELAENDE_ALT || fassung === GELAENDE_BIOME || fassung === GELAENDE_THEMEN || fassung === GELAENDE_PLANET || fassung === GELAENDE_MATERIAL || fassung === GELAENDE_KOMPOSITION || fassung === GELAENDE_BIOME_20 || fassung === GELAENDE_KLAR || fassung === GELAENDE_OHNE_SCHACHT || fassung === GELAENDE_WEIT || fassung === GELAENDE_NAHT || fassung === GELAENDE_RAMPE || fassung === GELAENDE_FORM || fassung === GELAENDE_RUND || fassung === GELAENDE_DURCHGANG || fassung === GELAENDE_START || fassung === GELAENDE_ABSTAND || fassung === GELAENDE_VIELFALT || fassung === GELAENDE_GEWICHTE || fassung === GELAENDE_HOEHE || fassung === GELAENDE_TUNNEL || fassung === GELAENDE_SEEN || fassung === GELAENDE_GEHEIM || fassung === GELAENDE_FALLWAND ? fassung : GELAENDE_STANDARD;
 }
 
 /** Anteil der Seeds, die ohne ausdrückliche Wahl ein Sonderbiom ziehen. */

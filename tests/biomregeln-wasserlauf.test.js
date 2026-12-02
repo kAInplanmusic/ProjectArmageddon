@@ -8,6 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { neuesMatch } from '../scripts/bot-partien.mjs';
+import { GELAENDE_GEHEIM } from '../src/shared/config/gelaende.js';
 import { WaterField } from '../src/engine/waterField.js';
 import { CharacterSystem } from '../src/engine/systems/characterSystem.js';
 import {
@@ -86,7 +87,9 @@ test('CharacterSystem: die Strömung schiebt nur mit Schub; flaches Wasser (0,5)
 });
 
 function matchMit(biomregeln) {
-  const m = neuesMatch(20261111, 4, { teams: 2, proTeam: 1, extra: { biom: 'klassisch', biomregeln, format: '24:9', groesse: 'gross' } });
+  // Geländefassung 23 (gemessen damit): Ab Fassung 24 bekommt diese Karte einen Wasserfall am Fels, dessen Pumpe das Wasser
+  // unabhängig von der Biomregel bewegt; geprüft wird hier nur der Nachfluss nach einer Zerstörung.
+  const m = neuesMatch(20261111, 4, { teams: 2, proTeam: 1, extra: { biom: 'klassisch', biomregeln, format: '24:9', groesse: 'gross', gelaende: GELAENDE_GEHEIM } });
   if (m.status !== 'playing') m.start();
   return m;
 }

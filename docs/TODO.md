@@ -106,7 +106,21 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
   auf 7 Karten; Gesamtwasser bleibt (Kreislauf), Teichwasser bleibt im Teichbereich. Nur autonome Karten, nicht auf runden
   Kartenarten. Online klassifiziert der Client Einschläge jetzt mit dem Wasserfeld vom Server (`wasserAusFeld`), die Wasserlinie aus
   dem Seed ist nur noch der Rückfall. Browser-Test `feuerwesen`: Seed 7 statt 5 (der Gnom verglühte in einem Teich).
-  **Offen:** Wasserfall im Bild deutlicher (Gischt, Schaum am Fuß); Laufvorhersage online mit Glätte.
+  ✅ **Wasserfall im Bild und Geländefassung 24 (2026-12-02):** Die Simulation lässt einen Wasserfall als einzelne Pakete
+  fallen (0,3 Zellen je drei Takte, 12 Zellen Abstand) — im Bild war das eine gepunktete Linie. Der Client merkt sich Spalten, in
+  denen immer wieder Pakete fallen (`merkeFall`, ab 3 Paketen, 75 Schritte Gedächtnis), und zeichnet ein Band von der Quelle bis
+  zum Wasser: blasser Schleier, dichter Kern, zwei Reihen heller Schlieren, die nach unten wandern, Gischt am Fuß (Schaumfleck,
+  Tropfen in Bögen; bei „Bewegung reduzieren" nur der Fleck; `zeichneWasserfaelle`/`zeichneGischt` in
+  `src/client/kulisseUndWasser.js`). Ein Band nur, wo die Quelle am Fels liegt. **Befunde beim Hinsehen (Fassung 23, 12
+  Menükarten):** 13 von 15 Wasserfallquellen schwebten in der Luft (Wand am Rand der Mulde gemessen statt neben dem Wasser), und
+  fast jeder Geheimgang war geflutet (9 von 12 Karten, bis 696 Zellen; das Wasser verriet den Gang durch den Fels). **Gelände­
+  fassung 24 (`GELAENDE_FALLWAND`, Standard):** Die Wand wird direkt neben der ersten nassen Spalte gemessen (Quelle am Fels),
+  Geheimgänge gelten beim Füllen als Fels (`imGeheimgang`, `shared/geheimgang.js`). Gemessen (12 Menükarten): Fassung 23
+  27 Seen / 5680 Zellen / 15 Fälle, Fassung 24 16 Seen / 1782 Zellen / 2 Fälle, Teiche gleich (31). Fassung 23 bitgleich; der
+  Test `biomregeln-wasserlauf` pinnt Gelände 23 (auf seiner Karte pumpt ab 24 ein Wasserfall). Tests
+  `tests/wasserfall-fels.test.js`, Browser `tests/e2e/wasserfall.spec.mjs` (Menü-Seed 32).
+  **Offen:** mehr Wasserfälle (nur 2 auf 12 Karten: die Teiche liegen flach, eine steile Wand direkt am Wasser ist selten) —
+  etwa über Höhlenseen oder vom Klippenrand ins Meer; Laufvorhersage online mit Glätte.
 - **Wo:** `src/shared/terrainKomposition.js` (Zonen bauen; dort entstehen Höhlen und Inseln),
   Wasser-Startfeld in `src/engine/waterField.js`, Fassung in `src/shared/config/gelaende.js`.
 - **Wie:** Neue Geländefassung. In Höhlenzonen (Funktion für Höhlen in `terrainKomposition.js`) den tiefsten Hohlraum

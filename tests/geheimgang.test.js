@@ -19,8 +19,9 @@ function huegel() {
   return { B, H, bm };
 }
 
-test('Fassung 23 ist der Standard; 22 bleibt gültig', () => {
-  assert.equal(GELAENDE_STANDARD, GELAENDE_GEHEIM);
+test('Fassung 23 bleibt gültig (Standard ist mindestens 23); 22 bleibt gültig', () => {
+  assert.ok(GELAENDE_STANDARD >= GELAENDE_GEHEIM);
+  assert.equal(normalisiereGelaende(GELAENDE_GEHEIM), GELAENDE_GEHEIM);
   assert.equal(normalisiereGelaende(GELAENDE_SEEN), GELAENDE_SEEN);
 });
 
