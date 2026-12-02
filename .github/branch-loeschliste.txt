@@ -138,3 +138,4 @@ integration/planet-figur
 integration/planet-gehen
 integration/planet-drehen
 integration/planet-zielen
+integration/planet-gegenstaende
