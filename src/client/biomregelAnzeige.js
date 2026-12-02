@@ -9,7 +9,7 @@
  *
  * @module biomregelAnzeige
  */
-import { stroemungFuer, schwerkraftFuer, wasserWirkungFuer, WASSERLAUF, wasserlaufAktiv, TREIBEN, treibenAktiv, BODENWIRKUNG, BIOMREGELN_BODEN } from '../shared/config/biomregeln.js';
+import { stroemungFuer, schwerkraftFuer, wasserWirkungFuer, WASSERLAUF, wasserlaufAktiv, TREIBEN, treibenAktiv, BODENWIRKUNG, BIOMREGELN_BODEN, GLAETTE, BIOMREGELN_GLAETTE } from '../shared/config/biomregeln.js';
 import { stoffAm } from '../shared/stoffkarte.js';
 import { stoffById } from '../shared/config/stoffe.js';
 import { MAX_WIND } from '../shared/config/wind.js';
@@ -62,6 +62,28 @@ export function bodenwirkungText(partie) {
   return `${BODENWIRKUNG.name}: ${BODENWIRKUNG.text}`;
 }
 
+/** Ab diesem Anteil glatter Oberfläche wird die Glätte (Biomregel 16) gemeldet. */
+export const GLATT_MELDEN_AB = 0.1;
+
+/** Hinweiszeile zur Glätte (Biomregel 16) oder `null`: nur, wenn ein merklicher Teil der Oberfläche Eis ist (`partie.glattAnteil`). */
+export function glaetteText(partie) {
+  if (!((partie?.biomregeln ?? 1) >= BIOMREGELN_GLAETTE) || !(partie?.glattAnteil >= GLATT_MELDEN_AB)) return null;
+  return `${GLAETTE.name}: ${GLAETTE.text}`;
+}
+
+/** Anteil der Oberflächenspalten (jede 8.) mit glattem Stoff (`reibung` unter `GLAETTE.schwelle`) bis 24 px unter der Oberfläche (Eis unter Schnee); 0 ohne Stoffkarte. */
+export function glattAnteilDerKarte(match) {
+  if (!match?.stoffkarte || !(match.width > 0)) return 0;
+  let n = 0; let glatt = 0;
+  for (let x = 0; x < match.width; x += 8) {
+    const y = match.surfaceYAt(x);
+    if (!(y > 0)) continue;
+    n += 1;
+    for (let t = 1; t <= 24; t += 4) if ((stoffById(stoffAm(match.stoffkarte, x, y + t))?.reibung ?? 1) < GLAETTE.schwelle) { glatt += 1; break; }
+  }
+  return n ? glatt / n : 0;
+}
+
 /** Anteil der Oberflächenspalten (jede 8.), deren Stoff bremst; 0 ohne Stoffkarte. */
 export function bremsAnteilDerKarte(match) {
   if (!match?.stoffkarte || !(match.width > 0)) return 0;
@@ -94,4 +116,6 @@ export function meldeWasserregel(hud, wasserId) {
   if (treibenAktiv(aktuellePartie?.biomregeln ?? 1)) hud.log(`${TREIBEN.name}: ${TREIBEN.text}`, 'accent');
   const boden = bodenwirkungText(aktuellePartie); // nur bei merklich bremsender Oberfläche (Anteil aus `meldeBiomregel`)
   if (boden) hud.log(boden, 'accent');
+  const glatt = glaetteText(aktuellePartie);
+  if (glatt) hud.log(glatt, 'accent');
 }
