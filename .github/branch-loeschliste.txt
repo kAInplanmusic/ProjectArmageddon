@@ -144,3 +144,6 @@ integration/fall-boden
 integration/sand-wehe
 integration/metall-schmelzen
 integration/objekte-sacken
+integration/holz-bricht
+integration/einsturz-last
+integration/metall-hitzewaffen
