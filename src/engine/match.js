@@ -80,7 +80,7 @@ import { OberflaechenCache, wasserstandAn, setzeWasserstandAn, flutBereich } fro
 import { wirfWaffe, schrittFliegendeKisten } from './kistenWurf.js';
 import { wendeZielwirkungAn, wendeBodenmaterialAn } from './zieleffekte.js';
 import { ccdRaycast } from './physics/ballistics.js';
-import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js'; import { mitteAktiv, schwerpunkt } from '../shared/schwerkraftMitte.js'; import { amBodenRadial, sprungRadial, planetBodenpunkt } from './planetFigur.js';
+import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js'; import { mitteAktiv, schwerpunkt } from '../shared/schwerkraftMitte.js'; import { amBodenRadial, sprungRadial, planetBodenpunkt } from './planetFigur.js'; import { aufprallFaktorAm } from '../shared/aufprallBoden.js';
 import { launchSpeedMultiplier } from '../shared/launchSpeed.js';
 import {
   fire, projectileLifetime, aimPreview, hasLineOfSight, launchOrigin,
@@ -653,7 +653,7 @@ export class MatchController {
         wind: this.#wind,
         currentStrength: this.#currentStrength,
         knockbackMultiplier: 1,
-        figurSchwerkraft: () => (this.biomregeln >= BIOMREGELN_SCHWACH ? this.schwerkraft : 1), schwerkraftZentrum: () => this.schwerkraftZentrum, figurZentrum: () => this.#figurZentrum(), // Biomregel 11: auch Figuren; 12: Mitte; 13: Figuren zur Mitte (TODO 2.12a)
+        figurSchwerkraft: () => (this.biomregeln >= BIOMREGELN_SCHWACH ? this.schwerkraft : 1), schwerkraftZentrum: () => this.schwerkraftZentrum, figurZentrum: () => this.#figurZentrum(), fallBoden: (x, y) => aufprallFaktorAm(this.biomregeln, this.stoffkarte, x, y), // Biomregel 11: auch Figuren; 12: Mitte; 13: Figuren zur Mitte (TODO 2.12a)
         safeInset: 0,
         // Waffenfassung 5: eigene Flächenwirkung nimmt dem Schützen höchstens diesen Anteil seiner Höchstgesundheit.
         selbstschadenGrenze: this.waffen >= WAFFEN_FAIR ? SELBSTSCHADEN_GRENZE : 0,

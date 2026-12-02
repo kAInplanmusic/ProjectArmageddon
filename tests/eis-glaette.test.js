@@ -35,8 +35,8 @@ function ablauf(biomregeln, stoff) {
   return { nach10, rutsch: x(m, id) - los, hash: m.stateHash() };
 }
 
-test('Fassung 16 ist der Standard; 15 bleibt gültig; Hinweis nur mit Eis', () => {
-  assert.equal(BIOMREGELN_STANDARD, BIOMREGELN_GLAETTE);
+test('Fassung 16 bleibt gültig (Standard ist neuer); 15 ebenso; Hinweis nur mit Eis', () => {
+  assert.ok(BIOMREGELN_STANDARD >= BIOMREGELN_GLAETTE);
   assert.equal(normalisiereBiomregeln(BIOMREGELN_RUNDUM), BIOMREGELN_RUNDUM);
   assert.equal(glaetteText({ biomregeln: BIOMREGELN_GLAETTE, glattAnteil: 0.27 }), `${GLAETTE.name}: ${GLAETTE.text}`);
   assert.equal(glaetteText({ biomregeln: BIOMREGELN_GLAETTE, glattAnteil: 0.02 }), null);
