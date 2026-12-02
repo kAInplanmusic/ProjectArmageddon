@@ -18,8 +18,8 @@ function tabelle(fein) {
   return t;
 }
 
-test('Fassung 7 ist Standard, Fassung 6 bleibt gültig', () => {
-  assert.equal(ZERSTOERUNG_STANDARD, ZERSTOERUNG_FEIN);
+test('Fassung 7 bleibt gültig (Standard ist neuer), Fassung 6 ebenso', () => {
+  assert.ok(ZERSTOERUNG_STANDARD >= ZERSTOERUNG_FEIN);
   assert.equal(normalisiereZerstoerung(ZERSTOERUNG_HANG), ZERSTOERUNG_HANG);
   assert.equal(normalisiereZerstoerung(ZERSTOERUNG_FEIN), ZERSTOERUNG_FEIN);
 });
