@@ -170,8 +170,11 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
   `src/shared/config/stoffe.js` (Sprödigkeit), Hinweis `src/client/biomregelAnzeige.js`.
 - **Abnahme:** Fassung mit Marke, Goldwerte, `npm run balance:regelkontrolle -- --von=10 --bis=11`.
 
-### 2.6 MENUE-EINFACH
-- **Offen:** Das Menü selbst straffen: Biomwahl und Kartengröße hinter einen Knopf „Mehr“.
+### 2.6 MENUE-EINFACH ✅ (geprüft 2026-12-02)
+- ✅ Erledigt durch den Klappbereich `#cfg-erweitert` („Erweitert — Kulisse, Biom, Format“, standardmäßig zu): Kulisse,
+  Kartenvorlage, Tageszeit, Kartengröße, Kartenformat, Biom und Grafik liegen dahinter; sichtbar bleiben nur Teams,
+  Einheiten, Seed, die Online-Felder und „Match starten“ / „Überrasch mich“ (Bildschirmfoto 1280×900: alles ohne
+  Scrollen). Ein zweiter Knopf „Mehr“ wäre doppelt; die E2E-Specs öffnen den Bereich bereits (`#cfg-erweitert > summary`).
 - **Wo:** `src/client/kartenWahlMenue.js`, `menueFelder.js`, Stil in `src/client/styles/`. E2E: Menü-Specs
   (`grep -l "Anpassen" tests/e2e`).
 
