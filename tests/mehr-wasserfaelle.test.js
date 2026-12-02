@@ -19,8 +19,9 @@ function raster(W, H, istLuft, spiegel = H) {
   return { W, H, level, feld, fest, summe: () => level.reduce((a, b) => a + b, 0) };
 }
 
-test('Fassung 25 ist der Standard; 24 bleibt gültig', () => {
-  assert.equal(GELAENDE_STANDARD, GELAENDE_FAELLE);
+test('Fassung 25 bleibt gültig (Standard ist mindestens 25); 24 bleibt gültig', () => {
+  assert.ok(GELAENDE_STANDARD >= GELAENDE_FAELLE);
+  assert.equal(normalisiereGelaende(GELAENDE_FAELLE), GELAENDE_FAELLE);
   assert.equal(normalisiereGelaende(GELAENDE_FALLWAND), GELAENDE_FALLWAND);
 });
 

@@ -151,6 +151,13 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
   3/5/9 und Schwebende Insel 3/5/9; Kosten auf 2880 × 2880 rund +110 ms beim Aufbau. Test `tests/planet-hoehle-hintergrund.test.js`.
 - **Offen:** runde Höhle und schwebende Insel beleben (wie der Planet: Höhlen, Tunnel, Kammern); Rest auf groß 24:9 Seed 7 (Ruinenkammer hinter einem Riss von 176 px; das Durchgangstor
   `src/shared/kartenTor.js` misst auf halber Auflösung nur 90 px); unerreichbare Figuren 8 von 500.
+- ✅ **Runde Höhle und schwebende Insel belebt (Geländefassung 26, `GELAENDE_RUND_LEBEN`, Standard, 2026-12-02):** Die runde Höhle
+  bekommt 2–3 Seitengrotten (vom großen Raum ±35° um die Waagrechte schräg in die Felswand, bis zur halben Wanddicke, am Ende eine
+  Kammer) und 1–3 Felsvorsprünge an den oberen Seitenwänden, nie im Lichtschacht (sonst läge der Stand darauf). Die schwebende Insel
+  bekommt einen Seitentunnel von einer Flanke in eine Kammer und eine Grotte in der unteren Hälfte mit Schacht nach unten (er
+  läuft durch eine alte Kammer hindurch bis unter die Linse, nicht weiter: darunter schweben Inselchen). `belebeHoehle`/`belebeInsel`
+  in `src/shared/terrainRund.js`, Maße `RUND_LEBEN`. Geprüft über 6 Seeds × 960/1920 px: Stand unverändert und gültig, neue Luft zu
+  über 95 % vom Raum bzw. von außen erreichbar; Fassung 25 bitgleich. Test `tests/rund-leben.test.js`; Sichtprobe Seeds 3/5.
 - **Wie:** Tor auf voller Auflösung messen oder Schwelle anpassen (neue Geländefassung); Planet: Tunnel als
   Verzweigung vom Kern aus graben.
 - **Abnahme:** `node scripts/messung-kartenqualitaet.mjs --vergleich=<alte Fassung>`.

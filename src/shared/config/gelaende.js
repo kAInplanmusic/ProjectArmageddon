@@ -179,7 +179,15 @@ export const GELAENDE_FALLWAND = 24;
  * Immer mit Fels neben der Quelle (Regel der Fassung 24). Fassung 24 bleibt bitgleich.
  */
 export const GELAENDE_FAELLE = 25;
-export const GELAENDE_STANDARD = GELAENDE_FAELLE;
+/**
+ * Fassung 26 (2026-12-02, TODO 2.3 „runde Höhle und schwebende Insel beleben“, Wunsch des Auftraggebers): Die runde Höhle bekommt
+ * Seitengrotten (vom großen Raum schräg in die Felswand, am Ende eine kleine Kammer) und Felsvorsprünge an den Seitenwänden, die
+ * schwebende Insel einen Seitentunnel von der Flanke in eine Kammer und eine Grotte, die von unten offen ist (`RUND_LEBEN`,
+ * `shared/terrainRund.js`). Nichts davon liegt im Lichtschacht oder unter dem Stand. Die Ziehungen hängen hinten an; Fassung 25
+ * bleibt bitgleich.
+ */
+export const GELAENDE_RUND_LEBEN = 26;
+export const GELAENDE_STANDARD = GELAENDE_RUND_LEBEN;
 /** Fassung 23: Ganghöhe, Wand- und Deckenstärke (px), Breite des Hügels (px), Zahl und Abstand der Gänge. */
 export const GEHEIMGANG = Object.freeze({ hoehe: 24, wand: 4, maxWand: 16, decke: 8, minBreite: 80, maxBreite: 1400, anzahl: 2, abstand: 200 });
 /**
@@ -195,6 +203,14 @@ export const WASSERFALL = Object.freeze({ minHoehe: 6, maxHoehe: 80, kroneAb: 12
 /** Fassung 25: mehr Fälle je Karte, Mindestabstand (Zellen), Breite des Meerstücks, aus dem die Pumpe einer Klippe nimmt (Zellen). */
 export const WASSERFALL_MEHR = Object.freeze({ anzahl: 5, abstand: 24, meerBreite: 12, meerTiefe: 2 });
 /** Fassung 21: Maße als Anteile des Planetenradius `R` (Kern, Ringhöhle) und der Kartenseite `U` (Tunnelbreite), Abstand zum Stand. */
+/**
+ * Fassung 26: Maße als Anteile der Kartenseite `U`. Runde Höhle: `grotten` Seitengrotten (Tunnelbreite `tunnel`, Endkammer
+ * `kammer` × 0,7), `vorspruenge` Felsvorsprünge (Länge `vorsprung`, Dicke `dicke`). Insel: Tunnel und Grotte (Kammer `kammer`).
+ */
+export const RUND_LEBEN = Object.freeze({
+  grotten: Object.freeze([2, 3]), tunnel: 0.03, kammer: Object.freeze([0.045, 0.065]),
+  vorspruenge: Object.freeze([1, 3]), vorsprung: Object.freeze([0.06, 0.1]), dicke: 0.016,
+});
 export const PLANET_TUNNEL = Object.freeze({
   kern: 0.22, hoehle: 0.5, tunnelBreite: 0.032, tunnel: Object.freeze([2, 3]), standFrei: 0.9,
 });
@@ -207,7 +223,7 @@ export const START_ABSTAND_MIN = 100;
 
 /** Unbekannte Werte fallen auf den Standard (wie `normalisiereZerstoerung`). */
 export function normalisiereGelaende(fassung) {
-  return fassung === GELAENDE_ALT || fassung === GELAENDE_BIOME || fassung === GELAENDE_THEMEN || fassung === GELAENDE_PLANET || fassung === GELAENDE_MATERIAL || fassung === GELAENDE_KOMPOSITION || fassung === GELAENDE_BIOME_20 || fassung === GELAENDE_KLAR || fassung === GELAENDE_OHNE_SCHACHT || fassung === GELAENDE_WEIT || fassung === GELAENDE_NAHT || fassung === GELAENDE_RAMPE || fassung === GELAENDE_FORM || fassung === GELAENDE_RUND || fassung === GELAENDE_DURCHGANG || fassung === GELAENDE_START || fassung === GELAENDE_ABSTAND || fassung === GELAENDE_VIELFALT || fassung === GELAENDE_GEWICHTE || fassung === GELAENDE_HOEHE || fassung === GELAENDE_TUNNEL || fassung === GELAENDE_SEEN || fassung === GELAENDE_GEHEIM || fassung === GELAENDE_FALLWAND || fassung === GELAENDE_FAELLE ? fassung : GELAENDE_STANDARD;
+  return fassung === GELAENDE_ALT || fassung === GELAENDE_BIOME || fassung === GELAENDE_THEMEN || fassung === GELAENDE_PLANET || fassung === GELAENDE_MATERIAL || fassung === GELAENDE_KOMPOSITION || fassung === GELAENDE_BIOME_20 || fassung === GELAENDE_KLAR || fassung === GELAENDE_OHNE_SCHACHT || fassung === GELAENDE_WEIT || fassung === GELAENDE_NAHT || fassung === GELAENDE_RAMPE || fassung === GELAENDE_FORM || fassung === GELAENDE_RUND || fassung === GELAENDE_DURCHGANG || fassung === GELAENDE_START || fassung === GELAENDE_ABSTAND || fassung === GELAENDE_VIELFALT || fassung === GELAENDE_GEWICHTE || fassung === GELAENDE_HOEHE || fassung === GELAENDE_TUNNEL || fassung === GELAENDE_SEEN || fassung === GELAENDE_GEHEIM || fassung === GELAENDE_FALLWAND || fassung === GELAENDE_FAELLE || fassung === GELAENDE_RUND_LEBEN ? fassung : GELAENDE_STANDARD;
 }
 
 /** Anteil der Seeds, die ohne ausdrückliche Wahl ein Sonderbiom ziehen. */

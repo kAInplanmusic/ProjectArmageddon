@@ -32,7 +32,7 @@
  * @module terrainRund
  */
 
-import { GELAENDE_TUNNEL, PLANET_TUNNEL } from './config/gelaende.js';
+import { GELAENDE_TUNNEL, GELAENDE_RUND_LEBEN, PLANET_TUNNEL, RUND_LEBEN } from './config/gelaende.js';
 
 /** Körperhöhe einer Figur (px, `config/player.js`: 14 × 20); die kleinste lichte Höhe ist ein Mehrfaches davon. */
 const FIGUR_H = 20;
@@ -196,6 +196,12 @@ function bodenY(r, x, ab = 0) {
   return -1;
 }
 
+/** Gräbt einen Gang von `(x0, y0)` nach `(x1, y1)` aus Scheiben mit Radius `rad` (Schritt `0,4 rad`, damit sie überlappen). */
+function grabeWeg(r, x0, y0, x1, y1, rad) {
+  const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (rad * 0.4)));
+  for (let i = 0; i <= n; i += 1) r.scheibe(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, rad, 0);
+}
+
 /* ====================================================================
  * Planet
  * ==================================================================== */
@@ -297,7 +303,7 @@ function baueRundPlanet(rng, w, h, fassung = 0) {
  * Runde Höhle
  * ==================================================================== */
 
-function baueRundeHoehle(rng, w, h) {
+function baueRundeHoehle(rng, w, h, fassung = 0) {
   const U = Math.min(w, h);
   const r = new Raster(w, h);
   const R0 = U * ziehe(rng, 0.4, 0.44);
@@ -354,6 +360,9 @@ function baueRundeHoehle(rng, w, h) {
     zapfenGebaut += 1;
   }
 
+  // Fassung 26: Seitengrotten und Felsvorsprünge (Ziehungen hängen hinten an).
+  const leben = fassung >= GELAENDE_RUND_LEBEN ? belebeHoehle(r, rng, { cx, cyK, rK, R0, wO, U }) : null;
+
   const tiefste = Math.min(h - 3, Math.ceil(cy + R0 * (1 + koerper.wob)));
   const wasserY = Math.min(h - 8, tiefste + Math.max(24, Math.round(U * 0.02)));
   versiegele(r, wasserY);
@@ -361,8 +370,52 @@ function baueRundeHoehle(rng, w, h) {
   const stand = messeStand(top, cx, wO - 40, [Math.floor(cx - wO + 40), Math.ceil(cx + wO - 40)]);
   return {
     bitmap: r.bm, wasserY,
-    rund: { form: 'hoehle', wasserY, mitte: [cx, cy], halbachsen: [R0, R0], stand, raeume: [{ x: cx, y: cyK, rx: rK, ry: rK }], oberlicht: [cx - wO, cx + wO], huegel: huegel.length, zapfen: zapfenGebaut },
+    rund: { form: 'hoehle', wasserY, mitte: [cx, cy], halbachsen: [R0, R0], stand, raeume: [{ x: cx, y: cyK, rx: rK, ry: rK }], oberlicht: [cx - wO, cx + wO], huegel: huegel.length, zapfen: zapfenGebaut, ...(leben ? { leben } : {}) },
   };
+}
+
+/**
+ * Fassung 26: Die runde Höhle wird lebendiger. Seitengrotten zweigen auf Höhe der Seitenwände (±35° um die Waagrechte, nie im
+ * Bodenbereich unter dem Lichtschacht) schräg in die Felswand ab und enden in einer kleinen Kammer, höchstens bis zur halben
+ * Wanddicke. Felsvorsprünge ragen waagrecht aus den oberen Seitenwänden, bleiben aber außerhalb des Lichtschachts (sonst läge der
+ * Stand auf ihnen statt am Boden).
+ * @returns {{grotten:number, vorspruenge:number}}
+ */
+function belebeHoehle(r, rng, { cx, cyK, rK, R0, wO, U }) {
+  const L = RUND_LEBEN;
+  const rad = Math.max(FIGUR_H * 1.3, (U * L.tunnel) / 2);
+  const wand = R0 - rK;
+  const zahl = L.grotten[0] + Math.floor(rng.next() * (L.grotten[1] - L.grotten[0] + 1));
+  let grotten = 0;
+  for (let i = 0; i < zahl; i += 1) {
+    const seite = i % 2 === 0 ? 1 : -1;
+    const winkel = ziehe(rng, -35, 35) * (Math.PI / 180);
+    const w = seite > 0 ? winkel : Math.PI - winkel;
+    const tiefe = rK + wand * ziehe(rng, 0.3, 0.5);
+    const kx = U * ziehe(rng, L.kammer[0], L.kammer[1]);
+    const x1 = cx + Math.cos(w) * tiefe;
+    const y1 = cyK + Math.sin(w) * tiefe;
+    grabeWeg(r, cx + Math.cos(w) * rK * 0.92, cyK + Math.sin(w) * rK * 0.92, x1, y1, rad);
+    r.ellipse(x1, y1, kx, Math.max(FIGUR_H * 1.6, kx * 0.7), 0);
+    grotten += 1;
+  }
+  const vZahl = L.vorspruenge[0] + Math.floor(rng.next() * (L.vorspruenge[1] - L.vorspruenge[0] + 1));
+  let vorspruenge = 0;
+  const dicke = Math.max(8, U * L.dicke);
+  for (let i = 0; i < vZahl; i += 1) {
+    const seite = i % 2 === 0 ? -1 : 1;
+    const w = ziehe(rng, 12, 40) * (Math.PI / 180); // über der Waagrechten
+    const lang = U * ziehe(rng, L.vorsprung[0], L.vorsprung[1]);
+    const xw = cx + seite * Math.cos(w) * rK;
+    const y = cyK - Math.sin(w) * rK;
+    const innen = Math.min(lang, Math.abs(xw - cx) - wO - 30); // nicht in den Lichtschacht
+    if (innen < FIGUR_H * 2) continue;
+    const xa = seite < 0 ? xw - FIGUR_H : xw - innen;
+    const xb = seite < 0 ? xw + innen : xw + FIGUR_H;
+    for (let yy = Math.round(y); yy < Math.round(y + dicke); yy += 1) r.spanne(yy, xa, xb, 1);
+    vorspruenge += 1;
+  }
+  return { grotten, vorspruenge };
 }
 
 /* ====================================================================
@@ -402,7 +455,7 @@ function linse(r, rng, cx, cyL, rx, ryOben, ryUnten, hugel, zapf) {
   return tiefste;
 }
 
-function baueSchwebendeInsel(rng, w, h) {
+function baueSchwebendeInsel(rng, w, h, fassung = 0) {
   const U = Math.min(w, h);
   const r = new Raster(w, h);
   const cx = w / 2 + ziehe(rng, -0.02, 0.02) * U;
@@ -437,6 +490,8 @@ function baueSchwebendeInsel(rng, w, h) {
 
   // Geschlossene Kammern in der Linse.
   const raeume = kammern(r, rng, r.oben(), cx, rx * 0.5, U, 2 + Math.floor(rng.next() * 2));
+  // Fassung 26: Seitentunnel in eine Kammer und eine Grotte, offen nach unten (Ziehungen hängen hinten an).
+  const leben = fassung >= GELAENDE_RUND_LEBEN ? belebeInsel(r, rng, { cx, cyL, rx, ryUnten, U }) : null;
 
   const wasserY = Math.min(h - 8, tiefste + Math.round(U * 0.1));
   versiegele(r, wasserY);
@@ -444,8 +499,38 @@ function baueSchwebendeInsel(rng, w, h) {
   const stand = messeStand(top2, cx, rx * 0.9);
   return {
     bitmap: r.bm, wasserY,
-    rund: { form: 'insel', wasserY, mitte: [cx, cyL], halbachsen: [rx, ryOben + ryUnten], stand, raeume, inselchen: inselchen.length },
+    rund: { form: 'insel', wasserY, mitte: [cx, cyL], halbachsen: [rx, ryOben + ryUnten], stand, raeume, inselchen: inselchen.length, ...(leben ? { leben } : {}) },
   };
+}
+
+/**
+ * Fassung 26: Die schwebende Insel wird lebendiger. Ein Seitentunnel führt von einer Flanke (unter der Oberseite, nicht durch den
+ * Stand) waagrecht in die Linse zu einer Kammer; eine Grotte sitzt in der unteren Hälfte und ist über einen Schacht von unten offen.
+ * @returns {{tunnel:number, grotte:number}}
+ */
+function belebeInsel(r, rng, { cx, cyL, rx, ryUnten, U }) {
+  const L = RUND_LEBEN;
+  const rad = Math.max(FIGUR_H * 1.3, (U * L.tunnel) / 2);
+  const seite = rng.next() < 0.5 ? -1 : 1;
+  const y = cyL + Math.max(rad * 1.5, U * ziehe(rng, 0.02, 0.05)); // unter der Oberseite (die liegt bei cyL − ryOben)
+  const ende = cx + seite * rx * ziehe(rng, 0.35, 0.5);
+  const kx = U * ziehe(rng, L.kammer[0], L.kammer[1]);
+  grabeWeg(r, cx + seite * (rx + rad * 1.2), y, ende, y, rad); // beginnt knapp außerhalb der Linse (die Inselchen liegen weiter weg)
+  r.ellipse(ende, y, kx, Math.max(FIGUR_H * 1.6, kx * 0.6), 0);
+  // Grotte: in der unteren Hälfte, auf der anderen Seite; ein Schacht führt senkrecht bis unter die Linse.
+  const gx = cx - seite * rx * ziehe(rng, 0.1, 0.3);
+  const gy = cyL + ryUnten * ziehe(rng, 0.35, 0.5);
+  const gk = U * ziehe(rng, L.kammer[0], L.kammer[1]);
+  const gry = Math.max(FIGUR_H * 1.6, gk * 0.6);
+  r.ellipse(gx, gy, gk, gry, 0);
+  // Schacht senkrecht bis knapp unter die Unterseite der Linse an dieser Spalte (nicht weiter: darunter schweben Inselchen).
+  const sx = Math.round(gx);
+  // Erst Luft (Grotte, evtl. eine Kammer darunter), dann Fels bis zur Unterseite.
+  let boden = Math.round(gy);
+  while (boden < r.h - 1 && !r.bm[boden * r.w + sx]) boden += 1;
+  while (boden < r.h - 1 && r.bm[boden * r.w + sx]) boden += 1;
+  grabeWeg(r, gx, gy, gx, boden + rad * 0.5, rad);
+  return { tunnel: 1, grotte: 1 };
 }
 
 /* ====================================================================
