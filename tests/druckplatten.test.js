@@ -15,8 +15,8 @@ const partie = (seed, bodenobjekte) => {
 };
 const platten = m => (m.getState().bodenobjekte ?? []).filter(o => o.typ === 'platte');
 
-test('Fassung 10 ist der Standard, 9 bleibt gültig und legt keine Platten', () => {
-  assert.equal(BODENOBJEKTE_STANDARD, BODENOBJEKTE_AUSLOESER);
+test('Fassung 10 bleibt gültig (Standard ist neuer), 9 bleibt gültig und legt keine Platten', () => {
+  assert.ok(BODENOBJEKTE_STANDARD >= BODENOBJEKTE_AUSLOESER);
   assert.equal(normalisiereBodenobjekte(BODENOBJEKTE_BIOM_3), BODENOBJEKTE_BIOM_3);
   assert.equal(platten(partie(3, BODENOBJEKTE_BIOM_3)).length, 0);
 });
