@@ -73,7 +73,13 @@ export const BIOMREGELN_MITTE = 12;
  * Tangente (`engine/planetFigur.js`). Gehen, Zielwinkel und Drehen im Bild folgen. Fassung 12 bleibt bitgleich.
  */
 export const BIOMREGELN_FIGUR = 13;
-export const BIOMREGELN_STANDARD = BIOMREGELN_FIGUR;
+/**
+ * Fassung 14 (2026-12-02, TODO 2.12a Schritt C3): **Zielen relativ zur Oberfläche.** Auf Planetenkarten nimmt der Motor
+ * Schusswinkel aus dem ganzen Kreis (−π bis π) an; der Client stellt den Winkel relativ zur Tangente ein (0° = waagrecht
+ * zur Oberfläche) und schickt den Weltwinkel. Auf allen anderen Karten bleibt es bei 0 bis π. Fassung 13 bleibt bitgleich.
+ */
+export const BIOMREGELN_ZIELEN = 14;
+export const BIOMREGELN_STANDARD = BIOMREGELN_ZIELEN;
 /** Fassung 11: schwache Schwerkraft der Schwebekarten (Spanne; `jeRunde` = in jeder Runde neu gezogen). */
 export const BIOM_SCHWERKRAFT_SCHWACH = Object.freeze({
   schwebinseln: Object.freeze({ spanne: Object.freeze([0.1, 0.3]), jeRunde: false, name: 'Kaum Atmosphäre', text: 'Auf den Schwebinseln gibt es kaum Luft: Sprünge tragen weit, Geschosse fliegen fast gerade.' }),
@@ -85,7 +91,7 @@ export const BIOM_SCHWERKRAFT_SCHWACH = Object.freeze({
 export function normalisiereBiomregeln(fassung) {
   return fassung === BIOMREGELN_ALT || fassung === BIOMREGELN_STROEMUNG || fassung === BIOMREGELN_SCHWERKRAFT
     || fassung === BIOMREGELN_WASSER || fassung === BIOMREGELN_WASSERLAUF || fassung === BIOMREGELN_TREIBEN
-    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR
+    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN
     ? fassung : BIOMREGELN_STANDARD;
 }
 

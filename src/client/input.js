@@ -324,7 +324,9 @@ export class InputController {
     const dx = this.#pointer.x - origin.x;
     const dy = this.#pointer.y - origin.y;
     // Canvas-Y wächst nach unten, der Winkel wird mathematisch gemessen.
-    let angle = Math.atan2(-dy, dx);
+    // Biomregel 14 (TODO 2.12a C3): auf Planeten relativ zur Oberfläche, `getDrehung` liefert die Drehung der Figur.
+    let angle = Math.atan2(-dy, dx) + (this.#handlers.getDrehung?.() ?? 0);
+    angle = angle > Math.PI ? angle - 2 * Math.PI : angle <= -Math.PI ? angle + 2 * Math.PI : angle;
     if (angle < 0) angle = Math.abs(angle) < 0.35 ? 0 : Math.PI - Math.abs(angle) % Math.PI;
     angle = Math.max(0, Math.min(Math.PI, angle));
     this.setAngle(angle);

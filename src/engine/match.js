@@ -63,7 +63,7 @@ import { trockenerStartX, pruefeKartenErreichbarkeit } from './karteStart.js';
 import { BewegungSystem } from './systems/bewegungSystem.js'; import { waehlePortal } from './portal.js';
 import { SEIL_ALT, SEIL_NINJA, normalisiereSeil } from '../shared/config/seil.js';
 import { WIND_ALT, WIND_JE_ZUG, MAX_WIND, normalisiereWind } from '../shared/config/wind.js';
-import { BIOMREGELN_ALT, BIOMREGELN_SCHWACH, BIOMREGELN_MITTE, BIOMREGELN_FIGUR, normalisiereBiomregeln, stroemungFuer, verschiebeWind, schwerkraftFuer, wasserWirkungFuer, treibsandFuer, splitterRegelFuer, wasserTeilschritte, wasserSchubFuer, treibenAktiv } from '../shared/config/biomregeln.js'; // Biomregeln (QV-6)
+import { BIOMREGELN_ALT, BIOMREGELN_SCHWACH, BIOMREGELN_MITTE, BIOMREGELN_FIGUR, BIOMREGELN_ZIELEN, normalisiereBiomregeln, stroemungFuer, verschiebeWind, schwerkraftFuer, wasserWirkungFuer, treibsandFuer, splitterRegelFuer, wasserTeilschritte, wasserSchubFuer, treibenAktiv } from '../shared/config/biomregeln.js'; // Biomregeln (QV-6)
 import { SeilSystem } from './seil.js';
 import { KLASSEN_ALT, normalisiereKlassen } from '../shared/config/klassen-fassung.js';
 import { ZUGREGELN_ALT, ZUGREGELN_RUECKZUG, normalisiereZugregeln } from '../shared/config/zugregeln.js';
@@ -1035,6 +1035,7 @@ export class MatchController {
   }
 
   #figurZentrum() { return this.biomregeln >= BIOMREGELN_FIGUR ? this.schwerkraftZentrum : null; } // Biomregel 13 (TODO 2.12a C1)
+  get zielVollkreis() { return this.biomregeln >= BIOMREGELN_ZIELEN && !!this.#figurZentrum(); } // Biomregel 14: Schusswinkel aus dem ganzen Kreis (C3)
   #sprungRadial(id, impuls, seite) { const w = this.#world; const v = sprungRadial(w.getComponent(id, 'Position', 'x') ?? 0, w.getComponent(id, 'Position', 'y') ?? 0, impuls, seite, this.#figurZentrum()); w.setComponent(id, 'Velocity', 'x', v.vx); w.setComponent(id, 'Velocity', 'y', v.vy); }
   /**
    * Steht die Figur auf festem Grund?
@@ -1447,7 +1448,7 @@ export class MatchController {
       waffenFassung: this.waffen,
       // AERO: Windfassung für Waffenfaktor und Vorhersage (`shooting.js`).
       windFassung: this.windFassung,
-      schwerkraft: this.schwerkraft, zentrum: this.schwerkraftZentrum, // Biomregel B: Faktor der laufenden Runde (1 ohne Regel); Fassung 12: Mitte
+      schwerkraft: this.schwerkraft, zentrum: this.schwerkraftZentrum, zielVollkreis: this.zielVollkreis, // Biomregel B: Faktor der laufenden Runde (1 ohne Regel); Fassung 12: Mitte
       klassen: this.klassen,
       world: this.#world,
       terrain: this.#terrain,

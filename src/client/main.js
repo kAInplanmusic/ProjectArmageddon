@@ -14,6 +14,7 @@ import { FOTOS, panorama, fotoFuerBiom, fotoFuerKarte, findeKulisse } from './pa
  * @module main
  */
 import { gueltigesZentrum } from './schwerkraftZentrum.js';
+import { weltWinkel, zielDrehung } from './zielRelativ.js';
 import { DealerFenster } from './dealerFenster.js';
 import { dekodiereWasser } from '../shared/wasserNetz.js';
 import { MALI_LEITUNGSMARKE, maskeZuMali } from '../shared/config/schaden.js';
@@ -247,7 +248,7 @@ class Game {
     });
     // Waffenmenü: Dropdown des Besitzes (Taste E / Knopf neben der Leiste).
     // Seil (Seilfassung 2): Wahl, Feuer/Lösen, Schwung, Länge — `seilSteuerung.js`.
-    this.seilSteuerung = new SeilSteuerung({ modus: () => this.mode, match: () => this.match, network: () => this.network, zustand: () => this.currentState(), winkel: () => this.aim.angle, log: (text, art) => this.hud.log(text, art) });
+    this.seilSteuerung = new SeilSteuerung({ modus: () => this.mode, match: () => this.match, network: () => this.network, zustand: () => this.currentState(), winkel: () => this.zielWeltWinkel, log: (text, art) => this.hud.log(text, art) });
     this.waffenMenue = new WaffenMenue(document, {
       getFigur: () => this.#aktiveFigur(),
       // W02/W03: Kachel und Detailzeile lesen die Fassung der laufenden Partie,
@@ -446,7 +447,7 @@ class Game {
     laufKnoepfe?.addEventListener('pointerup', laufStopp);
     laufKnoepfe?.addEventListener('pointercancel', laufStopp);
     this.input = new InputController(this.canvas, {
-      getOrigin: () => this.#origin(),
+      getOrigin: () => this.#origin(), getDrehung: () => this.#zielDrehung(),
       onAim: (angle, power) => { this.aim = { angle, power }; },
       // Die Kraft kommt AUS dem Aufladen (`InputController#releaseCharge`) —
       // sie wird dort gelesen, bevor das Laden endet. Enter ruft `fire()` ohne
@@ -853,6 +854,13 @@ class Game {
     // Ohne Match kein offenes Einstellungs-Dropdown mit den Match-Knöpfen (z. B. nach bestätigtem Verlassen).
     if (!sichtbar) this.einstellungen?.schliesse({ fokus: false });
   }
+
+  /** Biomregel 14 (TODO 2.12a C3): auf Planeten zielt man relativ zur Oberfläche; zum Motor geht der Weltwinkel. */
+  #zielDrehung() { // Position roh (Snapshot bzw. Motor), nicht über den Ansichtszustand: der fragt selbst nach dem Weltwinkel
+    if (!this.zielZentrum) return 0; const s = this.mode === 'online' ? this.network?.latestSnapshot : null; const id = s ? s.activePlayerId : this.match?.activePlayerId;
+    const pos = s ? s.entities?.find(e => e.entityId === id) : id != null && this.match ? { x: this.match.world.getComponent(id, 'Position', 'x'), y: this.match.world.getComponent(id, 'Position', 'y') } : null;
+    return Number.isFinite(pos?.x) && Number.isFinite(pos?.y) ? zielDrehung(pos, this.zielZentrum) : 0; }
+  get zielWeltWinkel() { return weltWinkel(this.aim.angle, this.#zielDrehung()); }
 
   #origin() {
     const state = this.currentViewState;
@@ -1486,7 +1494,7 @@ class Game {
       // Neue Sitzung beim Server: die Takte zählen von vorn, alte Dedup-Schlüssel gelten nicht mehr.
       if (!payload.resumed) this.ereignisDedup.zuruecksetzen();
       // AERO: Windfassung der Partie für die Bahnvorschau (fehlt sie: alte Partie, Faktor 1).
-      this.remoteWindFassung = payload.windFassung ?? null; this.remoteZentrum = gueltigesZentrum(payload.schwerkraftZentrum); this.remoteFigurZentrum = (payload.biomregeln ?? 0) >= 13 ? this.remoteZentrum : null; this.renderer.planetZentrum = this.remoteFigurZentrum; meldeBiomregel(this.hud, { biom: payload.biom, biomregeln: payload.biomregeln, seed: payload.seed });
+      this.remoteWindFassung = payload.windFassung ?? null; this.remoteZentrum = gueltigesZentrum(payload.schwerkraftZentrum); this.remoteFigurZentrum = (payload.biomregeln ?? 0) >= 13 ? this.remoteZentrum : null; this.renderer.planetZentrum = this.remoteFigurZentrum; this.zielZentrum = (payload.biomregeln ?? 0) >= 14 ? this.remoteFigurZentrum : null; meldeBiomregel(this.hud, { biom: payload.biom, biomregeln: payload.biomregeln, seed: payload.seed });
       if (payload.seed !== null && payload.seed !== undefined) {
         // Die Ausrichtung kommt vom Server (neue Lobbys: immer Querformat; eine wiederhergestellte alte ggf. Hochformat).
         this.#buildRemoteTerrain(terrainQuelleFuer(payload, { preset, kartentyp }));
@@ -1855,7 +1863,7 @@ class Game {
       // unverändert in den Ansichtszustand — dieselbe Anzeige wie im lokalen
       // Modus, ohne zweiten Rechenweg.
       waterLevel: entity.waterLevel ?? 0,
-      angle: entity.entityId === snapshot.activePlayerId ? this.aim.angle : Math.PI / 4,
+      angle: entity.entityId === snapshot.activePlayerId ? this.zielWeltWinkel : Math.PI / 4,
       power: this.aim.power,
       // Bestände aus der Loadout-Nachricht: der binäre Snapshot führt sie nicht.
       // Ohne diese Zuordnung blieb die Waffenliste im Online-Modus leer.
@@ -2133,12 +2141,12 @@ class Game {
         this.hud.log('Nicht am Zug', 'danger');
         return { ok: false, errors: ['Nicht am Zug'] };
       }
-      this.network.sendInput(this.aim.angle, power, null, this.zuendzeit.fuerAktiven());
+      this.network.sendInput(this.zielWeltWinkel, power, null, this.zuendzeit.fuerAktiven());
       // Vorhersage SOFORT anlegen: Die Bahn wird gezeichnet, bevor die
       // Serverantwort eintrifft. Sie ist rein anzeigend (siehe
       // `shotPrediction.js`) — der Server entscheidet weiterhin über Gültigkeit
       // und Wirkung.
-      this.#startShotPrediction(this.aim.angle, power);
+      this.#startShotPrediction(this.zielWeltWinkel, power);
       this.hud.log(`Schuss gesendet (${Math.round(power)} Kraft)`, 'accent');
       return { ok: true, projectileId: null, hit: null };
     }
@@ -2159,7 +2167,7 @@ class Game {
     const playerId = this.match.activePlayerId;
     if (playerId === null) return { ok: false, errors: ['Kein aktiver Spieler'] };
 
-    const result = this.match.fire(playerId, this.aim.angle, power, null, this.zuendzeit.fuerAktiven());
+    const result = this.match.fire(playerId, this.zielWeltWinkel, power, null, this.zuendzeit.fuerAktiven());
     if (!result.ok) {
       this.hud.log(`Schuss verweigert: ${result.errors[0] ?? 'unbekannt'}`, 'danger');
     } else {
@@ -2877,7 +2885,7 @@ class Game {
   }
 
   #afterWorldReady(bitmap, water) {
-    this.renderer.stoffkarte = this.match.stoffkarte ?? null; this.renderer.gelaendeBiom = this.match.sonderbiom ?? null; this.renderer.planetZentrum = this.match.biomregeln >= 13 ? this.match.schwerkraftZentrum ?? null : null; // Biomregel 13: Figuren drehen mit
+    this.renderer.stoffkarte = this.match.stoffkarte ?? null; this.renderer.gelaendeBiom = this.match.sonderbiom ?? null; this.renderer.planetZentrum = this.match.biomregeln >= 13 ? this.match.schwerkraftZentrum ?? null : null; this.zielZentrum = this.match.zielVollkreis ? this.match.schwerkraftZentrum : null; // Biomregel 13: Figuren drehen mit; 14: Zielen relativ
     this.renderer.buildTerrainLayer(bitmap, this.match.width, this.match.height);
     /*
      * Neue Karte: Alles, was sich das Gefühl gemerkt hat, gehört zur ALTEN.
@@ -3089,7 +3097,7 @@ class Game {
       ?? null;
     const t = kamera.transformation({ ohneStoss: true });
     const masse = this.renderer.figurMasse();
-    const winkel = (meinZug && this.mode !== 'replay') ? this.aim.angle : (aktiv?.angle ?? 0);
+    const winkel = (meinZug && this.mode !== 'replay') ? this.zielWeltWinkel : (aktiv?.angle ?? 0);
     const krater = this.renderer.letzterKrater;
     return {
       karte: kamera.karte,
@@ -3174,7 +3182,7 @@ class Game {
     const wiederholung = this.#zugpauseAnzeige(state);
 
     const aimPreview = (myTurn && this.mode === 'local')
-      ? this.match.aimPreview(playerId, this.aim.angle, ladeKraft ?? this.aim.power)
+      ? this.match.aimPreview(playerId, this.zielWeltWinkel, ladeKraft ?? this.aim.power)
       : null;
 
     /*
@@ -3261,7 +3269,7 @@ class Game {
       prediction,
       // Während des Ladens zeigt die Anzeige die aufgeladene Zahl — dieselbe,
       // mit der der Schuss beim Loslassen fliegt.
-      aim: ladeKraft === null ? this.aim : { angle: this.aim.angle, power: ladeKraft },
+      aim: { angle: this.zielWeltWinkel, power: ladeKraft ?? this.aim.power }, // Weltwinkel (Biomregel 14: relativ eingestellt)
       ladeAnteil,
       wiederholung,
       /*

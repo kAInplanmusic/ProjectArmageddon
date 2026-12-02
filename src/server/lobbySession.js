@@ -943,6 +943,7 @@ export class LobbySession {
         currentTick,
         activePlayerId: this.match.activePlayerId,
         knownPlayerIds: this.match.players.map(player => player.entityId),
+        vollkreis: this.match.zielVollkreis === true, // Biomregel 14 (TODO 2.12a C3)
       }
     );
 

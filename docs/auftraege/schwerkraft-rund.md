@@ -85,7 +85,7 @@ Kartenseite; Bot-Messung auf `planet_stein`: Partiedauer 4,2 → 9,3 min, Schade
 
 **Schritt C1 steht** (Biomregel-Fassung 13, 2026-12-01): Fallen, Landen, Stehen und Springen entlang der Schwerkraft zur
 Mitte (`src/engine/planetFigur.js`). Bot-Messung (runder Planet): Partiedauer 5,4 → 8,1 min. **C2 steht:** Gehen entlang der Oberfläche (auch
-Online-Laufvorhersage). **C4 steht:** Figuren drehen sich im Bild mit (Kopf nach außen, lokal und online, nur Anzeige). Offen: Seil, Zielwinkel, Gegenstände radial. Test `tests/planet-figur.test.js`.
+Online-Laufvorhersage). **C4 steht:** Figuren drehen sich im Bild mit (Kopf nach außen, lokal und online, nur Anzeige). **C3 steht** (Biomregel-Fassung 14): Zielwinkel relativ zur Oberfläche (Anzeige und Eingabe im Bild der Figur, zum Motor der Weltwinkel; Motor und Server nehmen auf Planeten den ganzen Kreis an). Offen: Seil, Gegenstände radial, Bots im ganzen Kreis. Test `tests/planet-figur.test.js`.
 
 ## 4a. Ursprüngliche Fragen
 

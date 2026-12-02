@@ -109,6 +109,7 @@ function feuere(quelle, playerId, angle, power, weaponId, zuendzeit = null) {
       currentTick: quelle.world.tickCount,
       activePlayerId: quelle.activePlayerId,
       knownPlayerIds: quelle.turnOrder,
+      vollkreis: quelle.zielVollkreis === true, // Biomregel 14: Planet, ganzer Kreis (TODO 2.12a C3)
     }
   );
   if (!command.valid) return { ok: false, errors: command.errors };

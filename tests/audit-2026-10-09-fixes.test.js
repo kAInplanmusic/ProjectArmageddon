@@ -57,10 +57,13 @@ test('B-1: Die Winkelprüfung hängt nicht an der clientValidatedInputs-Liste', 
   // Verneinung (`!includes('angle') === false`) schaltete die Validierung genau
   // dann ab, wenn der Client die Prüfung NICHT übernahm — eine stille
   // Sicherheitslücke, die auf einer Zeichensetzung beruhte.
+  // Biomregel 14 (TODO 2.12a C3): die Grenzen kommen als Argument (ganzer Kreis auf Planeten), die Prüfung bleibt bedingungslos.
   assert.ok(
-    validationQuelle.includes('if (!isValidAngle(angle))'),
-    'Die Winkelprüfung muss bedingungslos laufen (if (!isValidAngle(angle)))'
+    validationQuelle.includes('if (!isValidAngle(angle, grenzen))'),
+    'Die Winkelprüfung muss bedingungslos laufen (if (!isValidAngle(angle, grenzen)))'
   );
+  assert.equal(normalizeInput({ angle: -0.5, power: 50 }).valid, false, 'ohne vollkreis bleibt es bei 0 bis π');
+  assert.equal(normalizeInput({ angle: 9, power: 50 }, { vollkreis: true }).valid, false, 'auch der ganze Kreis hat Grenzen');
   assert.ok(
     !validationQuelle.includes("clientValidatedInputs.includes('angle')"),
     'Die Winkelprüfung darf nicht an der clientValidatedInputs-Liste hängen'

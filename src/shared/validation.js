@@ -51,15 +51,18 @@ export const INPUT_LIMITS = Object.freeze({
   maxPayloadBytes: 512,
 });
 
-function isValidAngle(angle) {
-  return Number.isFinite(angle) && angle >= INPUT_LIMITS.angleMin && angle <= INPUT_LIMITS.angleMax;
+/** Ganzer Kreis für Planetenkarten ab Biomregel-Fassung 14 (Zielen relativ zur Oberfläche, TODO 2.12a C3). */
+export const WINKEL_VOLLKREIS = Object.freeze({ angleMin: -Math.PI, angleMax: Math.PI });
+
+function isValidAngle(angle, grenzen = INPUT_LIMITS) {
+  return Number.isFinite(angle) && angle >= grenzen.angleMin && angle <= grenzen.angleMax;
 }
 
 function isValidPower(power) {
   return Number.isFinite(power) && power >= INPUT_LIMITS.powerMin && power <= INPUT_LIMITS.powerMax;
 }
 
-export function normalizeInput(raw = {}) {
+export function normalizeInput(raw = {}, { vollkreis = false } = {}) {
   /*
    * Winkel und Kraft müssen ZAHLEN sein — nicht nur in Zahlen umwandelbar.
    *
@@ -100,8 +103,9 @@ export function normalizeInput(raw = {}) {
    * Der Server ist die Source of Truth (siehe Modulkopf): Er prüft den Winkel
    * immer, unabhängig davon, was der Client bereits validiert hat.
    */
-  if (!isValidAngle(angle)) {
-    errors.push(`angle muss zwischen ${INPUT_LIMITS.angleMin} und ${INPUT_LIMITS.angleMax} liegen`);
+  const grenzen = vollkreis ? WINKEL_VOLLKREIS : INPUT_LIMITS;
+  if (!isValidAngle(angle, grenzen)) {
+    errors.push(`angle muss zwischen ${grenzen.angleMin} und ${grenzen.angleMax} liegen`);
   }
   if (!isValidPower(power)) {
     errors.push(`power muss zwischen ${INPUT_LIMITS.powerMin} und ${INPUT_LIMITS.powerMax} liegen`);
@@ -137,7 +141,7 @@ export function isTickInWindow(inputTick, currentTick, maxDrift = INPUT_LIMITS.m
 /**
  * Vollständige Befehlprüfung inklusive Tick-Fenster und Spielerberechtigung.
  */
-export function validateCommand(command, { currentTick, activePlayerId, knownPlayerIds = [] } = {}) {
+export function validateCommand(command, { currentTick, activePlayerId, knownPlayerIds = [], vollkreis = false } = {}) {
   const errors = [];
 
   if (!command || typeof command !== 'object') {
@@ -153,7 +157,7 @@ export function validateCommand(command, { currentTick, activePlayerId, knownPla
     errors.push('Tick liegt ausserhalb des erlaubten Fensters');
   }
 
-  const normalized = normalizeInput(command);
+  const normalized = normalizeInput(command, { vollkreis });
   errors.push(...normalized.errors);
 
   if (errors.length > 0) {

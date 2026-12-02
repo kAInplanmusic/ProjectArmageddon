@@ -16,8 +16,8 @@ const planet = (biomregeln, seed = 5) => {
 };
 const abstand = (m, id, z) => Math.hypot((m.world.getComponent(id, 'Position', 'x') ?? 0) - z.x, (m.world.getComponent(id, 'Position', 'y') ?? 0) - z.y);
 
-test('Fassung 13 ist der Standard', () => {
-  assert.equal(BIOMREGELN_STANDARD, BIOMREGELN_FIGUR);
+test('Fassung 13 bleibt gültig (Standard ist neuer)', () => {
+  assert.ok(BIOMREGELN_STANDARD >= BIOMREGELN_FIGUR);
 });
 
 test('Hilfsrechnung: unten zeigt zur Mitte, Sprung nach außen, Tangente oben = rechts', () => {
