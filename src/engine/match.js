@@ -63,7 +63,7 @@ import { trockenerStartX, pruefeKartenErreichbarkeit } from './karteStart.js';
 import { BewegungSystem } from './systems/bewegungSystem.js'; import { waehlePortal } from './portal.js';
 import { SEIL_ALT, SEIL_NINJA, normalisiereSeil } from '../shared/config/seil.js';
 import { WIND_ALT, WIND_JE_ZUG, MAX_WIND, normalisiereWind } from '../shared/config/wind.js';
-import { BIOMREGELN_ALT, BIOMREGELN_SCHWACH, BIOMREGELN_MITTE, BIOMREGELN_FIGUR, BIOMREGELN_ZIELEN, BIOMREGELN_RUNDUM, BIOMREGELN_WEHE, normalisiereBiomregeln, stroemungFuer, verschiebeWind, schwerkraftFuer, wasserWirkungFuer, treibsandFuer, splitterRegelFuer, wasserTeilschritte, wasserSchubFuer, treibenAktiv } from '../shared/config/biomregeln.js'; // Biomregeln (QV-6)
+import { BIOMREGELN_ALT, BIOMREGELN_SCHWACH, BIOMREGELN_MITTE, BIOMREGELN_FIGUR, BIOMREGELN_ZIELEN, BIOMREGELN_RUNDUM, BIOMREGELN_WEHE, BIOMREGELN_LAST, normalisiereBiomregeln, stroemungFuer, verschiebeWind, schwerkraftFuer, wasserWirkungFuer, treibsandFuer, splitterRegelFuer, wasserTeilschritte, wasserSchubFuer, treibenAktiv } from '../shared/config/biomregeln.js'; // Biomregeln (QV-6)
 import { SeilSystem } from './seil.js';
 import { KLASSEN_ALT, normalisiereKlassen } from '../shared/config/klassen-fassung.js';
 import { ZUGREGELN_ALT, ZUGREGELN_RUECKZUG, normalisiereZugregeln } from '../shared/config/zugregeln.js';
@@ -80,7 +80,7 @@ import { OberflaechenCache, wasserstandAn, setzeWasserstandAn, flutBereich } fro
 import { wirfWaffe, schrittFliegendeKisten } from './kistenWurf.js';
 import { wendeZielwirkungAn, wendeBodenmaterialAn } from './zieleffekte.js';
 import { ccdRaycast } from './physics/ballistics.js';
-import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js'; import { mitteAktiv, schwerpunkt } from '../shared/schwerkraftMitte.js'; import { amBodenRadial, sprungRadial, planetBodenpunkt } from './planetFigur.js'; import { aufprallFaktorAm } from '../shared/aufprallBoden.js'; import { verweheSand, wascheSand } from './sandWehe.js';
+import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js'; import { mitteAktiv, schwerpunkt } from '../shared/schwerkraftMitte.js'; import { amBodenRadial, sprungRadial, planetBodenpunkt } from './planetFigur.js'; import { aufprallFaktorAm } from '../shared/aufprallBoden.js'; import { verweheSand, wascheSand } from './sandWehe.js'; import { brichUnterLast } from './lastBruch.js';
 import { launchSpeedMultiplier } from '../shared/launchSpeed.js';
 import {
   fire, projectileLifetime, aimPreview, hasLineOfSight, launchOrigin,
@@ -600,7 +600,7 @@ export class MatchController {
     Object.assign(this, loeseGelaende(gelaende, biom, this.#seedManager.baseSeed, kartenart)); // gelaende, biomWahl, sonderbiom, kartenart
     this.biomregeln = normalisiereBiomregeln(biomregeln); // Fassung 1: keine Regel, kein Eingriff
     this.stroemung = stroemungFuer(this.sonderbiom, this.biomregeln, this.#seedManager.baseSeed, MAX_WIND); // Baustein A, oder null
-    if (this.biomregeln >= BIOMREGELN_WEHE) { const wehe = (w, sturm) => !this.#figurZentrum() && verweheSand({ terrain: this.#terrain, stoffkarte: this.stoffkarte, events: this.#events, figuren: () => this.#players.map(p => ({ x: this.#world.getComponent(p.entityId, 'Position', 'x') ?? 0, y: this.#world.getComponent(p.entityId, 'Position', 'y') ?? 0 })) }, w, MAX_WIND, sturm); this.#events.beobachte('turn_start', n => wehe(n.wind, false)); this.#events.beobachte('ereignis', n => n.art === 'sandsturm' && wehe(this.#wind, true)); } // Biomregel 18: Wind verweht Sand
+    if (this.biomregeln >= BIOMREGELN_WEHE) { const wehe = (w, sturm) => !this.#figurZentrum() && verweheSand({ terrain: this.#terrain, stoffkarte: this.stoffkarte, events: this.#events, figuren: () => this.#players.map(p => ({ x: this.#world.getComponent(p.entityId, 'Position', 'x') ?? 0, y: this.#world.getComponent(p.entityId, 'Position', 'y') ?? 0 })) }, w, MAX_WIND, sturm); this.#events.beobachte('turn_start', n => wehe(n.wind, false)); this.#events.beobachte('ereignis', n => n.art === 'sandsturm' && wehe(this.#wind, true)); if (this.biomregeln >= BIOMREGELN_LAST) this.#events.beobachte('turn_start', () => !this.#figurZentrum() && brichUnterLast({ terrain: this.#terrain, stoffkarte: this.stoffkarte, events: this.#events, krater: (x, y, r) => this.#setzung?.krater(x, y, r, 100, 'sprengung'), figuren: () => this.#players.filter(p => this.isPlayerAlive(p.entityId)).map(p => ({ id: p.entityId, x: this.#world.getComponent(p.entityId, 'Position', 'x') ?? 0, y: this.#world.getComponent(p.entityId, 'Position', 'y') ?? 0, steht: this.isGrounded(p.entityId) })) })); } // Biomregel 18: Wind verweht Sand; 19: Einsturz unter Last
     this.schaden = normalisiereSchaden(schaden);
 
     // Kartenmaße als Instanzwerte: Form und Stufe unterscheiden sich nur hier.

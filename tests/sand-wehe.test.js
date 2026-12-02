@@ -30,8 +30,8 @@ function welt(breite = 200, hoehe = 100) {
 }
 const summe = f => f.reduce((s, v) => s + v, 0);
 
-test('Fassung 18 ist der Standard; 17 bleibt gültig', () => {
-  assert.equal(BIOMREGELN_STANDARD, BIOMREGELN_WEHE);
+test('Fassung 18 bleibt gültig (Standard ist neuer); 17 ebenso', () => {
+  assert.ok(BIOMREGELN_STANDARD >= BIOMREGELN_WEHE);
   assert.equal(normalisiereBiomregeln(BIOMREGELN_AUFPRALL), BIOMREGELN_AUFPRALL);
 });
 
