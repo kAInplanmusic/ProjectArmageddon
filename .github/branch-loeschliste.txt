@@ -147,3 +147,5 @@ integration/objekte-sacken
 integration/holz-bricht
 integration/einsturz-last
 integration/metall-hitzewaffen
+integration/planet-tunnel
+integration/sumpf-moor
