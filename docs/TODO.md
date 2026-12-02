@@ -34,7 +34,7 @@ sind aber keine Listen.
 
 | Bereich | Stand |
 |---|---|
-| Fassungen (Standard neuer Partien, Stand 2026-12-02) | Gelände 21 (`GELAENDE_TUNNEL`), Ereignisse 16 (`EREIGNISSE_DEALER`), Waffen 23 (`WAFFEN_TURM`), Kit 5 (`KIT_AUSRUESTUNG`), Klassen `KLASSEN_NEU`, Seil 3, Biomregeln 19 (`BIOMREGELN_LAST`), Bodenobjekte 11 (`BODENOBJEKTE_SACKEN`), Feuer 5 (`FEUER_HITZEWAFFE`), Zerstörung 8 (`ZERSTOERUNG_HOLZ`), Zugregeln 3 |
+| Fassungen (Standard neuer Partien, Stand 2026-12-02) | Gelände 21 (`GELAENDE_TUNNEL`), Ereignisse 16 (`EREIGNISSE_DEALER`), Waffen 23 (`WAFFEN_TURM`), Kit 5 (`KIT_AUSRUESTUNG`), Klassen `KLASSEN_NEU`, Seil 3, Biomregeln 20 (`BIOMREGELN_MOOR`), Bodenobjekte 11 (`BODENOBJEKTE_SACKEN`), Feuer 5 (`FEUER_HITZEWAFFE`), Zerstörung 8 (`ZERSTOERUNG_HOLZ`), Zugregeln 3 |
 | Zeilenbudgets | `src/engine/match.js` ≤ 2790 Zeilen (`tests/zeilenbudget.test.js`) |
 | Tests | `npm test` 2026-11-28: 3215 grün, 0 rot |
 | Wunschbild | `docs/SSOT.md`, Teil D (verbindliche Fassung); die Lücken stehen hier unter 2.12 und 2.13 |
@@ -142,7 +142,11 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
   Schnee: es wird frei, wo Explosionen den Schnee abtragen oder Wasser gefriert. Hinweiszeile „Glatteis“, wenn auf
   mindestens 10 % der Oberfläche Eis bis 24 px tief liegt (Eiswüste: 27 %). Test `tests/eis-glaette.test.js`.
   Online sagt die Laufvorhersage das Rutschen nicht voraus (der Server korrigiert).
-- **Offen:** Sumpf (langsamer, einsinken); Laufvorhersage online mit Glätte;
+- **Sumpf steht (Biomregel-Fassung 20, 2026-12-02):** Sumpfschlamm (`swamp_sludge`) wird Moor (`MOOR`): hält fest wie Treibsand,
+  schwächer (seitlich ×0,5, Einsinken ×0,6), Springen trägt heraus, Schaden nur untergetaucht und 6 statt 14 Leben je Sekunde.
+  Gemessen am `CharacterSystem` im Becken (4 s): Schaden unter der Hälfte, langsamer vorwärts und tiefer, Sprung trägt heraus
+  (Test `tests/sumpf-moor.test.js`).
+- **Offen:** Laufvorhersage online mit Glätte;
   Splitter wirken in Kristallarchipel und Kristallwald nicht (Oberfläche nicht spröde genug); eine Hinweiszeile.
 - **Wo:** Biomregeln `src/shared/config/biomregeln.js` (neue Fassung 11), Bewegung `src/engine/physics/`, Stoffe
   `src/shared/config/stoffe.js` (Sprödigkeit), Hinweis `src/client/biomregelAnzeige.js`.

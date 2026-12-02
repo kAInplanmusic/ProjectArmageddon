@@ -37,8 +37,8 @@ function zugwechsel(m) {
   return e;
 }
 
-test('Fassung 19 ist der Standard; 18 bleibt gültig', () => {
-  assert.equal(BIOMREGELN_STANDARD, BIOMREGELN_LAST);
+test('Fassung 19 bleibt gültig (Standard ist neuer); 18 ebenso', () => {
+  assert.ok(BIOMREGELN_STANDARD >= BIOMREGELN_LAST);
   assert.equal(normalisiereBiomregeln(BIOMREGELN_WEHE), BIOMREGELN_WEHE);
 });
 

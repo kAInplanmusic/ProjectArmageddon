@@ -112,7 +112,13 @@ export const BIOMREGELN_WEHE = 18;
  * ein abgetrenntes Stück stürzt samt Figur (`engine/lastBruch.js`). Nicht auf Planeten. Fassung 18 bleibt bitgleich.
  */
 export const BIOMREGELN_LAST = 19;
-export const BIOMREGELN_STANDARD = BIOMREGELN_LAST;
+/**
+ * Fassung 20 (2026-12-02, TODO 2.5 „Sumpf: langsamer, einsinken“): **Sumpfschlamm wird Moor** (`MOOR`). Wie im Treibsand hält der
+ * Schlamm fest (seitlich gebremst, langsames Einsinken, Springen trägt heraus); Schaden nur mit dem Kopf unter der Oberfläche und
+ * weniger als zuvor (6 statt 14 Leben je Sekunde). Fassung 19 bleibt bitgleich.
+ */
+export const BIOMREGELN_MOOR = 20;
+export const BIOMREGELN_STANDARD = BIOMREGELN_MOOR;
 /** Fassung 19: Dicke, ab der Boden trägt (px), und Kraterradius des Nachgebens. */
 export const LAST = Object.freeze({
   duenn: 4, duennHolz: 6, radius: 7,
@@ -148,7 +154,7 @@ export const BIOM_SCHWERKRAFT_SCHWACH = Object.freeze({
 export function normalisiereBiomregeln(fassung) {
   return fassung === BIOMREGELN_ALT || fassung === BIOMREGELN_STROEMUNG || fassung === BIOMREGELN_SCHWERKRAFT
     || fassung === BIOMREGELN_WASSER || fassung === BIOMREGELN_WASSERLAUF || fassung === BIOMREGELN_TREIBEN
-    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM || fassung === BIOMREGELN_GLAETTE || fassung === BIOMREGELN_AUFPRALL || fassung === BIOMREGELN_WEHE || fassung === BIOMREGELN_LAST
+    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM || fassung === BIOMREGELN_GLAETTE || fassung === BIOMREGELN_AUFPRALL || fassung === BIOMREGELN_WEHE || fassung === BIOMREGELN_LAST || fassung === BIOMREGELN_MOOR
     ? fassung : BIOMREGELN_STANDARD;
 }
 
@@ -295,6 +301,7 @@ export const WASSER_SCHADEN = Object.freeze({
 export function wasserWirkungFuer(wasserId, fassung) {
   if (fassung < BIOMREGELN_WASSER || !wasserId) return null;
   if (fassung >= BIOMREGELN_TREIBSAND && wasserId === 'quicksand') return TREIBSAND;
+  if (fassung >= BIOMREGELN_MOOR && wasserId === 'swamp_sludge') return MOOR;
   return WASSER_SCHADEN[wasserId] ?? null;
 }
 
@@ -310,9 +317,16 @@ export const TREIBSAND = Object.freeze({
   name: 'Treibsand', text: 'Treibsand hält fest: Man ertrinkt nicht, kommt aber kaum voran. Springen hilft heraus.',
 });
 
-/** Die Bremswirkung des Treibsands für die Szene, oder `null` (kein Treibsand oder ältere Fassung). */
+/** Fassung 20: Moor (Sumpfschlamm) — hält fest wie Treibsand, schwächer; Schaden nur untergetaucht, 6 je Sekunde. */
+export const MOOR = Object.freeze({
+  schaden: 6, bremse: 0.5, sinken: 0.6,
+  name: 'Moor', text: 'Das Moor hält fest: Man kommt langsam voran und sinkt ein. Springen hilft heraus, untergetaucht erstickt man.',
+});
+
+/** Die Bremswirkung des Treibsands (ab Fassung 20 auch des Moors) für die Szene, oder `null` (keins davon oder ältere Fassung). */
 export function treibsandFuer(wasserId, fassung) {
-  return wasserWirkungFuer(wasserId, fassung) === TREIBSAND ? { bremse: TREIBSAND.bremse, sinken: TREIBSAND.sinken } : null;
+  const w = wasserWirkungFuer(wasserId, fassung);
+  return w === TREIBSAND || w === MOOR ? { bremse: w.bremse, sinken: w.sinken } : null;
 }
 
 /**
