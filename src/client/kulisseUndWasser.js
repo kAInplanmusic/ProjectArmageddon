@@ -382,10 +382,10 @@ export function zeichneWasser(r, water, neu = true) {
     const oben = r.wasserOben?.length === bg ? r.wasserOben : (r.wasserOben = new Int16Array(bg));
     lauf.fill(-1);
     oben.fill(-1);
-    // Wasserfälle (TODO 2.2): fallende Pakete (nass, darunter Luft) je Spalte merken; `zeichneWasserfaelle` macht ein Band daraus.
+    // Wasserfälle (TODO 2.2): fallende Pakete (nass, darunter kein Wasser, bewegt) je Spalte merken; `zeichneWasserfaelle` macht ein
+    // Band daraus.
     const faelle = r.wasserFaelle ?? (r.wasserFaelle = new Map());
     const jetzt = r.time; // in der Schleife ist `r` der Rotkanal
-    const luft = j => levels[j] <= 0.02 && !(ufer && ufer[j]); // weder nass noch Gelände
     // Umschließendes Rechteck der nassen Zellen: Nur dieses Stück wird später aufgelegt.
     let nx0 = bg; let nx1 = -1; let ny0 = hg; let ny1 = -1;
 
@@ -426,7 +426,7 @@ export function zeichneWasser(r, water, neu = true) {
             }
           }
         }
-        if (level < 0.95 && y + 1 < hg && luft(i + bg)) merkeFall(faelle, x, y, jetzt);
+        if (level < 0.95 && y + 1 < hg && levels[i + bg] <= 0.02) merkeFall(faelle, x, y, jetzt);
         if (spiegel && k < SPIEGEL_TIEFE) {
           const w = spiegelGewicht(x, k, phase);
           r += (spiegel[0] - r) * w; g += (spiegel[1] - g) * w; b += (spiegel[2] - b) * w;
@@ -474,11 +474,21 @@ const FALL_MINDEST = 3;
 
 /** Ein fallendes Paket in Spalte `x`, Zeile `y` (Wasserzellen) gesehen: Spalte merken (oberstes Paket, Anzahl, Zeit). */
 function merkeFall(faelle, x, y, zeit) {
-  const f = faelle.get(x);
-  if (!f || zeit - f.zeit > FALL_HALT) { faelle.set(x, { oben: y, n: 1, zeit }); return; }
+  let f = faelle.get(x);
+  if (!f || zeit - f.zeit > FALL_HALT) {
+    f = { oben: y, unten: y, n: 0, zeit, summe: 0, vorher: -1 };
+    faelle.set(x, f);
+  }
+  if (zeit !== f.zeit) {
+    // Neue Berechnung: Hat sich in dieser Spalte etwas bewegt? Eine stehende Pfütze (gleiche Zeilen) zählt nicht.
+    if (f.summe !== f.vorher) f.n += 1;
+    f.vorher = f.summe;
+    f.summe = 0;
+    f.zeit = zeit;
+  }
+  f.summe += y + 1;
   if (y < f.oben) f.oben = y;
-  if (zeit - f.zeit > 0.5) f.n += 1; // je Neuberechnung höchstens einmal zählen
-  f.zeit = zeit;
+  if (y > f.unten) f.unten = y;
 }
 
 /** Steht neben der Quelle (Spalte `x`, Zeile `y`, bis zwei Zellen seitlich und eine darüber) Gelände? */
@@ -516,13 +526,10 @@ export function zeichneWasserfaelle(r) {
     const alter = r.time - f.zeit;
     if (alter > FALL_HALT) { faelle.delete(x); continue; }
     if (f.n < FALL_MINDEST || (ufer && !amFels(ufer, bg, x, f.oben))) continue; // Band nur, wo die Quelle am Fels liegt
-    // Fuß: erste nasse oder feste Zelle unter dem obersten Paket (höchstens 120 Zellen tief).
-    let unten = f.oben + 1;
-    while (unten < hg && unten - f.oben < 120) {
-      const j = unten * bg + x;
-      if (levels[j] > 0.5 || (ufer && ufer[j])) break;
-      unten += 1;
-    }
+    // Fuß: unter dem tiefsten gesehenen Paket bis zum stehenden Wasser (höchstens vier Zellen weiter; in Höhlen ist die Ufermaske
+    // wegen des Höhlenhintergrunds kein Maß für Luft, das Wasserfeld schon).
+    let unten = f.unten + 1;
+    while (unten < hg && unten - f.unten < 4 && levels[unten * bg + x] <= 0.5) unten += 1;
     const sicht = Math.min(1, (FALL_HALT - alter) / 20);
     const mitte = (x + 0.5) * sx;
     const y0 = f.oben * sy;

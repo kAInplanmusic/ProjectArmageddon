@@ -172,7 +172,14 @@ export const GELAENDE_GEHEIM = 23;
  * Menükarten: 13 von 15 Fällen). Fassung 23 bleibt bitgleich.
  */
 export const GELAENDE_FALLWAND = 24;
-export const GELAENDE_STANDARD = GELAENDE_FALLWAND;
+/**
+ * Fassung 25 (2026-12-02, TODO 2.2 „mehr Wasserfälle“, Wunsch des Auftraggebers): Wasserfälle quellen auch aus Höhlenwänden knapp
+ * unter der Decke in einen Höhlensee und von Klippen knapp unter der Kante ins Meer (die Pumpe nimmt dort aus dem Meer neben dem Fuß),
+ * nicht nur über Teichen. Höchstens `WASSERFALL_MEHR.anzahl` je Karte, die höchsten zuerst, mindestens `abstand` Zellen auseinander.
+ * Immer mit Fels neben der Quelle (Regel der Fassung 24). Fassung 24 bleibt bitgleich.
+ */
+export const GELAENDE_FAELLE = 25;
+export const GELAENDE_STANDARD = GELAENDE_FAELLE;
 /** Fassung 23: Ganghöhe, Wand- und Deckenstärke (px), Breite des Hügels (px), Zahl und Abstand der Gänge. */
 export const GEHEIMGANG = Object.freeze({ hoehe: 24, wand: 4, maxWand: 16, decke: 8, minBreite: 80, maxBreite: 1400, anzahl: 2, abstand: 200 });
 /**
@@ -185,6 +192,8 @@ export const MULDEN = Object.freeze({ minBreite: 4 });
 /** Fassung 22: Wasserfälle über Teichen (Wandhöhe in Zellen, höchstens so viele je Karte, Pumptakt). */
 /** `menge`: höchstens so viel Wasser je Pumpschritt (Zellen) — mehr, und das Wasser türmt sich auf dem Teich zur Säule (gemessen). */
 export const WASSERFALL = Object.freeze({ minHoehe: 6, maxHoehe: 80, kroneAb: 12, anzahl: 2, alle: 3, menge: 0.3 });
+/** Fassung 25: mehr Fälle je Karte, Mindestabstand (Zellen), Breite des Meerstücks, aus dem die Pumpe einer Klippe nimmt (Zellen). */
+export const WASSERFALL_MEHR = Object.freeze({ anzahl: 5, abstand: 24, meerBreite: 12, meerTiefe: 2 });
 /** Fassung 21: Maße als Anteile des Planetenradius `R` (Kern, Ringhöhle) und der Kartenseite `U` (Tunnelbreite), Abstand zum Stand. */
 export const PLANET_TUNNEL = Object.freeze({
   kern: 0.22, hoehle: 0.5, tunnelBreite: 0.032, tunnel: Object.freeze([2, 3]), standFrei: 0.9,
@@ -198,7 +207,7 @@ export const START_ABSTAND_MIN = 100;
 
 /** Unbekannte Werte fallen auf den Standard (wie `normalisiereZerstoerung`). */
 export function normalisiereGelaende(fassung) {
-  return fassung === GELAENDE_ALT || fassung === GELAENDE_BIOME || fassung === GELAENDE_THEMEN || fassung === GELAENDE_PLANET || fassung === GELAENDE_MATERIAL || fassung === GELAENDE_KOMPOSITION || fassung === GELAENDE_BIOME_20 || fassung === GELAENDE_KLAR || fassung === GELAENDE_OHNE_SCHACHT || fassung === GELAENDE_WEIT || fassung === GELAENDE_NAHT || fassung === GELAENDE_RAMPE || fassung === GELAENDE_FORM || fassung === GELAENDE_RUND || fassung === GELAENDE_DURCHGANG || fassung === GELAENDE_START || fassung === GELAENDE_ABSTAND || fassung === GELAENDE_VIELFALT || fassung === GELAENDE_GEWICHTE || fassung === GELAENDE_HOEHE || fassung === GELAENDE_TUNNEL || fassung === GELAENDE_SEEN || fassung === GELAENDE_GEHEIM || fassung === GELAENDE_FALLWAND ? fassung : GELAENDE_STANDARD;
+  return fassung === GELAENDE_ALT || fassung === GELAENDE_BIOME || fassung === GELAENDE_THEMEN || fassung === GELAENDE_PLANET || fassung === GELAENDE_MATERIAL || fassung === GELAENDE_KOMPOSITION || fassung === GELAENDE_BIOME_20 || fassung === GELAENDE_KLAR || fassung === GELAENDE_OHNE_SCHACHT || fassung === GELAENDE_WEIT || fassung === GELAENDE_NAHT || fassung === GELAENDE_RAMPE || fassung === GELAENDE_FORM || fassung === GELAENDE_RUND || fassung === GELAENDE_DURCHGANG || fassung === GELAENDE_START || fassung === GELAENDE_ABSTAND || fassung === GELAENDE_VIELFALT || fassung === GELAENDE_GEWICHTE || fassung === GELAENDE_HOEHE || fassung === GELAENDE_TUNNEL || fassung === GELAENDE_SEEN || fassung === GELAENDE_GEHEIM || fassung === GELAENDE_FALLWAND || fassung === GELAENDE_FAELLE ? fassung : GELAENDE_STANDARD;
 }
 
 /** Anteil der Seeds, die ohne ausdrückliche Wahl ein Sonderbiom ziehen. */

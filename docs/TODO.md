@@ -119,8 +119,17 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
   27 Seen / 5680 Zellen / 15 Fälle, Fassung 24 16 Seen / 1782 Zellen / 2 Fälle, Teiche gleich (31). Fassung 23 bitgleich; der
   Test `biomregeln-wasserlauf` pinnt Gelände 23 (auf seiner Karte pumpt ab 24 ein Wasserfall). Tests
   `tests/wasserfall-fels.test.js`, Browser `tests/e2e/wasserfall.spec.mjs` (Menü-Seed 32).
-  **Offen:** mehr Wasserfälle (nur 2 auf 12 Karten: die Teiche liegen flach, eine steile Wand direkt am Wasser ist selten) —
-  etwa über Höhlenseen oder vom Klippenrand ins Meer; Laufvorhersage online mit Glätte.
+  ✅ **Mehr Wasserfälle (Geländefassung 25, `GELAENDE_FAELLE`, Standard; Wunsch des Auftraggebers 2026-12-02):** Neben Teichen
+  quellen Wasserfälle jetzt auch aus Höhlenwänden (Quelle in der Ecke knapp unter der Decke, an der Wand, fällt in den Höhlensee)
+  und von Klippen ins Meer (Quelle knapp unter der Kante; die Pumpe nimmt aus `WASSERFALL_MEHR.meerBreite` Spalten Meer am Fuß).
+  Immer Fels neben der Quelle und freier Fall bis zum Wasser; höchstens `WASSERFALL_MEHR.anzahl` (5) je Karte, die höchsten zuerst,
+  mindestens `abstand` (24) Spalten auseinander (`planeMehrWasserfaelle`, `engine/hoehlenSeen.js`; `fuelleHoehlenSeen` meldet dafür
+  die Seen als Becken). Gemessen (12 Menükarten): Fassung 24 2 Fälle auf 2 Karten, Fassung 25 22 Fälle auf 8 Karten (19 Höhle,
+  2 Teich, 1 Klippe). Die Bild-Erkennung zählt jetzt Pakete, die sich bewegen und unter denen kein Wasser steht (die Ufermaske
+  zählt in Höhlen den gemalten Höhlenhintergrund als Fels und übersah die Fälle dort); der Fuß ergibt sich aus dem tiefsten Paket.
+  Fassung 24 bitgleich. Tests `tests/mehr-wasserfaelle.test.js` (Höhle, Klippe, Strand ohne Fall, Höchstzahl/Abstand, Menükarten).
+  **Offen:** Klippen-Fälle sind selten (1 auf 12 Karten: offene Meeresspalten neben hohen Wänden gibt es kaum); Laufvorhersage
+  online mit Glätte.
 - **Wo:** `src/shared/terrainKomposition.js` (Zonen bauen; dort entstehen Höhlen und Inseln),
   Wasser-Startfeld in `src/engine/waterField.js`, Fassung in `src/shared/config/gelaende.js`.
 - **Wie:** Neue Geländefassung. In Höhlenzonen (Funktion für Höhlen in `terrainKomposition.js`) den tiefsten Hohlraum

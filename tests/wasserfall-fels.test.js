@@ -21,8 +21,8 @@ function profil(ob) {
   return { W, level, feld, fest };
 }
 
-test('Fassung 24 ist der Standard; 23 bleibt gültig', () => {
-  assert.equal(GELAENDE_STANDARD, GELAENDE_FALLWAND);
+test('Fassung 24 bleibt gültig (Standard ist mindestens 24); 23 bleibt gültig', () => {
+  assert.ok(GELAENDE_STANDARD >= GELAENDE_FALLWAND);
   assert.equal(normalisiereGelaende(GELAENDE_GEHEIM), GELAENDE_GEHEIM);
   assert.equal(normalisiereGelaende(GELAENDE_FALLWAND), GELAENDE_FALLWAND);
 });

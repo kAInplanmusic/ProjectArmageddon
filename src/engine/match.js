@@ -39,7 +39,7 @@ import { WATER_SCALE } from '../shared/config/match-konstanten.js';
 import { WAFFEN_STANDARD, WAFFEN_FEUERWESEN, WAFFEN_MUNITION, WAFFEN_FAIR, WAFFEN_ZUENDER, WAFFEN_KLASSE, SELBSTSCHADEN_GRENZE, normalisiereWaffen, getWaffe } from '../shared/config/waffen-fassung.js';
 import { KISTEN_STANDARD, KISTE_KANTE, normalisiereKisten } from '../shared/config/kisten.js';
 import { wendeStossAn } from './stoss.js';
-import { GELAENDE_STANDARD, GELAENDE_BIOME, GELAENDE_START, GELAENDE_WEIT, GELAENDE_WEIT_AB_BREITE, GELAENDE_SEEN, GELAENDE_FALLWAND, KARTENARTEN_RUND, loeseGelaende } from '../shared/config/gelaende.js';
+import { GELAENDE_STANDARD, GELAENDE_BIOME, GELAENDE_START, GELAENDE_WEIT, GELAENDE_WEIT_AB_BREITE, GELAENDE_SEEN, GELAENDE_FALLWAND, GELAENDE_FAELLE, KARTENARTEN_RUND, loeseGelaende } from '../shared/config/gelaende.js';
 import { SCHADEN_STANDARD, SCHADEN_STATUS, normalisiereSchaden } from '../shared/config/schaden.js';
 import { MaliRegeln } from './schadenMali.js';
 import { KIT_STANDARD, normalisiereKit } from '../shared/config/loadouts.js';
@@ -867,7 +867,7 @@ export class MatchController {
         }
       }
     }
-    if (this.gelaende >= GELAENDE_SEEN && this.kartentyp === 'autonom' && !KARTENARTEN_RUND.includes(this.kartencharakter?.kartenart) && !this.schwerkraftZentrum) baueWasserstellen(this.#water, this.gelaende >= GELAENDE_FALLWAND ? (x, y) => this.#terrain.isSolid(x * WATER_SCALE, y * WATER_SCALE) || imGeheimgang(this.geheimgaenge, x * WATER_SCALE, y * WATER_SCALE) : (x, y) => this.#terrain.isSolid(x * WATER_SCALE, y * WATER_SCALE), levelInGrid, this.gelaende >= GELAENDE_FALLWAND); /* Geländefassung 22: Seen in Höhlen; 24: Quelle am Fels, kein See im Geheimgang */ this.#world.services.water = this.#water;
+    if (this.gelaende >= GELAENDE_SEEN && this.kartentyp === 'autonom' && !KARTENARTEN_RUND.includes(this.kartencharakter?.kartenart) && !this.schwerkraftZentrum) baueWasserstellen(this.#water, this.gelaende >= GELAENDE_FALLWAND ? (x, y) => this.#terrain.isSolid(x * WATER_SCALE, y * WATER_SCALE) || imGeheimgang(this.geheimgaenge, x * WATER_SCALE, y * WATER_SCALE) : (x, y) => this.#terrain.isSolid(x * WATER_SCALE, y * WATER_SCALE), levelInGrid, this.gelaende >= GELAENDE_FALLWAND, this.gelaende >= GELAENDE_FAELLE); /* Geländefassung 22: Seen in Höhlen; 24: Quelle am Fels, kein See im Geheimgang; 25: mehr Fälle */ this.#world.services.water = this.#water;
     // Die Explosion verdrängt das Wasser über `displace` und weckt es dabei selbst (`WaterField.displace`).
     this.#wasserlauf = wasserTeilschritte(this.biomregeln);
   }

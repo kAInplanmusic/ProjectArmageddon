@@ -6,13 +6,13 @@
  *
  * @module hoehlenSeen
  */
-import { HOEHLEN_SEEN, MULDEN, WASSERFALL } from '../shared/config/gelaende.js';
+import { HOEHLEN_SEEN, MULDEN, WASSERFALL, WASSERFALL_MEHR } from '../shared/config/gelaende.js';
 
 /**
  * @param {object} feld - Wasserfeld (`width`, `height`, `worldScale`, `setLevel`, `getLevel`)
  * @param {(gx:number, gy:number) => boolean} fest - fest auf dem Wasserraster
  * @param {number} spiegel - Meeresspiegel als Rasterzeile (darunter ist schon geflutet)
- * @returns {{seen:number, zellen:number}}
+ * @returns {{seen:number, zellen:number, becken:object[]}}
  */
 export function fuelleHoehlenSeen(feld, fest, spiegel) {
   const W = feld.width;
@@ -54,6 +54,7 @@ export function fuelleHoehlenSeen(feld, fest, spiegel) {
   const maxTiefe = Math.max(1, Math.floor(HOEHLEN_SEEN.maxTiefe / s));
   let seen = 0;
   let zellen = 0;
+  const becken = []; // Fassung 25: Seen für die Wasserfallplanung (Spalten, Pegelzeile, tiefste Zeile)
   let k = 0;
   for (let i = 0; i < W * grenze; i += 1) {
     if (marke[i] !== 0 || fest(i % W, (i - (i % W)) / W)) continue;
@@ -68,10 +69,20 @@ export function fuelleHoehlenSeen(feld, fest, spiegel) {
     if (tiefe < 1) continue;
     const ab = unten - tiefe + 1;
     let n = 0;
-    for (const j of raum) if (Math.floor(j / W) >= ab) { feld.setLevel(j % W, Math.floor(j / W), 1); n += 1; }
-    if (n > 0) { seen += 1; zellen += n; }
+    let nx0 = W; let nx1 = -1; let x0 = W; let x1 = -1;
+    for (const j of raum) {
+      const y = Math.floor(j / W);
+      if (y < ab) continue;
+      const x = j % W;
+      feld.setLevel(x, y, 1);
+      n += 1;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y === ab) { if (x < nx0) nx0 = x; if (x > nx1) nx1 = x; }
+    }
+    if (n > 0) { seen += 1; zellen += n; becken.push({ x0, x1, pegel: ab, boden: unten, nx0, nx1 }); }
   }
-  return { seen, zellen };
+  return { seen, zellen, becken };
 }
 
 /**
@@ -184,6 +195,80 @@ export function planeWasserfaelle(feld, fest, teiche, amFels = false) {
   return faelle;
 }
 
+/**
+ * Mehr Wasserfälle (Geländefassung 25): Kandidaten aus Teichen (Regel der Fassung 24), aus Höhlenseen (Quelle knapp unter der Decke
+ * an der Höhlenwand) und von Klippen ins Meer (Quelle knapp unter der Kante, die Pumpe nimmt aus dem Meer am Fuß). Immer zwei Zellen
+ * breit, mit Fels neben der Quelle und freiem Fall bis zum Wasser. Die höchsten zuerst, mit Mindestabstand.
+ */
+export function planeMehrWasserfaelle(feld, fest, teiche, seen, spiegel) {
+  const W = feld.width;
+  const kandidaten = [];
+  const frei = (qx, von, bis) => { for (let y = von; y < bis; y += 1) if (fest(qx, y) || fest(qx + 1, y)) return false; return true; };
+  const neben = (seite, qx) => (seite < 0 ? qx - 1 : qx + 2);
+  const nimm = (hoehe, qx, qy, becken, art) => {
+    if (hoehe < WASSERFALL.minHoehe || hoehe > WASSERFALL.maxHoehe || qx < 0 || qx + 1 >= W) return;
+    kandidaten.push({ hoehe, qx, qy, becken, art });
+  };
+  // Teiche: wie Fassung 24 (Wand direkt neben der ersten nassen Spalte, Quelle knapp unter ihrer Krone).
+  for (const t of teiche) {
+    for (const seite of [-1, 1]) {
+      const qx = seite < 0 ? t.nx0 : t.nx1 - 1;
+      const wand = neben(seite, qx);
+      if (wand < 0 || wand >= W) continue;
+      let krone = -1;
+      for (let y = 0; y < t.pegel; y += 1) if (fest(wand, y)) { krone = y; break; }
+      if (krone < WASSERFALL.kroneAb) continue;
+      const qy = krone + 1;
+      if (frei(qx, qy, t.pegel)) nimm(t.pegel - krone, qx, qy, t, 'teich');
+    }
+  }
+  // Höhlenseen: die Wand steht am Seeufer; die Quelle sitzt in der Ecke unter der Decke.
+  for (const t of seen) {
+    for (const seite of [-1, 1]) {
+      const qx = seite < 0 ? t.nx0 : t.nx1 - 1;
+      const wand = neben(seite, qx);
+      if (wand < 0 || wand >= W || !fest(wand, t.pegel)) continue;
+      let y = t.pegel - 1;
+      while (y >= 0 && !fest(qx, y) && !fest(qx + 1, y)) y -= 1;
+      const qy = y + 1;
+      if (y >= 0 && fest(wand, qy)) nimm(t.pegel - qy, qx, qy, t, 'hoehle');
+    }
+  }
+  // Klippen ins Meer: offene Meeresspalte (kein Fels über dem Spiegel, Wasser am Spiegel) neben einer hohen Felsspalte.
+  if (spiegel > 0 && spiegel < feld.height) {
+    const ob = new Int32Array(W).fill(-1);
+    for (let x = 0; x < W; x += 1) for (let y = 0; y < spiegel; y += 1) if (fest(x, y)) { ob[x] = y; break; }
+    const meer = x => x >= 0 && x < W && ob[x] < 0 && feld.getLevel(x, spiegel) > 0.5;
+    const m = WASSERFALL_MEHR;
+    for (let x = 1; x + 1 < W; x += 1) {
+      for (const seite of [-1, 1]) {
+        const qx = seite < 0 ? x : x - 1;
+        const wand = neben(seite, qx);
+        if (!meer(qx) || !meer(qx + 1) || wand < 0 || wand >= W || ob[wand] < WASSERFALL.kroneAb) continue;
+        const qy = ob[wand] + 1;
+        if (!fest(wand, qy)) continue;
+        const bx0 = seite < 0 ? qx : Math.max(0, qx + 1 - m.meerBreite);
+        const becken = { x0: bx0, x1: Math.min(W - 1, bx0 + m.meerBreite), pegel: spiegel, boden: spiegel + m.meerTiefe };
+        nimm(spiegel - ob[wand], qx, qy, becken, 'klippe');
+      }
+    }
+  }
+  kandidaten.sort((p, q) => q.hoehe - p.hoehe || p.qx - q.qx);
+  const faelle = [];
+  for (const k of kandidaten) {
+    if (faelle.length >= WASSERFALL_MEHR.anzahl) break;
+    if (faelle.some(f => Math.abs(f.qx - k.qx) < WASSERFALL_MEHR.abstand)) continue;
+    faelle.push({ qx: k.qx, qy: k.qy, x0: k.becken.x0, x1: k.becken.x1, pegel: k.becken.pegel, boden: k.becken.boden, art: k.art });
+  }
+  if (faelle.length) FAELLE.set(feld, faelle);
+  return faelle;
+}
+
+/** Die geplanten Wasserfälle eines Wasserfelds (Kopie, für Tests und Messungen); leer, wenn keine. */
+export function wasserfaelleVon(feld) {
+  return (FAELLE.get(feld) ?? []).map(f => ({ ...f }));
+}
+
 /** Ein Takt der Wasserfälle: alle `WASSERFALL.alle` Takte die Quelle auffüllen, dieselbe Menge unten aus dem Teich nehmen. */
 export function wasserfallSchritt(feld, takt) {
   const faelle = FAELLE.get(feld);
@@ -212,9 +297,9 @@ export function wasserfallSchritt(feld, takt) {
 }
 
 /** Seen in Höhlen, Teiche in Mulden und Wasserfälle in einem Zug (Partiebeginn, Geländefassung 22). */
-export function baueWasserstellen(feld, fest, spiegel, amFels = false) {
-  const hoehlen = fuelleHoehlenSeen(feld, fest, spiegel);
+export function baueWasserstellen(feld, fest, spiegel, amFels = false, mehr = false) {
+  const { seen, zellen, becken } = fuelleHoehlenSeen(feld, fest, spiegel);
   const teiche = fuelleMulden(feld, fest, spiegel);
-  const faelle = planeWasserfaelle(feld, fest, teiche, amFels);
-  return { ...hoehlen, teiche: teiche.length, faelle: faelle.length };
+  const faelle = mehr ? planeMehrWasserfaelle(feld, fest, teiche, becken, spiegel) : planeWasserfaelle(feld, fest, teiche, amFels);
+  return { seen, zellen, teiche: teiche.length, faelle: faelle.length, arten: faelle.map(f => f.art ?? 'teich') };
 }
