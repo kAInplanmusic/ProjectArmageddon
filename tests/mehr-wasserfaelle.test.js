@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { MatchController } from '../src/engine/match.js';
-import { fuelleHoehlenSeen, fuelleMulden, planeMehrWasserfaelle, wasserfallSchritt, wasserfaelleVon } from '../src/engine/hoehlenSeen.js';
+import { fuelleHoehlenSeen, planeMehrWasserfaelle, wasserfallSchritt, wasserfaelleVon } from '../src/engine/hoehlenSeen.js';
 import { GELAENDE_FALLWAND, GELAENDE_FAELLE, GELAENDE_STANDARD, WASSERFALL, WASSERFALL_MEHR, normalisiereGelaende } from '../src/shared/config/gelaende.js';
 import { MENUE_FASSUNGEN, MENUE_KARTENTYP } from '../src/shared/config/menueStart.js';
 
