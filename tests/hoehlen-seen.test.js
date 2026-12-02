@@ -71,3 +71,44 @@ test('Deterministisch: gleiche Karte, gleiches Wasser', () => {
 test('Die Seetiefe bleibt unter der halben Figurenhöhe: eine stehende Figur hat die Mitte über Wasser', () => {
   assert.ok(HOEHLEN_SEEN.maxTiefe < PLAYER_HALF_HEIGHT, `${HOEHLEN_SEEN.maxTiefe} px < ${PLAYER_HALF_HEIGHT} px`);
 });
+
+/** Profil-Raster: Boden ab `ob(x)` bis unten, darüber Luft; optional ein Loch (Luftschacht) unter der Mulde. */
+function profil(ob, { loch = null } = {}) {
+  const W = ob.length; const H = 60;
+  const level = new Float32Array(W * H);
+  const fest = (x, y) => y >= ob[x] && !(loch && x === loch.x && y >= ob[x] && y < loch.bis) && !(loch && y >= loch.bis - 2 && y < loch.bis && x >= loch.x - 6 && x <= loch.x + 6);
+  const feld = { width: W, height: H, worldScale: 4, setLevel: (x, y, v) => { level[y * W + x] = v; }, getLevel: (x, y) => level[y * W + x], wecke() {} };
+  return { W, H, level, feld, fest };
+}
+
+test('Mulden: eine Senke wird ein flacher, ebener Teich (höchstens maxTiefe); eine Senke mit Loch nach unten bleibt trocken', async () => {
+  const { fuelleMulden } = await import('../src/engine/hoehlenSeen.js');
+  const ob = Array.from({ length: 40 }, (_, x) => (x < 10 || x >= 30 ? 20 : 30));
+  const p = profil(ob);
+  const teiche = fuelleMulden(p.feld, p.fest, 55);
+  assert.equal(teiche.length, 1);
+  const tiefe = Math.floor(HOEHLEN_SEEN.maxTiefe / 4);
+  for (let x = 10; x < 30; x += 1) {
+    assert.equal(p.level[29 * p.W + x], 1, 'Grund nass');
+    assert.equal(p.level[(30 - tiefe - 1) * p.W + x], 0, 'darüber trocken: eben und flach');
+  }
+  const leck = profil(ob, { loch: { x: 20, bis: 50 } });
+  assert.equal(fuelleMulden(leck.feld, leck.fest, 55).length, 0, 'undichte Mulde bleibt trocken');
+});
+
+test('Wasserfall: über einem Teich an einer Felswand geplant; die Pumpe hält die Gesamtmenge', async () => {
+  const { fuelleMulden, planeWasserfaelle, wasserfallSchritt } = await import('../src/engine/hoehlenSeen.js');
+  const { WASSERFALL } = await import('../src/shared/config/gelaende.js');
+  // links eine hohe Wand (Krone Zeile 15), Teich bei 40..41, rechts flacher Rand
+  const ob = Array.from({ length: 60 }, (_, x) => (x < 10 ? 15 : x < 40 ? 42 : 36));
+  const p = profil(ob);
+  const teiche = fuelleMulden(p.feld, p.fest, 58);
+  const faelle = planeWasserfaelle(p.feld, p.fest, teiche);
+  assert.equal(faelle.length, 1);
+  assert.equal(faelle[0].qy, 16, 'Quelle knapp unter der Krone');
+  const summe = () => p.level.reduce((s, v) => s + v, 0);
+  const vorher = summe();
+  for (let t = 0; t < 30; t += 1) wasserfallSchritt(p.feld, t * WASSERFALL.alle);
+  assert.ok(Math.abs(summe() - vorher) < 1e-6, 'Kreislauf: nichts kommt hinzu, nichts geht verloren');
+  assert.ok(p.level[16 * p.W + faelle[0].qx] > 0, 'Quelle führt Wasser');
+});

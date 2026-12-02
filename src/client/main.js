@@ -85,7 +85,7 @@ import { WIND_JE_ZUG } from '../shared/config/wind.js'; import { meldeBiomregel,
 import { LaufVorhersage } from './laufVorhersage.js';
 import { exposeDebugApi } from './debugApi.js';
 import { verarbeiteLokal, verarbeiteOnline, EreignisDedup } from './ereignisse.js';
-import { klassifiziereEinschlag, wasserAusLinie } from '../shared/einschlag.js';
+import { klassifiziereEinschlag, wasserAusLinie, wasserAusFeld } from '../shared/einschlag.js';
 import { zeitlupe as zeitlupeModul } from './zeitlupe.js'; import { trefferstopp } from './trefferstopp.js';
 import { baueProfilAnzeige, baueErfolgsAnzeige } from './profilanzeige.js';
 import { sichereProfilDatei } from './profilDatei.js';
@@ -2365,7 +2365,7 @@ class Game {
   #materialAn(x, y) {
     const online = this.mode === 'online';
     const wasser = online
-      ? wasserAusLinie(this.remoteTerrain?.mask, this.remoteTerrain?.waterLevel)
+      ? wasserAusFeld(this.onlineWasser) ?? wasserAusLinie(this.remoteTerrain?.mask, this.remoteTerrain?.waterLevel) // Feld vom Server, sonst die Linie
       : this.match?.water;
     return klassifiziereEinschlag(online ? this.remoteTerrain?.mask : this.match?.terrain, wasser, x, y, { biomId: this.match?.biomId });
   }

@@ -13,11 +13,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  klassifiziereEinschlag, wasserAusLinie, materialDesBioms, materialAusEreignis, WASSER_ZELLE, EINSCHLAG_SONDE,
+  klassifiziereEinschlag, wasserAusLinie, wasserAusFeld, materialDesBioms, materialAusEreignis, WASSER_ZELLE, EINSCHLAG_SONDE,
 } from '../src/shared/einschlag.js';
 import { MatchController, WATER_SCALE } from '../src/engine/match.js';
 import { buildTerrainForSeed } from '../src/client/terrainPreview.js';
 import { verarbeiteLokal, verarbeiteOnline, EreignisDedup } from '../src/client/ereignisse.js';
+import { kodiereWasser, dekodiereWasser } from '../src/shared/wasserNetz.js';
 
 /** Kleine Welt: Boden ab y=100, ein Hügel (fest) bei x 40..59 ab y=60; Wasserlinie y=80. */
 function mini() {
@@ -58,7 +59,9 @@ test('klassifiziereEinschlag: Wasser, Land und Rand', () => {
 });
 
 for (const kartentyp of [null, 'autonom']) {
-  test(`Lokal (echtes Wasserfeld) und online (Wasserlinie aus Seed) klassifizieren gleich — ${kartentyp ?? 'Gelände-Preset'}`, () => {
+  // Online kennt der Client das Wasser als Feld vom Server (`CONTROL.WASSER`, Geländefassung 22: Höhlenseen und Teiche auf autonomen
+  // Karten); die Linie aus dem Seed ist nur der Rückfall ohne Feld und reicht auf Vorlagekarten (kein See, kein Teich).
+  test(`Lokal (echtes Wasserfeld) und online (${kartentyp ? 'Wasserfeld vom Server' : 'Wasserlinie aus Seed'}) klassifizieren gleich — ${kartentyp ?? 'Gelände-Preset'}`, () => {
     // Seed 10: Karte mit Wasser UND Land unter der Vorgabe-Geländefassung (Seed 1 zieht seit Fassung 7 den fast trockenen Kristallwald).
     const seed = 10;
     const match = new MatchController({
@@ -68,7 +71,9 @@ for (const kartentyp of [null, 'autonom']) {
     const client = buildTerrainForSeed(seed, 'hills', 'landscape', kartentyp, { gelaende: match.gelaende });
     assert.equal(client.width, match.width);
     const lokal = (x, y) => klassifiziereEinschlag(match.terrain, match.water, x, y, { biomId: match.biomId });
-    const online = (x, y) => klassifiziereEinschlag(client.mask, wasserAusLinie(client.mask, client.waterLevel), x, y, { biomId: match.biomId });
+    const vomServer = wasserAusFeld(dekodiereWasser(kodiereWasser(match.water.levels, match.water.width, match.water.height)));
+    const onlineWasser = kartentyp ? vomServer : wasserAusLinie(client.mask, client.waterLevel);
+    const online = (x, y) => klassifiziereEinschlag(client.mask, onlineWasser, x, y, { biomId: match.biomId });
 
     let wasser = 0;
     let land = 0;

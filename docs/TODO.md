@@ -88,12 +88,19 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
   Protokoll, Abwurf-Knopf nur bei abwerfbarer Waffe, Figur am Zug in 0 von 16 Messfällen verdeckt.
 - **Offen:** nur die Sichtabnahme am echten Gerät (Abschnitt 8).
 
-### 2.2 KARTE-WASSER: Seen in Höhlen und auf Inseln, kleine Wasserfälle
+### 2.2 KARTE-WASSER: Seen in Höhlen und auf Inseln, kleine Wasserfälle (steht, Geländefassung 22)
 - **Seen in Höhlen stehen (Geländefassung 22, 2026-12-02):** jeder geschlossene Hohlraum über dem Meer (Luft ohne Weg zum Himmel
   oder Kartenrand, ab 40 Wasserzellen) bekommt beim Partiebeginn einen flachen See am Grund (höchstens 8 px, unter der halben Figurenhöhe,
   und 35 % der Raumhöhe: niemand ertrinkt); aufgeschossen läuft er mit dem Wasserlauf aus (`src/engine/hoehlenSeen.js`, Test `tests/hoehlen-seen.test.js`).
   Gemessen (5 Seeds, 2560 × 1440): auf 3 Karten mehr Wasser, Start nicht langsamer; `npm run checks` 23/23 grün.
-  **Offen:** Mulden auf Inseln, Wasserfälle.
+- **Teiche und Wasserfälle stehen (gleiche Fassung 22):** Mulden der Oberfläche über dem Meer werden flache, ebene Teiche (höchstens
+  8 px, ab 4 Zellen Breite), aber nur, wenn sie dicht sind (kein Weg unter dem Pegel in eine Höhle); über einem Teich am Fuß einer
+  Felswand (24–320 px, Krone nicht am oberen Rand) quillt ein Wasserfall zwei Zellen breit aus dem Fels, ein Kreislauf pumpt dieselbe
+  Menge aus dem Teich zurück (0,3 Zellen je 3 Takte; mehr türmt das Wasser zur Säule). Gemessen (12 Seeds): 32 Teiche, 14 Wasserfälle
+  auf 7 Karten; Gesamtwasser bleibt (Kreislauf), Teichwasser bleibt im Teichbereich. Nur autonome Karten, nicht auf runden
+  Kartenarten. Online klassifiziert der Client Einschläge jetzt mit dem Wasserfeld vom Server (`wasserAusFeld`), die Wasserlinie aus
+  dem Seed ist nur noch der Rückfall. Browser-Test `feuerwesen`: Seed 7 statt 5 (der Gnom verglühte in einem Teich).
+  **Offen:** Wasserfall im Bild deutlicher (Gischt, Schaum am Fuß); Laufvorhersage online mit Glätte.
 - **Wo:** `src/shared/terrainKomposition.js` (Zonen bauen; dort entstehen Höhlen und Inseln),
   Wasser-Startfeld in `src/engine/waterField.js`, Fassung in `src/shared/config/gelaende.js`.
 - **Wie:** Neue Geländefassung. In Höhlenzonen (Funktion für Höhlen in `terrainKomposition.js`) den tiefsten Hohlraum

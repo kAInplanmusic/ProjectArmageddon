@@ -71,6 +71,22 @@ export function wasserAusLinie(terrain, linie) {
   };
 }
 
+/**
+ * Wasserfeld aus der Servermeldung (`dekodiereWasser`: `{levels, width, height}` im Raster `WASSER_ZELLE`) als Abfrage `levelAtWorld`.
+ * Online die bessere Quelle als `wasserAusLinie`: sie kennt auch Höhlenseen, Teiche und abgelaufenes Wasser (Geländefassung 22).
+ */
+export function wasserAusFeld(feld) {
+  if (!feld?.levels) return null;
+  return {
+    levelAtWorld(x, y) {
+      const zx = Math.floor(x / WASSER_ZELLE);
+      const zy = Math.floor(y / WASSER_ZELLE);
+      if (zx < 0 || zy < 0 || zx >= feld.width || zy >= feld.height) return 0;
+      return feld.levels[zy * feld.width + zx];
+    },
+  };
+}
+
 /** Steht an diesem Weltpunkt Wasser? (Feld mit `levelAtWorld` oder `getLevel`). */
 function wasserAn(wasser, x, y) {
   if (!wasser) return false;

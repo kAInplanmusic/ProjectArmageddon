@@ -151,8 +151,11 @@ export const GELAENDE_HOEHE = 20;
  */
 export const GELAENDE_TUNNEL = 21;
 /**
- * Fassung 22 (2026-12-02, TODO 2.2 „Seen in Höhlen“): Jeder geschlossene Hohlraum über dem Meeresspiegel bekommt beim
- * Partiebeginn einen flachen See am Grund (`HOEHLEN_SEEN`, `engine/hoehlenSeen.js`); aufgeschossen läuft er aus. Nicht auf
+ * Fassung 22 (2026-12-02, TODO 2.2 „Seen in Höhlen und auf Inseln, Wasserfälle“): Jeder geschlossene Hohlraum über dem Meeresspiegel
+ * bekommt beim Partiebeginn einen flachen See am Grund (`HOEHLEN_SEEN`); aufgeschossen läuft er aus. Mulden der Oberfläche werden flache
+ * Teiche (`MULDEN`); über Teichen am Fuß einer Felswand stürzt ein Wasserfall im Kreislauf (`WASSERFALL`, `engine/hoehlenSeen.js`).
+ * Nur auf autonomen Karten (Menü) und nicht auf runden Kartenarten (Planet, runde Höhle, schwebende Insel); die alten Vorlagekarten
+ * (`preset`) bleiben trocken wie bisher. Nicht auf
  * Planetenkarten (dort zeigt die Schwerkraft zur Mitte, das Wasser fällt nach unten). Fassung 21 bleibt bitgleich.
  */
 export const GELAENDE_SEEN = 22;
@@ -162,6 +165,11 @@ export const GELAENDE_STANDARD = GELAENDE_SEEN;
  * bleibt unter der halben Figurenhöhe (10 px): die Mitte einer stehenden Figur liegt über dem Wasser, niemand ertrinkt darin.
  */
 export const HOEHLEN_SEEN = Object.freeze({ minZellen: 40, maxTiefe: 8, anteil: 0.35 });
+/** Fassung 22: Teiche in Mulden der Oberfläche (Mindestbreite in Zellen des Wasserrasters; Tiefe wie `HOEHLEN_SEEN.maxTiefe`). */
+export const MULDEN = Object.freeze({ minBreite: 4 });
+/** Fassung 22: Wasserfälle über Teichen (Wandhöhe in Zellen, höchstens so viele je Karte, Pumptakt). */
+/** `menge`: höchstens so viel Wasser je Pumpschritt (Zellen) — mehr, und das Wasser türmt sich auf dem Teich zur Säule (gemessen). */
+export const WASSERFALL = Object.freeze({ minHoehe: 6, maxHoehe: 80, kroneAb: 12, anzahl: 2, alle: 3, menge: 0.3 });
 /** Fassung 21: Maße als Anteile des Planetenradius `R` (Kern, Ringhöhle) und der Kartenseite `U` (Tunnelbreite), Abstand zum Stand. */
 export const PLANET_TUNNEL = Object.freeze({
   kern: 0.22, hoehle: 0.5, tunnelBreite: 0.032, tunnel: Object.freeze([2, 3]), standFrei: 0.9,

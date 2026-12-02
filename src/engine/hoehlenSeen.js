@@ -6,7 +6,7 @@
  *
  * @module hoehlenSeen
  */
-import { HOEHLEN_SEEN } from '../shared/config/gelaende.js';
+import { HOEHLEN_SEEN, MULDEN, WASSERFALL } from '../shared/config/gelaende.js';
 
 /**
  * @param {object} feld - Wasserfeld (`width`, `height`, `worldScale`, `setLevel`, `getLevel`)
@@ -72,4 +72,145 @@ export function fuelleHoehlenSeen(feld, fest, spiegel) {
     if (n > 0) { seen += 1; zellen += n; }
   }
   return { seen, zellen };
+}
+
+/**
+ * Teiche in Mulden (Geländefassung 22, TODO 2.2 „Mulden auf Inseln“): Talsenken der Oberfläche über dem Meer füllen sich bis zum
+ * niedrigeren Rand (wie Regen, der stehen bleibt), höchstens `HOEHLEN_SEEN.maxTiefe` px tief; die Wasseroberfläche bleibt eben.
+ * Senken schmaler als `MULDEN.minBreite` Zellen bleiben trocken.
+ *
+ * @returns {{x0:number, x1:number, pegel:number, boden:number}[]} Teiche auf dem Wasserraster (Spalten, Pegelzeile, tiefste Zeile)
+ */
+export function fuelleMulden(feld, fest, spiegel) {
+  const W = feld.width;
+  const grenze = Math.min(feld.height, spiegel);
+  const s = feld.worldScale || 1;
+  const maxT = Math.max(1, Math.floor(HOEHLEN_SEEN.maxTiefe / s));
+  const ob = new Int32Array(W).fill(-1);
+  for (let x = 0; x < W; x += 1) { for (let y = 0; y < grenze; y += 1) if (fest(x, y)) { ob[x] = y; break; } }
+  const teiche = [];
+  let a = 0;
+  while (a < W) {
+    if (ob[a] < 0) { a += 1; continue; }
+    let b = a;
+    while (b + 1 < W && ob[b + 1] >= 0) b += 1;
+    // Abschnitt [a, b] mit Boden: Pegel je Spalte = tieferer der beiden höchsten Ränder (Zeile: kleiner = höher).
+    const links = new Int32Array(b - a + 1);
+    const rechts = new Int32Array(b - a + 1);
+    for (let x = a; x <= b; x += 1) links[x - a] = x === a ? ob[x] : Math.min(links[x - a - 1], ob[x]);
+    for (let x = b; x >= a; x -= 1) rechts[x - a] = x === b ? ob[x] : Math.min(rechts[x - a + 1], ob[x]);
+    let x = a;
+    while (x <= b) {
+      const w = Math.max(links[x - a], rechts[x - a]);
+      if (w >= ob[x]) { x += 1; continue; }
+      let e = x;
+      while (e + 1 <= b && Math.max(links[e + 1 - a], rechts[e + 1 - a]) < ob[e + 1]) e += 1;
+      if (e - x + 1 >= MULDEN.minBreite) {
+        let boden = 0;
+        for (let k = x; k <= e; k += 1) boden = Math.max(boden, ob[k]);
+        const pegel = Math.max(w, boden - maxT);
+        // Dicht? Von den Teichzellen über Luft unter dem Pegel: erreicht der Weg eine Zelle außerhalb des Teichs (Loch in eine Höhle,
+        // tieferer Rand), liefe er beim ersten Wecken aus — dann bleibt die Mulde trocken.
+        const imTeich = (gx, gy) => gx >= x && gx <= e && gy >= pegel && gy < ob[gx];
+        const gesehen = new Set();
+        const weg = [];
+        for (let k = x; k <= e; k += 1) for (let y = pegel; y < ob[k]; y += 1) { const j = y * W + k; gesehen.add(j); weg.push(j); }
+        let dicht = true;
+        while (weg.length && dicht) {
+          const j = weg.pop();
+          const gx = j % W;
+          const gy = (j - gx) / W;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1]]) {
+            const nx = gx + dx;
+            const ny = gy + dy;
+            if (nx < 0 || nx >= W || ny >= feld.height || ny < pegel) continue;
+            const nj = ny * W + nx;
+            if (gesehen.has(nj) || fest(nx, ny)) continue;
+            if (!imTeich(nx, ny)) { dicht = false; break; }
+            gesehen.add(nj);
+            weg.push(nj);
+          }
+        }
+        let n = 0;
+        if (dicht) for (let k = x; k <= e; k += 1) for (let y = pegel; y < ob[k]; y += 1) { feld.setLevel(k, y, 1); n += 1; }
+        // Nasse Spalten (Boden unter dem Pegel): dort steht wirklich Wasser.
+        let nx0 = -1; let nx1 = -1;
+        for (let k = x; k <= e; k += 1) if (ob[k] > pegel) { if (nx0 < 0) nx0 = k; nx1 = k; }
+        if (n > 0) teiche.push({ x0: x, x1: e, pegel, boden, nx0, nx1 });
+      }
+      x = e + 1;
+    }
+    a = b + 1;
+  }
+  return teiche;
+}
+
+/** Wasserfälle je Wasserfeld (Planung beim Bau, Schritt im Takt). */
+const FAELLE = new WeakMap();
+
+/**
+ * Wasserfälle (Geländefassung 22, TODO 2.2): Liegt ein Teich am Fuß einer Felswand von mindestens `WASSERFALL.minHoehe` Zellen,
+ * quillt Wasser knapp unter der Wandkrone aus dem Fels und stürzt in den Teich. Ein Kreislauf pumpt dieselbe Menge aus dem Teich
+ * zurück (die Gesamtmenge bleibt gleich, nichts läuft voll). Höchstens `WASSERFALL.anzahl` je Karte, die höchsten Wände zuerst.
+ */
+export function planeWasserfaelle(feld, fest, teiche) {
+  const kandidaten = [];
+  for (const t of teiche) {
+    for (const seite of [-1, 1]) {
+      const rand = seite < 0 ? t.x0 - 1 : t.x1 + 1;
+      if (rand < 0 || rand >= feld.width) continue;
+      let krone = -1;
+      for (let y = 0; y < t.pegel; y += 1) if (fest(rand, y)) { krone = y; break; }
+      if (krone < WASSERFALL.kroneAb) continue; // keine Wand bis an den oberen Kartenrand
+      const hoehe = t.pegel - krone;
+      if (hoehe < WASSERFALL.minHoehe || hoehe > WASSERFALL.maxHoehe) continue;
+      // Quelle über der ersten nassen Spalte auf dieser Seite (zwei Zellen breit, zum Teich hin): so stürzt das Wasser in den Teich.
+      const qx = seite < 0 ? t.nx0 : t.nx1 - 1;
+      const qy = krone + 1;
+      if (qx < 0 || qx + 1 >= feld.width || fest(qx, qy) || fest(qx + 1, qy)) continue;
+      let frei = true;
+      for (let y = qy; y < t.pegel && frei; y += 1) if (fest(qx, y) || fest(qx + 1, y)) frei = false;
+      if (!frei) continue;
+      kandidaten.push({ hoehe, qx, qy, teich: t });
+    }
+  }
+  kandidaten.sort((p, q) => q.hoehe - p.hoehe || p.qx - q.qx);
+  const faelle = kandidaten.slice(0, WASSERFALL.anzahl).map(k => ({ qx: k.qx, qy: k.qy, x0: k.teich.x0, x1: k.teich.x1, pegel: k.teich.pegel, boden: k.teich.boden }));
+  if (faelle.length) FAELLE.set(feld, faelle);
+  return faelle;
+}
+
+/** Ein Takt der Wasserfälle: alle `WASSERFALL.alle` Takte die Quelle auffüllen, dieselbe Menge unten aus dem Teich nehmen. */
+export function wasserfallSchritt(feld, takt) {
+  const faelle = FAELLE.get(feld);
+  if (!faelle || takt % WASSERFALL.alle !== 0) return;
+  const s = feld.worldScale || 1;
+  for (const f of faelle) {
+    let bedarf = Math.min(WASSERFALL.menge, 2 - feld.getLevel(f.qx, f.qy) - feld.getLevel(f.qx + 1, f.qy));
+    if (bedarf <= 0) continue;
+    let genommen = 0;
+    for (let y = f.boden; y >= f.pegel && bedarf > 0; y -= 1) {
+      for (let x = f.x0; x <= f.x1 && bedarf > 0; x += 1) {
+        const l = feld.getLevel(x, y);
+        if (l <= 0 || (y === f.qy && (x === f.qx || x === f.qx + 1))) continue;
+        const d = Math.min(l, bedarf);
+        feld.setLevel(x, y, l - d);
+        bedarf -= d;
+        genommen += d;
+      }
+    }
+    if (genommen <= 0) continue;
+    const links = Math.min(genommen, 1 - feld.getLevel(f.qx, f.qy));
+    feld.setLevel(f.qx, f.qy, feld.getLevel(f.qx, f.qy) + links);
+    feld.setLevel(f.qx + 1, f.qy, feld.getLevel(f.qx + 1, f.qy) + genommen - links);
+    feld.wecke?.(f.qx * s, f.qy * s, (f.boden - f.qy + 4) * s);
+  }
+}
+
+/** Seen in Höhlen, Teiche in Mulden und Wasserfälle in einem Zug (Partiebeginn, Geländefassung 22). */
+export function baueWasserstellen(feld, fest, spiegel) {
+  const hoehlen = fuelleHoehlenSeen(feld, fest, spiegel);
+  const teiche = fuelleMulden(feld, fest, spiegel);
+  const faelle = planeWasserfaelle(feld, fest, teiche);
+  return { ...hoehlen, teiche: teiche.length, faelle: faelle.length };
 }
