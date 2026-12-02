@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { MatchController } from '../src/engine/match.js';
-import { FEUER_EIS, FEUER_METALL, FEUER_STANDARD, METALL_SCHMELZEN, normalisiereFeuer } from '../src/shared/config/feuer.js';
+import { FEUER_EIS, FEUER_METALL, FEUER_HITZEWAFFE, FEUER_STANDARD, METALL_SCHMELZEN, normalisiereFeuer } from '../src/shared/config/feuer.js';
 import { stoffByKey } from '../src/shared/config/stoffe.js';
 import { MENUE_FASSUNGEN } from '../src/shared/config/menueStart.js';
 
@@ -46,8 +46,8 @@ function lauf(feuer) {
   return r;
 }
 
-test('Fassung 4 ist der Standard; 3 bleibt gültig', () => {
-  assert.equal(FEUER_STANDARD, FEUER_METALL);
+test('Fassung 4 bleibt gültig (Standard ist neuer); 3 ebenso', () => {
+  assert.ok(FEUER_STANDARD >= FEUER_METALL);
   assert.equal(normalisiereFeuer(FEUER_EIS), FEUER_EIS);
   assert.ok(METALL_SCHMELZEN.stoffe.includes('metallplatten') && !METALL_SCHMELZEN.stoffe.includes('metall'), 'unzerstörbares Metall bleibt');
 });
@@ -75,4 +75,25 @@ test('Client: glühende Metallzellen werden gemerkt und beim Abkühlen vergessen
   assert.deepEqual([...o.metallGlut], [9]);
   o.leere();
   assert.equal(o.metallGlut.size, 0);
+});
+
+test('Fassung 5: zwei Hitzetreffer auf Metall schmelzen es; Fassung 4 nicht (dort nur Flammen und Lava)', () => {
+  const treffer = (feuer) => {
+    const m = new MatchController({ ...MENUE_FASSUNGEN, seed: 5, teams: 2, playersPerTeam: 1, kartentyp: 'autonom', biom: 'klassisch', feuer, ereignisse: 1, turnDurationMs: 1e9 });
+    m.start();
+    m.consumeEvents();
+    const k = m.stoffkarte;
+    k.feld.fill(stoffByKey('metallplatten').id); k.ueber.fill(0);
+    const x = Math.round(m.width * 0.4);
+    const y = m.surfaceYAt(x) + 12;
+    m.feuerSystem.einschlag(x, y, 10, 'hitze');
+    m.feuerSystem.einschlag(x, y, 10, 'hitze');
+    const e = m.consumeEvents();
+    return { glueht: e.some(v => v.type === 'metall_glueht'), schmilzt: e.some(v => v.type === 'feuer_schmilzt' && v.payload.stoff === 'metallplatten') };
+  };
+  assert.equal(FEUER_STANDARD, FEUER_HITZEWAFFE);
+  assert.equal(normalisiereFeuer(FEUER_METALL), FEUER_METALL);
+  assert.ok(METALL_SCHMELZEN.hitzeWaffe * 2 >= METALL_SCHMELZEN.schmelzAb);
+  assert.deepEqual(treffer(FEUER_HITZEWAFFE), { glueht: true, schmilzt: true });
+  assert.deepEqual(treffer(FEUER_METALL), { glueht: false, schmilzt: false });
 });

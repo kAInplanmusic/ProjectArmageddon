@@ -29,7 +29,7 @@
  * @module FeuerSystem
  */
 import { STOFF, stoffById } from '../../shared/config/stoffe.js';
-import { FEUER, FEUER_ZELLE as ZELLE, FEUER_ENTFACHT, FEUER_EIS, FEUER_METALL, METALL_SCHMELZEN, feuerfestFaktor } from '../../shared/config/feuer.js';
+import { FEUER, FEUER_ZELLE as ZELLE, FEUER_ENTFACHT, FEUER_EIS, FEUER_METALL, FEUER_HITZEWAFFE, METALL_SCHMELZEN, feuerfestFaktor } from '../../shared/config/feuer.js';
 
 const METALL = new Set(METALL_SCHMELZEN.stoffe);
 import { WET_LEVEL } from '../../shared/config/water.js';
@@ -201,6 +201,7 @@ export class FeuerSystem {
         const idx = gy * k.spalten + gx;
         if (gruppe === 'hitze') {
           if (this.#brennbar(idx) && this.#rng.next() < FEUER.entzuendung) this.#entzuende(idx, neu);
+          if (this.#fassung >= FEUER_HITZEWAFFE) this.#erhitze(idx, METALL_SCHMELZEN.hitzeWaffe); // Fassung 5: Hitzewaffen erhitzen Metall
         } else {
           if (this.#brennt.delete(idx)) aus.push(idx);
           if (gruppe === 'nass' && this.#karte.ueber[idx] === 0 && stoffById(k.feld[idx]).brennbar) this.#nass.set(idx, FEUER.nassSchritte);
