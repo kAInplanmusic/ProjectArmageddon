@@ -37,7 +37,7 @@ import { getTurnDurationForSize } from './systems/turnSystem.js';
 import { combatProfile, CLASS_IDS, ARCHETYPE_IDS, resolveLoadout, klassenKennung } from '../shared/config/classes.js';
 import { WATER_SCALE } from '../shared/config/match-konstanten.js';
 import { WAFFEN_STANDARD, WAFFEN_FEUERWESEN, WAFFEN_MUNITION, WAFFEN_FAIR, WAFFEN_ZUENDER, WAFFEN_KLASSE, SELBSTSCHADEN_GRENZE, normalisiereWaffen, getWaffe } from '../shared/config/waffen-fassung.js';
-import { KISTEN_STANDARD, normalisiereKisten } from '../shared/config/kisten.js';
+import { KISTEN_STANDARD, KISTE_KANTE, normalisiereKisten } from '../shared/config/kisten.js';
 import { wendeStossAn } from './stoss.js';
 import { GELAENDE_STANDARD, GELAENDE_BIOME, GELAENDE_START, GELAENDE_WEIT, GELAENDE_WEIT_AB_BREITE, loeseGelaende } from '../shared/config/gelaende.js';
 import { SCHADEN_STANDARD, SCHADEN_STATUS, normalisiereSchaden } from '../shared/config/schaden.js';
@@ -63,7 +63,7 @@ import { trockenerStartX, pruefeKartenErreichbarkeit } from './karteStart.js';
 import { BewegungSystem } from './systems/bewegungSystem.js'; import { waehlePortal } from './portal.js';
 import { SEIL_ALT, SEIL_NINJA, normalisiereSeil } from '../shared/config/seil.js';
 import { WIND_ALT, WIND_JE_ZUG, MAX_WIND, normalisiereWind } from '../shared/config/wind.js';
-import { BIOMREGELN_ALT, BIOMREGELN_SCHWACH, BIOMREGELN_MITTE, BIOMREGELN_FIGUR, BIOMREGELN_ZIELEN, normalisiereBiomregeln, stroemungFuer, verschiebeWind, schwerkraftFuer, wasserWirkungFuer, treibsandFuer, splitterRegelFuer, wasserTeilschritte, wasserSchubFuer, treibenAktiv } from '../shared/config/biomregeln.js'; // Biomregeln (QV-6)
+import { BIOMREGELN_ALT, BIOMREGELN_SCHWACH, BIOMREGELN_MITTE, BIOMREGELN_FIGUR, BIOMREGELN_ZIELEN, BIOMREGELN_RUNDUM, normalisiereBiomregeln, stroemungFuer, verschiebeWind, schwerkraftFuer, wasserWirkungFuer, treibsandFuer, splitterRegelFuer, wasserTeilschritte, wasserSchubFuer, treibenAktiv } from '../shared/config/biomregeln.js'; // Biomregeln (QV-6)
 import { SeilSystem } from './seil.js';
 import { KLASSEN_ALT, normalisiereKlassen } from '../shared/config/klassen-fassung.js';
 import { ZUGREGELN_ALT, ZUGREGELN_RUECKZUG, normalisiereZugregeln } from '../shared/config/zugregeln.js';
@@ -80,7 +80,7 @@ import { OberflaechenCache, wasserstandAn, setzeWasserstandAn, flutBereich } fro
 import { wirfWaffe, schrittFliegendeKisten } from './kistenWurf.js';
 import { wendeZielwirkungAn, wendeBodenmaterialAn } from './zieleffekte.js';
 import { ccdRaycast } from './physics/ballistics.js';
-import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js'; import { mitteAktiv, schwerpunkt } from '../shared/schwerkraftMitte.js'; import { amBodenRadial, sprungRadial } from './planetFigur.js';
+import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js'; import { mitteAktiv, schwerpunkt } from '../shared/schwerkraftMitte.js'; import { amBodenRadial, sprungRadial, planetBodenpunkt } from './planetFigur.js';
 import { launchSpeedMultiplier } from '../shared/launchSpeed.js';
 import {
   fire, projectileLifetime, aimPreview, hasLineOfSight, launchOrigin,
@@ -962,7 +962,7 @@ export class MatchController {
         rng: this.#seedManager.getSubRng('LOOT'),
         width: this.width,
         height: this.height,
-        surfaceYFor: x => this.surfaceYAt(x), kisten: this.kisten, weit: this.kartentyp === 'autonom' && this.gelaende >= GELAENDE_WEIT && this.width >= GELAENDE_WEIT_AB_BREITE,
+        surfaceYFor: x => this.surfaceYAt(x), planetPunkt: this.biomregeln >= BIOMREGELN_RUNDUM && this.#figurZentrum() ? t => planetBodenpunkt(this.#terrain, this.#figurZentrum(), this.width, this.height, t, KISTE_KANTE) : null, kisten: this.kisten, weit: this.kartentyp === 'autonom' && this.gelaende >= GELAENDE_WEIT && this.width >= GELAENDE_WEIT_AB_BREITE,
       });
     } catch (error) {
       this.#events.emit('loot_error', { message: error.message });

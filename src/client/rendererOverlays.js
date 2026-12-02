@@ -123,6 +123,8 @@ export function zeichneKisten(r, crates) {
     r.ctx.save();
     // Mit der Figur mitwachsen (gegenstandSkala.js); die Unterkante bleibt auf dem Boden.
     const g = r.gegenstandSkala?.('kiste') ?? 1;
+    // Biomregel 13+: auf dem Planeten um die eigene Mitte gedreht, Boden zur Planetenmitte (TODO 2.12a).
+    if (r.planetZentrum) { r.ctx.translate(crate.x, crate.y); r.ctx.rotate(planetDrehung(crate.x, crate.y, r.planetZentrum)); r.ctx.translate(-crate.x, -crate.y); }
     r.ctx.translate(crate.x, crate.y + size / 2);
     r.ctx.scale(g, g);
     r.ctx.translate(0, -size / 2);

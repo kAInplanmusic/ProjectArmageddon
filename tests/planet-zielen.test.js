@@ -18,8 +18,8 @@ const partie = (biomregeln, kartenart = 'rundPlanet') => {
   return m;
 };
 
-test('Fassung 14 ist der Standard; 13 bleibt gültig', () => {
-  assert.equal(BIOMREGELN_STANDARD, BIOMREGELN_ZIELEN);
+test('Fassung 14 bleibt gültig (Standard ist neuer); 13 ebenso', () => {
+  assert.ok(BIOMREGELN_STANDARD >= BIOMREGELN_ZIELEN);
   assert.equal(normalisiereBiomregeln(BIOMREGELN_FIGUR), BIOMREGELN_FIGUR);
   assert.equal(normalisiereBiomregeln(BIOMREGELN_ZIELEN), BIOMREGELN_ZIELEN);
 });

@@ -107,3 +107,34 @@ export function gehSchrittRadial(terrain, x, y, richtung, tempo, zentrum, werte)
   }
   return { x: nx, y: ny, blockiert: false, abgrund: true };
 }
+
+/**
+ * Biomregel 15 (TODO 2.12a): ein Bodenpunkt rund um den Planeten. `t` (0 bis 1) läuft im Uhrzeigersinn um den Kartenrand
+ * (oben links beginnend); von dort geht es geradewegs zur Mitte, aus festem Rand heraus, bis zum ersten festen Punkt. Zurück kommt der Punkt
+ * `abstand` px davor (nach außen) oder `null`, wenn der Strahl nichts trifft. Nur `+ − · /` und `sqrt` (deterministisch).
+ */
+export function planetBodenpunkt(terrain, zentrum, breite, hoehe, t, abstand = 0) {
+  const u = Math.min(1, Math.max(0, t)) * 2 * (breite + hoehe);
+  const [rx, ry] = u < breite ? [u, 0]
+    : u < breite + hoehe ? [breite - 1, u - breite]
+      : u < 2 * breite + hoehe ? [breite - (u - breite - hoehe), hoehe - 1]
+        : [0, hoehe - (u - 2 * breite - hoehe)];
+  // Erst aus festem Rand (Kartenboden, Felsen am Rand) heraus, dann bis zum ersten festen Punkt.
+  const sx = zentrum.x - rx;
+  const sy = zentrum.y - ry;
+  const n = Math.max(1, Math.ceil(Math.sqrt(sx * sx + sy * sy)));
+  let frei = false;
+  let treffer = null;
+  for (let i = 0; i <= n && !treffer; i += 1) {
+    const px = rx + (sx * i) / n;
+    const py = ry + (sy * i) / n;
+    const fest = terrain.isSolid(Math.floor(px), Math.floor(py));
+    if (!fest) frei = true;
+    else if (frei) treffer = { x: px, y: py };
+  }
+  if (!treffer) return null;
+  const dx = zentrum.x - treffer.x;
+  const dy = zentrum.y - treffer.y;
+  const d = Math.sqrt(dx * dx + dy * dy) || 1;
+  return { x: treffer.x - (dx / d) * abstand, y: treffer.y - (dy / d) * abstand };
+}

@@ -262,7 +262,7 @@ export class LootSystem {
  *   (Faktor Breite/2560, höchstens 2,5), die Kisten liegen auf Land über der Wasserlinie (bis zu sechs Ziehungen je Kiste)
    * @returns {number[]} Entity-IDs der Kisten
    */
-  spawnRoundCrates(world, { rng, width, height, surfaceYFor, kisten = KISTEN_STANDARD, weit = false }) {
+  spawnRoundCrates(world, { rng, width, height, surfaceYFor, kisten = KISTEN_STANDARD, weit = false, planetPunkt = null }) {
     const activeRng = rng ?? this.rng;
     if (!activeRng) throw new Error('LootSystem benoetigt einen RNG');
 
@@ -287,10 +287,12 @@ export class LootSystem {
       for (let versuch = 0; weit && versuch < 6 && !(surfaceYFor(x) > 0 && surfaceYFor(x) < height * 0.86); versuch += 1) {
         x = Math.round(activeRng.nextFloat(width * 0.08, width * 0.92));
       }
-      const groundY = surfaceYFor(x);
-      const y = (groundY > 0 ? groundY : height * 0.5) - KISTE_KANTE;
+      // Biomregel 15: auf dem Planeten rund um die Oberfläche (dieselbe Ziehung, umgedeutet als Lage am Kartenrand).
+      const rund = planetPunkt ? planetPunkt((x - width * 0.08) / (width * 0.84)) : null;
+      const groundY = rund ? 0 : surfaceYFor(x);
+      const y = rund ? rund.y : (groundY > 0 ? groundY : height * 0.5) - KISTE_KANTE;
 
-      const entityId = legeKiste(world, activeRng, x, y, kisten);
+      const entityId = legeKiste(world, activeRng, rund ? rund.x : x, y, kisten);
       spawned.push(entityId);
     }
 
