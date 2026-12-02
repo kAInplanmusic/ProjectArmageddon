@@ -134,7 +134,13 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
   Innenkern (0,22 R), auf dem man mit der Schwerkraft zur Mitte steht, und 2–3 verzweigte Tunnel von den Flanken und der Unterseite
   in die Höhle (nie durch den Stand auf der Kappe); geprüft über 6 Seeds × 960/1920 px: Höhle von außen erreichbar, Stand breit genug
   (`hohlerKern` in `src/shared/terrainRund.js`, Test `tests/planet-tunnel.test.js`; Sichtprobe: Figur steht auf dem Innenkern).
-- **Offen:** Hintergrund in der Höhle (heute scheint die Kulisse durch); runde Höhle und schwebende Insel ebenso beleben; Rest auf groß 24:9 Seed 7 (Ruinenkammer hinter einem Riss von 176 px; das Durchgangstor
+- ✅ **Hintergrund in der Planetenhöhle (2026-12-02, reine Optik):** Die Ringhöhle ist über die Tunnel mit dem All verbunden und galt
+  deshalb als offen — die Kulisse schien durch. Jetzt füllt `fuelleHoehlenluft` auf Karten mit Planetenmitte (`renderer.planetZentrum`)
+  auch Luft, hinter der in derselben Richtung noch Planetenfels liegt (`planetInneres` in `src/client/gelaendeStil.js`: Polartabelle
+  „äußerster Fels je Winkel“ aus den großen Felsstücken ab 5 % des größten plus dem Fels nächst der Mitte; lose Inselbrocken und Monde
+  zählen nicht; Raster 4 px auf großen Karten). Gerade nach außen offene Tunnel bleiben offen wie Schächte. Sichtprobe Planet Seeds
+  3/5/9 und Schwebende Insel 3/5/9; Kosten auf 2880 × 2880 rund +110 ms beim Aufbau. Test `tests/planet-hoehle-hintergrund.test.js`.
+- **Offen:** runde Höhle und schwebende Insel beleben (wie der Planet: Höhlen, Tunnel, Kammern); Rest auf groß 24:9 Seed 7 (Ruinenkammer hinter einem Riss von 176 px; das Durchgangstor
   `src/shared/kartenTor.js` misst auf halber Auflösung nur 90 px); unerreichbare Figuren 8 von 500.
 - **Wie:** Tor auf voller Auflösung messen oder Schwelle anpassen (neue Geländefassung); Planet: Tunnel als
   Verzweigung vom Kern aus graben.

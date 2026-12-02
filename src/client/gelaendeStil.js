@@ -284,6 +284,95 @@ export function veredleGelaende(layer, bitmap, breite, hoehe, palette, seed = 0,
  * @param {{getContext:function}} layer - leere Ebene in Kartengröße
  * @returns {Array<{x:number,y:number,h:number}>} Grasbüschel-Positionen
  */
+/** Winkelstufen der Polartabelle (`planetInneres`). */
+const PLANET_STUFEN = 2048;
+
+/** Ein Felsstück zählt zum Körper ab diesem Anteil des größten (Tunnel zerschneiden die Kruste; Brocken und Monde sind kleiner). */
+const KOERPER_ANTEIL = 0.05;
+
+/**
+ * Markiert den Hauptkörper: alle zusammenhängenden Felsstücke (4er-Nachbarschaft, nur bis `grenze` um die Mitte) ab
+ * `KOERPER_ANTEIL` des größten, dazu den Fels nächst der Mitte (der Innenkern eines hohlen Planeten hängt nicht an der Kruste).
+ */
+function hauptkoerper(bitmap, breite, hoehe, cx, cy, grenze) {
+  const n = breite * hoehe;
+  const teil = new Int32Array(n); // 0 = nicht gesehen, k > 0 = Teil k
+  const groesse = [0];
+  const stapel = [];
+  let naechster = 0;
+  let best = Infinity;
+  const drin = i => { const x = i % breite; return Math.hypot(x - cx, (i - x) / breite - cy) <= grenze; };
+  for (let s0 = 0; s0 < n; s0 += 1) {
+    if (!bitmap[s0] || teil[s0] || !drin(s0)) continue;
+    const k = groesse.length;
+    groesse.push(0);
+    teil[s0] = k;
+    stapel.push(s0);
+    while (stapel.length) {
+      const i = stapel.pop();
+      groesse[k] += 1;
+      const x = i % breite;
+      const y = (i - x) / breite;
+      const r = Math.hypot(x - cx, y - cy);
+      if (r < best) { best = r; naechster = k; }
+      for (const j of [x > 0 ? i - 1 : -1, x < breite - 1 ? i + 1 : -1, y > 0 ? i - breite : -1, y < hoehe - 1 ? i + breite : -1]) {
+        if (j < 0 || teil[j] || !bitmap[j] || !drin(j)) continue;
+        teil[j] = k;
+        stapel.push(j);
+      }
+    }
+  }
+  let groesster = 0;
+  for (let k = 1; k < groesse.length; k += 1) if (groesse[k] > (groesse[groesster] ?? 0)) groesster = k;
+  const koerper = new Uint8Array(n);
+  const gross = groesse.map((g, k) => k === naechster || g >= KOERPER_ANTEIL * groesse[groesster]);
+  for (let i = 0; i < n; i += 1) if (teil[i] && gross[teil[i]]) koerper[i] = 1;
+  return koerper;
+}
+
+/**
+ * Planeten (TODO 2.3 „Hintergrund in der Höhle“): Die Ringhöhle ist über Tunnel mit dem All verbunden und gälte deshalb als offen —
+ * die Kulisse schien durch. Innen liegt ein Luftpixel, wenn in seiner Richtung von der Mitte aus weiter außen noch Planetenfels liegt.
+ * Dafür eine Tabelle: je Winkelstufe der äußerste Fels des Hauptkörpers (große Felsstücke und der Fels nächst der Mitte, nur bis
+ * `0,47 ×` Kartenseite) — lose Brocken unter einer schwebenden Insel und Monde zählen nicht.
+ * Gerade nach außen offene Tunnel bleiben offen wie Schächte auf flachen Karten. Reine Optik, ohne Zufall.
+ *
+ * @returns {(i:number) => boolean} liegt Pixel `i` im Planeten?
+ */
+export function planetInneres(bitmap, breite, hoehe, zentrum) {
+  const cx = zentrum.x;
+  const cy = zentrum.y;
+  const grenze = 0.47 * Math.min(breite, hoehe);
+  const stufe = (dx, dy) => Math.min(PLANET_STUFEN - 1, Math.floor(((Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI)) * PLANET_STUFEN));
+  // Grobes Raster (große Karten: 4 px), damit der Aufbau großer Planeten nicht spürbar länger dauert.
+  const s = Math.max(1, Math.floor(Math.min(breite, hoehe) / 720));
+  const gb = Math.ceil(breite / s);
+  const gh = Math.ceil(hoehe / s);
+  const grob = new Uint8Array(gb * gh);
+  for (let gy = 0; gy < gh; gy += 1) for (let gx = 0; gx < gb; gx += 1) grob[gy * gb + gx] = bitmap[gy * s * breite + gx * s];
+  const koerper = hauptkoerper(grob, gb, gh, cx / s, cy / s, grenze / s);
+  const aussen = new Float32Array(PLANET_STUFEN);
+  for (let i = 0; i < gb * gh; i += 1) {
+    if (!koerper[i]) continue;
+    const gx = i % gb;
+    const dx = gx * s - cx;
+    const dy = ((i - gx) / gb) * s - cy;
+    const k = stufe(dx, dy);
+    const r = Math.hypot(dx, dy);
+    if (r > aussen[k]) aussen[k] = r;
+  }
+  const g2 = grenze * grenze;
+  return (i) => {
+    const x = i % breite;
+    const dx = x - cx;
+    const dy = (i - x) / breite - cy;
+    const r2 = dx * dx + dy * dy;
+    if (r2 >= g2) return false;
+    const a = aussen[stufe(dx, dy)] - s;
+    return a > 0 && r2 < a * a;
+  };
+}
+
 /**
  * Füllt EINGESCHLOSSENE Luft dunkel (LOOK-4 Optik-Nachtrag, 2026-10-25).
  *
@@ -308,7 +397,7 @@ export function veredleGelaende(layer, bitmap, breite, hoehe, palette, seed = 0,
  * @param {number} [deckkraft] Alpha der Füllung (0…255)
  * @returns {number} Zahl der gefüllten Pixel
  */
-export function fuelleHoehlenluft(d, bitmap, breite, hoehe, farbe = [16, 18, 22], deckkraft = 235) {
+export function fuelleHoehlenluft(d, bitmap, breite, hoehe, farbe = [16, 18, 22], deckkraft = 235, zentrum = null) {
   const offen = new Uint8Array(breite * hoehe);
   const stapel = new Int32Array(breite * hoehe);
   let oben = 0;
@@ -332,9 +421,10 @@ export function fuelleHoehlenluft(d, bitmap, breite, hoehe, farbe = [16, 18, 22]
     if (y < hoehe - 1) merke(i + breite);
   }
 
+  const innen = zentrum ? planetInneres(bitmap, breite, hoehe, zentrum) : null;
   let gefuellt = 0;
   for (let i = 0; i < breite * hoehe; i += 1) {
-    if (bitmap[i] || offen[i]) continue;
+    if (bitmap[i] || (offen[i] && !(innen && innen(i)))) continue;
     const o = i * 4;
     d[o] = farbe[0];
     d[o + 1] = farbe[1];
@@ -397,7 +487,7 @@ export function daempfeInnenkanten(d, bitmap, breite, hoehe, staerke = 0.82) {
   return betroffen;
 }
 
-export function baueGelaendeEbene(layer, bitmap, breite, hoehe, palette, seed = 0, stoffkarte = null, biom = null) {
+export function baueGelaendeEbene(layer, bitmap, breite, hoehe, palette, seed = 0, stoffkarte = null, biom = null, zentrum = null) {
   const ctx = layer.getContext('2d');
   const bild = ctx.createImageData(breite, hoehe);
   const d = bild.data;
@@ -409,8 +499,9 @@ export function baueGelaendeEbene(layer, bitmap, breite, hoehe, palette, seed = 
   // Hohlräume als Räume lesbar machen (LOOK-4 Stufe 3): erst eingeschlossene Luft
   // dunkel füllen (sonst scheint der Himmel durch), dann die Fels-Kanten abdunkeln.
   const fuellung = biom ? HOEHLEN_FUELLUNG[biom] : null;
-  if (fuellung) fuelleHoehlenluft(d, bitmap, breite, hoehe, fuellung.farbe, fuellung.deckkraft);
-  else fuelleHoehlenluft(d, bitmap, breite, hoehe);
+  // Planeten (`zentrum`): auch die über Tunnel offene Ringhöhle ist ein Raum, keine Aussicht ins All.
+  if (fuellung) fuelleHoehlenluft(d, bitmap, breite, hoehe, fuellung.farbe, fuellung.deckkraft, zentrum);
+  else fuelleHoehlenluft(d, bitmap, breite, hoehe, undefined, undefined, zentrum);
   if (biom === 'tiefsee') veredleHoehlenwasser(d, bitmap, breite, hoehe, seed);
   daempfeInnenkanten(d, bitmap, breite, hoehe);
   ctx.putImageData(bild, 0, 0);
