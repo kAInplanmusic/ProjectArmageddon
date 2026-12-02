@@ -88,6 +88,12 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
   Protokoll, Abwurf-Knopf nur bei abwerfbarer Waffe, Figur am Zug in 0 von 16 Messfällen verdeckt.
 - **Offen:** nur die Sichtabnahme am echten Gerät (Abschnitt 8).
 
+### 2.2a GELAENDE-NEUBAU (behoben 2026-12-02)
+- **Fund:** Lädt die Stofftextur erst nach dem Matchstart, färbte der Renderer die Geländeschicht aus der STARTkarte neu: lokal fehlten
+  danach alle bisherigen Krater im Bild (seit Geländefassung 23 online ebenso auf Karten mit Geheimgang). Jetzt baut
+  `Main#farbeGelaendeNach` die Quelle aus dem aktuellen Gelände (lokal Motor-Maske, online Client-Karte) mit gefüllten, noch
+  verdeckten Gängen. Browser-Test `tests/e2e/gelaende-neubau.spec.mjs`.
+
 ### 2.2 KARTE-WASSER: Seen in Höhlen und auf Inseln, kleine Wasserfälle (steht, Geländefassung 22)
 - **Seen in Höhlen stehen (Geländefassung 22, 2026-12-02):** jeder geschlossene Hohlraum über dem Meer (Luft ohne Weg zum Himmel
   oder Kartenrand, ab 40 Wasserzellen) bekommt beim Partiebeginn einen flachen See am Grund (höchstens 8 px, unter der halben Figurenhöhe,

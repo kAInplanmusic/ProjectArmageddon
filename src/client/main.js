@@ -214,7 +214,7 @@ class Game {
     this.renderer.sheets.setzeUrls(EFFEKT_SHEET_URLEN);
     // LADEZEIT: Das Menü lädt keine Match-Bilder mehr; Texturen kommen je Karte nach Bedarf, danach färbt der Renderer einmal nach.
     setzeStoffTexturUrls(STOFF_TEXTUR_URLEN);
-    beiNeuenStoffTexturen(() => this.renderer.faerbeNachTexturen());
+    beiNeuenStoffTexturen(() => this.farbeGelaendeNach());
 
     /*
      * Die Kamera zeigt einen Ausschnitt der Karte.
@@ -861,6 +861,18 @@ class Game {
     const pos = s ? s.entities?.find(e => e.entityId === id) : id != null && this.match ? { x: this.match.world.getComponent(id, 'Position', 'x'), y: this.match.world.getComponent(id, 'Position', 'y') } : null;
     return Number.isFinite(pos?.x) && Number.isFinite(pos?.y) ? zielDrehung(pos, this.zielZentrum) : 0; }
   get zielWeltWinkel() { return weltWinkel(this.aim.angle, this.#zielDrehung()); }
+
+  /**
+   * Nachgeladene Stofftexturen: die Geländeschicht neu färben — aus dem AKTUELLEN Gelände (lokal die Maske des Motors, online die
+   * Client-Karte mit allen Kratern), sonst fehlten danach alle bisherigen Krater im Bild. Verdeckte Geheimgänge bleiben gefüllt.
+   */
+  farbeGelaendeNach() {
+    const q = this.renderer.terrainSource;
+    const t = this.mode === 'online' ? null : this.match?.terrain; let roh = this.mode === 'online' ? this.remoteTerrain?.bitmap : null;
+    if (q && t) { roh = new Uint8Array(q.width * q.height); for (let y = 0; y < q.height; y += 1) for (let x = 0; x < q.width; x += 1) if (t.isSolid(x, y)) roh[y * q.width + x] = 1; }
+    if (q && roh?.length === q.width * q.height) { q.bitmap = fuelleFuerAnzeige(roh, q.width, this.geheim.liste.filter(g => !g.offen)); this.geheim.anzeige = q.bitmap; }
+    return this.renderer.faerbeNachTexturen();
+  }
 
   #origin() {
     const state = this.currentViewState;
