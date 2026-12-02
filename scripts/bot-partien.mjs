@@ -50,6 +50,8 @@ function strom(seed) {
 }
 
 const WINKEL = Array.from({ length: 37 }, (_, i) => (i / 36) * Math.PI);
+/** Biomregel 14 auf Planeten (`match.zielVollkreis`): der ganze Kreis, −π bis π in 5°-Schritten (TODO 2.12a C3). */
+const VOLLKREIS = Array.from({ length: 72 }, (_, i) => -Math.PI + ((i + 1) / 72) * 2 * Math.PI);
 const KRAEFTE = [35, 50, 65, 80, 100];
 
 function naechsterGegner(zustand, aktiv) {
@@ -70,7 +72,7 @@ function planeSchuss(match, aktiv, gegner, waffe) {
     return { winkel: Math.atan2(-dy, dx), kraft: 100, fehl: 0 };
   }
   let beste = null;
-  for (const winkel of WINKEL) {
+  for (const winkel of (match.zielVollkreis ? VOLLKREIS : WINKEL)) {
     for (const kraft of KRAEFTE) {
       const bahn = match.aimPreview(aktiv.entityId, winkel, kraft, 300, waffe);
       const ende = bahn[bahn.length - 1];
@@ -139,7 +141,7 @@ export function spiele(seed, kit, { teams = TEAMS, proTeam = PRO_TEAM, fehler = 
         let geschossen = false;
         for (const k of kandidaten) {
           match.inventory.selectWeapon(aktiv.entityId, k.id);
-          const winkel = Math.min(Math.PI, Math.max(0, k.plan.winkel + (zufall() - 0.5) * 2 * FEHLER));
+          const winkel = Math.min(Math.PI, Math.max(match.zielVollkreis ? -Math.PI : 0, k.plan.winkel + (zufall() - 0.5) * 2 * FEHLER));
           const kraft = Math.min(100, k.plan.kraft + (zufall() - 0.5) * 6);
           const r = match.fire(aktiv.entityId, winkel, kraft, k.id);
           if (!r.ok) { bilanz.fehl[r.errors?.[0] ?? '?'] = (bilanz.fehl[r.errors?.[0] ?? '?'] ?? 0) + 1; continue; }
