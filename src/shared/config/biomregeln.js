@@ -93,7 +93,19 @@ export const BIOMREGELN_RUNDUM = 15;
  * Boden bleibt das Gehen wie in Fassung 15 (bitgleich, solange niemand auf Eis steht).
  */
 export const BIOMREGELN_GLAETTE = 16;
-export const BIOMREGELN_STANDARD = BIOMREGELN_GLAETTE;
+/**
+ * Fassung 17 (2026-12-02, Wunsch des Auftraggebers): **Fallschaden je Boden.** Der Fallschaden wird mit dem Faktor des Stoffs am
+ * Landepunkt multipliziert (`AUFPRALL_BODEN`, `shared/aufprallBoden.js`): weicher Boden (Sand, Schnee, Moos, Humus) und Erde
+ * dämpfen, harter Stein, Beton und Metall verstärken. Schwelle und Wasser bleiben. Fassung 16 bleibt bitgleich.
+ */
+export const BIOMREGELN_AUFPRALL = 17;
+export const BIOMREGELN_STANDARD = BIOMREGELN_AUFPRALL;
+/** Fassung 17: Faktor auf den Fallschaden nach Härte des Landestoffs, Ausnahmen je Stoff. */
+export const AUFPRALL_BODEN = Object.freeze({
+  haerte: Object.freeze({ weich: 0.6, normal: 1, hart: 1.3, sehr_hart: 1.45, unzerstoerbar: 1.45 }),
+  stoffe: Object.freeze({ erde: 0.75, lehmige_erde: 0.75, kontaminierte_erde: 0.75, verdichteter_sand: 0.8, wurzeln: 0.85, organische_tragwurzeln: 0.85 }),
+  name: 'Harter Boden', text: 'Stürze auf Stein, Beton und Metall tun mehr weh, auf Sand, Erde und Waldboden weniger.',
+});
 /** Fassung 16: Glätte (siehe `BIOMREGELN_GLAETTE`). */
 export const GLAETTE = Object.freeze({
   schwelle: 0.3, anlauf: 0.06, verlust: 0.02, verlustJeReibung: 0.1, stopp: 0.05,
@@ -110,7 +122,7 @@ export const BIOM_SCHWERKRAFT_SCHWACH = Object.freeze({
 export function normalisiereBiomregeln(fassung) {
   return fassung === BIOMREGELN_ALT || fassung === BIOMREGELN_STROEMUNG || fassung === BIOMREGELN_SCHWERKRAFT
     || fassung === BIOMREGELN_WASSER || fassung === BIOMREGELN_WASSERLAUF || fassung === BIOMREGELN_TREIBEN
-    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM || fassung === BIOMREGELN_GLAETTE
+    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM || fassung === BIOMREGELN_GLAETTE || fassung === BIOMREGELN_AUFPRALL
     ? fassung : BIOMREGELN_STANDARD;
 }
 

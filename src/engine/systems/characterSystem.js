@@ -25,6 +25,7 @@ import { WET_LEVEL, DROWN_LEVEL } from '../../shared/config/water.js';
  */
 import { PLAYER_HALF_WIDTH, PLAYER_HALF_HEIGHT } from '../../shared/config/player.js';
 import { FALLSCHADEN } from '../../shared/config/fallschaden.js';
+import { untenAn } from '../planetFigur.js';
 
 /*
  * Die Ausführungsreihenfolge steht in `engine/init.js` (`SYSTEM_PRIORITIES`).
@@ -224,7 +225,8 @@ export class CharacterSystem {
         const aufprall = vy + luftsprunge * this.#luftsprungZuschlag;
 
         if (!inWater && aufprall > this.#fallDamageThreshold && damageSystem) {
-          const damage = (aufprall - this.#fallDamageThreshold) * this.#fallDamageScale;
+          // Biomregel 17: Faktor des Landestoffs (1 ohne Regel).
+          const damage = (aufprall - this.#fallDamageThreshold) * this.#fallDamageScale * (services.match?.fallBoden?.(resolvedX, resolvedY + PLAYER_HALF_HEIGHT + 2) ?? 1);
           damageSystem.applyDamage(world, entityId, damage, null);
           events?.emit('fall_damage', {
             entityId,
@@ -280,7 +282,8 @@ export class CharacterSystem {
       const luftsprunge = this.#luftsprunge.get(entityId) ?? 0;
       const aufprall = s.aufprall + luftsprunge * this.#luftsprungZuschlag;
       if (!inWater && aufprall > this.#fallDamageThreshold && damageSystem) {
-        const damage = (aufprall - this.#fallDamageThreshold) * this.#fallDamageScale;
+        const u = untenAn(s.x, s.y, zentrum); // Biomregel 17: Landestoff unter den Füßen (zur Mitte)
+        const damage = (aufprall - this.#fallDamageThreshold) * this.#fallDamageScale * (services.match?.fallBoden?.(s.x + u.ux * (PLAYER_HALF_HEIGHT + 2), s.y + u.uy * (PLAYER_HALF_HEIGHT + 2)) ?? 1);
         damageSystem.applyDamage(world, entityId, damage, null);
         events?.emit('fall_damage', { entityId, damage, velocity: aufprall, luftsprunge, zuschlag: luftsprunge * this.#luftsprungZuschlag });
       }

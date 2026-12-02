@@ -17,7 +17,7 @@ Punkt mit Verweis auf die Aufgabe in `docs/TODO.md`.
 | Startausrüstung, legendäre Waffen | `src/shared/config/ausruestung.js`, `ausruestung-spezial.js` (erzeugt von `scripts/ausruestung-zuordnen.mjs`) | |
 | Fraktionen und Figuren | `src/shared/config/factions.js` | |
 | Biome: Inhalte (Materialien, Objekte, Auslöser) | `docs/biome-ssot.md` | `docs/biome/*.md` wird daraus erzeugt (`node scripts/biome-dateien.mjs`) |
-| Biome im Spiel, Biomregeln | `src/shared/config/biome-*.js`, `biomregeln.js` | Standard Biomregel-Fassung 16: Glätte auf Eis (Anlauf, Rutschen; `GLAETTE`), davor 15 Gegenstände rundum auf Planeten |
+| Biome im Spiel, Biomregeln | `src/shared/config/biome-*.js`, `biomregeln.js` | Standard Biomregel-Fassung 17: Fallschaden je Boden (`AUFPRALL_BODEN`), davor 16 Glätte auf Eis (Anlauf, Rutschen; `GLAETTE`), 15 Gegenstände rundum auf Planeten |
 | Gelände und Kartenbau | `src/shared/config/gelaende.js` (Fassungen), `src/shared/terrainKomposition.js` | |
 | Regelfassungen (welche Regeln neue Partien nutzen) | je Thema `*_STANDARD` in `src/shared/config/*.js` | Tests prüfen, dass der Standard die neueste Fassung ist |
 | Testzahlen | `docs/testlauf.json` | Wird von `npm run testlauf:erfassen` geschrieben, nie von Hand |
