@@ -175,8 +175,11 @@ test('Der Start lädt nichts im Leerlauf; Texturen kommen über den Wunschweg', 
   assert.doesNotMatch(mainCode, /requestIdleCallback/, 'main.js stößt wieder ein Laden im Leerlauf an');
   assert.doesNotMatch(mainCode, /ladeStoffTexturen\(/, 'main.js lädt wieder alle Texturen auf einmal');
   assert.match(main, /setzeStoffTexturUrls\(STOFF_TEXTUR_URLEN\)/, 'die Adressen werden nicht angemeldet');
-  assert.match(main, /beiNeuenStoffTexturen\(\(\) => this\.renderer\.faerbeNachTexturen\(\)\)/,
+  // Seit 2026-12-02 über `farbeGelaendeNach` (frischt die Quelle aus dem aktuellen Gelände auf, dann färbt der Renderer nach).
+  assert.match(main, /beiNeuenStoffTexturen\(\(\) => this\.farbeGelaendeNach\(\)\)/,
     'nach dem Nachladen färbt niemand das Gelände nach');
+  assert.match(main, /farbeGelaendeNach\(\) \{[\s\S]*?return this\.renderer\.faerbeNachTexturen\(\);/,
+    'farbeGelaendeNach ruft den Renderer nicht zum Nachfärben');
   assert.match(main, /stoffTexturenBereit\(\)/, 'das Ladebild wartet nicht auf die Texturen der Karte');
 });
 
