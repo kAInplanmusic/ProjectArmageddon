@@ -134,3 +134,11 @@ test('Ganze Partie mit Wasser (Fassung 18) bleibt deterministisch', () => {
   };
   assert.deepEqual(lauf(), lauf());
 });
+
+test('Client: Flugsand zeichnet ohne drawImage der Ebene auf sich selbst (sonst gemessen 65 s Start auf breiter Karte)', async () => {
+  const { verschiebeSand } = await import('../src/client/schuttOptik.js');
+  const aufrufe = { drawImage: 0, clearRect: 0, fillRect: 0 };
+  const ctx = new Proxy({}, { get: (_, n) => (n in aufrufe ? () => { aufrufe[n] += 1; } : () => {}), set: () => true });
+  verschiebeSand(ctx, [10, 50, 30, 49, 11, 50, 31, 49], ['#c9a', '#b98'], 3);
+  assert.deepEqual(aufrufe, { drawImage: 0, clearRect: 2, fillRect: 2 });
+});

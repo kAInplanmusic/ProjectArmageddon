@@ -28,7 +28,7 @@ import {
   zeichneGeschossSprite, zeichneStartGlanz,
 } from './effektStil.js';
 import {
-  materialStil, zeichneBrandspur, zeichneBohrwand, zeichneBebenRisse, kraterRisse, geroellZellen, zeichneKraterRisse, zeichneGeroell, loescheLaeufe, setzeSchuttZellen, verschiebeZellen,
+  materialStil, zeichneBrandspur, zeichneBohrwand, zeichneBebenRisse, kraterRisse, geroellZellen, zeichneKraterRisse, zeichneGeroell, loescheLaeufe, setzeSchuttZellen, verschiebeZellen, verschiebeSand,
   erzeugeFlugSchutt, schreiteFlugSchutt, zeichneFlugSchutt,
 } from './schuttOptik.js';
 import { kraterUmriss, erzeugeTruemmer, schreiteTruemmerFort, erzeugeStaub, inselGrenzen, inselStaub, inselTruemmer, aufprallEffekt, windStaub } from './zerstoerungOptik.js';
@@ -898,7 +898,7 @@ export class Renderer {
   /** `terrain_slumped`: Setzrutsch, Pixel wandern samt Farbe. */
   setzeRutsch(zuege, art = null) {
     if (!this.terrainLayer) return;
-    verschiebeZellen(this.terrainLayer.getContext('2d'), this.terrainLayer, zuege); if (art === 'wind' && !this.reducedMotion) this.#zerstoerungsOptik([], windStaub(zuege, this.#erdfarbe())); // Biomregel 18: Flugsand
+    if (art === 'wind' || art === 'wasser') verschiebeSand(this.terrainLayer.getContext('2d'), zuege, this.#materialStil().schutt, this.scenery?.seed ?? 0); else verschiebeZellen(this.terrainLayer.getContext('2d'), this.terrainLayer, zuege); if (art === 'wind' && !this.reducedMotion) this.#zerstoerungsOptik([], windStaub(zuege, this.#erdfarbe())); // Biomregel 18: Flugsand
     const weg = [];
     if (entfernePflanzenAufRutsch(this.pflanzen, zuege, weg)) this.#zeichnePflanzenNeu(weg);
   }

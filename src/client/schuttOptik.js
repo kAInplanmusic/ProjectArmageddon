@@ -297,6 +297,19 @@ export function setzeSchuttZellen(ctx, zellen, farben, seed = 0) {
   }
 }
 
+/**
+ * Flugsand und gespülter Sand (Biomregel 18): Quelle löschen, Ziel in Schuttfarben setzen. Bewusst OHNE `drawImage` der Ebene
+ * auf sich selbst (das liest die Zeichenfläche je Pixel zurück und kostete gemessen 65 s für 4000 Pixel auf 4704 px Breite).
+ */
+export function verschiebeSand(ctx, zuege, farben, seed = 0) {
+  const ziele = [];
+  for (let i = 0; i + 3 < zuege.length; i += 4) {
+    ctx.clearRect(zuege[i], zuege[i + 1], 1, 1);
+    ziele.push(zuege[i + 2], zuege[i + 3]);
+  }
+  setzeSchuttZellen(ctx, ziele, farben, seed);
+}
+
 /** Setzrutsch: Das Pixel (x1, y1) wandert samt Farbe nach (x2, y2), in der Reihenfolge der Simulation. */
 export function verschiebeZellen(ctx, quelle, zuege) {
   for (let i = 0; i + 3 < zuege.length; i += 4) {
