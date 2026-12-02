@@ -118,3 +118,20 @@ test('C4: Drehwinkel im Bild — Füße zur Mitte, Kopf nach außen (nur Anzeige
   assert.ok(nah(oben(100, 200), [0, 1]), 'unten: Kopf zeigt nach unten');
   assert.ok(nah(oben(0, 100), [-1, 0]), 'links: Kopf zeigt nach links');
 });
+
+test('C4: Im gedrehten Bild zeigt das Rohr (lokal = Winkel + Drehung) weiter in den Weltwinkel des Schusses', async () => {
+  const { planetDrehung } = await import('../src/client/rendererOverlays.js');
+  const z = { x: 100, y: 100 };
+  for (const [x, y] of [[200, 100], [30, 160], [120, 10]]) {
+    const w = planetDrehung(x, y, z);
+    for (const winkel of [0, Math.PI / 4, 2.5]) {
+      const lokal = winkel + w;
+      // Canvas rotate(w): (lx, ly) → (lx·cos w − ly·sin w, lx·sin w + ly·cos w)
+      const [lx, ly] = [Math.cos(lokal), -Math.sin(lokal)];
+      const welt = [lx * Math.cos(w) - ly * Math.sin(w), lx * Math.sin(w) + ly * Math.cos(w)];
+      assert.ok(Math.abs(welt[0] - Math.cos(winkel)) < 1e-9 && Math.abs(welt[1] + Math.sin(winkel)) < 1e-9);
+    }
+  }
+  const quelle = (await import('node:fs')).readFileSync(new URL('../src/client/renderer.js', import.meta.url), 'utf8');
+  assert.match(quelle, /const lokal = angle \+ drehung;/, 'Renderer gleicht die Drehung am Rohr aus');
+});

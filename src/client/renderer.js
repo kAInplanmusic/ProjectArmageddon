@@ -1231,7 +1231,8 @@ export class Renderer {
 
       this.ctx.save();
       this.ctx.translate(entity.x + zuck.dx, entity.y + zuck.dy);
-      if (this.planetZentrum) this.ctx.rotate(planetDrehung(entity.x, entity.y, this.planetZentrum)); // Biomregel 13: Kopf zeigt vom Planeten weg (TODO 2.12a C4)
+      const drehung = this.planetZentrum ? planetDrehung(entity.x, entity.y, this.planetZentrum) : 0; // Biomregel 13: Kopf zeigt vom Planeten weg (TODO 2.12a C4)
+      if (drehung) this.ctx.rotate(drehung);
 
       const fraktionId = this.fraktionVon(entity);
       /*
@@ -1257,6 +1258,8 @@ export class Renderer {
 
       const isActive = entity.entityId === activePlayerId;
       const angle = isActive && aim ? aim.angle : entity.angle;
+      // Im gedrehten Bild zeigt das Rohr weiter in den Weltwinkel des Schusses: lokal um die Drehung ausgleichen.
+      const lokal = angle + drehung;
 
       /*
        * MÜNDUNGSFEUER UND RÜCKSTOSS.
@@ -1274,7 +1277,7 @@ export class Renderer {
       const atem = this.reducedMotion ? 0 : Math.sin(this.time * 0.07 + entity.entityId * 1.9) * 0.7;
 
       const rohrParam = {
-        winkel: angle,
+        winkel: lokal,
         atem,
         rueck,
         aktiv: isActive,
@@ -1316,7 +1319,7 @@ export class Renderer {
         const ikone = waffe && !koerperWaffe && !waffenSprite && gehalten ? holeWaffenIkone(waffe) : null;
         const waffenPar = waffenSpriteAlle && getragen ? parameterFuerWaffe(waffe, waffenSpriteAlle) : null;
         const pose = this.figurPosen.pose(entity, jetzt, {
-          reduziert: this.reducedMotion, treffer, haerte: marke?.haerte, rueck: -rueck, winkel: angle, aktiv: isActive, stoss: marke?.stoss, stossStaerke: marke?.stossStaerke,
+          reduziert: this.reducedMotion, treffer, haerte: marke?.haerte, rueck: -rueck, winkel: lokal, aktiv: isActive, stoss: marke?.stoss, stossStaerke: marke?.stossStaerke,
           feuer: feuerLeben, params: par, typ, blatt: fig.blatt,
           schussStaerke: waffenPar?.koerper ?? 1, ausfall: waffenPar?.ausfall ?? 0,
           neigung: this.#bodenNeigung(entity.x, fussWelt),
@@ -1324,7 +1327,7 @@ export class Renderer {
           ergebnis: this.sieger !== null && this.sieger >= 0 ? (this.sieger === entity.teamId ? 1 : -1) : 0,
         });
         const zs = this.figurPosen.zustand(entity.entityId);
-        zs.fig = fig; zs.team = color; zs.winkel = angle; zs.nass = entity.waterLevel ?? 0; zs.typ = typ;
+        zs.fig = fig; zs.team = color; zs.winkel = lokal; zs.nass = entity.waterLevel ?? 0; zs.typ = typ;
         zs.ausruestung = ausruestungFuer(charakter?.id).art;
         // Wasserlinie an der Figur (lokale Höhe im Figurrahmen) und Blasen beim Waten.
         let wasserY;
@@ -1340,11 +1343,11 @@ export class Renderer {
           spriteWaffe = true;
           this.ctx.save();
           this.#waffeFolgtKoerper(pose);
-          this.#zeichneWaffeSprite(entity, waffe, waffenSprite, angle, jetzt, treffer, feuerLeben, color, charakter, fig, rolle);
+          this.#zeichneWaffeSprite(entity, waffe, waffenSprite, lokal, jetzt, treffer, feuerLeben, color, charakter, fig, rolle);
           this.ctx.restore();
         }
         zeichneFigurSprite(this.ctx, fig, {
-          team: color, winkel: angle, aktiv: isActive, pose, zeit: jetzt, reduziert: this.reducedMotion,
+          team: color, winkel: lokal, aktiv: isActive, pose, zeit: jetzt, reduziert: this.reducedMotion,
           px: spritePx, breite: par.fussBreite, wasserY, frame: zs.frame ?? undefined,
         });
         // Die Waffe folgt dem Körper (Hangneigung, Neigung, Hüpfen), behält aber den echten Zielwinkel.
@@ -1352,13 +1355,13 @@ export class Renderer {
         if (waffenSprite) {
           if (getragen && !hinterKoerper) {
             spriteWaffe = true;
-            this.#zeichneWaffeSprite(entity, waffe, waffenSprite, angle, jetzt, treffer, feuerLeben, color, charakter, fig, rolle);
+            this.#zeichneWaffeSprite(entity, waffe, waffenSprite, lokal, jetzt, treffer, feuerLeben, color, charakter, fig, rolle);
           }
         } else if (ikone) {
           this.waffenStat.ikone += 1;
           const nahkampf = waffe.category === 'melee';
           zeichneWaffeInHand(this.ctx, ikone, {
-            winkel: angle,
+            winkel: lokal,
             rueck: nahkampf ? 0 : rueck,
             laenge: ROHR_LAENGE,
             schwung: nahkampf && !this.reducedMotion ? Math.sin(feuerLeben * Math.PI) * 1.1 : 0,
