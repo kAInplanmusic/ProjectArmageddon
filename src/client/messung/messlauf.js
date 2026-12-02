@@ -211,6 +211,12 @@ async function messePhase(win, pa, phase, plan, karte) {
       // …und zusätzlich Einschläge im Takt, damit Krater, Splitter und Blitze auch ohne Schusserlaubnis zählen.
       if (i % plan.explosionsAbstand === 1 && zeigeExplosion(game.renderer, i)) explosionen += 1;
     }
+    if (phase.zoom !== null && kamera) {
+      // Die Phase misst bei festem Zoom: Ein Zugwechsel mitten in der Phase gibt der Kameraautomatik die Führung zurück
+      // (`kameraRegie`, neuer aktiver Spieler) und sie würde den Zoom verstellen. Darum je Bild still halten und den Zoom setzen.
+      game.kameraRegie?.uebersteuere?.();
+      kamera.setzeZoom?.(phase.zoom === 'ganz' ? kamera.zoomGanzeKarte : phase.zoom);
+    }
     if (phase.aktion === 'fahrt' && kamera && phase.zoom !== 'ganz') {
       const anteil = i / Math.max(1, plan.bilderProPhase);
       kamera.zieleAuf(karte.breite * (0.15 + 0.7 * anteil), karte.hoehe * 0.6, true);
