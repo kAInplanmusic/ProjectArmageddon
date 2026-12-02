@@ -24,7 +24,7 @@
  * @module BodenobjektSystem
  */
 import { COMPONENT_SIGNATURES } from '../ecs/world.js';
-import { MINEN, FAESSER, BIOMOBJEKTE, ALLE_BIOMOBJEKTE, BODENOBJEKTE_BREIT_BASIS, BODENOBJEKTE_BREIT_MAX, MINEN_AUSGANG, minenAusgang, PLATTEN } from '../../shared/config/bodenobjekte.js';
+import { MINEN, FAESSER, BIOMOBJEKTE, ALLE_BIOMOBJEKTE, BODENOBJEKTE_BREIT_BASIS, BODENOBJEKTE_BREIT_MAX, MINEN_AUSGANG, minenAusgang, PLATTEN, SACKEN } from '../../shared/config/bodenobjekte.js';
 import { damageTypeId } from '../damageTypes.js';
 import { wendeExplosionAn } from '../explosion.js';
 import { freierPlatz } from '../turret.js';
@@ -44,6 +44,8 @@ export class BodenobjektSystem {
   #faesser;
   #biom;
   #abwurf;
+  /** Bodenobjektfassung 11: Objekte ohne Auflage fallen nach. */
+  #sacken = false;
   #faktor = 1;
   #minen = new Map();
   #naechsteId = 1;
@@ -62,8 +64,9 @@ export class BodenobjektSystem {
   /** Bodenobjektfassung 10: Druckplatten liegen und lösen aus. */
   #platten = false;
 
-  constructor({ rng, world, events, q, faesser = false, abwurf = false, biom = null, breit = false, biomobjekte = BIOMOBJEKTE, platten = false }) {
+  constructor({ rng, world, events, q, faesser = false, abwurf = false, biom = null, breit = false, biomobjekte = BIOMOBJEKTE, platten = false, sacken = false }) {
     this.#platten = platten;
+    this.#sacken = sacken;
     // Bodenobjektfassung 6: auf breiter Karte wachsen Zahl und Obergrenzen der Bodenobjekte mit der Breite (Faktor Breite/2560, 1 bis 2,5);
     // bis 2560 px Breite ist der Faktor 1 und der Zufallsstrom identisch zur Fassung 5.
     this.#faktor = breit ? Math.max(1, Math.min(BODENOBJEKTE_BREIT_MAX, q.breite / BODENOBJEKTE_BREIT_BASIS)) : 1;
@@ -316,6 +319,20 @@ export class BodenobjektSystem {
     });
   }
 
+  /** Fassung 11: Liegt unter dem Objekt in `SACKEN.stuetze` px kein Boden, fällt es bis zu `SACKEN.tempo` px; aus der Karte gefallen = weg. */
+  #sackeNach() {
+    const fest = (x, y) => this.#q.isSolid(Math.round(x), Math.round(y));
+    const liegt = (o, y) => { for (let r = 1; r <= SACKEN.stuetze; r += 1) if (fest(o.x, y + r)) return true; return false; };
+    for (const o of this.#sortierte()) {
+      if (o.fallend) continue;
+      let y = o.y;
+      for (let s = 0; s < SACKEN.tempo && !liegt(o, y); s += 1) y += 1;
+      if (y === o.y) continue;
+      if (y >= (this.#q.hoehe ?? Infinity)) { this.#minen.delete(o.id); continue; }
+      o.y = y;
+    }
+  }
+
   /** Abstand für die Platzregeln: waagrecht wie bisher, auf dem Planeten (Biomregel 15) die echte Entfernung. */
   #abstand(a, b) {
     if (!this.#q.planetPunkt) return Math.abs(a.x - b.x);
@@ -345,6 +362,9 @@ export class BodenobjektSystem {
         if (weg !== 0) { objekt.px = px + weg; objekt.x = Math.round(objekt.px); }
       }
     }
+
+    // 0c. Fassung 11: Objekte ohne Auflage sacken nach (Kennung aufsteigend; nicht auf Planeten).
+    if (this.#sacken && !this.#q.planetPunkt && this.#q.isSolid) this.#sackeNach();
 
     // 1. Neue Auslösungen durch Figuren (Mine nach Kennung, Figur nach Entity-ID).
     const figuren = this.#figuren();
