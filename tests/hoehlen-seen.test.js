@@ -8,6 +8,7 @@ import { MatchController } from '../src/engine/match.js';
 import { fuelleHoehlenSeen } from '../src/engine/hoehlenSeen.js';
 import { GELAENDE_TUNNEL, GELAENDE_SEEN, GELAENDE_STANDARD, HOEHLEN_SEEN, normalisiereGelaende } from '../src/shared/config/gelaende.js';
 import { DROWN_LEVEL } from '../src/shared/config/water.js';
+import { PLAYER_HALF_HEIGHT } from '../src/shared/config/player.js';
 
 /** Raster 60 × 40 (Zelle 4 px): Fels überall, zwei Kammern 20 × 12; die rechte hat einen Schacht nach oben. */
 function raster() {
@@ -65,4 +66,8 @@ test('Ganze Karten: Fassung 22 hat mindestens so viel Wasser wie 21 und auf eini
 
 test('Deterministisch: gleiche Karte, gleiches Wasser', () => {
   assert.equal(partie(GELAENDE_SEEN, 4).stateHash(), partie(GELAENDE_SEEN, 4).stateHash());
+});
+
+test('Die Seetiefe bleibt unter der halben Figurenhöhe: eine stehende Figur hat die Mitte über Wasser', () => {
+  assert.ok(HOEHLEN_SEEN.maxTiefe < PLAYER_HALF_HEIGHT, `${HOEHLEN_SEEN.maxTiefe} px < ${PLAYER_HALF_HEIGHT} px`);
 });

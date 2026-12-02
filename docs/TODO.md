@@ -90,8 +90,8 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
 
 ### 2.2 KARTE-WASSER: Seen in Höhlen und auf Inseln, kleine Wasserfälle
 - **Seen in Höhlen stehen (Geländefassung 22, 2026-12-02):** jeder geschlossene Hohlraum über dem Meer (Luft ohne Weg zum Himmel
-  oder Kartenrand, ab 40 Wasserzellen) bekommt beim Partiebeginn einen flachen See am Grund (höchstens 16 px und 35 % der Raumhöhe,
-  niemand ertrinkt); aufgeschossen läuft er mit dem Wasserlauf aus (`src/engine/hoehlenSeen.js`, Test `tests/hoehlen-seen.test.js`).
+  oder Kartenrand, ab 40 Wasserzellen) bekommt beim Partiebeginn einen flachen See am Grund (höchstens 8 px, unter der halben Figurenhöhe,
+  und 35 % der Raumhöhe: niemand ertrinkt); aufgeschossen läuft er mit dem Wasserlauf aus (`src/engine/hoehlenSeen.js`, Test `tests/hoehlen-seen.test.js`).
   Gemessen (5 Seeds, 2560 × 1440): auf 3 Karten mehr Wasser, Start nicht langsamer; `npm run checks` 23/23 grün.
   **Offen:** Mulden auf Inseln, Wasserfälle.
 - **Wo:** `src/shared/terrainKomposition.js` (Zonen bauen; dort entstehen Höhlen und Inseln),

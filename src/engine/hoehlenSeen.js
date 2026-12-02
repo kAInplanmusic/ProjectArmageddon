@@ -1,7 +1,7 @@
 /**
  * Seen in Höhlen (Geländefassung 22, TODO 2.2): Beim Partiebeginn bekommt jeder geschlossene Hohlraum über dem Meeresspiegel
  * (Luft, die weder den Himmel noch den Kartenrand erreicht) einen flachen See am Grund: höchstens `HOEHLEN_SEEN.maxTiefe` px tief
- * und höchstens `HOEHLEN_SEEN.anteil` der Hohlraumhöhe, damit niemand darin ertrinkt. Wird die Höhle aufgeschossen, läuft das Wasser
+ * (unter der halben Figurenhöhe) und höchstens `HOEHLEN_SEEN.anteil` der Hohlraumhöhe, damit niemand darin ertrinkt. Wird die Höhle aufgeschossen, läuft das Wasser
  * mit dem Wasserlauf (Biomregel 5) aus. Rechnet auf dem Raster des Wasserfelds, ohne Zufall.
  *
  * @module hoehlenSeen

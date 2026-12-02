@@ -157,8 +157,11 @@ export const GELAENDE_TUNNEL = 21;
  */
 export const GELAENDE_SEEN = 22;
 export const GELAENDE_STANDARD = GELAENDE_SEEN;
-/** Fassung 22: Mindestgröße eines Hohlraums (Zellen des Wasserrasters zu 4 px), größte Seetiefe (px) und Anteil der Raumhöhe. */
-export const HOEHLEN_SEEN = Object.freeze({ minZellen: 40, maxTiefe: 16, anteil: 0.35 });
+/**
+ * Fassung 22: Mindestgröße eines Hohlraums (Zellen des Wasserrasters zu 4 px), größte Seetiefe (px) und Anteil der Raumhöhe. Die Tiefe
+ * bleibt unter der halben Figurenhöhe (10 px): die Mitte einer stehenden Figur liegt über dem Wasser, niemand ertrinkt darin.
+ */
+export const HOEHLEN_SEEN = Object.freeze({ minZellen: 40, maxTiefe: 8, anteil: 0.35 });
 /** Fassung 21: Maße als Anteile des Planetenradius `R` (Kern, Ringhöhle) und der Kartenseite `U` (Tunnelbreite), Abstand zum Stand. */
 export const PLANET_TUNNEL = Object.freeze({
   kern: 0.22, hoehle: 0.5, tunnelBreite: 0.032, tunnel: Object.freeze([2, 3]), standFrei: 0.9,
