@@ -89,7 +89,7 @@ function schiessen(match, schuetze, weaponId, winkel = 0, kraft = 100) {
 test('Waffenfassung 23 ist Standard; 20 bis 19 bis 15 bleiben gültig und bitgleich', () => {
   assert.equal(WAFFEN_TREFFER, 16);
   assert.equal(WAFFEN_KLASSE, 17);
-  assert.equal(WAFFEN_STANDARD, 23); // seit TODO 2.17b Fassung 23 (Geschütze)
+  assert.equal(WAFFEN_STANDARD, 24); // seit TODO 2.12f Fassung 24 (Schlauchboot); 23 Geschütze
   assert.equal(WAFFEN_TEMPO, 15);
 });
 

@@ -51,11 +51,12 @@ import { PORTAL_REGEL } from '../shared/config/bodenobjekte.js';
 import { beameZumPortal } from './portal.js';
 import { validateCommand } from '../shared/validation.js';
 import { getWeapon } from '../shared/config/weapons.js';
-import { getWaffe, WAFFEN_TREFFER, WAFFEN_VORSTRAHL, WAFFEN_SICHT, WAFFEN_KLASSE, WAFFEN_NACHSCHUB, WAFFEN_STREU, WAFFEN_FEUERWESEN, WAFFEN_ENTSCHEIDUNG } from '../shared/config/waffen-fassung.js';
+import { getWaffe, WAFFEN_BOOT, WAFFEN_TREFFER, WAFFEN_VORSTRAHL, WAFFEN_SICHT, WAFFEN_KLASSE, WAFFEN_NACHSCHUB, WAFFEN_STREU, WAFFEN_FEUERWESEN, WAFFEN_ENTSCHEIDUNG } from '../shared/config/waffen-fassung.js';
 import { WIND_JE_ZUG, WIND_FAKTOR_MAX } from '../shared/config/wind.js';
 import { combatProfile, klassenKennung } from '../shared/config/classes.js';
 import { PLAYER_HALF_HEIGHT, PLAYER_HALF_WIDTH } from '../shared/config/player.js';
 import { bodenNaheHoehe } from './boden.js';
+import { bootFahrt } from './bootFahrt.js';
 import { istZuendzeit } from '../shared/config/waffen-f21.js';
 import { raycastSegment, simulateFlight, PROJECTILE_GRAVITY, PROJECTILE_DRAG } from '../shared/ballistics.js';
 import { weitenFaktor } from '../shared/reichweite.js';
@@ -924,6 +925,9 @@ function applySelfEffect(quelle, effect, playerId, weapon, schuss = null) {
         return { moved: { dx: sprung.nach.x - sprung.von.x, dy: sprung.nach.y - sprung.von.y }, portal: true };
       }
       const von = { x: quelle.world.getComponent(playerId, 'Position', 'x') ?? 0, y: quelle.world.getComponent(playerId, 'Position', 'y') ?? 0 };
+      // Waffenfassung 24: das Schlauchboot fährt über Wasser zum anderen Ufer (sonst wie bisher versetzen).
+      const fahrt = weapon?.special === 'water_mobility' && quelle.waffenFassung >= WAFFEN_BOOT ? bootFahrt(quelle, playerId, schuss?.angle ?? 0) : null;
+      if (fahrt) { quelle.events?.emit('boot_fahrt', { playerId, von, nach: { x: von.x + fahrt.dx, y: von.y + fahrt.dy }, strecke: Math.round(fahrt.strecke) }); return { moved: { dx: fahrt.dx, dy: fahrt.dy }, boot: true }; }
       const moved = shiftPlayer(quelle, playerId, effect.distance);
       // Waffenfassung 11: Element der Bewegung (Feuerspur, Frostboden, Schock am Ziel), nur wenn sich die Figur bewegt hat.
       const element = effect.element && (moved.dx !== 0 || moved.dy !== 0)

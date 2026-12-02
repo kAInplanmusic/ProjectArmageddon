@@ -170,7 +170,15 @@ export const WAFFEN_WURF = 22;
  * (`config/waffen-f23.js`). Fassungen 1 bis 22 bleiben bitgleich.
  */
 export const WAFFEN_TURM = 23;
-export const WAFFEN_STANDARD = WAFFEN_TURM;
+/**
+ * Fassung 24 (2026-12-02, TODO 2.12f „Boote“, Variante 2 des Auftraggebers): Das Schlauchboot (`water_mobility`) fährt über Wasser:
+ * liegt in Zielrichtung innerhalb von `BOOT.suche` px Wasser, folgt es dem Wasser und legt am ersten trockenen Ufer an (höchstens
+ * `BOOT.max` px, `engine/bootFahrt.js`); sonst versetzt es wie bisher. Fassungen 1 bis 23 bleiben bitgleich.
+ */
+export const WAFFEN_BOOT = 24;
+export const WAFFEN_STANDARD = WAFFEN_BOOT;
+/** Fassung 24: Suchweite bis zum Wasser, längste Fahrt und Abstand der Landung vom Ufer (px). */
+export const BOOT = Object.freeze({ suche: 80, max: 600, landeAbstand: 10 });
 
 /**
  * Obergrenze des Selbstschadens durch eigene Flächenwirkung ab Fassung 5, als Anteil der
@@ -183,7 +191,7 @@ export const SELBSTSCHADEN_GRENZE = 0.4;
 /** Unbekannte Werte fallen auf den Standard (wie `normalisiereKit`). */
 export function normalisiereWaffen(fassung) {
   return fassung === WAFFEN_ALT || fassung === WAFFEN_BALANCE || fassung === WAFFEN_KORREKTUR || fassung === WAFFEN_FEIN
-    || fassung === WAFFEN_FAIR || fassung === WAFFEN_ZUENDER || fassung === WAFFEN_ZUENDERPLUS || fassung === WAFFEN_FEINTUNING || fassung === WAFFEN_VORSTRAHL || fassung === WAFFEN_SPREIZUNG || fassung === WAFFEN_MUNITION || fassung === WAFFEN_MINE || fassung === WAFFEN_SICHT || fassung === WAFFEN_WIND || fassung === WAFFEN_TEMPO || fassung === WAFFEN_TREFFER || fassung === WAFFEN_KLASSE || fassung === WAFFEN_NACHSCHUB || fassung === WAFFEN_STREU || fassung === WAFFEN_FEUERWESEN || fassung === WAFFEN_ENTSCHEIDUNG || fassung === WAFFEN_WURF || fassung === WAFFEN_TURM ? fassung : WAFFEN_STANDARD;
+    || fassung === WAFFEN_FAIR || fassung === WAFFEN_ZUENDER || fassung === WAFFEN_ZUENDERPLUS || fassung === WAFFEN_FEINTUNING || fassung === WAFFEN_VORSTRAHL || fassung === WAFFEN_SPREIZUNG || fassung === WAFFEN_MUNITION || fassung === WAFFEN_MINE || fassung === WAFFEN_SICHT || fassung === WAFFEN_WIND || fassung === WAFFEN_TEMPO || fassung === WAFFEN_TREFFER || fassung === WAFFEN_KLASSE || fassung === WAFFEN_NACHSCHUB || fassung === WAFFEN_STREU || fassung === WAFFEN_FEUERWESEN || fassung === WAFFEN_ENTSCHEIDUNG || fassung === WAFFEN_WURF || fassung === WAFFEN_TURM || fassung === WAFFEN_BOOT ? fassung : WAFFEN_STANDARD;
 }
 
 /**

@@ -1,13 +1,13 @@
 {
   "ticket": "BAL-12",
   "titel": "Reale Treffer- und Kollisionsmatrix",
-  "sourceCommit": "7246c7c75f7303744f75283743a33d334e425d92",
+  "sourceCommit": "13e0e77370dc0cff053f9339b5a217e98d4051e5",
   "versions": {
-    "waffen": 23,
+    "waffen": 24,
     "klassen": 3,
     "schaden": 2,
     "wind": 2,
-    "bodenobjekte": 8,
+    "bodenobjekte": 11,
     "kisten": 0
   },
   "seed": 31337,
@@ -4584,9 +4584,9 @@
           "hp": 100
         },
         "nachher": {
-          "x": 1018,
-          "y": 707,
-          "hp": 100
+          "x": 1022.862,
+          "y": 711,
+          "hp": 85.422
         },
         "munitionVorher": 3,
         "munitionNachher": 2,
@@ -4596,6 +4596,10 @@
           "weapon_cooldown",
           "turn_end",
           "turn_start",
+          "terrain_destroyed",
+          "explosion",
+          "damage",
+          "platte_ausgeloest",
           "landed"
         ],
         "quelle": "fire+step",
@@ -5702,9 +5706,9 @@
           "hp": 100
         },
         "nachher": {
-          "x": 1013,
-          "y": 708,
-          "hp": 100
+          "x": 1018.896,
+          "y": 713,
+          "hp": 82.563
         },
         "munitionVorher": 3,
         "munitionNachher": 2,
@@ -5714,6 +5718,10 @@
           "weapon_cooldown",
           "turn_end",
           "turn_start",
+          "terrain_destroyed",
+          "explosion",
+          "damage",
+          "platte_ausgeloest",
           "landed"
         ],
         "quelle": "fire+step",

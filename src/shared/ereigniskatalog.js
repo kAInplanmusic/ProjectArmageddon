@@ -143,6 +143,7 @@ export const EREIGNIS_KATALOG = Object.freeze({
   platte_placed: { klasse: 'zustand', stumm: 'liegende Druckplatten melden sich nicht im Protokoll; die Liste steht im Zustand' },
   platte_ausgeloest: { klasse: 'zustand', anim: ['addFlash'], klang: ['mine_aufgesetzt'] },
   last_bricht: { klasse: 'anzeige', anim: ['addFlash'] },
+  boot_fahrt: { klasse: 'anzeige', anim: ['addFlash'] },
   bodenobjekt_sackt: { klasse: 'zustand', stumm: 'nur Lage: der Online-Client schreibt die Minenliste fort' },
   turret_deployed: { klasse: 'zustand', anim: ['addFlash'] },
   turret_expired: { klasse: 'zustand' },

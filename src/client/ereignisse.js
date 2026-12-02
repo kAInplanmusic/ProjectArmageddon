@@ -834,6 +834,11 @@ export const EREIGNIS_WIRKUNGEN = {
     const o = liste?.get(n.id);
     if (o) o.y = n.y;
   }),
+  // Waffenfassung 24: das Schlauchboot setzt über das Wasser zum anderen Ufer.
+  boot_fahrt: beide((k, n) => {
+    k.hud?.log(`🛶 ${k.nameOf?.(n.playerId) ?? 'Jemand'} setzt mit dem Schlauchboot über (${n.strecke} px)`, 'accent');
+    k.renderer?.addFlash(n.nach.x, n.nach.y, 10, { color: '#7fc8ff' });
+  }),
   // Biomregel 19: dünner Boden gibt unter einer Figur nach (der Krater kommt als `terrain_destroyed`).
   last_bricht: beide((k, n) => {
     k.hud?.log(`🪵 Der Boden unter ${k.nameOf?.(n.playerId) ?? 'einer Figur'} gibt nach!`, 'bad');

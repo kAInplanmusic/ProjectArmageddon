@@ -65,7 +65,7 @@ test('Der Bericht misst den aktuellen Spielvertrag, nicht den Grundkatalog', asy
   const report = await bericht('--only=pa_127');
   const zeile = report.staerkste[0] ?? report.schwaechste[0];
   assert.ok(zeile, 'Keine Messzeile für pa_127');
-  assert.equal(report.konfiguration.waffenfassung, 23); // seit den Geschützen (Fassung 23, TODO 2.17b)
+  assert.equal(report.konfiguration.waffenfassung, 24); // seit dem Schlauchboot über Wasser (Fassung 24, TODO 2.12f); davor 23 Geschütze
   assert.equal(report.konfiguration.klassenfassung, 3);
   assert.deepEqual(report.konfiguration.klassenLeben, { nahkampf: 130, fernkampf: 100, okkultist: 70 });
   assert.equal(zeile.name, 'Mine', 'pa_127 trägt noch den alten Plattformnamen');
