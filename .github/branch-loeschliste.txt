@@ -141,3 +141,5 @@ integration/planet-zielen
 integration/planet-gegenstaende
 integration/eis-glaette
 integration/fall-boden
+integration/sand-wehe
+integration/metall-schmelzen
