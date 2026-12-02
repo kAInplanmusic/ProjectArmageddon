@@ -100,8 +100,9 @@ export const BIOMREGELN_GLAETTE = 16;
  */
 export const BIOMREGELN_AUFPRALL = 17;
 /**
- * Fassung 18 (2026-12-02, Wunsch des Auftraggebers): **Wind verweht Sand.** Zu jedem Zugbeginn trägt der Wind lose Oberfläche
- * (`SANDWEHE.stoffe`) ein Stück in Windrichtung, im Sandsturm mehr (`engine/sandWehe.js`). Nicht auf Planeten (dort zeigt
+ * Fassung 18 (2026-12-02, Wunsch des Auftraggebers): **Wind verweht Sand, Wasser spült ihn fort.** Zu jedem Zugbeginn trägt der
+ * Wind lose Oberfläche (`SANDWEHE.stoffe`) ein Stück in Windrichtung, im Sandsturm mehr; fließendes Wasser trägt Sand aus seinem
+ * Bett stromab (`SANDWEHE.wasch`, `engine/sandWehe.js`). Nicht auf Planeten (dort zeigt
  * die Schwerkraft zur Mitte). Fassung 17 bleibt bitgleich.
  */
 export const BIOMREGELN_WEHE = 18;
@@ -110,7 +111,9 @@ export const BIOMREGELN_STANDARD = BIOMREGELN_WEHE;
 export const SANDWEHE = Object.freeze({
   stoffe: Object.freeze(['sand', 'feinsand', 'asche', 'pulverschnee', 'regolith_staub']),
   abAnteil: 0.5, starkAb: 0.85, sturmTiefe: 5, weiteMin: 6, weiteJeAnteil: 18, maxPixel: 4000,
-  name: 'Flugsand', text: 'Starker Wind verweht losen Sand, Asche und Pulverschnee; im Sandsturm wandern ganze Dünen.',
+  /** Wasser spült Sand: alle `alle` Takte trägt fließendes Wasser (Pegel ab `pegel`, Strömung ab `fluss`) das oberste Sandpixel des Betts `weite` px stromab. */
+  wasch: Object.freeze({ alle: 30, pegel: 0.5, fluss: 0.08, weite: 6, maxPixel: 800 }),
+  name: 'Flugsand', text: 'Starker Wind verweht losen Sand, Asche und Pulverschnee; im Sandsturm wandern ganze Dünen. Fließendes Wasser spült Sand fort.',
 });
 /** Fassung 17: Faktor auf den Fallschaden nach Härte des Landestoffs, Ausnahmen je Stoff. */
 export const AUFPRALL_BODEN = Object.freeze({

@@ -68,3 +68,50 @@ export function verweheSand(q, wind, maxWind, sturm = false) {
   q.events?.emit('terrain_slumped', { zuege, art: 'wind' });
   return zuege.length / 4;
 }
+
+/**
+ * Wasser spült Sand fort (Biomregel 18, `SANDWEHE.wasch`): alle `alle` Takte trägt jede Wasserzelle mit Pegel und seitlicher
+ * Strömung das oberste Pixel ihres Betts, wenn es verwehbarer Stoff ist, `weite` px stromab auf den Grund dort. Ausgabe wie
+ * `verweheSand` (Setzrutsch, `art: 'wasser'`). Liest nur Maske, Stoffkarte und Wasserfeld (deterministisch).
+ *
+ * @param {object} q - wie `verweheSand`, dazu `wasser` (Wasserfeld mit `levels`, `width`, `height`, `worldScale`, `flussAn`)
+ * @param {number} takt - Simulationstakt
+ * @returns {number} Zahl der gespülten Pixel
+ */
+export function wascheSand(q, takt) {
+  const r = SANDWEHE.wasch;
+  const w = q.wasser;
+  const t = q.terrain;
+  if (takt % r.alle !== 0 || !w?.levels || typeof w.flussAn !== 'function' || !t || !q.stoffkarte) return 0;
+  const s = w.worldScale || 1;
+  const figuren = q.figuren?.() ?? [];
+  const inFigur = (x, y) => figuren.some(f => Math.abs(f.x - x) <= PLAYER_HALF_WIDTH + 1 && Math.abs(f.y - y) <= PLAYER_HALF_HEIGHT + 1);
+  const zuege = [];
+  for (let cy = 0; cy < w.height && zuege.length < r.maxPixel * 4; cy += 1) {
+    for (let cx = 0; cx < w.width && zuege.length < r.maxPixel * 4; cx += 1) {
+      if (w.levels[cy * w.width + cx] < r.pegel) continue;
+      const wx = Math.min(t.width - 1, cx * s + (s >> 1));
+      const wy = cy * s + (s >> 1);
+      const f = w.flussAn(wx, wy);
+      if (!(Math.abs(f) >= r.fluss)) continue;
+      const grenze = Math.min(t.height - 1, wy + 2 * s + 2);
+      let by = wy;
+      while (by <= grenze && !t.isSolid(wx, by)) by += 1;
+      if (by > grenze || by <= 0 || t.isSolid(wx, by - 1)) continue;
+      if (!WEHBAR.has(stoffById(stoffAm(q.stoffkarte, wx, by))?.key)) continue;
+      const zx = wx + (f < 0 ? -1 : 1) * r.weite;
+      if (zx < 0 || zx >= t.width) continue;
+      let zy = Math.max(0, by - 2 * s);
+      while (zy < t.height && !t.isSolid(zx, zy)) zy += 1;
+      zy -= 1;
+      if (zy < 0 || zy >= t.height - 1 || t.isSolid(zx, zy) || inFigur(zx, zy)) continue; // Ziel schon voll (Haufen höher als das Bett): bleibt liegen
+      t.setPixel(wx, by, false);
+      t.setPixel(zx, zy, true);
+      zuege.push(wx, by, zx, zy);
+    }
+  }
+  if (zuege.length === 0) return 0;
+  t.logEintrag(['r', ...zuege]);
+  q.events?.emit('terrain_slumped', { zuege, art: 'wasser' });
+  return zuege.length / 4;
+}

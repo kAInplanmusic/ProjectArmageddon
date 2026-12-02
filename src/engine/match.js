@@ -80,7 +80,7 @@ import { OberflaechenCache, wasserstandAn, setzeWasserstandAn, flutBereich } fro
 import { wirfWaffe, schrittFliegendeKisten } from './kistenWurf.js';
 import { wendeZielwirkungAn, wendeBodenmaterialAn } from './zieleffekte.js';
 import { ccdRaycast } from './physics/ballistics.js';
-import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js'; import { mitteAktiv, schwerpunkt } from '../shared/schwerkraftMitte.js'; import { amBodenRadial, sprungRadial, planetBodenpunkt } from './planetFigur.js'; import { aufprallFaktorAm } from '../shared/aufprallBoden.js'; import { verweheSand } from './sandWehe.js';
+import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js'; import { mitteAktiv, schwerpunkt } from '../shared/schwerkraftMitte.js'; import { amBodenRadial, sprungRadial, planetBodenpunkt } from './planetFigur.js'; import { aufprallFaktorAm } from '../shared/aufprallBoden.js'; import { verweheSand, wascheSand } from './sandWehe.js';
 import { launchSpeedMultiplier } from '../shared/launchSpeed.js';
 import {
   fire, projectileLifetime, aimPreview, hasLineOfSight, launchOrigin,
@@ -1001,7 +1001,7 @@ export class MatchController {
     this.gehen?.schritt();
     this.seilSystem?.schritt(); // vor dem Physikschritt: das CharacterSystem lässt die Figur am Seil aus
     this.#merkeBewegung();
-    for (let i = 0; i < this.#wasserlauf; i++) this.#water.stepAktiv(); // Biomregel Wasserlauf: vor den Figuren (Strömung dieses Taktes)
+    for (let i = 0; i < this.#wasserlauf; i++) this.#water.stepAktiv(); /* Biomregel Wasserlauf: vor den Figuren (Strömung dieses Taktes) */ if (this.biomregeln >= BIOMREGELN_WEHE && this.#wasserlauf > 0 && !this.#figurZentrum()) wascheSand({ terrain: this.#terrain, stoffkarte: this.stoffkarte, wasser: this.#water, events: this.#events, figuren: () => this.#players.map(p => ({ x: this.#world.getComponent(p.entityId, 'Position', 'x') ?? 0, y: this.#world.getComponent(p.entityId, 'Position', 'y') ?? 0 })) }, this.#world.tickCount); // Biomregel 18: Wasser spült Sand
     this.#world.step();
     this.#setzung?.schritt();
     // Nach dem Physikschritt prüfen, wer gelandet ist — davon hängt ab, ob ein

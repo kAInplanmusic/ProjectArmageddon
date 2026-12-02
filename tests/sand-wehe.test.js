@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 
 import { MatchController } from '../src/engine/match.js';
 import { BIOMREGELN_AUFPRALL, BIOMREGELN_WEHE, BIOMREGELN_STANDARD, SANDWEHE, normalisiereBiomregeln } from '../src/shared/config/biomregeln.js';
-import { verweheSand } from '../src/engine/sandWehe.js';
+import { verweheSand, wascheSand } from '../src/engine/sandWehe.js';
 import { stoffByKey } from '../src/shared/config/stoffe.js';
 import { MAX_WIND } from '../src/shared/config/wind.js';
 import { PLAYER_HALF_WIDTH, PLAYER_HALF_HEIGHT } from '../src/shared/config/player.js';
@@ -98,4 +98,39 @@ test('Client: Hinweis „Flugsand“ nur mit viel losem Sand; Staubwolken treibe
   assert.ok(rechts.length >= 1 && rechts.every(p => p.vx > 0));
   assert.ok(windStaub([30, 50, 10, 49], '#c9a').every(p => p.vx < 0));
   assert.deepEqual(windStaub([], '#c9a'), []);
+});
+
+test('Wasser spült Sand: fließendes Wasser trägt das Bett stromab, stehendes nicht; Fels bleibt; nur alle `alle` Takte', () => {
+  const mitWasser = (fluss) => {
+    const w = welt();
+    const breite = 200; const hoehe = 100;
+    const levels = new Float32Array(breite * hoehe);
+    for (let x = 0; x < breite; x += 1) for (let y = 50; y < 60; y += 1) levels[y * breite + x] = 1;
+    w.q.wasser = { width: breite, height: hoehe, worldScale: 1, levels, flussAn: () => fluss };
+    return w;
+  };
+  const steht = mitWasser(0);
+  assert.equal(wascheSand(steht.q, SANDWEHE.wasch.alle), 0, 'stehendes Wasser spült nicht');
+  const fliesst = mitWasser(-0.3);
+  assert.equal(wascheSand(fliesst.q, SANDWEHE.wasch.alle + 1), 0, 'nicht in jedem Takt');
+  const vorher = summe(fliesst.feld);
+  const n = wascheSand(fliesst.q, SANDWEHE.wasch.alle * 2);
+  assert.ok(n > 20, `gespült ${n}`);
+  assert.equal(summe(fliesst.feld), vorher, 'Masse bleibt');
+  const z = fliesst.log[0].slice(1);
+  for (let i = 0; i < z.length; i += 4) {
+    assert.ok(z[i] < 100, 'nur Sand');
+    assert.equal(z[i + 2], z[i] - SANDWEHE.wasch.weite, 'stromab (nach links)');
+  }
+  assert.equal(fliesst.ereignisse[0].payload.art, 'wasser');
+});
+
+test('Ganze Partie mit Wasser (Fassung 18) bleibt deterministisch', () => {
+  const lauf = () => {
+    const m = new MatchController({ seed: 21, teams: 2, playersPerTeam: 1, kartentyp: 'autonom', biom: 'duenen', biomregeln: BIOMREGELN_WEHE, turnDurationMs: 300, maxRounds: 4 });
+    m.start();
+    for (let i = 0; i < 4000 && m.status === 'playing'; i += 1) { m.step(); m.consumeEvents(); }
+    return [m.stateHash(), m.terrain.hash()];
+  };
+  assert.deepEqual(lauf(), lauf());
 });
