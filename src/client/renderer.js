@@ -64,7 +64,7 @@ import {
 import { getWaffe, normalisiereWaffen, WAFFEN_STANDARD } from '../shared/config/waffen-fassung.js';
 import { waffenRolle } from './waffenSicht.js';
 import { FigurPosen, fallPose, NEIGUNG_MAX } from './figurAnimation.js';
-import { zeichneKisten, zeichneWiederholung, zeichneCookie, zeichneGuenther, zeichneHeimdall, zeichneMaelstrom, zeichnePlatte } from './rendererOverlays.js';
+import { zeichneKisten, zeichneWiederholung, zeichneCookie, zeichneGuenther, zeichneHeimdall, zeichneMaelstrom, zeichnePlatte, planetDrehung } from './rendererOverlays.js';
 import { baueGelaendeEbene, zeichneKraterRand, bodenArt } from './gelaendeStil.js'; import { anzahlStoffTexturen } from './stoffTexturen.js';
 import {
   plazierePflanzen, zeichnePflanzenSchicht, zeichnePflanzenAusschnitt, entfernePflanzenImKrater, entfernePflanzenAufRutsch, entfernePflanzenAmRand, pflanzenStreifen, pflanzenRahmen, pflanzenWiegen,
@@ -1231,6 +1231,7 @@ export class Renderer {
 
       this.ctx.save();
       this.ctx.translate(entity.x + zuck.dx, entity.y + zuck.dy);
+      if (this.planetZentrum) this.ctx.rotate(planetDrehung(entity.x, entity.y, this.planetZentrum)); // Biomregel 13: Kopf zeigt vom Planeten weg (TODO 2.12a C4)
 
       const fraktionId = this.fraktionVon(entity);
       /*

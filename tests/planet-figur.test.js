@@ -106,3 +106,15 @@ test('C2: Gehen folgt der Planetenoberfläche über die Flanke', () => {
   assert.ok(Math.max(...radien) < r0 + 40, 'nie vom Planeten abgehoben');
   assert.ok(m.isGrounded(id), 'steht am Ende auf dem Planeten');
 });
+
+test('C4: Drehwinkel im Bild — Füße zur Mitte, Kopf nach außen (nur Anzeige)', async () => {
+  const { planetDrehung } = await import('../src/client/rendererOverlays.js');
+  const z = { x: 100, y: 100 };
+  // Canvas-Drehung um w: lokales „oben“ (0, −1) wird zu (sin w, −cos w).
+  const oben = (x, y) => { const w = planetDrehung(x, y, z); return [Math.sin(w), -Math.cos(w)]; };
+  const nah = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-9);
+  assert.ok(nah(oben(100, 0), [0, -1]), 'oben auf dem Planeten: aufrecht');
+  assert.ok(nah(oben(200, 100), [1, 0]), 'rechts: Kopf zeigt nach rechts');
+  assert.ok(nah(oben(100, 200), [0, 1]), 'unten: Kopf zeigt nach unten');
+  assert.ok(nah(oben(0, 100), [-1, 0]), 'links: Kopf zeigt nach links');
+});

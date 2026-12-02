@@ -1486,7 +1486,7 @@ class Game {
       // Neue Sitzung beim Server: die Takte zählen von vorn, alte Dedup-Schlüssel gelten nicht mehr.
       if (!payload.resumed) this.ereignisDedup.zuruecksetzen();
       // AERO: Windfassung der Partie für die Bahnvorschau (fehlt sie: alte Partie, Faktor 1).
-      this.remoteWindFassung = payload.windFassung ?? null; this.remoteZentrum = gueltigesZentrum(payload.schwerkraftZentrum); this.remoteFigurZentrum = (payload.biomregeln ?? 0) >= 13 ? this.remoteZentrum : null; meldeBiomregel(this.hud, { biom: payload.biom, biomregeln: payload.biomregeln, seed: payload.seed });
+      this.remoteWindFassung = payload.windFassung ?? null; this.remoteZentrum = gueltigesZentrum(payload.schwerkraftZentrum); this.remoteFigurZentrum = (payload.biomregeln ?? 0) >= 13 ? this.remoteZentrum : null; this.renderer.planetZentrum = this.remoteFigurZentrum; meldeBiomregel(this.hud, { biom: payload.biom, biomregeln: payload.biomregeln, seed: payload.seed });
       if (payload.seed !== null && payload.seed !== undefined) {
         // Die Ausrichtung kommt vom Server (neue Lobbys: immer Querformat; eine wiederhergestellte alte ggf. Hochformat).
         this.#buildRemoteTerrain(terrainQuelleFuer(payload, { preset, kartentyp }));
@@ -2877,7 +2877,7 @@ class Game {
   }
 
   #afterWorldReady(bitmap, water) {
-    this.renderer.stoffkarte = this.match.stoffkarte ?? null; this.renderer.gelaendeBiom = this.match.sonderbiom ?? null;
+    this.renderer.stoffkarte = this.match.stoffkarte ?? null; this.renderer.gelaendeBiom = this.match.sonderbiom ?? null; this.renderer.planetZentrum = this.match.biomregeln >= 13 ? this.match.schwerkraftZentrum ?? null : null; // Biomregel 13: Figuren drehen mit
     this.renderer.buildTerrainLayer(bitmap, this.match.width, this.match.height);
     /*
      * Neue Karte: Alles, was sich das Gefühl gemerkt hat, gehört zur ALTEN.

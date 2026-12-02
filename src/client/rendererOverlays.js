@@ -339,3 +339,11 @@ export function zeichnePlatte(ctx, platte, skala = 1) {
   ctx.stroke();
   ctx.restore();
 }
+
+/**
+ * Drehwinkel einer Figur auf dem Planeten (Biomregel-Fassung 13, TODO 2.12a C4): Die Füße zeigen zur Mitte, der Kopf nach
+ * außen. Nur Anzeige (Winkelfunktionen sind hier erlaubt, der Motor rechnet ohne sie).
+ */
+export function planetDrehung(x, y, zentrum) {
+  return Math.atan2(zentrum.y - y, zentrum.x - x) - Math.PI / 2;
+}
