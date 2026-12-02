@@ -825,6 +825,18 @@ export const EREIGNIS_WIRKUNGEN = {
   platte_placed: beide((k, n) => {
     k.fernzustand?.minen?.()?.set(n.platteId, { id: n.platteId, typ: 'platte', x: n.x, y: n.y, ownerId: null, teamId: null, art: 'liegend', blindgaenger: false, ausgeloest: false });
   }),
+  // Bodenobjektfassung 11: ein Objekt ist nachgesackt (neue Lage) oder aus der Karte gefallen (`weg`).
+  bodenobjekt_sackt: beide((k, n) => {
+    const liste = k.fernzustand?.minen?.();
+    if (n.weg) { liste?.delete(n.id); return; }
+    const o = liste?.get(n.id);
+    if (o) o.y = n.y;
+  }),
+  // Biomregel 19: dünner Boden gibt unter einer Figur nach (der Krater kommt als `terrain_destroyed`).
+  last_bricht: beide((k, n) => {
+    k.hud?.log(`🪵 Der Boden unter ${k.nameOf?.(n.playerId) ?? 'einer Figur'} gibt nach!`, 'bad');
+    k.renderer?.addFlash(n.x, n.y, 10, { color: '#b08a5a' });
+  }),
   platte_ausgeloest: beide((k, n) => {
     k.fernzustand?.minen?.()?.delete(n.platteId);
     const text = { steinschlag: 'Steinschlag!', falle: 'Eine Falle schnappt zu!', kisten: `Ein Versteck mit ${n.kisten ?? 0} Kiste(n)!` }[n.wirkung] ?? 'Etwas passiert';

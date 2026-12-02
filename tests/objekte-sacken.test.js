@@ -53,3 +53,20 @@ test('Fehlt der Boden, fällt das Objekt (höchstens tempo px je Takt) und lande
   for (let i = 0; i < 60; i += 1) alt.m.step();
   assert.equal(lage(alt.m, alt.objekt.id).y, alt.objekt.y, 'Fassung 10: bleibt stehen');
 });
+
+test('Online: nach dem Nachsacken meldet der Motor die neue Lage (bodenobjekt_sackt), der Client schreibt sie fort', async () => {
+  const { m, objekt } = partie(BODENOBJEKTE_SACKEN);
+  grabe(m, objekt, 40);
+  const meldungen = [];
+  for (let i = 0; i < 60; i += 1) { m.step(); for (const e of m.consumeEvents()) if (e.type === 'bodenobjekt_sackt') meldungen.push(e.payload); }
+  assert.equal(meldungen.length, 1, 'eine Meldung beim Aufsetzen');
+  assert.equal(meldungen[0].id, objekt.id);
+  assert.equal(meldungen[0].y, lage(m, objekt.id).y);
+  const { EREIGNIS_WIRKUNGEN } = await import('../src/client/ereignisse.js');
+  const liste = new Map([[objekt.id, { ...objekt }]]);
+  const k = { fernzustand: { minen: () => liste } };
+  EREIGNIS_WIRKUNGEN.bodenobjekt_sackt.online(k, meldungen[0]);
+  assert.equal(liste.get(objekt.id).y, meldungen[0].y, 'neue Lage im Online-Client');
+  EREIGNIS_WIRKUNGEN.bodenobjekt_sackt.online(k, { id: objekt.id, weg: true });
+  assert.equal(liste.has(objekt.id), false, 'aus der Karte gefallen: weg');
+});

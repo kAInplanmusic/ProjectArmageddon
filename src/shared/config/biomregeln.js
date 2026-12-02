@@ -106,7 +106,18 @@ export const BIOMREGELN_AUFPRALL = 17;
  * die Schwerkraft zur Mitte). Fassung 17 bleibt bitgleich.
  */
 export const BIOMREGELN_WEHE = 18;
-export const BIOMREGELN_STANDARD = BIOMREGELN_WEHE;
+/**
+ * Fassung 19 (2026-12-02, Wunsch des Auftraggebers): **Einsturz unter Last.** Zu jedem Zugbeginn gibt dünner Boden unter einer
+ * stehenden Figur nach (höchstens `LAST.duenn` px dick, Holz `LAST.duennHolz`, darunter Luft): ein kleiner Krater unter den Füßen;
+ * ein abgetrenntes Stück stürzt samt Figur (`engine/lastBruch.js`). Nicht auf Planeten. Fassung 18 bleibt bitgleich.
+ */
+export const BIOMREGELN_LAST = 19;
+export const BIOMREGELN_STANDARD = BIOMREGELN_LAST;
+/** Fassung 19: Dicke, ab der Boden trägt (px), und Kraterradius des Nachgebens. */
+export const LAST = Object.freeze({
+  duenn: 4, duennHolz: 6, radius: 7,
+  name: 'Morsche Brücken', text: 'Dünne Brücken und Überhänge geben unter einer Figur nach, wenn ein neuer Zug beginnt.',
+});
 /** Fassung 18: Sandverwehung (siehe `BIOMREGELN_WEHE`). */
 export const SANDWEHE = Object.freeze({
   stoffe: Object.freeze(['sand', 'feinsand', 'asche', 'pulverschnee', 'regolith_staub']),
@@ -137,7 +148,7 @@ export const BIOM_SCHWERKRAFT_SCHWACH = Object.freeze({
 export function normalisiereBiomregeln(fassung) {
   return fassung === BIOMREGELN_ALT || fassung === BIOMREGELN_STROEMUNG || fassung === BIOMREGELN_SCHWERKRAFT
     || fassung === BIOMREGELN_WASSER || fassung === BIOMREGELN_WASSERLAUF || fassung === BIOMREGELN_TREIBEN
-    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM || fassung === BIOMREGELN_GLAETTE || fassung === BIOMREGELN_AUFPRALL || fassung === BIOMREGELN_WEHE
+    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM || fassung === BIOMREGELN_GLAETTE || fassung === BIOMREGELN_AUFPRALL || fassung === BIOMREGELN_WEHE || fassung === BIOMREGELN_LAST
     ? fassung : BIOMREGELN_STANDARD;
 }
 

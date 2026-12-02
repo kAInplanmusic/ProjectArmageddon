@@ -327,9 +327,14 @@ export class BodenobjektSystem {
       if (o.fallend) continue;
       let y = o.y;
       for (let s = 0; s < SACKEN.tempo && !liegt(o, y); s += 1) y += 1;
-      if (y === o.y) continue;
-      if (y >= (this.#q.hoehe ?? Infinity)) { this.#minen.delete(o.id); continue; }
+      if (y === o.y) {
+        // Gelandet: dem Online-Client die neue Lage melden (er kennt die Objekte nur aus Startstand und Ereignissen).
+        if (o.sackt) { o.sackt = false; this.#events.emit('bodenobjekt_sackt', { id: o.id, x: o.x, y: o.y }); }
+        continue;
+      }
+      if (y >= (this.#q.hoehe ?? Infinity)) { this.#minen.delete(o.id); this.#events.emit('bodenobjekt_sackt', { id: o.id, weg: true }); continue; }
       o.y = y;
+      o.sackt = true;
     }
   }
 
