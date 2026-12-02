@@ -1,13 +1,13 @@
 {
   "ticket": "BAL-12",
   "titel": "Reale Treffer- und Kollisionsmatrix",
-  "sourceCommit": "13e0e77370dc0cff053f9339b5a217e98d4051e5",
+  "sourceCommit": "fbbd6af2954186585cd33e8935f5488964aeb69a",
   "versions": {
     "waffen": 24,
     "klassen": 3,
     "schaden": 2,
     "wind": 2,
-    "bodenobjekte": 11,
+    "bodenobjekte": 12,
     "kisten": 0
   },
   "seed": 31337,
