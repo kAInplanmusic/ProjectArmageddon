@@ -22,9 +22,9 @@ const obenAnteil = m => {
   return fest / alle;
 };
 
-test('Marke: 20 ist der Standard, 19 bleibt gültig', () => {
+test('Marke: 20 bleibt gültig (Standard ist neuer), 19 ebenso', () => {
   assert.equal(GELAENDE_HOEHE, 20);
-  assert.equal(GELAENDE_STANDARD, GELAENDE_HOEHE);
+  assert.ok(GELAENDE_STANDARD >= GELAENDE_HOEHE);
   assert.equal(normalisiereGelaende(19), GELAENDE_GEWICHTE);
 });
 

@@ -113,7 +113,8 @@ test('Marke: Fassung 14 ist gültig (Standard ist 19, Zonengewichte); 13 bleibt 
   assert.equal(normalisiereGelaende(14), 14);
   assert.equal(normalisiereGelaende(18), 18);
   assert.equal(normalisiereGelaende(19), 19);
-  assert.equal(normalisiereGelaende(20), GELAENDE_STANDARD);
+  assert.equal(normalisiereGelaende(20), 20);
+  assert.equal(normalisiereGelaende(99), GELAENDE_STANDARD, 'Unbekanntes fällt auf den Standard');
 });
 
 test('Kartenarten: die drei runden erst ab 14; KARTENARTEN bleibt unverändert (der Seed-Zug teilt durch ihre Länge)', () => {

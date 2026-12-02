@@ -8,10 +8,11 @@ import { MatchController } from '../src/engine/match.js';
 import { BIOMREGELN_ZIELEN, BIOMREGELN_RUNDUM, BIOMREGELN_STANDARD, normalisiereBiomregeln } from '../src/shared/config/biomregeln.js';
 import { planetBodenpunkt } from '../src/engine/planetFigur.js';
 import { BEWEGUNG_STANDARD } from '../src/shared/config/bewegung.js';
+import { GELAENDE_HOEHE } from '../src/shared/config/gelaende.js'; // Planet ohne Tunnel (Geländefassung 20): Gehen und Liegen auf der Außenfläche
 import { BODENOBJEKTE_STANDARD } from '../src/shared/config/bodenobjekte.js';
 
 const partie = (biomregeln, seed = 5, extra = {}) => {
-  const m = new MatchController({ seed, teams: 2, playersPerTeam: 1, kartentyp: 'autonom', biom: 'klassisch', biomregeln, format: '1:1', kartenart: 'rundPlanet', bewegung: BEWEGUNG_STANDARD, ...extra });
+  const m = new MatchController({ seed, teams: 2, playersPerTeam: 1, kartentyp: 'autonom', biom: 'klassisch', biomregeln, format: '1:1', kartenart: 'rundPlanet', gelaende: GELAENDE_HOEHE, bewegung: BEWEGUNG_STANDARD, ...extra });
   m.start();
   return m;
 };

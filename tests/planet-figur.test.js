@@ -8,9 +8,10 @@ import { MatchController } from '../src/engine/match.js';
 import { BIOMREGELN_MITTE, BIOMREGELN_FIGUR, BIOMREGELN_STANDARD } from '../src/shared/config/biomregeln.js';
 import { untenAn, sprungRadial, figurSchrittRadial } from '../src/engine/planetFigur.js';
 import { BEWEGUNG_STANDARD } from '../src/shared/config/bewegung.js';
+import { GELAENDE_HOEHE } from '../src/shared/config/gelaende.js'; // Planet ohne Tunnel (Geländefassung 20): Gehen und Liegen auf der Außenfläche
 
 const planet = (biomregeln, seed = 5) => {
-  const m = new MatchController({ seed, teams: 2, playersPerTeam: 1, kartentyp: 'autonom', biom: 'klassisch', biomregeln, turnDurationMs: 1e9, format: '1:1', kartenart: 'rundPlanet', bewegung: BEWEGUNG_STANDARD });
+  const m = new MatchController({ seed, teams: 2, playersPerTeam: 1, kartentyp: 'autonom', biom: 'klassisch', biomregeln, turnDurationMs: 1e9, format: '1:1', kartenart: 'rundPlanet', gelaende: GELAENDE_HOEHE, bewegung: BEWEGUNG_STANDARD });
   m.start();
   return m;
 };

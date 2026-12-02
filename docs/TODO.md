@@ -34,7 +34,7 @@ sind aber keine Listen.
 
 | Bereich | Stand |
 |---|---|
-| Fassungen (Standard neuer Partien) | Gelände 19 (`GELAENDE_GEWICHTE`), Ereignisse 9 (`EREIGNISSE_RATTEN`), Waffen 23 (`WAFFEN_TURM`), Kit 5 (`KIT_AUSRUESTUNG`), Klassen `KLASSEN_NEU`, Seil 3, Biomregeln 10, Bodenobjekte 8, Zugregeln 3 |
+| Fassungen (Standard neuer Partien, Stand 2026-12-02) | Gelände 21 (`GELAENDE_TUNNEL`), Ereignisse 16 (`EREIGNISSE_DEALER`), Waffen 23 (`WAFFEN_TURM`), Kit 5 (`KIT_AUSRUESTUNG`), Klassen `KLASSEN_NEU`, Seil 3, Biomregeln 19 (`BIOMREGELN_LAST`), Bodenobjekte 11 (`BODENOBJEKTE_SACKEN`), Feuer 5 (`FEUER_HITZEWAFFE`), Zerstörung 8 (`ZERSTOERUNG_HOLZ`), Zugregeln 3 |
 | Zeilenbudgets | `src/engine/match.js` ≤ 2790 Zeilen (`tests/zeilenbudget.test.js`) |
 | Tests | `npm test` 2026-11-28: 3215 grün, 0 rot |
 | Wunschbild | `docs/SSOT.md`, Teil D (verbindliche Fassung); die Lücken stehen hier unter 2.12 und 2.13 |
@@ -98,8 +98,11 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
   unerreichbare Figur, Matchstartzeit nicht schlechter.
 
 ### 2.3 KARTE-QUALITÄT
-- **Offen:** runde Karten interessanter (Planet: verzweigte Tunnel, hohler Kern) in `src/shared/terrainPlanet.js` und
-  `terrainRund.js`; Rest auf groß 24:9 Seed 7 (Ruinenkammer hinter einem Riss von 176 px; das Durchgangstor
+- **Planet mit hohlem Kern steht (Geländefassung 21, 2026-12-02):** der runde Planet hat eine Ringhöhle (bis 0,5 R) um einen festen
+  Innenkern (0,22 R), auf dem man mit der Schwerkraft zur Mitte steht, und 2–3 verzweigte Tunnel von den Flanken und der Unterseite
+  in die Höhle (nie durch den Stand auf der Kappe); geprüft über 6 Seeds × 960/1920 px: Höhle von außen erreichbar, Stand breit genug
+  (`hohlerKern` in `src/shared/terrainRund.js`, Test `tests/planet-tunnel.test.js`; Sichtprobe: Figur steht auf dem Innenkern).
+- **Offen:** Hintergrund in der Höhle (heute scheint die Kulisse durch); runde Höhle und schwebende Insel ebenso beleben; Rest auf groß 24:9 Seed 7 (Ruinenkammer hinter einem Riss von 176 px; das Durchgangstor
   `src/shared/kartenTor.js` misst auf halber Auflösung nur 90 px); unerreichbare Figuren 8 von 500.
 - **Wie:** Tor auf voller Auflösung messen oder Schwelle anpassen (neue Geländefassung); Planet: Tunnel als
   Verzweigung vom Kern aus graben.

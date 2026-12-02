@@ -701,7 +701,7 @@ function erzeugeBauteilKarte({ rng, width, height, biom, stoffe, fassung, karten
     const rund = fassung >= GELAENDE_RUND && KARTENARTEN_RUND.includes(art);
     const zonen = !rund && fassung >= GELAENDE_WEIT && width >= ZONEN_AB_BREITE && height <= width * 1.2;
     if (rund) {
-      karte = baueRundeKarte({ rng, width, height, art });
+      karte = baueRundeKarte({ rng, width, height, art, fassung });
       karte.surface = oberflaechen(karte.bitmap, width, height);
       kennzahlen = messe(karte.bitmap, karte.surface, width, height, karte.wasserY);
       let urteil = pruefeRundeKarte(karte, width, height);

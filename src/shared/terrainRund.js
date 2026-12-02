@@ -32,6 +32,8 @@
  * @module terrainRund
  */
 
+import { GELAENDE_TUNNEL, PLANET_TUNNEL } from './config/gelaende.js';
+
 /** Körperhöhe einer Figur (px, `config/player.js`: 14 × 20); die kleinste lichte Höhe ist ein Mehrfaches davon. */
 const FIGUR_H = 20;
 /** Größte Steigung im Stand (über ±8 px) und größter Absatz zwischen zwei Nachbarspalten. */
@@ -198,7 +200,49 @@ function bodenY(r, x, ab = 0) {
  * Planet
  * ==================================================================== */
 
-function baueRundPlanet(rng, w, h) {
+/**
+ * Fassung 21: Ringhöhle um einen festen Innenkern und verzweigte Tunnel von außen hinein. Die Tunnel beginnen an der Oberfläche
+ * außerhalb von ±`standFrei` rad um die Kappe (dort liegt der Stand) und laufen in leichten Bögen zur Höhle; einer zweigt sich
+ * auf halbem Weg. Breite `tunnelBreite · U`, mindestens 2,4 Figurenhöhen.
+ * @returns {{kern:number, hoehle:number, tunnel:number}}
+ */
+function hohlerKern(r, rng, cx, cy, R, U) {
+  const P = PLANET_TUNNEL;
+  const ro = R * P.hoehle;
+  const rk = R * P.kern;
+  r.scheibe(cx, cy, ro, 0);
+  r.scheibe(cx, cy, rk, 1);
+  const breite = Math.max(FIGUR_H * 1.2, U * P.tunnelBreite);
+  const zahl = P.tunnel[0] + Math.floor(rng.next() * (P.tunnel[1] - P.tunnel[0] + 1));
+  const oben = -Math.PI / 2;
+  const grabe = (w0, r0, w1, r1, wellen) => {
+    // Schritte nach der Weglänge (radial UND entlang des Bogens), damit sich die Scheiben überlappen.
+    const weg = Math.abs(r1 - r0) + (Math.abs(w1 - w0) + Math.abs(wellen) * 4) * Math.max(r0, r1);
+    const n = Math.max(8, Math.ceil(weg / (breite * 0.4)));
+    for (let i = 0; i <= n; i += 1) {
+      const t = i / n;
+      const w = w0 + (w1 - w0) * t + Math.sin(t * Math.PI * 2) * wellen;
+      const rr = r0 + (r1 - r0) * t;
+      r.scheibe(cx + Math.cos(w) * rr, cy + Math.sin(w) * rr, breite, 0);
+    }
+  };
+  for (let i = 0; i < zahl; i += 1) {
+    // Gleichmäßig über den Bereich unter der Kappe verteilt, mit Zufallsversatz.
+    const anteil = (i + 0.2 + rng.next() * 0.6) / zahl;
+    const w0 = oben + P.standFrei + anteil * (Math.PI * 2 - 2 * P.standFrei);
+    const w1 = w0 + ziehe(rng, -0.5, 0.5);
+    const wellen = ziehe(rng, -0.12, 0.12);
+    grabe(w0, R * 1.08, w1, ro * 0.9, wellen);
+    if (i === 0) {
+      const wm = (w0 + w1) / 2;
+      const rm = (R * 1.08 + ro * 0.9) / 2;
+      grabe(wm, rm, wm + ziehe(rng, 0.4, 0.8) * (rng.next() < 0.5 ? -1 : 1), ro * 0.9, 0);
+    }
+  }
+  return { kern: Math.round(rk), hoehle: Math.round(ro), tunnel: zahl };
+}
+
+function baueRundPlanet(rng, w, h, fassung = 0) {
   const U = Math.min(w, h);
   const r = new Raster(w, h);
   const R = U * ziehe(rng, 0.38, 0.41);
@@ -235,6 +279,9 @@ function baueRundPlanet(rng, w, h) {
     if (mx > mr + 40 && mx < w - mr - 40 && my > mr + 40) { r.scheibe(mx, my, mr, 1); monde.push({ x: mx, y: my, r: mr }); }
   }
 
+  // Fassung 21: hohler Kern und Tunnel (Ziehungen hängen hinten an, ältere Fassungen bleiben bitgleich).
+  const hohl = fassung >= GELAENDE_TUNNEL ? hohlerKern(r, rng, cx, cy, R, U) : null;
+
   const tiefste = Math.min(h - 3, Math.ceil(cy + R * (1 + wob)));
   const wasserY = Math.min(h - 8, tiefste + Math.max(24, Math.round(U * 0.02)));
   versiegele(r, wasserY);
@@ -242,7 +289,7 @@ function baueRundPlanet(rng, w, h) {
   const stand = messeStand(top2, cx, R * 0.55);
   return {
     bitmap: r.bm, wasserY,
-    rund: { form: 'planet', wasserY, mitte: [cx, cy], halbachsen: [R, R], stand, raeume, krater: krater.length, monde: monde.length },
+    rund: { form: 'planet', wasserY, mitte: [cx, cy], halbachsen: [R, R], stand, raeume, krater: krater.length, monde: monde.length, ...(hohl ? { hohl } : {}) },
   };
 }
 
@@ -417,10 +464,10 @@ const BAUER = { rundPlanet: baueRundPlanet, rundeHoehle: baueRundeHoehle, schweb
  * @param {string} o.art - eine Kennung aus `RUND_ARTEN`
  * @returns {{bitmap:Uint8Array, wasserY:number, art:string, rund:object}}
  */
-export function baueRundeKarte({ rng, width, height, art }) {
+export function baueRundeKarte({ rng, width, height, art, fassung = 0 }) {
   const bauer = BAUER[art];
   if (!bauer) throw new TypeError(`Unbekannte runde Kartenart: ${art}`);
-  return { ...bauer(rng, width, height), art };
+  return { ...bauer(rng, width, height, fassung), art };
 }
 
 /**
