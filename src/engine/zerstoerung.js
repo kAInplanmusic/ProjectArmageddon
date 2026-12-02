@@ -49,7 +49,7 @@ import {
   aufprallStaerke, WEICH_AB_STAERKE, WEICH_MIN_FALL, WEICH_MIN_ZELLEN, SCHUTT_MAX_JE_LANDUNG, SCHUTT_MAX_GESAMT,
   SCHUTT_GRAVITATION, SCHUTT_LEBEN, BRUCH_AB_STAERKE, BRUCH_MIN_ZELLEN, BRUCH_MIN_FALL, BRUCH_MIN_UEBERSTAND,
   BEBEN_MAX_RADIUS, BEBEN_MIN_RADIUS, BEBEN_RAND, BEBEN_STEILHEIT, BEBEN_MAX_ZUEGE, SPLITTER_MIN, SPLITTER_SPANNE, RUTSCH_SCHUB, RUTSCH_MIN_RADIUS,
-  charakterDerWaffe, ZERSTOERUNG_STOFF, ZERSTOERUNG_HANG, ZERSTOERUNG_FEIN,
+  charakterDerWaffe, ZERSTOERUNG_STOFF, ZERSTOERUNG_HANG, ZERSTOERUNG_FEIN, ZERSTOERUNG_HOLZ, HOLZ_BRUCH,
   HANG_MIN_RADIUS, HANG_RADIUS_FAKTOR, HANG_MIN_WIRKRADIUS, HANG_MAX_WIRKRADIUS, HANG_STEILHEIT,
 } from '../shared/config/zerstoerung.js';
 import { stoffWirkung, wirkgruppe, bebenWirkt, stoffById, MIN_KRATER_RADIUS } from '../shared/config/stoffe.js';
@@ -166,6 +166,9 @@ export class Zerstoerung {
   /** Fassung 6: lose Stoffe (Sand, Schnee, Asche) rutschen nach einem Einschlag nach. */
   #hang;
   #fein;
+
+  /** Zerstörungsfassung 8: `HOLZ_BRUCH` oder `null`. */
+  #holz = null;
   #tick = 0;
   #nacharbeit = [];
   #partikel = [];
@@ -188,6 +191,7 @@ export class Zerstoerung {
     if (this.#stoff) terrain.setzeSchutz(stoffe);
     this.#hang = fassung >= ZERSTOERUNG_HANG && this.#stoff !== null;
     this.#fein = fassung >= ZERSTOERUNG_FEIN;
+    this.#holz = fassung >= ZERSTOERUNG_HOLZ ? HOLZ_BRUCH : null; // Fassung 8: Holz bricht
     this.#grenzen = suchGrenzen(fassung);
     this.#fassung = fassung;
     this.#bruch = fassung >= ZERSTOERUNG_BRUCH;
@@ -230,7 +234,7 @@ export class Zerstoerung {
     if (this.#stoff) {
       const stoffId = stoffAmEinschlag(this.#stoff, this.#terrain, x, y, radius);
       const gruppe = typeof quelle === 'number' ? gruppeFuerIndex(quelle) : 'wucht';
-      const w = stoffWirkung(stoffId, art, gruppe, this.#fein);
+      const w = stoffWirkung(stoffId, art, gruppe, this.#fein, this.#holz);
       this.#einschlagHaken?.(x, y, radius, gruppe);
       const key = stoffById(stoffId).key;
       this.#stoffAmKrater = stoffId;

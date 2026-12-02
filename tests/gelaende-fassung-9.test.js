@@ -19,6 +19,7 @@ import { ReplayRecorder, ReplayPlayer } from '../src/engine/replay.js';
 import { trockenerStartX, MIN_START_ABSCHNITT } from '../src/engine/karteStart.js';
 import { stoffHash } from '../src/shared/stoffkarte.js';
 import { WAFFEN_WIND } from '../src/shared/config/waffen-fassung.js';
+import { ZERSTOERUNG_FEIN } from '../src/shared/config/zerstoerung.js';
 import {
   GELAENDE_KLAR, GELAENDE_OHNE_SCHACHT, GELAENDE_STANDARD, normalisiereGelaende,
 } from '../src/shared/config/gelaende.js';
@@ -151,11 +152,12 @@ function aufzeichnenUndAbspielen(extra) {
 }
 
 test('Alter Replay (Marke 8): Kopf behält die 8, Wiedergabe endet im Goldwert von vor Fassung 9', () => {
+  // Goldwerte gemessen mit Zerstörungsfassung 7 (vor „Holz bricht“, Fassung 8): festgenagelt.
   const gold = [
-    [{ gelaende: 8, waffen: WAFFEN_WIND }, '4913d98d'],
-    [{ gelaende: 8, waffen: WAFFEN_WIND, kartentyp: 'autonom', biom: 'pilzwald' }, '8750e9f2'],
-    [{ gelaende: 8, waffen: WAFFEN_WIND, kartentyp: 'autonom', biom: 'schlackeschmiede' }, '5f83b9d5'],
-    [{ gelaende: 8, waffen: WAFFEN_WIND, kartentyp: 'autonom', biom: 'vulkan' }, 'a2d88c39'],
+    [{ gelaende: 8, waffen: WAFFEN_WIND, zerstoerung: ZERSTOERUNG_FEIN }, '4913d98d'],
+    [{ gelaende: 8, waffen: WAFFEN_WIND, zerstoerung: ZERSTOERUNG_FEIN, kartentyp: 'autonom', biom: 'pilzwald' }, '8750e9f2'],
+    [{ gelaende: 8, waffen: WAFFEN_WIND, zerstoerung: ZERSTOERUNG_FEIN, kartentyp: 'autonom', biom: 'schlackeschmiede' }, '5f83b9d5'],
+    [{ gelaende: 8, waffen: WAFFEN_WIND, zerstoerung: ZERSTOERUNG_FEIN, kartentyp: 'autonom', biom: 'vulkan' }, 'a2d88c39'],
   ];
   for (const [extra, hash] of gold) {
     const r = aufzeichnenUndAbspielen(extra);

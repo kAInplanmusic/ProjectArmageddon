@@ -87,10 +87,10 @@ function nachbau(bitmap, maske) {
 
 test('Fassung 4: Marke, Standard und Normalisierung', () => {
   assert.equal(ZERSTOERUNG_BRUCH, 4);
-  assert.equal(ZERSTOERUNG_STANDARD, 7);
+  assert.ok(ZERSTOERUNG_STANDARD >= 7);
   for (const f of [1, 2, 3, 4, 5, 6, 7]) assert.equal(normalisiereZerstoerung(f), f);
-  assert.equal(normalisiereZerstoerung(undefined), 7);
-  assert.equal(normalisiereZerstoerung(8), 7);
+  assert.equal(normalisiereZerstoerung(undefined), ZERSTOERUNG_STANDARD);
+  assert.equal(normalisiereZerstoerung(99), ZERSTOERUNG_STANDARD, 'unbekannte Fassung fällt auf den Standard');
 });
 
 test('Aufprallstärke: Masse und Fallhöhe, geklemmt auf 0..1', () => {

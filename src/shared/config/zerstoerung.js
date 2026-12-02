@@ -58,12 +58,20 @@ export const ZERSTOERUNG_BRUCH = 4;
 export const ZERSTOERUNG_STOFF = 5;
 export const ZERSTOERUNG_HANG = 6;
 export const ZERSTOERUNG_FEIN = 7;
-export const ZERSTOERUNG_STANDARD = ZERSTOERUNG_FEIN;
+/**
+ * Fassung 8 (2026-12-02, Wunsch des Auftraggebers „Holz brechen oder brennen“): **Holz bricht.** Faseriger Stoff (`bruch: 'faser'`:
+ * Holz, Holzaufbauten, Pilzbrücke, Wurzeln, Kolossstamm …) bekommt unter Wucht größere Krater (`HOLZ_BRUCH.radius`) und splittert
+ * (`HOLZ_BRUCH.splitter` Nebenlöcher). Sonst wie Fassung 7, die Bit für Bit bleibt.
+ */
+export const ZERSTOERUNG_HOLZ = 8;
+export const ZERSTOERUNG_STANDARD = ZERSTOERUNG_HOLZ;
+/** Fassung 8: Faktor auf den Kraterradius und Zahl der Nebenlöcher für faserigen Stoff unter Wucht. */
+export const HOLZ_BRUCH = Object.freeze({ radius: 1.25, splitter: 3 });
 
 /** Unbekannte Werte fallen auf den Standard (wie `normalisiereKit`). */
 export function normalisiereZerstoerung(fassung) {
   return fassung === ZERSTOERUNG_ALT || fassung === ZERSTOERUNG_GELAENDE || fassung === ZERSTOERUNG_SCHOLLEN
-    || fassung === ZERSTOERUNG_BRUCH || fassung === ZERSTOERUNG_STOFF || fassung === ZERSTOERUNG_HANG || fassung === ZERSTOERUNG_FEIN ? fassung : ZERSTOERUNG_STANDARD;
+    || fassung === ZERSTOERUNG_BRUCH || fassung === ZERSTOERUNG_STOFF || fassung === ZERSTOERUNG_HANG || fassung === ZERSTOERUNG_FEIN || fassung === ZERSTOERUNG_HOLZ ? fassung : ZERSTOERUNG_STANDARD;
 }
 
 /**

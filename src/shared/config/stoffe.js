@@ -227,10 +227,11 @@ export const MIN_KRATER_RADIUS = 2;
  * @param {string} charakter - `sprengung|splitter|brand|durchschlag|beben`
  * @param {string} gruppe - Wirkgruppe (`wirkgruppe(damageType)`)
  * @param {boolean} [fein] - Zerstörungsfassung 7: feingetunte Tabelle (`STOFF_FEIN`)
+ * @param {{radius:number, splitter:number}|null} [holz] - Zerstörungsfassung 8: faseriger Stoff bricht unter Wucht (`HOLZ_BRUCH`)
  * @returns {{radius:number, tiefe:number, unzerstoerbar:boolean, reaktion:string|null, nebenbrueche:number}}
  *   `radius` und `tiefe` sind Faktoren auf den Krater der Fassung 4.
  */
-export function stoffWirkung(stoffId, charakter = 'sprengung', gruppe = 'wucht', fein = false) {
+export function stoffWirkung(stoffId, charakter = 'sprengung', gruppe = 'wucht', fein = false, holz = null) {
   let stoff = stoffById(stoffId);
   const aenderung = fein ? STOFF_FEIN[stoff.key] : null;
   if (aenderung) stoff = { ...stoff, ...aenderung, anfaellig: { ...stoff.anfaellig, ...aenderung.anfaellig } };
@@ -260,6 +261,11 @@ export function stoffWirkung(stoffId, charakter = 'sprengung', gruppe = 'wucht',
   }
   if (stoff.bruechig > 0 && (gruppe === 'wucht' || charakter === 'splitter' || charakter === 'sprengung')) {
     nebenbrueche = stoff.bruechig;
+    if (reaktion === null) reaktion = 'splittert';
+  }
+  if (holz && stoff.bruch === 'faser' && gruppe === 'wucht') {
+    radius *= holz.radius;
+    nebenbrueche = Math.max(nebenbrueche, holz.splitter);
     if (reaktion === null) reaktion = 'splittert';
   }
   if (radius <= 0) return { radius: 0, tiefe: 0, unzerstoerbar: false, reaktion: 'haelt', nebenbrueche: 0 };
