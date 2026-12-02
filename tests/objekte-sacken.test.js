@@ -24,8 +24,8 @@ function grabe(m, o, tiefe) {
 }
 const lage = (m, id) => m.getState().bodenobjekte.find(o => o.id === id);
 
-test('Fassung 11 ist der Standard; 10 bleibt gültig', () => {
-  assert.equal(BODENOBJEKTE_STANDARD, BODENOBJEKTE_SACKEN);
+test('Fassung 11 bleibt gültig (Standard ist neuer); 10 ebenso', () => {
+  assert.ok(BODENOBJEKTE_STANDARD >= BODENOBJEKTE_SACKEN);
   assert.equal(normalisiereBodenobjekte(BODENOBJEKTE_AUSLOESER), BODENOBJEKTE_AUSLOESER);
 });
 

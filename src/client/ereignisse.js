@@ -839,7 +839,7 @@ export const EREIGNIS_WIRKUNGEN = {
   }),
   platte_ausgeloest: beide((k, n) => {
     k.fernzustand?.minen?.()?.delete(n.platteId);
-    const text = { steinschlag: 'Steinschlag!', falle: 'Eine Falle schnappt zu!', kisten: `Ein Versteck mit ${n.kisten ?? 0} Kiste(n)!` }[n.wirkung] ?? 'Etwas passiert';
+    const text = { steinschlag: 'Steinschlag!', falle: 'Eine Falle schnappt zu!', kisten: `Ein Versteck mit ${n.kisten ?? 0} Kiste(n)!`, ereignis: 'Die Welt gerät in Bewegung!', portal: 'Der Boden leuchtet, das Portal zieht!' }[n.wirkung] ?? 'Etwas passiert'; // Bodenobjektfassung 12: Ereignis, Portal
     k.hud?.log(`⚙️ ${k.nameOf?.(n.playerId) ?? 'Jemand'} tritt auf eine Druckplatte: ${text}`, n.wirkung === 'kisten' ? 'good' : 'bad');
     k.renderer?.addFlash(n.x, n.y, 14, { color: '#d9b45a' });
     k.sound?.verarbeite({ type: 'mine_aufgesetzt', x: n.x, y: n.y });

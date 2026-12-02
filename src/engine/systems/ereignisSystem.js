@@ -176,6 +176,21 @@ export class EreignisSystem {
     if (this.#angebot) { this.#match.events.emit('ereignis', { art: 'dealer', phase: 'weg', playerId: this.#angebot.kunde }); this.#angebot = null; }
     if (runde < r.abRunde || this.#match.status !== 'playing') return null;
     if (this.#rng.next() >= r.chance) return null;
+    return this.#zufallsEreignis();
+  }
+
+  /**
+   * Bodenobjektfassung 12: eine Druckplatte startet sofort ein Ereignis — dieselbe Ziehung wie zu Rundenbeginn, ohne Chance und
+   * Rundenschwelle. Liefert die Art oder `null`.
+   */
+  sofort() {
+    if (this.#match.status !== 'playing') return null;
+    return this.#zufallsEreignis();
+  }
+
+  /** Ziehung der Art und Ausführung (gemeinsam für Rundenbeginn und `sofort`, Reihenfolge der Ziehungen unverändert). */
+  #zufallsEreignis() {
+    const r = this.#regeln;
     const wasser = this.#fassung >= EREIGNISSE_UNGLUECKE ? this.#wasserstellen() : [];
     const gewichte = this.#fassung >= EREIGNISSE_DEALER && r.gewichte16 ? this.#mitWasser(this.#jeBiom(r.gewichte16), wasser)
       : this.#fassung >= EREIGNISSE_TSUNAMI && r.gewichte15 ? this.#mitWasser(this.#jeBiom(r.gewichte15), wasser)

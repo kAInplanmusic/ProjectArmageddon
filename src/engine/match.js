@@ -56,7 +56,7 @@ import { GUENTHER_ALT, GUENTHER_AKTIONEN, GUENTHER_GOETTER, normalisiereGuenther
 import { COOKIE_ALT, COOKIE_KATER, normalisiereCookie } from '../shared/config/cookie.js';
 import { FEUER_ALT, FEUER_ENTFACHT, FEUER, normalisiereFeuer } from '../shared/config/feuer.js';
 import { BEWEGUNG, BEWEGUNG_ALT, BEWEGUNG_GEHEN, normalisiereBewegung } from '../shared/config/bewegung.js';
-import { BODENOBJEKTE_ALT, BODENOBJEKTE_MINEN, BODENOBJEKTE_FAESSER, BODENOBJEKTE_ABWURF, BODENOBJEKTE_BIOM, BODENOBJEKTE_AUSLOESER, BODENOBJEKTE_SACKEN, BODENOBJEKTE_BREIT, BODENOBJEKTE_PORTAL, biomobjekteFuer, normalisiereBodenobjekte } from '../shared/config/bodenobjekte.js';
+import { BODENOBJEKTE_ALT, BODENOBJEKTE_MINEN, BODENOBJEKTE_FAESSER, BODENOBJEKTE_ABWURF, BODENOBJEKTE_BIOM, BODENOBJEKTE_AUSLOESER, BODENOBJEKTE_SACKEN, BODENOBJEKTE_PLATTEN_2, BODENOBJEKTE_BREIT, BODENOBJEKTE_PORTAL, biomobjekteFuer, normalisiereBodenobjekte } from '../shared/config/bodenobjekte.js';
 import { BodenobjektSystem } from './systems/bodenobjektSystem.js';
 import { MAP_GROESSE_VORGABE, MAP_GROESSE_AUTO, kartenMasseFuer, mapSizeFor, normalisiereFormat, normalisiereGroesse, ausrichtungFuerFormat } from './karte.js';
 import { trockenerStartX, pruefeKartenErreichbarkeit } from './karteStart.js';
@@ -938,12 +938,12 @@ export class MatchController {
       abwurf: this.bodenobjekte >= BODENOBJEKTE_ABWURF,
       breit: this.bodenobjekte >= BODENOBJEKTE_BREIT,
       biom: this.bodenobjekte >= BODENOBJEKTE_BIOM ? this.sonderbiom : null,
-      biomobjekte: biomobjekteFuer(this.bodenobjekte), platten: this.bodenobjekte >= BODENOBJEKTE_AUSLOESER, sacken: this.bodenobjekte >= BODENOBJEKTE_SACKEN, // Fassung 7: vier weitere Biome; Fassung 10: Druckplatten
+      biomobjekte: biomobjekteFuer(this.bodenobjekte), platten: this.bodenobjekte >= BODENOBJEKTE_AUSLOESER, sacken: this.bodenobjekte >= BODENOBJEKTE_SACKEN, platten2: this.bodenobjekte >= BODENOBJEKTE_PLATTEN_2, // Fassung 7: vier weitere Biome; Fassung 10: Druckplatten
       q: {
         breite: this.width, hoehe: this.height, isSolid: (x, y) => this.#terrain.isSolid(x, y), planetPunkt: this.biomregeln >= BIOMREGELN_RUNDUM && this.#figurZentrum() ? t => planetBodenpunkt(this.#terrain, this.#figurZentrum(), this.width, this.height, t, 6) : null, // Biomregel 15: rundum
         surfaceYAt: x => this.surfaceYAt(x),
         bodenNahe: (x, y) => this.bodenNahe(x, y),
-        waterLevelAt: (x, y) => this.waterLevelAt(x, y), legeKiste: (rng, x, y) => this.tierKontext.legeKiste(rng, x, y),
+        waterLevelAt: (x, y) => this.waterLevelAt(x, y), legeKiste: (rng, x, y) => this.tierKontext.legeKiste(rng, x, y), ereignis: () => this.ereignisSystem?.sofort() ?? null, portal: () => this.#portal,
         startplaetze: () => this.#players.map(p => ({
           x: this.#world.getComponent(p.entityId, 'Position', 'x') ?? 0,
           y: this.#world.getComponent(p.entityId, 'Position', 'y') ?? 0,

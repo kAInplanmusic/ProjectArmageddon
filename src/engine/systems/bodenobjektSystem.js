@@ -24,6 +24,7 @@
  * @module BodenobjektSystem
  */
 import { COMPONENT_SIGNATURES } from '../ecs/world.js';
+import { beameZumPortal } from '../portal.js';
 import { MINEN, FAESSER, BIOMOBJEKTE, ALLE_BIOMOBJEKTE, BODENOBJEKTE_BREIT_BASIS, BODENOBJEKTE_BREIT_MAX, MINEN_AUSGANG, minenAusgang, PLATTEN, SACKEN } from '../../shared/config/bodenobjekte.js';
 import { damageTypeId } from '../damageTypes.js';
 import { wendeExplosionAn } from '../explosion.js';
@@ -46,6 +47,8 @@ export class BodenobjektSystem {
   #abwurf;
   /** Bodenobjektfassung 11: Objekte ohne Auflage fallen nach. */
   #sacken = false;
+  /** Bodenobjektfassung 12: Platten starten auch Ereignis oder Portal. */
+  #platten2 = false;
   #faktor = 1;
   #minen = new Map();
   #naechsteId = 1;
@@ -64,8 +67,9 @@ export class BodenobjektSystem {
   /** Bodenobjektfassung 10: Druckplatten liegen und lösen aus. */
   #platten = false;
 
-  constructor({ rng, world, events, q, faesser = false, abwurf = false, biom = null, breit = false, biomobjekte = BIOMOBJEKTE, platten = false, sacken = false }) {
+  constructor({ rng, world, events, q, faesser = false, abwurf = false, biom = null, breit = false, biomobjekte = BIOMOBJEKTE, platten = false, sacken = false, platten2 = false }) {
     this.#platten = platten;
+    this.#platten2 = platten2;
     this.#sacken = sacken;
     // Bodenobjektfassung 6: auf breiter Karte wachsen Zahl und Obergrenzen der Bodenobjekte mit der Breite (Faktor Breite/2560, 1 bis 2,5);
     // bis 2560 px Breite ist der Faktor 1 und der Zufallsstrom identisch zur Fassung 5.
@@ -238,11 +242,13 @@ export class BodenobjektSystem {
   /** Eine Druckplatte löst aus (einmal): Wirkung aus dem Seed. */
   #loesePlatteAus(platte, figurId) {
     this.#minen.delete(platte.id);
-    const arten = Object.keys(PLATTEN.wirkungen);
-    const summe = arten.reduce((a, k) => a + PLATTEN.wirkungen[k], 0);
+    const tabelle = this.#platten2 ? PLATTEN.wirkungen12 : PLATTEN.wirkungen;
+    const arten = Object.keys(tabelle);
+    const summe = arten.reduce((a, k) => a + tabelle[k], 0);
     let rest = this.#rng.next() * summe;
     let wirkung = arten[arten.length - 1];
-    for (const k of arten) { rest -= PLATTEN.wirkungen[k]; if (rest < 0) { wirkung = k; break; } }
+    for (const k of arten) { rest -= tabelle[k]; if (rest < 0) { wirkung = k; break; } }
+    let ereignisArt = null;
     let kisten = 0;
     const knall = (x, y, p) => {
       const damageType = damageTypeId(p === PLATTEN.falle ? 'explosive' : 'physical');
@@ -252,7 +258,16 @@ export class BodenobjektSystem {
       });
       this.#events.emit('explosion', { x, y, radius: p.radius, damage: p.schaden, owner: null, projectile: null, damageType, material });
     };
-    if (wirkung === 'falle') knall(platte.x, platte.y, PLATTEN.falle);
+    // Fassung 12: Ereignis sofort, Portal beamt die Figur; ohne Ereignissystem oder Portal wird es ein Kistenfund.
+    if (wirkung === 'ereignis') { ereignisArt = this.#q.ereignis?.() ?? null; if (!ereignisArt) wirkung = 'kisten'; }
+    if (wirkung === 'portal') {
+      const portal = this.#q.portal?.() ?? null;
+      if (portal) {
+        const { von, nach } = beameZumPortal(this.#world, figurId, portal);
+        this.#events.emit('portal_sprung', { playerId: figurId, von, nach });
+      } else wirkung = 'kisten';
+    }
+    if (wirkung === 'ereignis' || wirkung === 'portal') { /* erledigt */ } else if (wirkung === 'falle') knall(platte.x, platte.y, PLATTEN.falle);
     else if (wirkung === 'steinschlag') {
       for (const dx of [-1, 0, 1]) {
         const x = Math.round(platte.x + dx * PLATTEN.stein.abstand);
@@ -266,7 +281,7 @@ export class BodenobjektSystem {
         if (Number.isFinite(y) && this.#q.legeKiste?.(this.#rng, x, y - 14) != null) kisten += 1;
       }
     }
-    this.#events.emit('platte_ausgeloest', { platteId: platte.id, x: platte.x, y: platte.y, wirkung, playerId: figurId, kisten });
+    this.#events.emit('platte_ausgeloest', { platteId: platte.id, x: platte.x, y: platte.y, wirkung, playerId: figurId, kisten, ...(ereignisArt ? { ereignis: ereignisArt } : {}) });
   }
 
   /** Liegende Fässer (Bodenobjektfassung 3): wie die liegenden Minen, mit eigener Anzahl und denselben Abständen. */
