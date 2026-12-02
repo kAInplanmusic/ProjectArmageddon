@@ -86,7 +86,19 @@ export const BIOMREGELN_ZIELEN = 14;
  * Biomobjekte und Druckplatten des Kartenaufbaus und abgeworfene Fässer (`freierPlatz` mit `planetPunkt`). Fassung 14 bleibt bitgleich.
  */
 export const BIOMREGELN_RUNDUM = 15;
-export const BIOMREGELN_STANDARD = BIOMREGELN_RUNDUM;
+/**
+ * Fassung 16 (2026-12-02, TODO 2.5): **Glätte auf Eis.** Auf rutschigem Boden (Stoff mit `reibung` unter `GLAETTE.schwelle`:
+ * Eis, Klareis, Gletschereis, Eisader …) braucht die Figur Anlauf (das Tempo wächst je Takt um `anlauf` des Rests) und rutscht
+ * nach dem Loslassen weiter (je Takt `verlust` + `verlustJeReibung · reibung` weniger), auch über Kanten hinaus. Auf anderem
+ * Boden bleibt das Gehen wie in Fassung 15 (bitgleich, solange niemand auf Eis steht).
+ */
+export const BIOMREGELN_GLAETTE = 16;
+export const BIOMREGELN_STANDARD = BIOMREGELN_GLAETTE;
+/** Fassung 16: Glätte (siehe `BIOMREGELN_GLAETTE`). */
+export const GLAETTE = Object.freeze({
+  schwelle: 0.3, anlauf: 0.06, verlust: 0.02, verlustJeReibung: 0.1, stopp: 0.05,
+  name: 'Glatteis', text: 'Unter dem Schnee liegt Eis. Auf freiem Eis braucht man Anlauf und rutscht nach dem Loslassen weiter, auch über Kanten.',
+});
 /** Fassung 11: schwache Schwerkraft der Schwebekarten (Spanne; `jeRunde` = in jeder Runde neu gezogen). */
 export const BIOM_SCHWERKRAFT_SCHWACH = Object.freeze({
   schwebinseln: Object.freeze({ spanne: Object.freeze([0.1, 0.3]), jeRunde: false, name: 'Kaum Atmosphäre', text: 'Auf den Schwebinseln gibt es kaum Luft: Sprünge tragen weit, Geschosse fliegen fast gerade.' }),
@@ -98,7 +110,7 @@ export const BIOM_SCHWERKRAFT_SCHWACH = Object.freeze({
 export function normalisiereBiomregeln(fassung) {
   return fassung === BIOMREGELN_ALT || fassung === BIOMREGELN_STROEMUNG || fassung === BIOMREGELN_SCHWERKRAFT
     || fassung === BIOMREGELN_WASSER || fassung === BIOMREGELN_WASSERLAUF || fassung === BIOMREGELN_TREIBEN
-    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM
+    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM || fassung === BIOMREGELN_GLAETTE
     ? fassung : BIOMREGELN_STANDARD;
 }
 

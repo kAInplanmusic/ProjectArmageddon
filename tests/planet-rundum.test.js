@@ -16,8 +16,8 @@ const partie = (biomregeln, seed = 5, extra = {}) => {
   return m;
 };
 
-test('Fassung 15 ist der Standard; 14 bleibt gültig', () => {
-  assert.equal(BIOMREGELN_STANDARD, BIOMREGELN_RUNDUM);
+test('Fassung 15 bleibt gültig (Standard ist neuer); 14 ebenso', () => {
+  assert.ok(BIOMREGELN_STANDARD >= BIOMREGELN_RUNDUM);
   assert.equal(normalisiereBiomregeln(BIOMREGELN_ZIELEN), BIOMREGELN_ZIELEN);
 });
 

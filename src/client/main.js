@@ -81,7 +81,7 @@ import { GUENTHER_WHEEL } from '../shared/config/guenther.js';
 import { TierHud } from './tierHud.js';
 import { SeilSteuerung } from './seilSteuerung.js';
 import { KLASSEN_STANDARD } from '../shared/config/klassen-fassung.js';
-import { WIND_JE_ZUG } from '../shared/config/wind.js'; import { meldeBiomregel, meldeWasserregel, schwerkraftFaktor, bremsAnteilDerKarte } from './biomregelAnzeige.js'; import { HagelAnzeige } from './hagelAnzeige.js'; // Hagel (HAGEL-1)
+import { WIND_JE_ZUG } from '../shared/config/wind.js'; import { meldeBiomregel, meldeWasserregel, schwerkraftFaktor, bremsAnteilDerKarte, glattAnteilDerKarte } from './biomregelAnzeige.js'; import { HagelAnzeige } from './hagelAnzeige.js'; // Hagel (HAGEL-1)
 import { LaufVorhersage } from './laufVorhersage.js';
 import { exposeDebugApi } from './debugApi.js';
 import { verarbeiteLokal, verarbeiteOnline, EreignisDedup } from './ereignisse.js';
@@ -1171,7 +1171,7 @@ class Game {
     this.#zeigeAbbruch(true);
     this.running = true;
     this.einstieg = einstiegFaellig() ? new EinstiegAnzeige() : null; this.einstiegSchuss = false; this.einstiegZ0 = this.zuendzeit.geschaltet; // TODO 2.11: Führung nur in der ersten Partie
-    this.hud.log(`Lokales Match — Seed ${this.match.seedManager.baseSeed}`, 'accent'); meldeBiomregel(this.hud, { biom: this.match.sonderbiom, biomregeln: this.match.biomregeln, seed: this.match.seedManager.baseSeed, bodenBremstAnteil: bremsAnteilDerKarte(this.match) }); meldeWasserregel(this.hud, this.match.scenery?.waterId); if (this.match.getState().portal) this.hud.log('Portal: Auf der Karte liegt ein Portal. Portal-, Hologramm- und Dimensionswaffen beamen dich hin.', 'accent');
+    this.hud.log(`Lokales Match — Seed ${this.match.seedManager.baseSeed}`, 'accent'); meldeBiomregel(this.hud, { biom: this.match.sonderbiom, biomregeln: this.match.biomregeln, seed: this.match.seedManager.baseSeed, bodenBremstAnteil: bremsAnteilDerKarte(this.match), glattAnteil: glattAnteilDerKarte(this.match) }); meldeWasserregel(this.hud, this.match.scenery?.waterId); if (this.match.getState().portal) this.hud.log('Portal: Auf der Karte liegt ein Portal. Portal-, Hologramm- und Dimensionswaffen beamen dich hin.', 'accent');
     if (!this.animationHandle) this.#loop(performance.now());
     return { ok: true, mode: 'local' };
   }

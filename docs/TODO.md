@@ -132,7 +132,14 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
   anpassen, nie die Prüfung.
 
 ### 2.5 QV-6-C/D (Bodenwirkung, Splitter)
-- **Offen:** Glätte auf Eis (`reibung`, die Figur braucht Schwung beim Gehen) und Sumpf (langsamer, einsinken);
+- **Glätte auf Eis steht (Biomregel-Fassung 16, 2026-12-02):** Auf Stoff mit `reibung` unter 0,3 (Eis, Klareis,
+  Gletschereis, Eisader …) braucht die Figur Anlauf und rutscht nach dem Loslassen weiter, auch über Kanten
+  (`GLAETTE` in `src/shared/config/biomregeln.js`, `#glaette` in `src/engine/systems/bewegungSystem.js`). Gemessen
+  (flache Strecke): 60 Takte Gehen 59 statt 79 px, danach 31 px Rutschen. In der Eiswüste liegt das Eis unter 14 px
+  Schnee: es wird frei, wo Explosionen den Schnee abtragen oder Wasser gefriert. Hinweiszeile „Glatteis“, wenn auf
+  mindestens 10 % der Oberfläche Eis bis 24 px tief liegt (Eiswüste: 27 %). Test `tests/eis-glaette.test.js`.
+  Online sagt die Laufvorhersage das Rutschen nicht voraus (der Server korrigiert).
+- **Offen:** Sumpf (langsamer, einsinken); Laufvorhersage online mit Glätte;
   Splitter wirken in Kristallarchipel und Kristallwald nicht (Oberfläche nicht spröde genug); eine Hinweiszeile.
 - **Wo:** Biomregeln `src/shared/config/biomregeln.js` (neue Fassung 11), Bewegung `src/engine/physics/`, Stoffe
   `src/shared/config/stoffe.js` (Sprödigkeit), Hinweis `src/client/biomregelAnzeige.js`.

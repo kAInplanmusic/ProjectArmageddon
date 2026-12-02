@@ -19,7 +19,7 @@ import { PLAYER_HALF_WIDTH, PLAYER_HALF_HEIGHT } from '../../shared/config/playe
 import { BEWEGUNG } from '../../shared/config/bewegung.js';
 import { combatProfile, klassenKennung, istKlassenfassungNeu, ARCHETYPE_IDS } from '../../shared/config/classes.js';
 import { KLASSEN_ALT } from '../../shared/config/klassen-fassung.js';
-import { bodenTempoFaktor } from '../../shared/config/biomregeln.js';
+import { bodenTempoFaktor, BIOMREGELN_GLAETTE, GLAETTE } from '../../shared/config/biomregeln.js';
 import { stoffAm } from '../../shared/stoffkarte.js';
 import { stoffById } from '../../shared/config/stoffe.js';
 
@@ -81,6 +81,8 @@ export class BewegungSystem {
   #match;
   /** @type {{id:number, richtung:number, bis:number}|null} */
   #absicht = null;
+  /** Biomregel 16: Schwung auf Eis (Pixel je Takt, mit Vorzeichen) oder `null`. */
+  #rutsch = null;
 
   /** @param {object} match - der `MatchController` (nur öffentliche Schnittstelle) */
   constructor(match) {
@@ -107,10 +109,48 @@ export class BewegungSystem {
   #bodenFaktor(playerId) {
     const match = this.#match;
     if (!(match.biomregeln >= 9) || !match.stoffkarte) return 1;
+    return bodenTempoFaktor(match.biomregeln, this.#stoffUnter(playerId)?.bremst ?? 0);
+  }
+
+  /** Stoff direkt unter den Füßen (Stoffkarte), `null` ohne Karte. */
+  #stoffUnter(playerId) {
+    const match = this.#match;
+    if (!match.stoffkarte) return null;
     const x = match.world.getComponent(playerId, 'Position', 'x') ?? 0;
     const y = match.world.getComponent(playerId, 'Position', 'y') ?? 0;
-    const stoff = stoffById(stoffAm(match.stoffkarte, x, y + PLAYER_HALF_HEIGHT + 2));
-    return bodenTempoFaktor(match.biomregeln, stoff?.bremst ?? 0);
+    return stoffById(stoffAm(match.stoffkarte, x, y + PLAYER_HALF_HEIGHT + 2));
+  }
+
+  /** Aktueller Schwung auf Eis (nur Anzeige/Tests). */
+  get rutsch() { return this.#rutsch ? { ...this.#rutsch } : null; }
+
+  /**
+   * Biomregel 16 (Glätte): ein Takt auf Eis. Liefert `true`, wenn dieser Takt hier erledigt ist (die Figur steht auf Eis).
+   * Anlauf mit Absicht, Rutschen ohne; blockiert stoppt, an der Kante fliegt die Figur mit dem Schwung weiter.
+   */
+  #glaette(absicht) {
+    const match = this.#match;
+    const id = absicht?.id ?? this.#rutsch?.id;
+    if (id === undefined || id === null || !match.isPlayerAlive(id) || !match.isGrounded(id)) { this.#rutsch = null; return false; }
+    if (absicht && (match.turnPauseMs > 0 || match.activeProjectileCount > 0)) return false;
+    const reibung = this.#stoffUnter(id)?.reibung;
+    if (!(reibung < GLAETTE.schwelle)) { this.#rutsch = null; return false; }
+    let v = this.#rutsch?.id === id ? this.#rutsch.v : 0;
+    if (absicht) v += (absicht.richtung * this.tempoFuer(id) - v) * GLAETTE.anlauf;
+    else v *= 1 - (GLAETTE.verlust + GLAETTE.verlustJeReibung * reibung);
+    if (Math.abs(v) < GLAETTE.stopp && !absicht) { this.#rutsch = null; return true; }
+    const welt = match.world;
+    const x = welt.getComponent(id, 'Position', 'x') ?? 0;
+    const y = welt.getComponent(id, 'Position', 'y') ?? 0;
+    const zentrum = welt.services?.match?.figurZentrum?.() ?? null;
+    const richtung = v < 0 ? -1 : 1;
+    const ziel = zentrum ? gehSchrittRadial(match.terrain, x, y, richtung, Math.abs(v), zentrum, BEWEGUNG) : gehSchritt(match.terrain, x, y, richtung, Math.abs(v));
+    if (ziel.blockiert) { this.#rutsch = null; return true; }
+    welt.setComponent(id, 'Position', 'x', ziel.x);
+    welt.setComponent(id, 'Position', 'y', ziel.y);
+    this.#rutsch = { id, v };
+    if (ziel.abgrund && !zentrum) { welt.setComponent(id, 'Velocity', 'x', v); this.#rutsch = null; } // mit Schwung über die Kante
+    return true;
   }
 
   /**
@@ -134,15 +174,15 @@ export class BewegungSystem {
 
   /** Ein Takt Gehen. Aufruf aus `MatchController#step` VOR dem Physikschritt. */
   schritt() {
-    const absicht = this.#absicht;
-    if (!absicht) return;
     const match = this.#match;
     const welt = match.world;
-    if (absicht.id !== match.activePlayerId || match.status !== 'playing' || !match.isPlayerAlive(absicht.id)
-      || welt.tickCount > absicht.bis) {
+    if (this.#absicht && (this.#absicht.id !== match.activePlayerId || match.status !== 'playing' || !match.isPlayerAlive(this.#absicht.id)
+      || welt.tickCount > this.#absicht.bis)) {
       this.#absicht = null;
-      return;
     }
+    const absicht = this.#absicht;
+    if (match.biomregeln >= BIOMREGELN_GLAETTE && match.status === 'playing' && (absicht || this.#rutsch) && this.#glaette(absicht)) return;
+    if (!absicht) return;
     // Nach dem Schuss wird nicht mehr gegangen (die Flugphase gehört dem Schuss); in der Luft auch nicht.
     if (match.turnPauseMs > 0 || match.activeProjectileCount > 0 || !match.isGrounded(absicht.id)) return;
     const x = welt.getComponent(absicht.id, 'Position', 'x') ?? 0;
