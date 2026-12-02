@@ -48,12 +48,18 @@ export const FEUER_EIS = 3;
  * Hitzequelle kühlt eine Zelle je Feuerschritt um 1 ab. Sonst wie Fassung 3.
  */
 export const FEUER_METALL = 4;
-export const FEUER_STANDARD = FEUER_METALL;
+/**
+ * Fassung 5 (2026-12-02): **Hitzewaffen erhitzen Metall.** Ein Treffer der Wirkgruppe `hitze` (Flammenwerfer, Napalm,
+ * Feuerbälle …) gibt jeder Metallzelle im Einschlagsradius `METALL_SCHMELZEN.hitzeWaffe` Hitze; zwei Treffer auf dieselbe Stelle
+ * bringen sie zum Schmelzen. Sonst wie Fassung 4.
+ */
+export const FEUER_HITZEWAFFE = 5;
+export const FEUER_STANDARD = FEUER_HITZEWAFFE;
 /** Fassung 4: welche Stoffe schmelzen und wie schnell (Hitze je Feuerschritt bzw. je Lava-Nachbarprüfung). */
 export const METALL_SCHMELZEN = Object.freeze({
   stoffe: Object.freeze(['korrodiertes_metall', 'metallfragmente', 'metallgitter', 'metallplatten', 'metallschienen', 'metalltraeger',
     'metalltruemmer', 'nickel_eisen', 'rohrleitungen', 'rostmetall', 'schrott', 'metallader']),
-  hitzeFlamme: 1, hitzeLava: 3, glutAb: 4, schmelzAb: 10,
+  hitzeFlamme: 1, hitzeLava: 3, hitzeWaffe: 5, glutAb: 4, schmelzAb: 10,
 });
 
 /**
@@ -64,7 +70,7 @@ export const FEUER_ZELLE = 8;
 
 /** Unbekannte Werte fallen auf den Standard (wie `normalisiereKit`). */
 export function normalisiereFeuer(fassung) {
-  return fassung === FEUER_ALT || fassung === FEUER_ENTFACHT || fassung === FEUER_EIS || fassung === FEUER_METALL ? fassung : FEUER_STANDARD;
+  return fassung === FEUER_ALT || fassung === FEUER_ENTFACHT || fassung === FEUER_EIS || fassung === FEUER_METALL || fassung === FEUER_HITZEWAFFE ? fassung : FEUER_STANDARD;
 }
 
 export const FEUER = Object.freeze({
@@ -135,4 +141,4 @@ export function feuerfestFaktor(archetypeId) {
   return FEUERFEST[archetypeId] ?? 1;
 }
 
-export default { FEUER_ALT, FEUER_ENTFACHT, FEUER_EIS, FEUER_METALL, METALL_SCHMELZEN, FEUER_STANDARD, FEUER, FEUERFEST, normalisiereFeuer, feuerfestFaktor };
+export default { FEUER_ALT, FEUER_ENTFACHT, FEUER_EIS, FEUER_METALL, FEUER_HITZEWAFFE, METALL_SCHMELZEN, FEUER_STANDARD, FEUER, FEUERFEST, normalisiereFeuer, feuerfestFaktor };
