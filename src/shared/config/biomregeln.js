@@ -82,7 +82,8 @@ export const BIOMREGELN_ZIELEN = 14;
 /**
  * Fassung 15 (2026-12-02, TODO 2.12a): **Kisten rund um den Planeten.** Auf Planetenkarten landen die Rundenkisten nicht
  * mehr nur oben, sondern überall auf der Oberfläche: dieselbe Ziehung wählt einen Punkt am Kartenrand, von dort geht es
- * geradewegs zur Mitte bis zum ersten festen Punkt (`planetBodenpunkt`, nur `+ − · /` und `sqrt`). Fassung 14 bleibt bitgleich.
+ * geradewegs zur Mitte bis zum ersten festen Punkt (`planetBodenpunkt`, nur `+ − · /` und `sqrt`). Ebenso Minen, Fässer,
+ * Biomobjekte und Druckplatten des Kartenaufbaus und abgeworfene Fässer (`freierPlatz` mit `planetPunkt`). Fassung 14 bleibt bitgleich.
  */
 export const BIOMREGELN_RUNDUM = 15;
 export const BIOMREGELN_STANDARD = BIOMREGELN_RUNDUM;

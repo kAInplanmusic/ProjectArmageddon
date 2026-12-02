@@ -195,13 +195,13 @@ export class BodenobjektSystem {
         const x = Math.round(zufall * this.#q.breite);
         const platz = freierPlatz({
           breite: this.#q.breite,
-          surfaceYAt: sx => this.#q.surfaceYAt(sx),
+          surfaceYAt: sx => this.#q.surfaceYAt(sx), planetPunkt: this.#q.planetPunkt ?? null,
           bodenNahe: null,
           waterLevelAt: (sx, sy) => this.#q.waterLevelAt(sx, sy),
         }, x, null);
         if (!platz) continue;
-        const nahBeiStart = start.some(s => Math.abs(s.x - platz.x) < MINEN.liegendAbstandStart);
-        const nahBeiMine = [...this.#minen.values()].some(m => Math.abs(m.x - platz.x) < MINEN.liegendAbstandUntereinander);
+        const nahBeiStart = start.some(s => this.#abstand(s, platz) < MINEN.liegendAbstandStart);
+        const nahBeiMine = [...this.#minen.values()].some(m => this.#abstand(m, platz) < MINEN.liegendAbstandUntereinander);
         if (nahBeiStart || nahBeiMine) continue;
         if (this.lege(platz.x, platz.y, { art: MINEN_ART.LIEGEND })) gesetzt = true;
       }
@@ -220,13 +220,13 @@ export class BodenobjektSystem {
         if (gesetzt) continue;
         const platz = freierPlatz({
           breite: this.#q.breite,
-          surfaceYAt: sx => this.#q.surfaceYAt(sx),
+          surfaceYAt: sx => this.#q.surfaceYAt(sx), planetPunkt: this.#q.planetPunkt ?? null,
           bodenNahe: null,
           waterLevelAt: (sx, sy) => this.#q.waterLevelAt(sx, sy),
         }, Math.round(zufall * this.#q.breite), null);
         if (!platz) continue;
-        if (start.some(s => Math.abs(s.x - platz.x) < MINEN.liegendAbstandStart)) continue;
-        if ([...this.#minen.values()].some(m => Math.abs(m.x - platz.x) < MINEN.liegendAbstandUntereinander)) continue;
+        if (start.some(s => this.#abstand(s, platz) < MINEN.liegendAbstandStart)) continue;
+        if ([...this.#minen.values()].some(m => this.#abstand(m, platz) < MINEN.liegendAbstandUntereinander)) continue;
         if (this.lege(platz.x, platz.y, { art: MINEN_ART.LIEGEND, typ: OBJEKT_TYP.PLATTE })) gesetzt = true;
       }
     }
@@ -278,13 +278,13 @@ export class BodenobjektSystem {
         if (gesetzt) continue;
         const platz = freierPlatz({
           breite: this.#q.breite,
-          surfaceYAt: sx => this.#q.surfaceYAt(sx),
+          surfaceYAt: sx => this.#q.surfaceYAt(sx), planetPunkt: this.#q.planetPunkt ?? null,
           bodenNahe: null,
           waterLevelAt: (sx, sy) => this.#q.waterLevelAt(sx, sy),
         }, Math.round(zufall * this.#q.breite), null);
         if (!platz) continue;
-        const nahBeiStart = start.some(s => Math.abs(s.x - platz.x) < MINEN.liegendAbstandStart);
-        const nahBeiAnderem = [...this.#minen.values()].some(m => Math.abs(m.x - platz.x) < MINEN.liegendAbstandUntereinander);
+        const nahBeiStart = start.some(s => this.#abstand(s, platz) < MINEN.liegendAbstandStart);
+        const nahBeiAnderem = [...this.#minen.values()].some(m => this.#abstand(m, platz) < MINEN.liegendAbstandUntereinander);
         if (nahBeiStart || nahBeiAnderem) continue;
         if (this.lege(platz.x, platz.y, { art: MINEN_ART.LIEGEND, typ: OBJEKT_TYP.FASS })) gesetzt = true;
       }
@@ -306,7 +306,7 @@ export class BodenobjektSystem {
     const x = Math.round(links + zufallX * (this.#q.breite - 2 * links));
     const platz = freierPlatz({
       breite: this.#q.breite,
-      surfaceYAt: sx => this.#q.surfaceYAt(sx),
+      surfaceYAt: sx => this.#q.surfaceYAt(sx), planetPunkt: this.#q.planetPunkt ?? null,
       bodenNahe: null,
       waterLevelAt: (sx, sy) => this.#q.waterLevelAt(sx, sy),
     }, x, null);
@@ -314,6 +314,14 @@ export class BodenobjektSystem {
     this.lege(platz.x, platz.y, {
       art: MINEN_ART.LIEGEND, typ: OBJEKT_TYP.FASS, landetBeiTick: this.#world.tickCount + FAESSER.flugTicks,
     });
+  }
+
+  /** Abstand für die Platzregeln: waagrecht wie bisher, auf dem Planeten (Biomregel 15) die echte Entfernung. */
+  #abstand(a, b) {
+    if (!this.#q.planetPunkt) return Math.abs(a.x - b.x);
+    const dx = a.x - b.x;
+    const dy = a.y - b.y;
+    return Math.sqrt(dx * dx + dy * dy);
   }
 
   /** Ein Takt: Landungen, dann Figuren im Auslöseradius; die Kette läuft in fester Reihenfolge ab. */

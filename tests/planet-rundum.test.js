@@ -8,6 +8,7 @@ import { MatchController } from '../src/engine/match.js';
 import { BIOMREGELN_ZIELEN, BIOMREGELN_RUNDUM, BIOMREGELN_STANDARD, normalisiereBiomregeln } from '../src/shared/config/biomregeln.js';
 import { planetBodenpunkt } from '../src/engine/planetFigur.js';
 import { BEWEGUNG_STANDARD } from '../src/shared/config/bewegung.js';
+import { BODENOBJEKTE_STANDARD } from '../src/shared/config/bodenobjekte.js';
 
 const partie = (biomregeln, seed = 5, extra = {}) => {
   const m = new MatchController({ seed, teams: 2, playersPerTeam: 1, kartentyp: 'autonom', biom: 'klassisch', biomregeln, format: '1:1', kartenart: 'rundPlanet', bewegung: BEWEGUNG_STANDARD, ...extra });
@@ -57,4 +58,28 @@ test('Ganze Partien: in Fassung 15 liegen Kisten auch unterhalb der Mitte, in Fa
   // Fassung 14 legt nach `surfaceYAt` (von oben): unten landet höchstens, was neben dem Planeten auf den Kartenboden fällt.
   assert.ok(alle15 > 4 && unten15 >= alle15 / 4 && unten15 > unten14, `Fassung 15: ${unten15} von ${alle15} unten (14: ${unten14})`);
   assert.equal(lauf(BIOMREGELN_RUNDUM, 2).hash, lauf(BIOMREGELN_RUNDUM, 2).hash);
+});
+
+test('Bodenobjekte (Minen, Fässer, Platten) liegen in Fassung 15 rund um den Planeten, in Fassung 14 nur oben', () => {
+  const unten = (biomregeln) => {
+    let n = 0; let alle = 0;
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const m = partie(biomregeln, seed, { bodenobjekte: BODENOBJEKTE_STANDARD });
+      const z = m.schwerkraftZentrum;
+      for (const o of m.getState().bodenobjekte ?? []) {
+        alle += 1;
+        if (o.y > z.y) n += 1;
+        if (biomregeln >= BIOMREGELN_RUNDUM) {
+          const d = Math.hypot(z.x - o.x, z.y - o.y);
+          const innen = { x: o.x + ((z.x - o.x) / d) * 12, y: o.y + ((z.y - o.y) / d) * 12 };
+          assert.equal(m.terrain.isSolid(Math.floor(innen.x), Math.floor(innen.y)), true, 'liegt auf Boden (zur Mitte hin fest)');
+        }
+      }
+    }
+    return { n, alle };
+  };
+  const neu = unten(BIOMREGELN_RUNDUM);
+  const alt = unten(BIOMREGELN_ZIELEN);
+  assert.ok(neu.alle > 6 && neu.n > 0, `Fassung 15: ${neu.n} von ${neu.alle} unten`);
+  assert.ok(neu.n > alt.n, `mehr unten als in Fassung 14 (${alt.n})`);
 });

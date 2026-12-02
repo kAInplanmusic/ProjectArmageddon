@@ -1062,13 +1062,13 @@ export class Renderer {
     const ids = new Set();
     for (const mine of minen) {
       if (mine.typ === 'fass') { this.#drawFass(mine); continue; }
-      if (mine.typ === 'platte') { zeichnePlatte(this.ctx, mine, this.gegenstandSkala('mine')); continue; } // Druckplatte (Bodenobjektfassung 10)
+      if (mine.typ === 'platte') { zeichnePlatte(this.ctx, mine, this.gegenstandSkala('mine'), this.planetZentrum); continue; } // Druckplatte (Bodenobjektfassung 10)
       ids.add(mine.id);
       const mz = minenZustand(this.minenAlter.alter(mine.id, jetzt), this.reducedMotion); // Absetzen/Scharfschalten (N-15)
       const blind = Boolean(mine.blindgaenger);
       const farbe = mine.teamId === null || mine.teamId === undefined ? '#7d8590' : TEAM_COLORS[mine.teamId % TEAM_COLORS.length];
       this.ctx.save();
-      this.ctx.translate(mine.x, mine.y);
+      this.ctx.translate(mine.x, mine.y); if (this.planetZentrum) this.ctx.rotate(planetDrehung(mine.x, mine.y, this.planetZentrum)); // Planet: Fuß zur Mitte
       const gm = this.gegenstandSkala('mine'); this.ctx.scale(gm, gm);
       zeichneMinenFuss(this.ctx, mz);
       this.ctx.fillStyle = blind ? '#4a4f57' : '#2b3038';
@@ -1099,7 +1099,7 @@ export class Renderer {
       const anteil = Math.min(1, Math.max(0, (Date.now() - fass.abwurfBeginn) / (fass.flugMs || 1)));
       hoehe = (1 - anteil * anteil) * Math.max(240, fass.y);
     }
-    this.ctx.translate(fass.x, fass.y - hoehe);
+    this.ctx.translate(fass.x, fass.y); if (this.planetZentrum) this.ctx.rotate(planetDrehung(fass.x, fass.y, this.planetZentrum)); this.ctx.translate(0, -hoehe); // Planet: Fuß zur Mitte, Abwurf von außen
     const g = this.gegenstandSkala('fass'); this.ctx.scale(g, g); // Fuß bei y = 0: das Fass wächst nach oben
     this.ctx.fillStyle = 'rgba(0,0,0,0.35)';
     this.ctx.beginPath();

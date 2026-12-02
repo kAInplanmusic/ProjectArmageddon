@@ -939,7 +939,7 @@ export class MatchController {
       biom: this.bodenobjekte >= BODENOBJEKTE_BIOM ? this.sonderbiom : null,
       biomobjekte: biomobjekteFuer(this.bodenobjekte), platten: this.bodenobjekte >= BODENOBJEKTE_AUSLOESER, // Fassung 7: vier weitere Biome; Fassung 10: Druckplatten
       q: {
-        breite: this.width,
+        breite: this.width, planetPunkt: this.biomregeln >= BIOMREGELN_RUNDUM && this.#figurZentrum() ? t => planetBodenpunkt(this.#terrain, this.#figurZentrum(), this.width, this.height, t, 6) : null, // Biomregel 15: rundum
         surfaceYAt: x => this.surfaceYAt(x),
         bodenNahe: (x, y) => this.bodenNahe(x, y),
         waterLevelAt: (x, y) => this.waterLevelAt(x, y), legeKiste: (rng, x, y) => this.tierKontext.legeKiste(rng, x, y),

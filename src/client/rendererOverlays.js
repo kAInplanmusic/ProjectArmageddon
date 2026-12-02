@@ -326,9 +326,10 @@ export function zeichneWiederholung(r, w) {
  * Druckplatte (Bodenobjektfassung 10, TODO 2.12f): flache Messingplatte mit Rillen, bündig im Boden (Mitte bei x, Oberkante bei y).
  * Reine Darstellung.
  */
-export function zeichnePlatte(ctx, platte, skala = 1) {
+export function zeichnePlatte(ctx, platte, skala = 1, zentrum = null) {
   ctx.save();
   ctx.translate(platte.x, platte.y);
+  if (zentrum) ctx.rotate(planetDrehung(platte.x, platte.y, zentrum)); // Planet: flach auf der Oberfläche
   ctx.scale(skala, skala);
   ctx.fillStyle = '#5a4a2a';
   ctx.fillRect(-15, -2, 30, 5);
