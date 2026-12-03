@@ -159,3 +159,4 @@ integration/wasserfall-gischt
 integration/planet-hoehle
 integration/mehr-wasserfaelle
 integration/rund-leben
+integration/boote
