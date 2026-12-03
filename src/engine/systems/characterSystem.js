@@ -118,7 +118,7 @@ export class CharacterSystem {
 
   update(world, entities, dt) {
     const services = world.services ?? {};
-    const terrain = services.terrain ?? null;
+    const terrain = services.figurTerrain ?? services.terrain ?? null; // Bodenobjektfassung 13: Decks tragen Figuren
     const events = services.events ?? null;
     const water = services.water ?? null;
     const damageSystem = world.getSystem('damage');

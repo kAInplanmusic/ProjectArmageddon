@@ -144,6 +144,8 @@ export const EREIGNIS_KATALOG = Object.freeze({
   platte_ausgeloest: { klasse: 'zustand', anim: ['addFlash'], klang: ['mine_aufgesetzt'] },
   last_bricht: { klasse: 'anzeige', anim: ['addFlash'] },
   boot_fahrt: { klasse: 'anzeige', anim: ['addFlash'] },
+  boot_gesetzt: { klasse: 'zustand', stumm: 'Bodenobjektfassung 13: Lage im Zustand (`boote`); Anzeige folgt mit dem Bootsbild' },
+  boot_zerstoert: { klasse: 'zustand', stumm: 'Bodenobjektfassung 13: Boot fehlt im Zustand; Anzeige folgt mit dem Bootsbild' },
   bodenobjekt_sackt: { klasse: 'zustand', stumm: 'nur Lage: der Online-Client schreibt die Minenliste fort' },
   turret_deployed: { klasse: 'zustand', anim: ['addFlash'] },
   turret_expired: { klasse: 'zustand' },

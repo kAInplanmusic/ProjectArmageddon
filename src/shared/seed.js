@@ -67,6 +67,8 @@ export const SEED_OFFSETS = Object.freeze({
   EREIGNISSE: 16_000_000,
   /** Götter-Launen (Günther-/Cookie-Fassung 5, TODO 2.13o): eine Ziehung beim Aufbau; ältere Fassungen holen ihn nie. */
   GOETTER: 17_000_000,
+  /** Boote (Bodenobjektfassung 13, TODO 2.12f): Zahl und Plätze beim Aufbau; eigener Zweig, ältere Fassungen holen ihn nie. */
+  BOOTE: 18_000_000,
 });
 
 /**

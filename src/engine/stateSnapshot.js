@@ -234,6 +234,8 @@ export function baueAnsichtszustand(quelle) {
     ...(quelle.besucher ? { besucher: quelle.besucher } : {}),
     // Minen nur mit Bodenobjektfassung 2: Zustände alter Partien behalten ihren Schlüsselsatz (Hashes bleiben gleich).
     ...(quelle.bodenobjekte ? { bodenobjekte: quelle.bodenobjekte } : {}),
+    // Boote (Bodenobjektfassung 13) nur, wenn es welche gibt: sonst bleibt der Schlüsselsatz gleich.
+    ...(quelle.boote?.length ? { boote: quelle.boote } : {}),
     // Seil (Seilfassung 2) nur, solange es hängt oder Neuwürfe laufen: sonst bleibt der Schlüsselsatz gleich.
     ...(quelle.seil ? { seil: quelle.seil } : {}),
     // Feuerwesen (Waffenfassung 20) nur, solange eines läuft: sonst bleibt der Schlüsselsatz gleich.
@@ -344,6 +346,8 @@ export function hashState(state) {
         : {}),
       // Hagel (Hagelfassung 2) nur, solange etwas ansteht, läuft oder fliegt: jeder ältere Hash bleibt gleich.
       ...(state.hagel ? { hagel: [state.hagel.lage, state.hagel.naechstes, state.hagel.koerner] } : {}),
+      // Boote (Bodenobjektfassung 13) nur, wenn es welche gibt: jeder ältere Hash bleibt gleich.
+      ...(state.boote ? { boote: state.boote.map(b => [b.id, b.x, b.y, b.gestrandet]) } : {}),
       // Kartenportal (Bodenobjektfassung 8) nur, wenn es eines gibt: jeder ältere Hash bleibt gleich.
       ...(state.portal ? { portal: [Math.round(state.portal.x), Math.round(state.portal.y)] } : {}),
     });

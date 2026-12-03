@@ -56,7 +56,7 @@ import { GUENTHER_ALT, GUENTHER_AKTIONEN, GUENTHER_GOETTER, normalisiereGuenther
 import { COOKIE_ALT, COOKIE_KATER, normalisiereCookie } from '../shared/config/cookie.js';
 import { FEUER_ALT, FEUER_ENTFACHT, FEUER, normalisiereFeuer } from '../shared/config/feuer.js';
 import { BEWEGUNG, BEWEGUNG_ALT, BEWEGUNG_GEHEN, normalisiereBewegung } from '../shared/config/bewegung.js';
-import { BODENOBJEKTE_ALT, BODENOBJEKTE_MINEN, BODENOBJEKTE_FAESSER, BODENOBJEKTE_ABWURF, BODENOBJEKTE_BIOM, BODENOBJEKTE_AUSLOESER, BODENOBJEKTE_SACKEN, BODENOBJEKTE_PLATTEN_2, BODENOBJEKTE_BREIT, BODENOBJEKTE_PORTAL, biomobjekteFuer, normalisiereBodenobjekte } from '../shared/config/bodenobjekte.js';
+import { BODENOBJEKTE_ALT, BODENOBJEKTE_MINEN, BODENOBJEKTE_FAESSER, BODENOBJEKTE_ABWURF, BODENOBJEKTE_BIOM, BODENOBJEKTE_AUSLOESER, BODENOBJEKTE_SACKEN, BODENOBJEKTE_PLATTEN_2, BODENOBJEKTE_BOOTE, BODENOBJEKTE_BREIT, BODENOBJEKTE_PORTAL, biomobjekteFuer, normalisiereBodenobjekte } from '../shared/config/bodenobjekte.js';
 import { BodenobjektSystem } from './systems/bodenobjektSystem.js';
 import { MAP_GROESSE_VORGABE, MAP_GROESSE_AUTO, kartenMasseFuer, mapSizeFor, normalisiereFormat, normalisiereGroesse, ausrichtungFuerFormat } from './karte.js';
 import { trockenerStartX, pruefeKartenErreichbarkeit } from './karteStart.js';
@@ -80,7 +80,7 @@ import { OberflaechenCache, wasserstandAn, setzeWasserstandAn, flutBereich } fro
 import { wirfWaffe, schrittFliegendeKisten } from './kistenWurf.js';
 import { wendeZielwirkungAn, wendeBodenmaterialAn } from './zieleffekte.js';
 import { ccdRaycast } from './physics/ballistics.js';
-import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js'; import { mitteAktiv, schwerpunkt } from '../shared/schwerkraftMitte.js'; import { amBodenRadial, sprungRadial, planetBodenpunkt } from './planetFigur.js'; import { aufprallFaktorAm } from '../shared/aufprallBoden.js'; import { verweheSand, wascheSand } from './sandWehe.js'; import { baueWasserstellen, wasserfallSchritt } from './hoehlenSeen.js'; import { imGeheimgang } from '../shared/geheimgang.js'; import { brichUnterLast } from './lastBruch.js';
+import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js'; import { mitteAktiv, schwerpunkt } from '../shared/schwerkraftMitte.js'; import { amBodenRadial, sprungRadial, planetBodenpunkt } from './planetFigur.js'; import { aufprallFaktorAm } from '../shared/aufprallBoden.js'; import { verweheSand, wascheSand } from './sandWehe.js'; import { baueWasserstellen, wasserfallSchritt } from './hoehlenSeen.js'; import { imGeheimgang } from '../shared/geheimgang.js'; import { BootSystem } from './boote.js'; import { brichUnterLast } from './lastBruch.js';
 import { launchSpeedMultiplier } from '../shared/launchSpeed.js';
 import {
   fire, projectileLifetime, aimPreview, hasLineOfSight, launchOrigin,
@@ -867,7 +867,7 @@ export class MatchController {
         }
       }
     }
-    if (this.gelaende >= GELAENDE_SEEN && this.kartentyp === 'autonom' && !KARTENARTEN_RUND.includes(this.kartencharakter?.kartenart) && !this.schwerkraftZentrum) baueWasserstellen(this.#water, this.gelaende >= GELAENDE_FALLWAND ? (x, y) => this.#terrain.isSolid(x * WATER_SCALE, y * WATER_SCALE) || imGeheimgang(this.geheimgaenge, x * WATER_SCALE, y * WATER_SCALE) : (x, y) => this.#terrain.isSolid(x * WATER_SCALE, y * WATER_SCALE), levelInGrid, this.gelaende >= GELAENDE_FALLWAND, this.gelaende >= GELAENDE_FAELLE); /* Geländefassung 22: Seen in Höhlen; 24: Quelle am Fels, kein See im Geheimgang; 25: mehr Fälle */ this.#world.services.water = this.#water;
+    if (this.gelaende >= GELAENDE_SEEN && this.kartentyp === 'autonom' && !KARTENARTEN_RUND.includes(this.kartencharakter?.kartenart) && !this.schwerkraftZentrum) baueWasserstellen(this.#water, this.gelaende >= GELAENDE_FALLWAND ? (x, y) => this.#terrain.isSolid(x * WATER_SCALE, y * WATER_SCALE) || imGeheimgang(this.geheimgaenge, x * WATER_SCALE, y * WATER_SCALE) : (x, y) => this.#terrain.isSolid(x * WATER_SCALE, y * WATER_SCALE), levelInGrid, this.gelaende >= GELAENDE_FALLWAND, this.gelaende >= GELAENDE_FAELLE); /* Geländefassung 22: Seen in Höhlen; 24: Quelle am Fels, kein See im Geheimgang; 25: mehr Fälle */ this.#world.services.water = this.#water; this.boote = this.bodenobjekte >= BODENOBJEKTE_BOOTE && this.kartentyp === 'autonom' && !KARTENARTEN_RUND.includes(this.kartencharakter?.kartenart) && !this.schwerkraftZentrum ? new BootSystem({ terrain: this.#terrain, water: this.#water, events: this.#events, world: this.#world, wind: () => this.#wind, figuren: () => this.#players.filter(p => this.isPlayerAlive(p.entityId)).map(p => ({ id: p.entityId, x: this.#world.getComponent(p.entityId, 'Position', 'x') ?? 0, y: this.#world.getComponent(p.entityId, 'Position', 'y') ?? 0 })), verschiebe: (id, dx, dy) => { this.#world.setComponent(id, 'Position', 'x', (this.#world.getComponent(id, 'Position', 'x') ?? 0) + dx); this.#world.setComponent(id, 'Position', 'y', (this.#world.getComponent(id, 'Position', 'y') ?? 0) + dy); } }) : null; this.boote?.setzeStart(this.#seedManager.getSubRng('BOOTE'), waterLevel); this.#world.services.figurTerrain = this.boote?.figurTerrain ?? null; // Bodenobjektfassung 13: Boote auf dem Meer
     // Die Explosion verdrängt das Wasser über `displace` und weckt es dabei selbst (`WaterField.displace`).
     this.#wasserlauf = wasserTeilschritte(this.biomregeln);
   }
@@ -1001,7 +1001,7 @@ export class MatchController {
     this.gehen?.schritt();
     this.seilSystem?.schritt(); // vor dem Physikschritt: das CharacterSystem lässt die Figur am Seil aus
     this.#merkeBewegung();
-    wasserfallSchritt(this.#water, this.#world.tickCount); for (let i = 0; i < this.#wasserlauf; i++) this.#water.stepAktiv(); /* Geländefassung 22: Wasserfälle; Biomregel Wasserlauf: vor den Figuren (Strömung dieses Taktes) */ if (this.biomregeln >= BIOMREGELN_WEHE && this.#wasserlauf > 0 && !this.#figurZentrum()) wascheSand({ terrain: this.#terrain, stoffkarte: this.stoffkarte, wasser: this.#water, events: this.#events, figuren: () => this.#players.map(p => ({ x: this.#world.getComponent(p.entityId, 'Position', 'x') ?? 0, y: this.#world.getComponent(p.entityId, 'Position', 'y') ?? 0 })) }, this.#world.tickCount); // Biomregel 18: Wasser spült Sand
+    this.boote?.update(); /* Bodenobjektfassung 13: Boote vor den Figuren (sie fahren mit) */ wasserfallSchritt(this.#water, this.#world.tickCount); for (let i = 0; i < this.#wasserlauf; i++) this.#water.stepAktiv(); /* Geländefassung 22: Wasserfälle; Biomregel Wasserlauf: vor den Figuren (Strömung dieses Taktes) */ if (this.biomregeln >= BIOMREGELN_WEHE && this.#wasserlauf > 0 && !this.#figurZentrum()) wascheSand({ terrain: this.#terrain, stoffkarte: this.stoffkarte, wasser: this.#water, events: this.#events, figuren: () => this.#players.map(p => ({ x: this.#world.getComponent(p.entityId, 'Position', 'x') ?? 0, y: this.#world.getComponent(p.entityId, 'Position', 'y') ?? 0 })) }, this.#world.tickCount); // Biomregel 18: Wasser spült Sand
     this.#world.step();
     this.#setzung?.schritt();
     // Nach dem Physikschritt prüfen, wer gelandet ist — davon hängt ab, ob ein
@@ -1054,7 +1054,7 @@ export class MatchController {
     if (vy < -0.5) return false; // Aufwärtsbewegung: nicht am Boden, egal was darunter liegt
     // Geprüft wird der tiefste Punkt des Körpers (PLAYER_HALF_HEIGHT unter `y`): dort entscheidet die Landung.
     const tiefster = Math.floor(y + PLAYER_HALF_HEIGHT);
-    return this.#terrain.isSolid(Math.floor(x), tiefster);
+    return (this.boote?.figurTerrain ?? this.#terrain).isSolid(Math.floor(x), tiefster); // Bodenobjektfassung 13: auch auf einem Deck
   }
 
   /**
@@ -2648,7 +2648,7 @@ export class MatchController {
       // Aufgestellte Geschütze — schlichte Einträge, keine ECS-Entities.
       turrets: [...this.#turrets.values()],
       // Minen: nur mit Bodenobjektfassung 2 (sonst bleibt der Schlüsselsatz alter Partien gleich).
-      bodenobjekte: this.#bodenobjekte ? this.#bodenobjekte.snapshot() : null,
+      bodenobjekte: this.#bodenobjekte ? this.#bodenobjekte.snapshot() : null, ...(this.boote ? { boote: this.boote.snapshot() } : {}), // Boote: nur ab Bodenobjektfassung 13
       seil: this.seilSystem?.snapshot() ?? null, // nur solange ein Seil hängt oder eine Serie läuft
       feuerwesen: this.#feuerwesen?.snapshot() ?? null, // nur solange ein Feuerwesen läuft (Fassung 20)
       hagel: this.#hagel?.snapshot() ?? null, // nur solange eine Hagellage ansteht/läuft oder ein Korn fliegt (Fassung 2)
@@ -2737,7 +2737,7 @@ export class MatchController {
   get tierKontext() { return this.#tierKontext(); }
 
   get world() { return this.#world; }
-  get terrain() { return this.#terrain; }
+  get terrain() { return this.#terrain; } get figurTerrain() { return this.boote?.figurTerrain ?? this.#terrain; } // Bodenobjektfassung 13: Gelände plus Decks (nur Figuren)
   /** Hagel (Hagelfassung 2): nur lesend für Tests und Messungen; `null` in Fassung 1. */
   get hagelSystem() { return this.#hagel; }
   get setzung() { return this.#setzung; }

@@ -144,7 +144,7 @@ export class BewegungSystem {
     const y = welt.getComponent(id, 'Position', 'y') ?? 0;
     const zentrum = welt.services?.match?.figurZentrum?.() ?? null;
     const richtung = v < 0 ? -1 : 1;
-    const ziel = zentrum ? gehSchrittRadial(match.terrain, x, y, richtung, Math.abs(v), zentrum, BEWEGUNG) : gehSchritt(match.terrain, x, y, richtung, Math.abs(v));
+    const ziel = zentrum ? gehSchrittRadial(match.figurTerrain ?? match.terrain, x, y, richtung, Math.abs(v), zentrum, BEWEGUNG) : gehSchritt(match.figurTerrain ?? match.terrain, x, y, richtung, Math.abs(v));
     if (ziel.blockiert) { this.#rutsch = null; return true; }
     welt.setComponent(id, 'Position', 'x', ziel.x);
     welt.setComponent(id, 'Position', 'y', ziel.y);
@@ -188,7 +188,7 @@ export class BewegungSystem {
     const x = welt.getComponent(absicht.id, 'Position', 'x') ?? 0;
     const y = welt.getComponent(absicht.id, 'Position', 'y') ?? 0;
     const zentrum = welt.services?.match?.figurZentrum?.() ?? null; // Biomregel 13: auf Planeten entlang der Oberfläche (TODO 2.12a C2)
-    const ziel = zentrum ? gehSchrittRadial(match.terrain, x, y, absicht.richtung, this.tempoFuer(absicht.id), zentrum, BEWEGUNG) : gehSchritt(match.terrain, x, y, absicht.richtung, this.tempoFuer(absicht.id));
+    const ziel = zentrum ? gehSchrittRadial(match.figurTerrain ?? match.terrain, x, y, absicht.richtung, this.tempoFuer(absicht.id), zentrum, BEWEGUNG) : gehSchritt(match.figurTerrain ?? match.terrain, x, y, absicht.richtung, this.tempoFuer(absicht.id));
     if (ziel.blockiert) return;
     welt.setComponent(absicht.id, 'Position', 'x', ziel.x);
     welt.setComponent(absicht.id, 'Position', 'y', ziel.y);
