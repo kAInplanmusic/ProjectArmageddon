@@ -15,6 +15,7 @@ test.describe('Messseite', () => {
   test('läuft in Software-Rasterung einmal komplett durch und liefert gültiges JSON', async ({ page, context }) => {
     test.setTimeout(900_000);
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.setViewportSize({ width: 640, height: 360 });
     const seitenfehler = [];
     page.on('pageerror', f => seitenfehler.push(String(f)));
     /*

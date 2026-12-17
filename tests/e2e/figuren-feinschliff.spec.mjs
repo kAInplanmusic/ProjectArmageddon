@@ -15,6 +15,11 @@ async function oeffne(page, { seed = '20260910', fraktionen = null } = {}) {
   await page.locator('#cfg-seed').fill(seed);
   await page.locator('#start-button').click();
   await expect(page.locator('#menu-overlay')).toBeHidden();
+  await page.waitForFunction(
+    () => window.__PA__.game.renderer.figurPosen.zustaende.size > 0,
+    null,
+    { timeout: 15_000 },
+  );
   return fehler;
 }
 

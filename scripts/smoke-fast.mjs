@@ -180,9 +180,10 @@ await schritt('Kern-Tests (Match, Replay, Waffen)', async () => {
   // `PA_ZUGPAUSE_SEKUNDEN=0` wie in `npm test`: ohne sie laufen die
   // Servertests mit Zugpause und schlagen fehl, obwohl nichts kaputt ist.
   const r = await laufe('node', ['--test', ...vorhanden], 90_000, { PA_ZUGPAUSE_SEKUNDEN: '0' });
-  const treffer = /# fail (\d+)/.exec(r.ausgabe);
+  // Node's Spec-Reporter schreibt „ℹ fail“, der TAP-Reporter „# fail“.
+  const treffer = /(?:# fail |ℹ fail )(\d+)/.exec(r.ausgabe);
   const fehler = treffer ? Number(treffer[1]) : -1;
-  const pass = /# pass (\d+)/.exec(r.ausgabe);
+  const pass = /(?:# pass |ℹ pass )(\d+)/.exec(r.ausgabe);
   return {
     ok: r.code === 0 && fehler === 0,
     detail: `${pass?.[1] ?? '?'} bestanden, ${fehler} fehlgeschlagen`,

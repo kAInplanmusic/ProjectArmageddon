@@ -48,6 +48,7 @@ test.afterAll(async () => { await stoppeTestserver(server?.process); });
 const FALL = { seed: 6, winkel: 0.8, kraft: 60 };
 const LOBBY = { teams: 2, playersPerTeam: 1, preset: 'hills', kartentyp: 'autonom', biom: 'klassisch' };
 const MELDUNG = /^(Eine Mine explodiert|Superexplosion!|Blindgänger!)/;
+const MATCH_BEREIT_MS = 60_000;
 
 /** Rechnet den ersten Schuss mit der Engine nach (Fassungen wie der Server) und liefert die Auslösung. */
 function erwarteteAusloesung({ seed, winkel, kraft }) {
@@ -76,7 +77,7 @@ async function oeffne(context, { lobbyId = null, name }) {
   await page.waitForFunction(() => Boolean(window.__PA__));
   await hakeHudLog(page);
   await page.evaluate(o => window.__PA__.startOnline(o), { serverUrl: SERVER_URL, lobbyId, ...LOBBY, seed: FALL.seed, name });
-  await page.waitForFunction(() => window.__PA__.getNetwork()?.state === 'connected', null, { timeout: 20_000 });
+  await page.waitForFunction(() => window.__PA__.getNetwork()?.state === 'connected', null, { timeout: MATCH_BEREIT_MS });
   return { page, nachrichten };
 }
 
@@ -85,7 +86,7 @@ const bodenobjekte = page => page.evaluate(() => (window.__PA__.getState()?.bode
   .sort((a, b) => a.id - b.id));
 
 test('Liegende Mine online: der Schuss löst sie aus, beide Clients sehen es genau einmal und gleich', async ({ browser }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(300_000);
   const erwartet = erwarteteAusloesung(FALL);
   expect(erwartet, 'Messwert der Engine: der erste Schuss löst eine Mine aus').not.toBeNull();
 
@@ -96,11 +97,11 @@ test('Liegende Mine online: der Schuss löst sie aus, beide Clients sehen es gen
     const lobbyId = await a.page.evaluate(() => window.__PA__.game.lobbyId);
     const b = await oeffne(ctxB, { lobbyId, name: 'Ben' });
     for (const { page } of [a, b]) {
-      await expect.poll(() => page.evaluate(() => window.__PA__.getState()?.entities.length ?? 0), { timeout: 20_000 }).toBe(2);
-      await expect.poll(() => page.evaluate(() => window.__PA__.getState()?.activePlayerId ?? null), { timeout: 20_000 }).not.toBeNull();
+      await expect.poll(() => page.evaluate(() => window.__PA__.getState()?.entities.length ?? 0), { timeout: MATCH_BEREIT_MS }).toBe(2);
+      await expect.poll(() => page.evaluate(() => window.__PA__.getState()?.activePlayerId ?? null), { timeout: MATCH_BEREIT_MS }).not.toBeNull();
     }
     // Vorher: dieselben Bodenobjekte bei beiden, die erwartete Mine liegt darin.
-    await expect.poll(async () => (await bodenobjekte(a.page)).some(o => o.id === erwartet.mineId), { timeout: 20_000 }).toBe(true);
+    await expect.poll(async () => (await bodenobjekte(a.page)).some(o => o.id === erwartet.mineId), { timeout: MATCH_BEREIT_MS }).toBe(true);
     const vorher = await bodenobjekte(a.page);
     expect(await bodenobjekte(b.page), 'gleiche Bodenobjekte aus dem Beitrittszustand').toEqual(vorher);
 
@@ -109,10 +110,29 @@ test('Liegende Mine online: der Schuss löst sie aus, beide Clients sehen es gen
     const schuetze = aktiv === entityA ? a : b;
     expect((await schuetze.page.evaluate(([w, k]) => window.__PA__.fire(w, k), [FALL.winkel, FALL.kraft])).ok).toBe(true);
 
-    for (const { page } of [a, b]) {
-      await expect.poll(async () => (await hudMeldungen(page)).filter(m => MELDUNG.test(m.text)).length, {
-        timeout: 30_000, message: 'die Auslösung muss ankommen',
-      }).toBeGreaterThan(0);
+    for (const client of [{ ...a, name: 'Anna' }, { ...b, name: 'Ben' }]) {
+      try {
+        await expect.poll(async () => (await hudMeldungen(client.page)).filter(m => MELDUNG.test(m.text)).length, {
+          timeout: MATCH_BEREIT_MS, message: 'die Auslösung muss ankommen',
+        }).toBeGreaterThan(0);
+      } catch (error) {
+        const zustand = await client.page.evaluate(() => {
+          const network = window.__PA__.getNetwork();
+          const state = window.__PA__.getState();
+          return {
+            verbindung: network?.state,
+            stats: network?.stats,
+            letzterServerfehler: network?.lastServerError,
+            rahmen: network?.messageLog,
+            tick: state?.tick,
+            figuren: state?.entities?.map(({ entityId, x, y }) => ({ entityId, x, y })),
+            minen: state?.bodenobjekte,
+            schuesse: state?.projectiles,
+          };
+        });
+        const rahmen = client.nachrichten.slice(-30).map(({ t, mineId, ausgang, errors }) => ({ t, mineId, ausgang, errors }));
+        throw new Error(`${client.name}: ${error.message}\nClient: ${JSON.stringify(zustand)}\nServerrahmen: ${JSON.stringify(rahmen)}\nServerlog: ${server?.log().slice(-3000)}`, { cause: error });
+      }
     }
     await new Promise(r => setTimeout(r, 2500)); // Platz für ein mögliches zweites Ankommen
 

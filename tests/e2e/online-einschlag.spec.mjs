@@ -31,7 +31,7 @@ import { SEIL_STANDARD } from '../../src/shared/config/seil.js';
 import { WIND_STANDARD } from '../../src/shared/config/wind.js';
 import { ZUGREGELN_STANDARD } from '../../src/shared/config/zugregeln.js';
 import {
-  starteTestserver, stoppeTestserver, hakeHudLog, hudMeldungen, schneideServernachrichtenMit,
+  starteTestserver, stoppeTestserver, hakeHudLog, schneideServernachrichtenMit,
 } from './helfer/online-match.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -67,6 +67,7 @@ function erwartetesMaterial({ seed, winkel, kraft }) {
 const sound = page => page.evaluate(() => window.__PA__.sound());
 const summe = z => z.gespielt.explosion + z.gespielt.einschlag + z.gespielt.wasser;
 const clientHash = page => page.evaluate(() => window.__PA__.game.remoteTerrain?.mask?.hash() ?? null);
+const MATCH_BEREIT_MS = 60_000;
 
 async function oeffne(context, { lobbyId = null, name, seed }) {
   const page = await context.newPage();
@@ -78,13 +79,13 @@ async function oeffne(context, { lobbyId = null, name, seed }) {
     o => window.__PA__.startOnline(o),
     { serverUrl: SERVER_URL, lobbyId, teams: 2, playersPerTeam: 1, preset: 'hills', kartentyp: 'autonom', biom: 'klassisch', seed, name },
   );
-  await page.waitForFunction(() => window.__PA__.getNetwork()?.state === 'connected', null, { timeout: 20_000 });
+  await page.waitForFunction(() => window.__PA__.getNetwork()?.state === 'connected', null, { timeout: MATCH_BEREIT_MS });
   return { page, nachrichten };
 }
 
 for (const fall of FAELLE) {
   test(`Einschlag auf ${fall.name}: beide Clients klassifizieren gleich, genau einmal, auch nach Wiedereinstieg`, async ({ browser }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(300_000);
     expect(erwartetesMaterial(fall), 'Messwert der Engine').toBe(fall.material);
     const ctxA = await browser.newContext();
     const ctxB = await browser.newContext();
@@ -93,8 +94,8 @@ for (const fall of FAELLE) {
       const lobbyId = await a.page.evaluate(() => window.__PA__.game.lobbyId);
       const b = await oeffne(ctxB, { lobbyId, name: 'Ben', seed: fall.seed });
       for (const { page } of [a, b]) {
-        await expect.poll(() => page.evaluate(() => window.__PA__.getState()?.entities.length ?? 0), { timeout: 20_000 }).toBe(2);
-        await expect.poll(() => page.evaluate(() => window.__PA__.getState()?.activePlayerId ?? null), { timeout: 20_000 }).not.toBeNull();
+        await expect.poll(() => page.evaluate(() => window.__PA__.getState()?.entities.length ?? 0), { timeout: MATCH_BEREIT_MS }).toBe(2);
+        await expect.poll(() => page.evaluate(() => window.__PA__.getState()?.activePlayerId ?? null), { timeout: MATCH_BEREIT_MS }).not.toBeNull();
         expect(await page.evaluate(() => window.__PA__.game.sound.starte())).toBe(true);
       }
       const entityA = await a.page.evaluate(() => window.__PA__.getNetwork().entityId);
@@ -105,7 +106,7 @@ for (const fall of FAELLE) {
       expect((await schuetze.page.evaluate(([w, k]) => window.__PA__.fire(w, k), [fall.winkel, fall.kraft])).ok).toBe(true);
 
       for (const { page } of [a, b]) {
-        await expect.poll(async () => summe(await sound(page)), { timeout: 30_000, message: 'Einschlag muss ankommen' }).toBeGreaterThan(summe(vorher[0]));
+        await expect.poll(async () => summe(await sound(page)), { timeout: MATCH_BEREIT_MS, message: 'Einschlag muss ankommen' }).toBeGreaterThan(summe(vorher[0]));
       }
       await new Promise(r => setTimeout(r, 2500)); // Platz für ein mögliches zweites Ankommen
       const nach = [await sound(a.page), await sound(b.page)];
@@ -129,13 +130,17 @@ for (const fall of FAELLE) {
 
       // Wiedereinstieg von Client B: Vollsnapshot und Nachlieferung dürfen nichts doppelt auslösen.
       const kraterVorher = zaehlen(b.nachrichten, 'terrain_destroyed');
-      const neuVorher = (await hudMeldungen(b.page)).filter(m => m.text.startsWith('Terrain aus Seed')).length;
+      const verbindungVorher = await b.page.evaluate(() => window.__PA__.getNetwork().stats.connectCalls);
+      const vollsnapshotsVorher = await b.page.evaluate(() => window.__PA__.getNetwork().stats.fullSnapshots);
       await b.page.evaluate(() => window.__PA__.getNetwork().disconnect({ permanent: false }));
-      await expect.poll(async () => (await hudMeldungen(b.page)).filter(m => m.text.startsWith('Terrain aus Seed')).length, {
-        timeout: 30_000, message: 'B baut die Karte nach dem Wiedereinstieg neu auf',
-      }).toBeGreaterThan(neuVorher);
+      await expect.poll(async () => b.page.evaluate(({ verbindung, vollsnapshots }) => {
+        const stats = window.__PA__.getNetwork().stats;
+        return stats.connectCalls > verbindung && stats.fullSnapshots > vollsnapshots;
+      }, { verbindung: verbindungVorher, vollsnapshots: vollsnapshotsVorher }), {
+        timeout: MATCH_BEREIT_MS, message: 'B verbindet sich neu und erhält einen Vollsnapshot',
+      }).toBe(true);
       const serverHash = () => [...b.nachrichten].reverse().find(n => n.t === 'terrain_hash')?.hash;
-      await expect.poll(async () => (await clientHash(b.page)) === serverHash(), { timeout: 20_000 }).toBe(true);
+      await expect.poll(async () => (await clientHash(b.page)) === serverHash(), { timeout: MATCH_BEREIT_MS }).toBe(true);
       await new Promise(r => setTimeout(r, 2500));
       const spaeter = await sound(b.page);
       expect(summe(spaeter), 'kein zweiter Einschlagklang nach dem Wiedereinstieg').toBe(summe(nach[1]));

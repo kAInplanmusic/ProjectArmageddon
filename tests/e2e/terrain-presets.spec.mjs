@@ -33,7 +33,7 @@ const SEED = 4242;
  * geprüft — dort, wo er hingehört.
  */
 
-test('Mit festem Seed lässt sich über das Menü ein Match starten', async ({ page }) => {
+test('Mit festem Seed lässt sich über das Menü ein Match starten', async ({ browser }) => {
   /*
    * Acht Seitenaufrufe mit je einem Matchstart. Gedacht waren immer 180 s; die frühere Schreibweise
    * `test(titel, { timeout }, fn)` liest Playwright aber nicht (TestDetails kennt nur tag und
@@ -51,47 +51,58 @@ test('Mit festem Seed lässt sich über das Menü ein Match starten', async ({ p
    * verschiedene Karten — mehr als vorher, wo alle acht Läufe dieselbe ergaben.
    */
   for (const [index, form] of FORMEN.entries()) {
-    await page.goto('/');
-    await page.waitForFunction(() => Boolean(window.__PA__));
-    // Die automatische Schleife vor dem Start abschalten, damit der Test nicht
-    // von der Zahl der gelaufenen Ticks abhängt.
-    await page.evaluate(() => window.__PA__.setAutoLoop(false));
-
-    /*
-     * Fester Seed je Durchlauf. Ohne ihn zieht der Start eine ZUFÄLLIGE Karte,
-     * und dieser Test wäre eine Lotterie — gemessen (2026-09-19) starteten über
-     * den Menüweg bei 19 von 60 Seeds Figuren im Wasser, weil die
-     * Startplatzierung nur den Fußpunkt prüfte. Die Ursache ist behoben
-     * (Körperpunkt wird jetzt mitgeprüft); der feste Seed stellt sicher, dass
-     * der Test den Zustand prüft, den er behauptet.
-     */
-    await page.locator('#cfg-seed').fill(String(SEED + index));
-    await page.getByRole('button', { name: 'Match starten' }).click();
-    await expect(page.locator('#menu-overlay'), `Menü blieb offen bei ${form}`).toBeHidden();
-
-    const befund = await page.evaluate(() => {
-      const api = window.__PA__;
-      const state = api.getState();
-      return {
-        status: state.status,
-        figuren: state.entities.length,
-        wasser: state.entities.map(e => e.waterLevel),
-        // Die Kartenform, mit der das Match tatsächlich läuft.
-        preset: api.getMatch().preset ?? api.getMatch().terrain?.preset ?? null,
-      };
+    // Jede große Geländeerzeugung bekommt einen eigenen Kontext und gibt ihre
+    // Canvas- und Bildressourcen vor dem nächsten Seed frei.
+    const kontext = await browser.newContext({
+      baseURL: test.info().project.use.baseURL,
+      viewport: { width: 1440, height: 900 },
     });
+    try {
+      const page = await kontext.newPage();
+      await page.goto('/');
+      await page.waitForFunction(() => Boolean(window.__PA__));
+      // Die automatische Schleife vor dem Start abschalten, damit der Test nicht
+      // von der Zahl der gelaufenen Ticks abhängt.
+      await page.evaluate(() => window.__PA__.setAutoLoop(false));
 
-    expect(befund.status, `${form}: Match läuft nicht`).toBe('playing');
-    expect(befund.figuren, `${form}: keine Figuren`).toBeGreaterThan(0);
+      /*
+       * Fester Seed je Durchlauf. Ohne ihn zieht der Start eine ZUFÄLLIGE Karte,
+       * und dieser Test wäre eine Lotterie — gemessen (2026-09-19) starteten über
+       * den Menüweg bei 19 von 60 Seeds Figuren im Wasser, weil die
+       * Startplatzierung nur den Fußpunkt prüfte. Die Ursache ist behoben
+       * (Körperpunkt wird jetzt mitgeprüft); der feste Seed stellt sicher, dass
+       * der Test den Zustand prüft, den er behauptet.
+       */
+      await page.locator('#cfg-seed').fill(String(SEED + index));
+      await page.getByRole('button', { name: 'Match starten' }).click();
+      await expect(page.locator('#menu-overlay'), `Menü blieb offen bei ${form}`).toBeHidden();
 
-    for (const [index, stand] of befund.wasser.entries()) {
-      // 0.72 ist DROWN_LEVEL: darüber ertrinkt die Figur.
-      expect(stand, `${form}: Figur ${index} startet untergetaucht (${stand})`).toBeLessThan(0.72);
-    }
-    // Und keine startet auch nur nass — sonst wäre der Start vom Seed abhängig
-    // benachteiligt.
-    for (const [index, stand] of befund.wasser.entries()) {
-      expect(stand, `${form}: Figur ${index} startet nass (${stand})`).toBe(0);
+      const befund = await page.evaluate(() => {
+        const api = window.__PA__;
+        const state = api.getState();
+        return {
+          status: state.status,
+          figuren: state.entities.length,
+          wasser: state.entities.map(e => e.waterLevel),
+          // Die Kartenform, mit der das Match tatsächlich läuft.
+          preset: api.getMatch().preset ?? api.getMatch().terrain?.preset ?? null,
+        };
+      });
+
+      expect(befund.status, `${form}: Match läuft nicht`).toBe('playing');
+      expect(befund.figuren, `${form}: keine Figuren`).toBeGreaterThan(0);
+
+      for (const [index, stand] of befund.wasser.entries()) {
+        // 0.72 ist DROWN_LEVEL: darüber ertrinkt die Figur.
+        expect(stand, `${form}: Figur ${index} startet untergetaucht (${stand})`).toBeLessThan(0.72);
+      }
+      // Und keine startet auch nur nass — sonst wäre der Start vom Seed abhängig
+      // benachteiligt.
+      for (const [index, stand] of befund.wasser.entries()) {
+        expect(stand, `${form}: Figur ${index} startet nass (${stand})`).toBe(0);
+      }
+    } finally {
+      await kontext.close();
     }
   }
 });

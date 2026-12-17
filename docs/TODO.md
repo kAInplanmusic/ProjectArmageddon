@@ -393,8 +393,12 @@ Wiederholung mit 48 Seeds, wenn sich Gewichte ändern.
 | 5.8 E2E-VOLLLAUF | Volle E2E-Suite (CI, vier Teile) nach jedem größeren Merge; QA-1/QA-3 Black-Box auf dem Produktionsbau | `.github/workflows/ci.yml` |
 | 5.9 G1 | Spielgefühl messen: Eingabe bis Bild, lokal und online mit Latenz | `scripts/browser-perf.mjs` |
 | 5.10 ÜBERSETZUNG | (später) Englisch per Einstellung; zuerst alle Texte in eine Tabelle ziehen | `src/client/` |
-| 5.11 TESTZAHLEN | Der Block in `README.md`/`MASTERDOTO.md` nennt noch den Lauf vom 2026-11-12. Nach einem vollen Lauf: `npm run testlauf:erfassen`, dann `npm run check:docs -- --schreiben` | `docs/testlauf.json` |
+| 5.11 TESTZAHLEN | Erfasst am 2026-12-17: Unit `npm test` 3.396 bestanden, 0 fehlgeschlagen, 1 übersprungen; E2E-Vollauf 397 bestanden, 0 fehlgeschlagen, 28 vorgesehene Überspringungen (425 Tests, 83 Specs). `docs/testlauf.json` und erzeugte Blöcke in README/MASTERDOTO aktualisiert; keine Tests gelöscht oder abgeschwächt. | `docs/testlauf.json` |
 | 5.12 DETERMINISMUS-SAFARI | Review 2026-11-28: Der Kartenbau (`src/shared/terrainKomposition.js`, `masse`/`masseSchief`, Exponenten 0,85 bis 7) rechnet mit `**` und gebrochenen Exponenten; `Math.pow` ist zwischen JS-Engines (V8 am Server, JavaScriptCore in Safari) nicht bitgleich garantiert. Der Client baut die Karte aus dem Seed nach und vergleicht mit `terrain_hash` (`src/client/terrainPreview.js`). Prüfen: Online-Partie auf echtem iPhone/iPad, Protokoll auf Hash-Abweichung ansehen; bei Abweichung die Karte vom Server übernehmen statt nachbauen oder ganzzahlige/tabellierte Potenzen (neue Geländefassung) | `src/client/terrainPreview.js`, `src/shared/terrainKomposition.js` |
+| 5.13 DEEP-REVIEW / ABHÄNGIGKEITEN | Erledigt 2026-12-17: Abhängigkeiten innerhalb der bestehenden Versionsbereiche aktualisiert (`package-lock.json`); `npm audit` ohne Schwachstellen, `npm outdated` ohne veraltete Pakete. | `package-lock.json` |
+| 5.14 DEEP-REVIEW / CODE | Erledigt/triagiert 2026-12-17: `scripts/check-syntax.mjs` verwendet `fileURLToPath`; `messseite.js` ist direkt in `messung.html` eingebunden, `webStart.js` wird vom Web-Build bzw. Web-Zugangstest dynamisch geladen. `MUNITION_STUFEN` hat keine aktuelle Verwendung, bleibt aber als vorbereitete AAB-11-Regel im internen Modul und ist nicht Teil des Engine-Barrels. Die übrigen statischen Zählungen (109 Exporte, 15 Namensdopplungen, Ausnahme `TOENE`, 191 TODO/FIXME) sind Heuristiken/Bestandsaufnahmen, keine bestätigten Laufzeitfehler. | `scripts/check-syntax.mjs`, `src/client/`, `src/engine/aab.js` |
+| 5.15 DEEP-REVIEW / MESSUNG | Leistungslauf: 1 von 9.527 Ticks über dem 16,6667-ms-Budget, Maximum 28,4756 ms. Auf stabilem Rechner reproduzieren und den Ausreißer profilieren, bevor optimiert wird. | Simulations-/Messskripte |
+| 5.16 DEEP-REVIEW / TESTS | Erledigt 2026-12-17: Rate-Limit-Test vertraut einem expliziten Proxy; Paketstand-Test umgeht nicht die Signaturpflicht; Kartenwahl prüft den Lite-Sperrhinweis getrennt. `npm test`: 3.396 bestanden, 0 fehlgeschlagen, 1 übersprungen. E2E-Vollauf: 397 bestanden, 0 fehlgeschlagen, 28 vorgesehene Überspringungen. Vite-Persistenz für Testserver deaktiviert (`PA_PERSISTENCE=off`); Reconnect wartet auf erneute Verbindung und Vollsnapshot. Figuren-E2E wartet auf gerenderte Pose, HUD-Test auf Ende der Tier-Kamerafahrt, Terrain-Preset isoliert Seeds in Browserkontexten. Messseiten-E2E nutzt für den nicht aussagekräftigen Testlauf eine kleinere Ansichtsfläche, behält aber alle sieben Szenen und Prüfungen bei (der bisherige Lauf endete im größten Szenario mit einem speicherbedingten Browserabsturz). Keine Tests gelöscht oder abgeschwächt. | `tests/`, `tests/e2e/`, Playwright/Vite-Testaufbau |
 
 ## 6. Konten, Web-Zugang, Betrieb
 
@@ -444,20 +448,23 @@ am Telefon, Biome 15–20, später jedes Ereignis und jeder Besucher aus 2.13 (B
 
 ## 10. Branches
 
-Ziel: nur `main`. Stand 2026-11-28: Jeder Branch auf GitHub ist entweder vollständig in `main` enthalten oder sein
-Inhalt steckt in anderer Form in `main` (geprüft mit `git cherry` und je Änderung im Code). Gelöscht wird über den
+Ziel: nur `main`. Stand 2026-12-16: Die zehn unten aufgeführten Remote-Branches `integration/*` sind jeweils
+patch-äquivalent zu Commits in `origin/main` (`git cherry`); es gibt keine zusätzlichen Änderungen zu mergen.
+Die Änderungen wurden deshalb nicht erneut gemergt. Jeder weitere Branch ist vor einem Merge einzeln mit
+`git cherry origin/main origin/<branch>` und im Code zu prüfen. Gelöscht wird über den
 Workflow **„Branches aufräumen“** (`.github/workflows/branch-aufraeumen.yml`; Listen `.github/branch-loeschliste.txt`
 für vollständig enthaltene, `.github/branch-verworfen.txt` für geprüfte, überholte), weil das direkte Löschen per
 `git push --delete` aus der Agentenumgebung abbricht.
 
 | Branch | Befund |
 |---|---|
+| `integration/bundle-grenze`, `integration/einsturz-last`, `integration/eis-glaette`, `integration/ereignis-messung`, `integration/fall-boden`, `integration/holz-bricht`, `integration/metall-hitzewaffen`, `integration/objekte-sacken`, `integration/schwerkraft-schwach`, `integration/spez-schwerkraft` | Alle Commits patch-äquivalent zu `origin/main`; kein erneuter Merge |
 | `claude/e2e-await-timeout` | Überholt: Home-Bypass (`tests/e2e/helfer/test-basis.mjs`), `await startMatch` (`messlauf.js`), Dezimalkomma (`kartenWahl.js`), Fraktionsanzeige und Texturendung (`main.js`) stehen in `main` |
 | `claude/regelkontrolle-skript` | Übernommen: `scripts/regel-kontrolle.mjs`, `npm run balance:regelkontrolle` |
 | `claude/repo-aufraeumen-reddit` | Übernommen: `docs/werbung/reddit-post.md`; Probe-Workflow `bildvergleich-probe.yml` entfernt |
 | `experiment/boden-hell` | Verworfen: Auftraggeber wählte am 2026-11-27 den Mittelweg (in `main`) |
 | `claude/qv6-*`, `claude/wasserlauf-ausbau`, `claude/balance-rollen-2026-11-18`, `integration/splitter`, `integration/menue-einfach`, `paket/startfairness` | Inhalt gleichwertig in `main` (rebasiert gemergt) |
-| alle übrigen `integration/*`, `paket/*`, `claude/*` | Vollständig in `main` |
+| `origin/pr/33`, `origin/pr/34` | Veraltete PR-Refs; die Inhalte sind laut vorherigem Branch-Review bereits in `main`, kein erneuter Merge |
 
 Falls nach dem Lauf noch ein Branch übrig ist: `git fetch --prune`, dann für ihn `git cherry origin/main origin/<branch>`;
 Zeilen mit `+` sind Änderungen, die in `main` fehlen. Jede einzeln prüfen (steht sie in anderer Form schon in `main`?),

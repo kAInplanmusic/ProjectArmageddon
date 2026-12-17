@@ -38,6 +38,13 @@ async function ablegen(page, name) {
 
 /** Wartet, bis Kamera und Ausweichen eingeschwungen sind (weiches Nachziehen). */
 async function einschwingen(page) {
+  // Günther/Cookie dürfen beim Matchstart kurz im Fokus stehen. Erst danach
+  // sagt die Messung aus, ob die aktive Figur in der Spieleransicht sicher steht.
+  await page.waitForFunction(
+    () => window.__PA__.kamera()?.phase !== 'tier',
+    null,
+    { timeout: 10_000 },
+  );
   await page.waitForTimeout(1500);
 }
 

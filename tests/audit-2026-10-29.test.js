@@ -359,13 +359,16 @@ test('7: Sobald alle Teams da sind, laufen Kommandos wieder durch', { timeout: 3
 test('8: Läuft der Anlege-Verlauf über, bleibt das Kontingent einer aktiven Adresse erhalten', { timeout: 30_000 }, async () => {
   const alt = GameServer.MAX_CREATE_ADRESSEN;
   GameServer.MAX_CREATE_ADRESSEN = 3;
-  const server = new GameServer({ maxLobbyAnlegenProMinute: 1 });
+  const server = new GameServer({
+    maxLobbyAnlegenProMinute: 1,
+    vertrauteProxys: new Set(['127.0.0.1']),
+  });
   try {
-    const { port } = await server.listen(0, '0.0.0.0');
+    const { port } = await server.listen(0);
     const anlegen = adresse => new Promise((resolve, reject) => {
       const req = http.request({
-        host: '127.0.0.1', port, path: '/api/lobby/create', method: 'POST', localAddress: adresse,
-        headers: { 'content-type': 'application/json' },
+        host: '127.0.0.1', port, path: '/api/lobby/create', method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': adresse },
       }, res => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
       req.on('error', reject);
       req.end('{}');

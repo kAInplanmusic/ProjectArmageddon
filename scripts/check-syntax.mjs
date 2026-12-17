@@ -18,9 +18,9 @@ import { execFile } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const WURZEL = new URL('..', import.meta.url).pathname;
+const WURZEL = fileURLToPath(new URL('..', import.meta.url));
 const AUSGENOMMEN = new Set(['node_modules', 'dist', '.git', 'test-results', 'playwright-report']);
 
 function dateien(ordner) {

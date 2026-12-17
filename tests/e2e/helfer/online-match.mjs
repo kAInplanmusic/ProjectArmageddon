@@ -32,7 +32,8 @@ export async function starteTestserver({ port, repoRoot }) {
   let log = '';
   const process_ = spawn(process.execPath, ['scripts/server.mjs'], {
     cwd: repoRoot,
-    env: { ...process.env, PORT: String(port) },
+    // E2E-Server sind flüchtig; Repo-Persistenz würde alte Lobbys in Folgeläufe übernehmen.
+    env: { ...process.env, PORT: String(port), PA_PERSISTENCE: 'off' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   process_.stdout.on('data', chunk => { log += chunk.toString(); });

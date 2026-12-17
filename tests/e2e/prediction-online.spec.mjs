@@ -33,7 +33,7 @@ let serverLog = '';
 test.beforeAll(async () => {
   serverProcess = spawn(process.execPath, ['scripts/server.mjs'], {
     cwd: repoRoot,
-    env: { ...process.env, PORT: String(SERVER_PORT) },
+    env: { ...process.env, PORT: String(SERVER_PORT), PA_PERSISTENCE: 'off' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   serverProcess.stdout.on('data', chunk => { serverLog += chunk.toString(); });

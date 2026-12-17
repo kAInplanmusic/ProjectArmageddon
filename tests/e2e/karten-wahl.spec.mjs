@@ -41,10 +41,9 @@ test('Beschriftung deutsch, Felder verweisen auf den Hinweis, Kartenart-Gruppe �
   await expect(hinweis).toHaveAttribute('aria-live', 'polite');
 });
 
-test('Runde Art wählen stellt das Format auf 1:1 und sagt es; Formatwechsel danach wird erklärt, nicht überstimmt', async ({ page }) => {
-  // Mit Ersatz-WebGL2 gilt Grafik „Ultra“: kein Sperrhinweis zu Kolossal, der Hinweisabsatz zeigt nur die Format-Sätze.
-  await page.addInitScript(FAKE_WEBGL);
+test('Runde Art wählen stellt das Format auf 1:1; Formatwechsel bleibt möglich, Lite-Sperrhinweis bleibt erhalten', async ({ page }) => {
   await oeffne(page);
+  await page.selectOption('#cfg-grafik', 'lite');
   await expect(page.locator('#cfg-kartenformat')).toHaveValue('24:9');
   await page.selectOption('#cfg-kartenart', 'rundeHoehle');
   await expect(page.locator('#cfg-kartenformat')).toHaveValue('1:1');
@@ -55,7 +54,8 @@ test('Runde Art wählen stellt das Format auf 1:1 und sagt es; Formatwechsel dan
   await expect(page.locator('#cfg-kartenformat')).toHaveValue('16:9');
   await expect(hinweis).toContainText('Format 1:1 gebaut');
   await page.selectOption('#cfg-kartenart', '');
-  await expect(hinweis).toBeHidden();
+  await expect(hinweis).not.toContainText('Runde Karten sind für das Format 1:1 gebaut');
+  await expect(hinweis).toContainText('Mit Grafik „Lite“ gesperrt');
 });
 
 test('kolossal bei Ultra: wählbar mit Warnung, zieht das Format auf 1:1', async ({ page }) => {

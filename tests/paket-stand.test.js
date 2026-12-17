@@ -10,7 +10,7 @@ import { paketStand } from '../scripts/paket-stand.mjs';
 test('OPT-6: paketStand meldet Basisdrift und aktuellen Stand', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pa-paket-'));
   try {
-    const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: dir, encoding: 'utf8' });
+    const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, encoding: 'utf8' });
     const commit = name => { fs.writeFileSync(path.join(dir, name), name); git('add', name); git('commit', '-q', '-m', name); };
     git('init', '-q', '-b', 'main');
     commit('basis');
