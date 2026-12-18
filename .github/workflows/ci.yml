@@ -80,15 +80,16 @@ jobs:
       - name: Katalog und Schnellteil (test:unit)
         shell: bash
         run: |
+          set +e
           npm run test:unit 2>&1 | tee unit.log
           code=$?
+          set -e
           if [ "$code" -ne 0 ]; then
-            grep -m10 -E "^✖|not ok |# fail" unit.log | while IFS= read -r zeile; do
-              echo "::error::$zeile"
-            done
-            grep -m5 -A8 -E "AssertionError|Error \[|expected|actual" unit.log | while IFS= read -r zeile; do
-              echo "::error::$zeile"
-            done
+            # Details als Annotationen: die Roh-Logs liegen auf Azure-Blobs.
+            grep -m8 -E "✖|not ok " unit.log > fehl.txt || true
+            if [ ! -s fehl.txt ]; then tail -30 unit.log > fehl.txt; fi
+            head -8 fehl.txt | while IFS= read -r zeile; do echo "::error::$zeile"; done
+            grep -m1 -A6 -E "AssertionError|Error \[" unit.log | tail -6 | while IFS= read -r zeile; do echo "::error::$zeile"; done
             exit "$code"
           fi
         env:
