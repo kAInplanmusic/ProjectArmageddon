@@ -26,8 +26,8 @@ sind aber keine Listen.
 4. **Prüfen:** `npm test` (alles grün), `npm run checks`, `npm run check:docs`, betroffene E2E
    (`npx playwright test tests/e2e/<spec> --trace off`). Erzeugte PNGs unter `docs/vergleich-alternativspiele-*`
    danach mit `git checkout -- docs/vergleich-alternativspiele-2026-10-19/` zurücksetzen.
-5. **Mergen:** `git pull --rebase origin main`, `npm run paket:stand`, pushen, CI (Lint, Tests, vier E2E-Teile)
-   abwarten. Nur bei grüner CI `git checkout main && git merge --ff-only integration/<kurzname> && git push`.
+5. **Mergen:** `git pull --rebase origin main`, `npm run paket:stand`, pushen, CI (Lint/Tests/Build,
+   Langzeit-Tests, vier E2E-Teile) abwarten. Nur bei grüner CI `git checkout main && git merge --ff-only integration/<kurzname> && git push`.
 6. **Diese Liste pflegen:** Erledigtes löschen, Rest genau beschreiben.
 
 ## 0. Stand
@@ -69,6 +69,21 @@ WebP); neue Bilder weiter als Palettenbild oder WebP speichern (`schneiden.py`).
 Online entsteht `MatchStats` erst, wenn Figuren im Zustand stehen; ein Zugbeginn davor ging verloren, die Runde blieb 0.
 Jetzt übernimmt `fuettereOnlineKennzahl` (`src/client/onlineKennzahlen.js`) die Runde zusätzlich aus dem Snapshot (nur nach
 oben). Test in `tests/online-kennzahlen.test.js`; die Spec lief danach 6 von 6 grün.
+
+**CI-P0 abgeschlossen bis auf die Owner-Settings (2026-12-18):** Haupt-Lauf grün
+[49988656185](https://github.com/kAInplanmusic/ProjectArmageddon/actions/runs/49988656185)
+(Stand `2809e98e`); Suite in CI geteilt (Entscheidung „Ja aufteilen“): Required-Job
+**„Lint, Tests & Build“** = Lint + Gates + `npm run test:unit` + Build, **7m15s**; Lauf
+[50392115620](https://github.com/kAInplanmusic/ProjectArmageddon/actions/runs/50392115620)
+komplett grün (dazu nicht blockierender Job „Langzeit-Tests (tests/langsam/)“, 4m54s, und
+die vier E2E-Teile). **Offen (Owner, Admin-Rechte — `gh api` dazu liefert 403):**
+(1) [Settings → Actions → General](https://github.com/kAInplanmusic/ProjectArmageddon/settings/actions):
+Approval-Policy ohne Einschränkung (kein „Require approval for …“), „Allow all actions and
+reusable workflows“; (2) [Settings → Branches](https://github.com/kAInplanmusic/ProjectArmageddon/settings/branches)
+→ Schutzregel für `main`: Required Status Check **`Lint, Tests & Build`** (optional zusätzlich
+die vier `Browser-Tests (Teil n/4)`), „Require branches to be up to date“; bewusst **nicht**
+required: `Langzeit-Tests (tests/langsam/)` und `Balance-Bericht`; (3) Beleg „Protection aktiv“
+hier nachtragen.
 
 ## 2. Spiel: nächste Bauschritte (in dieser Reihenfolge)
 
