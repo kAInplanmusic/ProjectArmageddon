@@ -446,6 +446,12 @@ Wiederholung mit 48 Seeds, wenn sich Gewichte ändern.
 | 2026-11-28 | Kartengröße: Spielerzahl gibt den Bereich (2 klein–mittel, 3 mittel–groß, 4 groß, 5 groß–riesig, 6 riesig), Zufall −25 % bis +50 % (ersetzt −30 %/+80 %). Agent: gilt für „Größe: automatisch“ (Vorgabe und „Spielen“), eine ausdrücklich gewählte Größe bleibt fest |
 | 2026-11-24 | Zugtempo (Agent nach TODO 2.8, vom Auftraggeber bestätigt: „make it as you think“): Zugpause 3 → 1,5 s (ändert die Entscheidung vom 13.10.), Schusswiederholung online 2 → 1,5 s, Rückzugsfrist 5 → 3 s (Zugregelfassung 3). Gemessen: Warten je Zug 8 → 4,5 s |
 | 2026-11-23 | Registrierung mit E-Mail (eindeutige Namen und Adressen, Anmeldung mit Name oder E-Mail); Web-Zugang mit schwächerem Hash (PBKDF2, 20 000 Runden) statt bezahltem Cloudflare-Tarif |
+| 2026-12-18 | **P1-3 Origin-Policy:** Default bleibt startbar — Warnung (Log + `healthz`-Feld) bei offener Origin-Policy plus Non-Loopback-Bind; harte Verweigerung des Starts nur mit `PA_ORIGIN_STRENG=1` ohne Liste. `Dockerfile`/`compose` bleiben startbar, Strenge-Env im Example nur als Kommentar (Rev.-2-Plan, Entscheidungspunkt 2) |
+| 2026-12-18 | **P1-2 `sitzungenAufraeumen`:** verdrahten — Periodik alle 60 min in `GameServer` (Env `PA_SESSION_SWEEP_MIN`, `0` = aus), Log-Ereignis mit `entfernt: N`, flacher Test, Intervall in `docs/betrieb.md` (Rev.-2-Plan) |
+| 2026-12-18 | **P3-1 Repo-Gewicht:** Phase A jetzt (generierte Reports `docs/waffenbalance-*/**` raus aus Git — bleiben lokal liegen, `.gitattributes` für künftige Schwergewichte) + Phase B (History-Rewrite/LFS) **nur als Runbook**; Ausführung des Rewrites bleibt beim Auftraggeber (Rev.-2-Plan, Entscheidungspunkt 3) |
+| 2026-12-18 | **P3-3a `scripts/auslagern/lauf.mjs`:** löschen — nirgends referenziert, Auto-Commit mit hartcodierter Attribution (Rev.-2-Plan, Entscheidungspunkt 4) |
+| 2026-12-18 | **P3-2 LICENSE:** ISC eintragen mit Rechteinhaber **„kAInplanmusic, 2026“** (Commit-Signatur), danach README-Lizenzabschnitt, `CREDITS.md`-Verweis, GitHub-Erkennung prüfen (Rev.-2-Plan) |
+| 2026-12-18 | **Bildbudget:** Neues Bildmaterial (Figuren, Geländetexturen, Teilsprites für 2.10) **darf** aus dem freigegebenen +10-€-Budget erzeugt werden; danach Sichtabnahme durch den Auftraggeber. Ersetzt die offene Frage aus Abschnitt 9 |
 
 ## 8. Abnahmen durch den Auftraggeber (maschinell nicht möglich)
 
@@ -458,7 +464,6 @@ am Telefon, Biome 15–20, später jedes Ereignis und jeder Besucher aus 2.13 (B
 
 | Frage | Warum |
 |---|---|
-| Darf neues Bildmaterial (Figuren, Geländetexturen, Teilsprites für 2.10) aus dem Bildbudget (+10 €) erzeugt werden? | Rückmeldung „Figuren sehen schlecht aus“; Glättung und Farbänderung allein brachten keine sichtbare Besserung (gemessen 2026-11-27) |
 | Rückmeldung zu Portal Stufe 1 (2.7) | Stufe 2 wartet darauf |
 
 ## 10. Branches
