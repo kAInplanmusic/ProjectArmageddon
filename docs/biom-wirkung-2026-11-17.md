@@ -10,7 +10,7 @@ Stand: `main` ce023759. Nur Messung, Bot statt Menschen.
 ## Ergebnis
 
 - **Form:** Die Geländeform hängt am Seed, nicht am Biom (Absicht: das Biom verschiebt keine Karte). Nur `planet` hat eine eigene Form.
-- **Stoffe:** Alle 20 Sonderbiome haben ein anderes Stofffeld als `klassisch` (Unit-Test `tests/biom-wirkung.test.js` sichert das).
+- **Stoffe:** Alle 20 Sonderbiome haben ein anderes Stofffeld als `klassisch` (Unit-Test `tests/langsam/biom-wirkung.test.js` sichert das).
 - **Verlauf:** Je Seed gibt es nur **3, 15, 8 und 14** verschiedene Verläufe auf 21 Biom-Wahlen; die größte Gruppe gleich verlaufender Biome umfasst 18, 7, 13 und 7.
 - **Nie ein eigener Verlauf (bei keinem der 4 Seeds):** kristallhoehle, dschungel, fabrik, schlackeschmiede, tiefsee, dimensionsriss, kristallwald. Diese sieben verlaufen bei allen Seeds gemeinsam in einer Gruppe.
 

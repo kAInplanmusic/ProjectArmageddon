@@ -8,10 +8,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { MatchController } from '../src/engine/match.js';
-import { ReplayRecorder, ReplayPlayer } from '../src/engine/replay.js';
-import { BEWEGUNG_GEHEN } from '../src/shared/config/bewegung.js';
-import { ZUGREGELN, ZUGREGELN_ALT, ZUGREGELN_FLOTT, ZUGREGELN_RUECKZUG, ZUGREGELN_STANDARD, normalisiereZugregeln, rueckzugSekundenFuer } from '../src/shared/config/zugregeln.js';
+import { MatchController } from '../../src/engine/match.js';
+import { ReplayRecorder, ReplayPlayer } from '../../src/engine/replay.js';
+import { BEWEGUNG_GEHEN } from '../../src/shared/config/bewegung.js';
+import { ZUGREGELN, ZUGREGELN_ALT, ZUGREGELN_FLOTT, ZUGREGELN_RUECKZUG, ZUGREGELN_STANDARD, normalisiereZugregeln, rueckzugSekundenFuer } from '../../src/shared/config/zugregeln.js';
 
 const KONFIG = { seed: 77, teams: 2, playersPerTeam: 1, preset: 'open', turnDurationMs: 1_000_000, maxRounds: 99, bewegung: BEWEGUNG_GEHEN };
 const RUECKZUG_TICKS = ZUGREGELN.rueckzugSekunden * 60;
@@ -190,7 +190,7 @@ test('Altaufzeichnung ohne Marke: Kopf trägt Marke 1 nach dem Laden, kein Rück
 });
 
 test('Bot-Partien mit Rückzug terminieren (kein Soft-Lock) und enden mit einem Ausgang', async () => {
-  const { spiele } = await import('../scripts/bot-partien.mjs');
+  const { spiele } = await import('../../scripts/bot-partien.mjs');
   for (const seed of [7000, 7131, 7262]) {
     const b = spiele(seed, 4, { extra: { zugregeln: ZUGREGELN_RUECKZUG, bewegung: BEWEGUNG_GEHEN } });
     assert.notEqual(b.ausgang, 'offen', `Seed ${seed}: die Partie endet`);

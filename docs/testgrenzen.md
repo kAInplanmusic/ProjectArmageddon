@@ -27,7 +27,8 @@ Größe ist das hoch.
 der Testmenge allein: Der größte Einzelposten sind die Mess-Tests, die echte
 Partien spielen (`balance`, `balance:sweep`, `check:bots`-Nachfolger,
 `measure:*`-Aufrufe in Tests) — sie rechnen, statt zu prüfen. Wer schnell prüfen
-will, fährt `npm run test:unit` (PRNG/Seed/Loot) oder `npm run smoke:fast`.
+will, fährt `npm run test:unit` (Schnellteil ohne `tests/langsam/`, seit 2026-12-18)
+oder `npm run smoke:fast`.
 
 **Die Bildzeit-Prüfung läuft auf der echten GPU — die Flagge war die Ursache.**
 Gemessen mit `--use-gl=angle --use-angle=gl`: `ANGLE (Intel, Mesa Intel HD
@@ -297,3 +298,50 @@ starten. `spielTastenAus` (`src/client/dom.js`) überlässt diese beiden Tasten
 jetzt nativen Bedienelementen; andere Spieltasten (A/D, W/S, Ziffern) bleiben
 dort wirksam. Abgesichert in `tests/dom.test.js`.
 
+
+---
+
+## Stand 2026-12-18 — Split: Schnellteil und `tests/langsam/`
+
+**Per-Datei-Messung aller 404 Unit-Dateien** (2026-12-18, 2 Kerne, `xargs -P 2`,
+je Datei ein eigener `node --test`-Lauf mit `PA_ZUGPAUSE_SEKUNDEN=0`): Summe
+**1892 s (31,5 min)** — Einzelposten in `artifacts/testzeiten.txt` (gitignored).
+
+**Fund:** `node --test` startet `availableParallelism() - 1` Worker — auf 2
+Kernen lief die Suite also mit **einem** Worker (Wandzeit ≈ Summe der Dateien,
+gemessen 29,2 min). Der CI-Runner (4 Kerne) läuft mit 3 Workern (Test-Job
+11,57 min). Deshalb steht in `npm test` und `npm run test:unit` jetzt
+`--test-concurrency=4`.
+
+**Die 20 langsamsten Dateien (alle ≥ 30 s je Datei, Summe 1106 s) liegen seit
+2026-12-18 in `tests/langsam/`** und laufen opt-in über `npm run test:langsam`.
+Es sind Regressions-Checks (Fassungen, Biomregeln, Audits), keine Messungen — der
+Ordnername folgt deshalb der Datenlage, nicht der Rev.-1-Idee `tests/messung/`:
+
+| Datei | s | Datei | s |
+|---|---|---|---|
+| waffen-fassung | 125 | gelaende-fassung-14 | 39 |
+| gelaende-fassung-13 | 120 | ereignisse-fassung2 | 39 |
+| zugregeln | 104 | snapshot-skript | 38 |
+| biomregeln-splitter | 97 | startplatz-trocken | 35 |
+| gelaende-fassung-19 | 76 | gelaende-fassung-12 | 34 |
+| biomregeln | 52 | anti-cheat | 33 |
+| terrain-bauteilkarte | 48 | platten-ereignis | 31 |
+| biome-fassung-7 | 47 | gelaende-fassung-17 | 31 |
+| biom-wirkung | 45 | betrieb-abruf | 30 |
+| gelaende-fassung-11 | 42 | audit-2026-10-13 | 40 |
+
+**Gemessene Laufzeiten nach dem Split (2026-12-18, 2 Kerne, `--test-concurrency=4`):**
+
+| Befehl | Dateien | Wandzeit |
+|---|---|---|
+| `npm run test:unit` (Schnellteil) | 384 (Summe 786 s) | **5,9 min** (354 s) |
+| `npm test` (Schnellteil + langsam, ein Lauf) | 404 (Summe 1892 s) | **14,8 min** (889 s) |
+| vorher (flach, 1 Worker) | 404 | 29,2 min |
+
+Testsummen identisch zum Stand vor dem Split: **3397 Tests, 3396 grün, 1
+übersprungen, 0 rot**. `check:docs`-Zählung (`tests/` + `tests/langsam/` = 404,
+`.spec.mjs` = 83) bleibt gültig; `zaehleDateien` zählt rekursiv, damit der Umzug
+in den Zähler-Test „Tests entfernt?“ nicht auslöst. Der CI-Testjob läuft weiter
+als Vollauf (eine Zusammenfassung nötig) — eine CI-Umschichtung auf getrennte
+Jobs ist eine Owner-Entscheidung (TODO-rev2, P0-3).

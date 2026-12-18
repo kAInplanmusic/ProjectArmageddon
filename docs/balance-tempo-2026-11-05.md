@@ -10,7 +10,7 @@ Ziel: **eine Figur fällt nach 3 bis 4 guten Treffern**. Lebenspunkte bleiben
 Schaden je Waffenkategorie als eigene Datenschicht `WAFFEN_F15_WERTE`
 (`src/shared/config/waffen-f15.js`). Der Katalog `config/weapons.js` bleibt
 unverändert, die Fassungen 1 bis 14 bleiben bitgleich (Prüfsumme
-`aa032474…` in `tests/waffen-fassung.test.js`).
+`aa032474…` in `tests/langsam/waffen-fassung.test.js`).
 
 Gemessen wurde mit dem vorhandenen Werkzeug `scripts/waffen-balance.mjs`
 (`npm run balance:waffen`). Es zielt je Waffe (Gitter aus Winkel × Kraft,

@@ -19,7 +19,7 @@
  *
  * Abgrenzung: `tests/hitscan.test.js` prüft, DASS der Strahl trifft;
  * `tests/klassen-fassung.test.js` prüft die Klassentabelle selbst;
- * `tests/waffen-fassung.test.js` die Katalogschichten. Hier steht nur, wie der
+ * `tests/langsam/waffen-fassung.test.js` die Katalogschichten. Hier steht nur, wie der
  * Faktor auf dem Weg zum Schaden verrechnet wird.
  */
 import assert from 'node:assert/strict';

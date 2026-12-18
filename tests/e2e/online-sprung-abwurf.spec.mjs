@@ -23,7 +23,7 @@ import {
  * (`src/server/gameServer.js`), `NetworkClient#sendJump` / `#sendDropWeapon`
  * (`src/client/networkClient.js`) und die Anzeigezweige `jumped` /
  * `weapon_dropped` (`src/client/ereignisse.js`). Belegt war das bis hierher
- * durch UNIT-Tests gegen einen echten Server (`tests/anti-cheat.test.js`) und
+ * durch UNIT-Tests gegen einen echten Server (`tests/langsam/anti-cheat.test.js`) und
  * durch Replay-Rundläufe — im BROWSER hatte ihn niemand beobachtet. Genau diese
  * Lücke schließt diese Datei: von der Anzeige über den Server bis zur Anzeige,
  * mit mitgeschnittenen Steuernachrichten.

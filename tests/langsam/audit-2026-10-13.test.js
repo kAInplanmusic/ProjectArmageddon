@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MatchController } from '../src/engine/match.js';
-import { ReplayRecorder, ReplayPlayer } from '../src/engine/replay.js';
-import { LobbyManager } from '../src/server/lobby.js';
-import { serializeLobby, restoreLobby } from '../src/server/persistence.js';
-import { hashState } from '../src/engine/stateSnapshot.js';
+import { MatchController } from '../../src/engine/match.js';
+import { ReplayRecorder, ReplayPlayer } from '../../src/engine/replay.js';
+import { LobbyManager } from '../../src/server/lobby.js';
+import { serializeLobby, restoreLobby } from '../../src/server/persistence.js';
+import { hashState } from '../../src/engine/stateSnapshot.js';
 
 /* Befunde des Audits vom 2026-10-13 (siehe MASTERDOTO.md). */
 

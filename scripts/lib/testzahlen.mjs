@@ -17,15 +17,34 @@ import { join } from 'node:path';
 export const BLOCK_START = '<!-- testzahlen:start (erzeugt von scripts/check-docs.mjs --schreiben, nicht von Hand ändern) -->';
 export const BLOCK_ENDE = '<!-- testzahlen:ende -->';
 
-/** Tracked-Dateien eines Ordners, die auf `endung` enden (Fallback: Verzeichnis). */
+/**
+ * Tracked-Dateien eines Ordners (inklusive Unterordner), die auf `endung` enden.
+ *
+ * RECURSIV (P0-3, 2026-12-18): Zählte die Funktion nur flache Dateien
+ * (`!f.includes('/')`), so senkte ein Umzug in einen Unterordner (`tests/langsam/`)
+ * die Zahl und `check:docs` meldete fälschlich „Tests entfernt?" — obwohl keine
+ * Testdatei fehlt. Ein Umzug ist keine Löschung; die Zählung folgt deshalb der
+ * Dateiendung über alle Ebenen. Echte Löschungen fallen weiterhin auf (Zahl
+ * sinkt unter die erfasste). Der `tests/e2e`-Zähler (`.spec.mjs`) bleibt
+ * unverändert, weil Hilfsdateien dort `.mjs` ohne `.spec` heißen.
+ */
 export function zaehleDateien(root, ordner, endung) {
-  const passt = f => f.endsWith(endung) && !f.includes('/');
+  const passt = name => name.endsWith(endung);
   try {
     const out = execFileSync('git', ['ls-files', '--', ordner], { cwd: root, encoding: 'utf8' });
-    const rel = out.split('\n').filter(Boolean).map(p => p.slice(ordner.length + 1));
-    return rel.filter(passt).length;
+    return out.split('\n').filter(Boolean).filter(passt).length;
   } catch {
-    return readdirSync(join(root, ordner)).filter(passt).length;
+    const stapel = [ordner];
+    let anzahl = 0;
+    while (stapel.length > 0) {
+      const aktuell = stapel.pop();
+      for (const eintrag of readdirSync(join(root, aktuell), { withFileTypes: true })) {
+        const pfad = join(aktuell, eintrag.name);
+        if (eintrag.isDirectory()) stapel.push(pfad);
+        else if (passt(eintrag.name)) anzahl += 1;
+      }
+    }
+    return anzahl;
   }
 }
 

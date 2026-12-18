@@ -525,7 +525,7 @@ Ablauf: `scripts/betrieb/server-hochfahren.sh hochfahren|status|not-aus` (oder W
 
 Typ: cx23/cx33 waren am 2026-11-10 nicht verfügbar, gewählt wurde cpx22 in fsn1 (0,037128 EUR/h laut API). Ein Abbild bindet die Plattengröße (80-GB-Abbild passt nicht auf 40-GB-Typen).
 
-Belege (echter Lauf gegen Hetzner, 2026-11-10, Mock-Tests getrennt in tests/betrieb-abruf.test.js):
+Belege (echter Lauf gegen Hetzner, 2026-11-10, Mock-Tests getrennt in tests/langsam/betrieb-abruf.test.js):
 - Frischinstallation, https, Leerlauf, geprüftes Abbild, Selbstlöschung: bestätigt.
 - Wiederherstellung aus Abbild: BEREIT nach ca. 4 min, smoke --aussen bestanden (Version 0.9.0), Konto e2e-abruf aus dem Vorlauf meldete sich an (Zustand überlebt).
 - Zweite Leerlauf-Abschaltung: Endstand per API: Server 0, Volumes 0, Abbilder 1 (454628717, 2,11 GB, neuestes, Vorgänger gelöscht), Primary IP 1 (49.13.138.200, auto_delete=false).

@@ -9,8 +9,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BIOMREGELN_BODEN, BIOMREGELN_SPLITTER, BIOMREGELN_STANDARD, SPLITTER_REGEL, normalisiereBiomregeln, splitterRegelFuer,
-} from '../src/shared/config/biomregeln.js';
-import { spiele } from '../scripts/bot-partien.mjs';
+} from '../../src/shared/config/biomregeln.js';
+import { spiele } from '../../scripts/bot-partien.mjs';
 
 test('Marke: 10 ist der Standard, 9 bleibt gültig', () => {
   assert.equal(BIOMREGELN_SPLITTER, 10);

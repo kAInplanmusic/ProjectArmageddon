@@ -14,26 +14,26 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
 
-import { MatchController, BASE_HEALTH } from '../src/engine/match.js';
-import { ReplayRecorder, playReplay } from '../src/engine/replay.js';
-import { WEAPONS, WEAPONS_BY_ID } from '../src/shared/config/weapons.js';
+import { MatchController, BASE_HEALTH } from '../../src/engine/match.js';
+import { ReplayRecorder, playReplay } from '../../src/engine/replay.js';
+import { WEAPONS, WEAPONS_BY_ID } from '../../src/shared/config/weapons.js';
 import {
   WAFFEN_ALT, WAFFEN_BALANCE, WAFFEN_KORREKTUR, WAFFEN_FEIN, WAFFEN_FAIR, WAFFEN_ZUENDER, WAFFEN_ZUENDERPLUS, WAFFEN_FEINTUNING, WAFFEN_VORSTRAHL, WAFFEN_SPREIZUNG, WAFFEN_WIND, WAFFEN_TEMPO, WAFFEN_TREFFER, WAFFEN_KLASSE, WAFFEN_NACHSCHUB, WAFFEN_STREU, WAFFEN_FEUERWESEN, WAFFEN_ENTSCHEIDUNG, WAFFEN_F7_WERTE, WAFFEN_F8_WERTE, WAFFEN_STANDARD, WAFFEN_ALT_WERTE, WAFFEN_F2_WERTE, WAFFEN_F3_WERTE, normalisiereWaffen, getWaffe,
-} from '../src/shared/config/waffen-fassung.js';
+} from '../../src/shared/config/waffen-fassung.js';
 import {
   KIT_FLAECHE, KIT_SCHARF, KIT_STANDARD, KIT_AUSRUESTUNG, getStartWaffen, normalisiereKit, getStartMunition,
-} from '../src/shared/config/loadouts.js';
-import { KISTEN_ALT } from '../src/shared/config/kisten.js';
-import { WIND_ALT } from '../src/shared/config/wind.js';
-import { BALANCE_KORREKTUREN, BALANCE_KORREKTUREN_3, BALANCE_KORREKTUREN_4, FLUGPROFILE_4, FESTE_ABLEITUNGEN_3, tierForScore } from '../scripts/build-weapon-catalog.mjs';
-import { buildEffect, SELF_TARGET_KINDS } from '../src/engine/specials.js';
-import { CLASS_IDS, combatProfile } from '../src/shared/config/classes.js';
-import { KLASSEN_STANDARD } from '../src/shared/config/klassen-fassung.js';
-import { EIN_TREFFER_GRENZE, WAFFEN_F15_WERTE } from '../src/shared/config/waffen-f15.js';
+} from '../../src/shared/config/loadouts.js';
+import { KISTEN_ALT } from '../../src/shared/config/kisten.js';
+import { WIND_ALT } from '../../src/shared/config/wind.js';
+import { BALANCE_KORREKTUREN, BALANCE_KORREKTUREN_3, BALANCE_KORREKTUREN_4, FLUGPROFILE_4, FESTE_ABLEITUNGEN_3, tierForScore } from '../../scripts/build-weapon-catalog.mjs';
+import { buildEffect, SELF_TARGET_KINDS } from '../../src/engine/specials.js';
+import { CLASS_IDS, combatProfile } from '../../src/shared/config/classes.js';
+import { KLASSEN_STANDARD } from '../../src/shared/config/klassen-fassung.js';
+import { EIN_TREFFER_GRENZE, WAFFEN_F15_WERTE } from '../../src/shared/config/waffen-f15.js';
 import {
   messeWaffe, findeAusreisser, klassenGesundheit, ENTFERNUNGEN, STUFEN, ZU_SCHWACH, ZU_STARK,
-} from '../scripts/waffen-balance.mjs';
-import { spiele } from '../scripts/bot-partien.mjs';
+} from '../../scripts/waffen-balance.mjs';
+import { spiele } from '../../scripts/bot-partien.mjs';
 
 // Kit 4 ausdrücklich: Die Goldwerte dieser Datei sind mit dem Start-Kit vor der Startausrüstung (Kit 5, TODO 2.17) gemessen.
 

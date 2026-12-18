@@ -4,9 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { MatchController } from '../src/engine/match.js';
-import { BODENOBJEKTE_SACKEN, BODENOBJEKTE_PLATTEN_2, BODENOBJEKTE_STANDARD, PLATTEN, normalisiereBodenobjekte } from '../src/shared/config/bodenobjekte.js';
-import { EREIGNISSE_STANDARD } from '../src/shared/config/ereignisse.js';
+import { MatchController } from '../../src/engine/match.js';
+import { BODENOBJEKTE_SACKEN, BODENOBJEKTE_PLATTEN_2, BODENOBJEKTE_STANDARD, PLATTEN, normalisiereBodenobjekte } from '../../src/shared/config/bodenobjekte.js';
+import { EREIGNISSE_STANDARD } from '../../src/shared/config/ereignisse.js';
 
 const partie = (seed, bodenobjekte) => {
   const m = new MatchController({ seed, teams: 2, playersPerTeam: 1, kartentyp: 'autonom', biom: 'klassisch', bodenobjekte, ereignisse: EREIGNISSE_STANDARD, turnDurationMs: 1e9, turnPauseTicks: 0 });

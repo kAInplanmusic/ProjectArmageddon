@@ -166,7 +166,7 @@ const KERN_TESTDATEIEN = [
   'tests/gameplay.test.js',      // Match-Ablauf, Zugwechsel, Mahlstrom
   'tests/replay.test.js',        // Determinismus — die Kernzusage
   'tests/server-integration.test.js', // Lobby, Beitritt, Server-Ablauf
-  'tests/anti-cheat.test.js',    // Client-Autorität
+  'tests/langsam/anti-cheat.test.js',    // Client-Autorität
   'tests/damage-system.test.js', // Schaden und Gesundheit
 ];
 

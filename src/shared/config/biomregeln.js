@@ -430,7 +430,7 @@ export function bodenTempoFaktor(fassung, bremst) {
  * beim Einschlag (in der Kristallhöhle 110 Treffer in 3 Partien), die Splitter (`engine/zerstoerung.js#splitter`) zielen aber neben den
  * Krater; was ins Freie fliegt, verschwand bisher. Ab Fassung 10 trifft ein Splitter im Freien jede Figur im `trefferRadius` mit
  * `schaden`; ein Splitter, der spröden Stoff (`bruechig` ab `ketteAb`) trifft, bricht ihn mit `ketteSplitter` weiteren Splittern
- * (eine Stufe, keine Endlosschleife). Erste Ansätze; die Stärke ist gemessen in `tests/biomregeln-splitter.test.js` beschrieben.
+ * (eine Stufe, keine Endlosschleife). Erste Ansätze; die Stärke ist gemessen in `tests/langsam/biomregeln-splitter.test.js` beschrieben.
  */
 export const SPLITTER_REGEL = Object.freeze({
   schaden: 6, trefferRadius: 16, ketteAb: 3, ketteSplitter: 2,

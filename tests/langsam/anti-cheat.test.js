@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { WebSocket } from 'ws';
-import { GameServer } from '../src/server/gameServer.js';
+import { GameServer } from '../../src/server/gameServer.js';
 import {
   CONTROL,
   controlMessage,
   parseControlMessage,
   decodeSnapshot,
-} from '../src/shared/protocol.js';
-import { WEAPONS } from '../src/shared/config/weapons.js';
-import { FESTE_STARTWAFFEN, GIMMICKS } from '../src/shared/config/ausruestung.js';
-import { SPEZIAL_JE_FIGUR } from '../src/shared/config/ausruestung-spezial.js';
+} from '../../src/shared/protocol.js';
+import { WEAPONS } from '../../src/shared/config/weapons.js';
+import { FESTE_STARTWAFFEN, GIMMICKS } from '../../src/shared/config/ausruestung.js';
+import { SPEZIAL_JE_FIGUR } from '../../src/shared/config/ausruestung-spezial.js';
 
 /**
  * Anti-Cheat: Was der Server NICHT vom Client glaubt.

@@ -10,14 +10,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { erzeugeAutonomeKarte } from '../src/shared/terrainGen3.js';
-import { SeededRandom } from '../src/shared/prng.js';
-import { MAP_SIZES, mapSizeFor, normalisiereGroesse, MAP_GROESSE_KOLOSSAL, MAP_SIZES_KOLOSSAL, MAP_FORMATS } from '../src/engine/karte.js';
-import { getTurnDurationForSize } from '../src/engine/systems/turnSystem.js';
+import { erzeugeAutonomeKarte } from '../../src/shared/terrainGen3.js';
+import { SeededRandom } from '../../src/shared/prng.js';
+import { MAP_SIZES, mapSizeFor, normalisiereGroesse, MAP_GROESSE_KOLOSSAL, MAP_SIZES_KOLOSSAL, MAP_FORMATS } from '../../src/engine/karte.js';
+import { getTurnDurationForSize } from '../../src/engine/systems/turnSystem.js';
 import {
   GELAENDE_FORM, GELAENDE_RUND, GELAENDE_STANDARD, KARTENARTEN, KARTENARTEN_RUND, normalisiereGelaende, normalisiereKartenart, loeseGelaende,
-} from '../src/shared/config/gelaende.js';
-import { messeRundeKarte } from '../tools/rund-messung.mjs';
+} from '../../src/shared/config/gelaende.js';
+import { messeRundeKarte } from '../../tools/rund-messung.mjs';
 
 const fnv = (a) => { let h = 2166136261; for (let i = 0; i < a.length; i += 1) h = Math.imul(h ^ a[i], 16777619) >>> 0; return h; };
 const karte = (seed, w, h, fassung, kartenart = null, biom = null) => erzeugeAutonomeKarte({ rng: new SeededRandom(seed), width: w, height: h, fassung, stoffe: true, kartenart, biom });

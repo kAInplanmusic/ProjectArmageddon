@@ -9,13 +9,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { MatchController } from '../src/engine/match.js';
-import { SeededRandom } from '../src/shared/prng.js';
-import { erzeugeAutonomeKarte } from '../src/shared/terrainGen3.js';
-import { pruefeErreichbarkeit } from '../src/shared/erreichbarkeit.js';
+import { MatchController } from '../../src/engine/match.js';
+import { SeededRandom } from '../../src/shared/prng.js';
+import { erzeugeAutonomeKarte } from '../../src/shared/terrainGen3.js';
+import { pruefeErreichbarkeit } from '../../src/shared/erreichbarkeit.js';
 import {
   GELAENDE_WEIT, GELAENDE_NAHT, GELAENDE_STANDARD, GELAENDE_WEIT_AB_BREITE, normalisiereGelaende,
-} from '../src/shared/config/gelaende.js';
+} from '../../src/shared/config/gelaende.js';
 
 const hash = (bitmap) => {
   let h = 2166136261;

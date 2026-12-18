@@ -11,36 +11,36 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { MatchController } from '../src/engine/match.js';
-import { ReplayRecorder, ReplayPlayer } from '../src/engine/replay.js';
-import { buildTerrainForSeed } from '../src/client/terrainPreview.js';
-import { stoffHash, zaehleStoffe } from '../src/shared/stoffkarte.js';
-import { SeededRandom } from '../src/shared/prng.js';
+import { MatchController } from '../../src/engine/match.js';
+import { ReplayRecorder, ReplayPlayer } from '../../src/engine/replay.js';
+import { buildTerrainForSeed } from '../../src/client/terrainPreview.js';
+import { stoffHash, zaehleStoffe } from '../../src/shared/stoffkarte.js';
+import { SeededRandom } from '../../src/shared/prng.js';
 import {
   GELAENDE_KOMPOSITION, GELAENDE_BIOME_20, GELAENDE_STANDARD, normalisiereGelaende, normalisiereBiomWahl, waehleSonderbiom, loeseGelaende,
-} from '../src/shared/config/gelaende.js';
+} from '../../src/shared/config/gelaende.js';
 import {
   NEUE_BIOME, BIOM_IDS_FASSUNG_7, SONDERBIOM_IDS_FASSUNG_4, SONDERBIOM_IDS_FASSUNG_7,
-} from '../src/shared/config/biome-neu.js';
-import { BIOME_FASSUNG_7 } from '../src/shared/config/biome-fassung-7.js';
-import { WAFFEN_WIND } from '../src/shared/config/waffen-fassung.js';
-import { REZEPTE_MATERIAL } from '../src/shared/config/stoff-rezepte-material.js';
-import { rezeptFuer } from '../src/shared/config/stoff-rezepte.js';
-import { stoffByKey, STOFF } from '../src/shared/config/stoffe.js';
+} from '../../src/shared/config/biome-neu.js';
+import { BIOME_FASSUNG_7 } from '../../src/shared/config/biome-fassung-7.js';
+import { WAFFEN_WIND } from '../../src/shared/config/waffen-fassung.js';
+import { REZEPTE_MATERIAL } from '../../src/shared/config/stoff-rezepte-material.js';
+import { rezeptFuer } from '../../src/shared/config/stoff-rezepte.js';
+import { stoffByKey, STOFF } from '../../src/shared/config/stoffe.js';
 import {
   SCENERY_BIOMES, SKY_KINDS, WATER_KINDS, LANDMARK_KINDS, AMBIENT_KINDS, pickScenery,
-} from '../src/shared/config/scenery.js';
-import { getFaction } from '../src/shared/config/factions.js';
-import { CHARAKTER_ACHSEN } from '../src/shared/terrainGen3.js';
-import { BACKDROPS_NEU, getBackdropNeu, PALETTEN_NEU, STIMMUNGEN_NEU } from '../src/shared/config/backdrops-neu.js';
-import { paletteFor, ALL_BACKDROPS } from '../src/shared/config/backdrops.js';
-import { SONDER_KULISSEN, sonderKulisseFuer } from '../src/client/sonderKulissen.js';
+} from '../../src/shared/config/scenery.js';
+import { getFaction } from '../../src/shared/config/factions.js';
+import { CHARAKTER_ACHSEN } from '../../src/shared/terrainGen3.js';
+import { BACKDROPS_NEU, getBackdropNeu, PALETTEN_NEU, STIMMUNGEN_NEU } from '../../src/shared/config/backdrops-neu.js';
+import { paletteFor, ALL_BACKDROPS } from '../../src/shared/config/backdrops.js';
+import { SONDER_KULISSEN, sonderKulisseFuer } from '../../src/client/sonderKulissen.js';
 
 // Kit 4 ausdrücklich: Die Goldwerte dieser Datei sind mit dem Start-Kit vor der Startausrüstung (Kit 5, TODO 2.17) gemessen.
 
 const NEU = ['schlackeschmiede', 'kristallarchipel', 'tempelstadt', 'tiefsee', 'dimensionsriss', 'kristallwald'];
 const BASIS = Object.keys(STOFF).length;
-const wurzel = resolve(import.meta.dirname, '..');
+const wurzel = resolve(import.meta.dirname, '../..');
 
 // ----------------------------------------------------------------------------- Marke und Ziehung
 

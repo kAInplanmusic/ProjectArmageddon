@@ -1,5 +1,5 @@
 /**
- * Hetzner-Fake für die Betriebs-Tests (tests/betrieb-abruf.test.js).
+ * Hetzner-Fake für die Betriebs-Tests (tests/langsam/betrieb-abruf.test.js).
  * Ein lokaler HTTP-Server, der die Teile der Cloud-API spricht, die
  * selbst-abbild-loeschen.sh und server-hochfahren.sh brauchen. Über
  * `PA_HCLOUD_API` zeigen die Skripte darauf statt auf api.hetzner.cloud.

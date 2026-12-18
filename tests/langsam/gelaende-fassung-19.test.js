@@ -5,8 +5,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { GELAENDE_VIELFALT, GELAENDE_GEWICHTE, GELAENDE_STANDARD, normalisiereGelaende } from '../src/shared/config/gelaende.js';
-import { neuesMatch } from '../scripts/bot-partien.mjs';
+import { GELAENDE_VIELFALT, GELAENDE_GEWICHTE, GELAENDE_STANDARD, normalisiereGelaende } from '../../src/shared/config/gelaende.js';
+import { neuesMatch } from '../../scripts/bot-partien.mjs';
 
 const partie = (seed, extra = {}) => {
   const m = neuesMatch(seed, 5, { extra: { format: '24:9', groesse: 'mittel', ...extra } });

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { erzeugeAutonomeKarte } from '../src/shared/terrainGen3.js';
-import { biomFuerCharakter } from '../src/shared/biomwahl.js';
-import { SeededRandom } from '../src/shared/prng.js';
-import { GELAENDE_MATERIAL, GELAENDE_KOMPOSITION, normalisiereGelaende } from '../src/shared/config/gelaende.js';
+import { erzeugeAutonomeKarte } from '../../src/shared/terrainGen3.js';
+import { biomFuerCharakter } from '../../src/shared/biomwahl.js';
+import { SeededRandom } from '../../src/shared/prng.js';
+import { GELAENDE_MATERIAL, GELAENDE_KOMPOSITION, normalisiereGelaende } from '../../src/shared/config/gelaende.js';
 
 const B = 2560;
 const H = 1440;
