@@ -137,7 +137,10 @@ test('CI: Release-Paket bei Tags v*, als Artefakt, ohne Deploy-Schritt', () => {
   assert.match(ci, /tags: \['v\*'\]/);
   const job = ci.slice(ci.indexOf('  release-paket:'), ci.indexOf('\n  e2e:'));
   assert.match(job, /if: startsWith\(github\.ref, 'refs\/tags\/v'\)/);
-  assert.match(job, /needs: test/);
+  // Seit 2026-12-18 hängt das Release an Schnellteil UND Langzeit-Shard:
+  // der `langsam`-Job blockiert den Merge nicht, aber ein Release entsteht
+  // nicht mit roten Regressions-Checks (ci.yml, Entscheidung „Ja aufteilen“).
+  assert.match(job, /needs: \[test, langsam\]/);
   assert.match(job, /node scripts\/release\/paket\.mjs/);
   assert.match(job, /upload-artifact/);
   assert.match(job, /"v\$version"/, 'Tag muss zur Version passen');
