@@ -1,6 +1,6 @@
 # ProjectArmageddon — Handbuch für Entwickler
 
-> Ausgelagert aus der alten `README.md` (2026-11-28). Die `README.md` ist jetzt die Übersicht für alle; hier stehen Befehle, Architektur, Protokoll und Regeln im Detail. Offene Arbeit steht nur in `docs/TODO.md`.
+> Ausgelagert aus der alten `README.md` (2026-11-28). Die `README.md` ist jetzt die Übersicht für alle; hier stehen Befehle, Architektur, Protokoll und Regeln im Detail. Offene Arbeit steht nur in `docs/EndSSOT.md`.
 
 Rundenbasiertes 2D-Artillerie-Taktikspiel für den Browser im Geiste von Worms und Frontschweine. Das Gameplay läuft strikt in 2D, während die Präsentation optional einen 2.5D-Look nutzen darf. Das Projekt setzt auf vollständig zerstörbares Terrain, harte Determinismus-Regeln für Multiplayer und ein datenorientiertes ECS für hohe Performance im Web.
 

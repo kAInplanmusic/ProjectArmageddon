@@ -4,7 +4,7 @@
 
 **ENTSCHEIDUNGEN-2026-11-11, Punkt 4:** "N-34 ungenutzte Bestände als Referenz kennzeichnen, nichts löschen."
 
-**TODO.md:** "Ungenutzte Bestände klären: 73 von 126 Stoffen in keinem Rezept, `biom-objekte` (isometrisch, passt nicht zur Seitenansicht, 1/5 Platzhalter), `terrain-vorlagen`, 3 ungenutzte Texturen (`hecke`, `kies`, `asche`); verdrahten oder als Referenz kennzeichnen, keine Löschung ohne Freigabe (Maßnahme 7). `GPU_STOFFE = min(126, 32)`: GPU-Pfad hat nur 32 Stofffarben."
+**Historischer TODO.md-Auszug (Stand 2026-11-12, nicht der aktuelle Status):** "Ungenutzte Bestände klären: 73 von 126 Stoffen in keinem Rezept, `biom-objekte` (isometrisch, passt nicht zur Seitenansicht, 1/5 Platzhalter), `terrain-vorlagen`, 3 ungenutzte Texturen (`hecke`, `kies`, `asche`); verdrahten oder als Referenz kennzeichnen, keine Löschung ohne Freigabe (Maßnahme 7). `GPU_STOFFE = min(126, 32)`: GPU-Pfad hat nur 32 Stofffarben." Aktuelle Aufgaben: [`docs/EndSSOT.md`](EndSSOT.md).
 
 ---
 
@@ -18,7 +18,7 @@
 | `stoffe.js` (Basis-Stoffe) | 18 | 16 | **2** |
 | **Summe** | **142** (mit Dopplungen) | **104** | **38** |
 
-*Hinweis: TODO.md nennt "73 von 126" – die Differenz zu 38 erklärt sich durch Biom-Objekte, Terrain-Vorlagen und 3 Texturen (`hecke`, `kies`, `asche`), die separat gezählt werden.*
+*Historischer Hinweis: Der damalige TODO-Auszug nennt "73 von 126" – die Differenz zu 38 erklärt sich durch Biom-Objekte, Terrain-Vorlagen und 3 Texturen (`hecke`, `kies`, `asche`), die separat gezählt werden.*
 
 ---
 
@@ -76,7 +76,7 @@
 
 ---
 
-## Weitere ungenutzte Bestände (laut TODO.md)
+## Weitere ungenutzte Bestände (historischer TODO.md-Befund)
 
 ### Biom-Objekte (isometrisch, 1/5 Platzhalter)
 - `biom-objekte` in `src/shared/config/biom-objekte.js` (falls vorhanden)

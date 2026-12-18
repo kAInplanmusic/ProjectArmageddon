@@ -7,7 +7,7 @@ import { starteTestserver, stoppeTestserver, starteOnlineMatch } from './helfer/
 /**
  * KULISSE-1: Auch ein ONLINE-Match zeigt mit der Menüvorgabe „automatisch" das gemalte Bild.
  *
- * Die Zeile in `docs/TODO.md` meldete, online werde die Kulisse weiter generativ gebaut
+ * Die Zeile in `docs/EndSSOT.md` meldete, online werde die Kulisse weiter generativ gebaut
  * (`setSceneryFromSeed`). Der Code bindet das gemalte Bild seit 0c0f89c (2026-11-08) auch online
  * an (`main.js`, Aufbau des Geländes aus dem Server-Snapshot) — belegt war das bis hier nur durch
  * Lesen. Dieser Test prüft es im Browser gegen den echten Server, mit Gegenprobe „generativ".

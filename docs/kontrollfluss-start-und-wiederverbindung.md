@@ -6,7 +6,7 @@
 
 Diese Datei beschreibt, was der Server **tatsächlich** tut — nicht, was ein
 Kommentar verspricht. Sie ist die Grundlage für die drei offenen Punkte RT-2,
-B-9a und NET-1 aus `docs/TODO.md`.
+B-9a und NET-1 aus `docs/EndSSOT.md`.
 
 Anker sind Namen, keine Zeilennummern (die wandern):
 

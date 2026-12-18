@@ -21,7 +21,7 @@
  * Merkmal JE PLATZ: `lobby_state` nennt nur die Zahl, nicht wer getrennt ist,
  * und der Client wertet den Zustand mitten im Match nicht als Verbindungsanzeige
  * aus. Ein solches Merkmal braucht Protokoll- und Client-Änderung (siehe
- * `docs/TODO.md`, B-9a; Messung in `tests/server-kontrollfluss-a4.test.js`).
+ * `docs/EndSSOT.md`, B-9a; Messung in `tests/server-kontrollfluss-a4.test.js`).
  *
  * `tests/server-beitritt-und-trennung.test.js` (dritter Test unten) hält den
  * heutigen Zustand fest: Der Broadcast kommt an, das Platzmerkmal nicht.

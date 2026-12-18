@@ -230,6 +230,6 @@ Statistik (`src/client/messung/statistik.js`).
 | Terrain-Neuaufbau je Szene (ms), Grading (ms) | |
 | Bei Abbruch: bei welcher Szene endete die Seite | |
 
-Ergebnis bitte in `docs/testgrenzen.md` (Abschnitt 1) und beim Punkt Z579 in `docs/TODO.md`
+Ergebnis bitte in `docs/testgrenzen.md` (Abschnitt 1) und beim Punkt Z579 in `docs/EndSSOT.md`
 (P5) eintragen. Liegt die Zahl über dem Budget, ist das ein Befund und kein Messfehler: dann erst
 Ursache klären, dann optimieren (`MASTERDOTO.md`, „Performance-Messung 2026-10-26“).

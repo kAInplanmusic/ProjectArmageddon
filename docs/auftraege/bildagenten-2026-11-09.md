@@ -7,7 +7,7 @@ Alle Pfade in diesem Auftrag sind am 2026-11-10 gegen das Repo geprüft; Asset-P
 `sprite-sheets/manifest.json` liegen unter `src/client/assets/`, `tog.py` unter
 `scripts/sprites-erzeugen/`.
 
-**Lies zuerst:** `AGENTS.md`, `docs/TODO.md` (dieser Auftrag ersetzt die dortigen Zeilen
+**Lies zuerst:** `AGENTS.md`, `docs/EndSSOT.md` (dieser Auftrag ersetzt die dortigen Zeilen
 nicht, er führt sie aus), `scripts/sprites-erzeugen/README.md`.
 
 ## Regeln für alle Pakete
@@ -42,7 +42,7 @@ nicht, er führt sie aus), `scripts/sprites-erzeugen/README.md`.
    `scripts/bundle-grenzen.json`. Grenzen werden nicht angehoben.
 9. **Bericht** je Paket als `docs/abnahme/<paket>/BERICHT.md`: was erzeugt wurde (Liste der
    Dateien), was automatisch grün ist (mit Befehl und Ausgabezeile), was nur Sicht klären
-   kann, was offen blieb. Danach die Zeile in `docs/TODO.md` anpassen; erledigte Zeilen
+   kann, was offen blieb. Danach den Punkt in `docs/EndSSOT.md` anpassen; erledigte Zeilen
    werden dort gelöscht.
 
 ---
@@ -83,7 +83,7 @@ und verworfen. Verlangt sind deshalb **neu erzeugte** Figuren, keine Filter.
    `tests/sprite-sheets.test.js`, `tests/figur-emotion.test.js`,
    `tests/figuren-redaktion.test.js`, `npm run check:sprites`; E2E
    `figuren-sheets.spec.mjs`, `figuren-sichtbarkeit.spec.mjs`, `roster.spec.mjs`
-   (zwei davon haben einen bekannten roten Test, siehe `docs/TODO.md` MERGE-3 — vorher
+   (zwei davon haben einen bekannten roten Test, siehe `docs/EndSSOT.md` MERGE-3 — vorher
    und nachher zählen).
 9. **Ergebnis:** Branch `bild/spr4-8bit`, Kontaktbogen, Bericht, angepasste TODO-Zeile SPR-4.
 
@@ -102,7 +102,7 @@ und verworfen. Verlangt sind deshalb **neu erzeugte** Figuren, keine Filter.
    `erde`, `fels`, `hecke`, `holz`, `kies`, `kohle`, `moos`, `obsidian`, `pilz`,
    `regolith`, `sand`, `schnee` (alle `.jpg`, 512 px). Stilvorbild:
    `src/client/assets/stoff-texturen-neu/` und `docs/design-vorlagen/look-vorgabe-gelaende.md`
-   (welche Kachel zu welchem Stoff passt, fasst `docs/TODO.md` N-41 zusammen).
+   (welche Kachel zu welchem Stoff passt, fasst `docs/EndSSOT.md` N-41 zusammen).
 4. **Betroffen:** nur `src/client/assets/stoff-texturen/*` und
    `scripts/stoff-naht-messwerte.json`. Soll das Format auf WebP wechseln, muss der Glob in
    `src/client/main.js` (`./assets/stoff-texturen/*.jpg`) mit — das ist die eine erlaubte
@@ -125,7 +125,7 @@ und verworfen. Verlangt sind deshalb **neu erzeugte** Figuren, keine Filter.
    `tests/stoffe-biome.test.js`, `tests/ladezeit-nach-bedarf.test.js`,
    `npm run check:terrain`, `npm run check:biome`.
 9. **Ergebnis:** Branch `bild/n32-comic-texturen`, Kontaktbogen, Bericht; in
-   `docs/TODO.md` die Zeilen N-32 und TERRAIN-ENTSCH anpassen.
+   `docs/EndSSOT.md` die Zeilen N-32 und TERRAIN-ENTSCH anpassen.
 
 ---
 
