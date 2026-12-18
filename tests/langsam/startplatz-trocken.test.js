@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MatchController } from '../src/engine/match.js';
-import { WET_LEVEL } from '../src/shared/config/water.js';
+import { MatchController } from '../../src/engine/match.js';
+import { WET_LEVEL } from '../../src/shared/config/water.js';
 
 /*
  * FUND (belegt, 2026-10-13): Der Spawn-Manager suchte einen trockenen Platz (`drySpawnX`),

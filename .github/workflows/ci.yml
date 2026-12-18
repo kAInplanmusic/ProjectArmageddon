@@ -8,7 +8,27 @@ on:
   pull_request:
     branches: [main]
 
+# Least Privilege (P0-1): Die Pipeline schreibt nirgends ins Repo — sie prüft,
+# baut und legt Artefakte ab. Ohne diesen Block gilt das Repo-Default-Permissions-
+# set des Tokens (u. a. schreibende Inhalte), das mehr erlaubt als nötig.
+# `server-hochfahren.yml` hat denselben Block bereits.
+permissions:
+  contents: read
+
+# Keine Doppelläufe bei schnellen Folgepushes: ein neuer Lauf für denselben Ref
+# verdrängt den alten (bei Pull Requests) bzw. wartet (bei main — dort wird nichts
+# abgebrochen, die Merge-Regel verlangt den letzten Stand).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # Merge-relevanter Job (P0-3, Entscheidung 1 am 2026-12-18 „Ja aufteilen"):
+  # Lint + Gates + Build + der SCHNELLTEIL der Unit-Suite (`npm run test:unit`).
+  # Die 20 langsamsten Dateien laufen im separaten, nicht blockierenden Job
+  # `langsam` unten. Der Job-Name „Lint, Tests & Build“ ist bewusst unverändert:
+  # er ist der Required Status Check aus dem Branch Protection für `main`
+  # (AGENTS §3). Lokal weiterhin `npm test` = beide Teile (AGENTS §3).
   test:
     name: Lint, Tests & Build
     runs-on: ubuntu-latest
@@ -52,8 +72,26 @@ jobs:
       - name: Python-Pakete für die Bildwerkzeuge
         run: python -m pip install --quiet numpy scipy pillow
 
-      - name: Katalog und Tests
-        run: npm test
+      # Schnellteil (384 von 404 Dateien, gemessen 5,9 min lokal / ~4 min hier):
+      # Katalog-, PRNG-, Regel- und Karten-Tests. Der Langzeit-Shard läuft im
+      # eigenen Job `langsam` — ein roter dort blockiert den Merge nicht.
+      # Bei Fehlschlag wandern die Details in Annotationen (::error::), weil die
+      # Roh-Logs über Azure-Blobs ausgebaut werden.
+      - name: Katalog und Schnellteil (test:unit)
+        shell: bash
+        run: |
+          set +e
+          npm run test:unit 2>&1 | tee unit.log
+          code=$?
+          set -e
+          if [ "$code" -ne 0 ]; then
+            # Details als Annotationen: die Roh-Logs liegen auf Azure-Blobs.
+            grep -m8 -E "✖|not ok " unit.log > fehl.txt || true
+            if [ ! -s fehl.txt ]; then tail -30 unit.log > fehl.txt; fi
+            head -8 fehl.txt | while IFS= read -r zeile; do echo "::error::$zeile"; done
+            grep -m1 -A6 -E "AssertionError|Error \[" unit.log | tail -6 | while IFS= read -r zeile; do echo "::error::$zeile"; done
+            exit "$code"
+          fi
         env:
           PA_PYTHON: python
 
@@ -79,14 +117,49 @@ jobs:
       - name: Performance-Budget
         run: npm run perf -- --ticks=12000
 
+  # Langzeit-Shard (P0-3, Entscheidung 1): die 20 Dateien ≥ 30 s aus
+  # `tests/langsam/` (Per-Datei-Messung 2026-12-18, Summe 1106 s; lokal mit
+  # `--test-concurrency=4` ≈ 4,6 min). Bewusst KEIN required check — er darf
+  # den Merge nicht blockieren; die Merge-Regel lokal bleibt `npm test` =
+  # beide Teile (AGENTS §3). Auf einem Tag `v*` hängt `release-paket` ihn
+  # trotzdem an (`needs` unten), damit kein Release mit roten
+  # Regressions-Checks entsteht. Kein Python-Schritt: keine der 20 Dateien
+  # ruft die Bildwerkzeuge auf.
+  langsam:
+    name: Langzeit-Tests (tests/langsam/)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Langzeit-Tests (test:langsam)
+        shell: bash # mit pipefail: ein Abbruch vor `tee` macht den Schritt rot
+        run: npm run test:langsam 2>&1 | tee langsam.log
+
+      - name: Langzeit-Log ablegen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: langsam-log
+          path: langsam.log
+          retention-days: 14
+          if-no-files-found: ignore
+
   # Balance-Bericht (BLD-2): Messung über den ganzen Waffenkatalog, ~1,5 min, eigener Job
   # (verlängert die Pipeline nicht). Er ist ein BERICHT, kein Gate — `balance-report.mjs`
   # endet nur bei falschen Argumenten mit Fehler; seine Rechenwege prüft
-  # `tests/balance-report.test.js` in `npm test`. Das Ergebnis liegt als Artefakt bei jedem
+  # `tests/balance-report.test.js` im Schnellteil (`npm run test:unit`). Das Ergebnis liegt als Artefakt bei jedem
   # Lauf vor, damit Balance-Änderungen zwischen zwei Commits vergleichbar sind.
   #
-  # `smoke:fast` läuft hier bewusst NICHT: Es ist validate + Lint + ein Ausschnitt von
-  # `npm test` + Serverstart — alles steht oben schon vollständig in der Pipeline.
+  # `smoke:fast` läuft hier bewusst NICHT: Es ist validate + Lint + ein Ausschnitt der
+  # Unit-Suite + Serverstart — alles steht oben schon vollständig in der Pipeline.
   balance:
     name: Balance-Bericht
     runs-on: ubuntu-latest
@@ -124,7 +197,9 @@ jobs:
     name: Release-Paket
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
-    needs: test
+    # Der Langzeit-Shard blockiert den Merge nicht (siehe Job `langsam`), aber
+    # ein Release soll nicht mit roten Regressions-Checks entstehen.
+    needs: [test, langsam]
 
     steps:
       - uses: actions/checkout@v4

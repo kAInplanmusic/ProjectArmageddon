@@ -1,12 +1,19 @@
 # Test-Struktur 2026-11-12
 
+> **Stand: 2026-11-12 — Snapshots.** Seit 2026-12-18 gilt die Aufteilung in
+> `tests/*.test.js` (Schnellteil) und `tests/langsam/*.test.js` (20 Langzeit-Dateien,
+> ab 30 s je Datei gemessen); Befehle und Laufzeiten stehen maßgeblich in
+> `docs/entwicklung.md`, Messgrundlage in `docs/testgrenzen.md` (Abschnitt 2026-12-18).
+> Die Zahlen unten stammen vom 2026-11-12 und sind überholt.
+
 ## Überblick
 
 Die Test-Suite ist in zwei Teile unterteilt:
 
-### `npm run test:unit` (schnell)
+### `npm run test:unit` (Schnellteil)
 
-Unit- und Integrations-Tests, die ohne Browser/DOM laufen:
+Unit- und Integrations-Tests, die ohne Browser/DOM laufen — **ohne** die 20
+Dateien in `tests/langsam/` (siehe unten):
 - PRNG, Seed-System
 - Loot-System
 - Ballistik (geteilt/führend)
@@ -18,14 +25,19 @@ Unit- und Integrations-Tests, die ohne Browser/DOM laufen:
 - Engine-Tests (ENG-1, ENG-6, ENG-7, ENG-12)
 - UI-Elemente (ohne E2E)
 
-**Laufzeit**: ca. 1-2 Minuten
+**Laufzeit**: ca. 1-2 Minuten (Behauptung von 2026-11-12; **gemessen 2026-12-18:
+5,9 min auf 2 Kernen**, `--test-concurrency=4` — siehe `docs/testgrenzen.md`)
 
 ### `npm run test:full` (vollständig)
 
 Alle Tests inklusive E2E-Spezifikationen:
-- `test:unit` + `test:e2e --jobs=1`
+- `test` (Schnellteil + `tests/langsam/`) + `test:e2e -- --workers=1`
+  (Korrektur 2026-12-18: die alte Angabe `--jobs=1` erreichte Playwright nie —
+  npm frisst die Flag, Playwright kennt sie nicht; korrekt ist `-- --workers=1`,
+  ohnehin erzwingt `playwright.config.mjs` `workers: 1`)
 
-**Laufzeit**: ca. 13 Minuten (E2E ist seriell, weil Multiplayer-Tests feste Ports benötigen)
+**Laufzeit**: E2E ist seriell, weil Multiplayer-Tests feste Ports benötigen
+(`docs/entwicklung.md`: ~40 min für die E2E allein)
 
 ## E2E-Serialisierung
 
@@ -44,7 +56,7 @@ In CI-Modus (`CI=true`) werden einzelne Tests mit `--retries 1` wiederholt, um f
 
 ## Dateien
 
-- Unit-Tests: `tests/*.test.js` (329 Dateien)
-- E2E-Tests: `tests/e2e/*.spec.mjs` (79 Spezifikationen)
+- Unit-Tests: `tests/*.test.js` + `tests/langsam/*.test.js` (404 Dateien: 384 flach, 20 in `tests/langsam/`; Zählung `scripts/lib/testzahlen.mjs`, Stand 2026-12-18)
+- E2E-Tests: `tests/e2e/*.spec.mjs` (83 Spezifikationen, Stand 2026-12-18; die Zahl von 2026-11-12 war 79)
 - Test-Harness: `tests/test-harness.js`
 - Hilfsdateien: `tests/helfer/`

@@ -196,7 +196,7 @@ ist; eine gerundete oder geschätzte Zahl wäre eine erfundene Messung.
    `Geprüfte Behauptungen: alle richtig`.
 4. **Gezielte Tests** — `node --test tests/shooting.test.js tests/turret.test.js
    tests/turret-ballistics.test.js tests/turret-zerlegung.test.js
-   tests/reichweite-konsistenz.test.js tests/weapon-identity.test.js tests/anti-cheat.test.js`:
+   tests/reichweite-konsistenz.test.js tests/weapon-identity.test.js tests/langsam/anti-cheat.test.js`:
    ```
    # tests 89
    # pass 89

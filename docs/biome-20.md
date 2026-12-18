@@ -8,7 +8,7 @@ Stand 2026-10-30. Ab `config.gelaende` **7** (neuer Standard) sind alle 20 Biome
 
 | Fassung | Inhalt |
 |---|---|
-| 1 bis 6 | unverändert, Bit für Bit (Goldwerte in `tests/biome-fassung-7.test.js`, gemessen auf `main` vor der Änderung) |
+| 1 bis 6 | unverändert, Bit für Bit (Goldwerte in `tests/langsam/biome-fassung-7.test.js`, gemessen auf `main` vor der Änderung) |
 | 7 | zusätzlich ziehen und wählen die sechs neuen Biome; die Ziehung läuft über 20 statt 14 Plätze |
 
 Replays ohne Marke bleiben Fassung 1, mit Marke 1 bis 6 bleiben sie, was sie waren. Neue Aufzeichnungen tragen 7. Die Ziehung benutzt
@@ -44,7 +44,7 @@ Die Fluide sind Optik und Beschreibung; die Engine ertränkt in jedem Wasser gle
 
 ## Prüfung
 
-- `tests/biome-fassung-7.test.js` (29 Tests): Marke, Ziehung (Fassung 6 zieht nie ein neues Biom und bleibt die alte), Definition und Manifest-Rezept je Biom, Spielbarkeit je Biom (Spawn erreichbar, Stoffkarte mit Biom-Materialien, Server gleich Client, zwei Läufe gleicher Zustands- und Stoffhash), Kulissen (Dateien vorhanden, Wahl nach Seed), 27 Goldfälle der Fassungen 1 bis 6 und drei Alt-Replays bit-identisch.
+- `tests/langsam/biome-fassung-7.test.js` (29 Tests): Marke, Ziehung (Fassung 6 zieht nie ein neues Biom und bleibt die alte), Definition und Manifest-Rezept je Biom, Spielbarkeit je Biom (Spawn erreichbar, Stoffkarte mit Biom-Materialien, Server gleich Client, zwei Läufe gleicher Zustands- und Stoffhash), Kulissen (Dateien vorhanden, Wahl nach Seed), 27 Goldfälle der Fassungen 1 bis 6 und drei Alt-Replays bit-identisch.
 - `node scripts/check-biome.mjs` prüft die Biome jetzt je mit ihrer Fassung (neue mit 7); Optionen `--fassung=N`, `--pro=N`, `--nur=a,b`.
 - Befund (nicht durch die Biome verursacht): Mit Fassung 6 und 7 (Bauteilkarten) unterschreiten einzelne Seeds die Kisten-Schwelle von 50 % zu Fuß erreichbar (Seeds 951031, 1080350, 1224883; sie fallen biomunabhängig an, auch bei `vulkan` und `pilzwald`). Der Lauf auf Fassung 3 verdeckte das bisher. `check:biome` meldet bei einem solchen Seed einen Fehler; die Ursache liegt im Generator, nicht in dieser Fassung.
 

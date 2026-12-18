@@ -15,8 +15,8 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { WURZEL } from '../scripts/release/bauinfo.mjs';
-import { starteMock, TEST_TOKEN } from './helfer/hetzner-mock.mjs';
+import { WURZEL } from '../../scripts/release/bauinfo.mjs';
+import { starteMock, TEST_TOKEN } from '../helfer/hetzner-mock.mjs';
 
 const S = name => join(WURZEL, 'scripts/betrieb', name);
 const SKRIPTE = ['hcloud-api.sh', 'selbst-abbild-loeschen.sh', 'server-hochfahren.sh', 'server-erstinstallation.sh', 'idle-watch.sh'];

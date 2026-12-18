@@ -5,10 +5,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { MatchController } from '../src/engine/match.js';
-import { ReplayRecorder, playReplay } from '../src/engine/replay.js';
-import { EREIGNISSE, EREIGNISSE_ALT, EREIGNISSE_START, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_STANDARD, normalisiereEreignisse } from '../src/shared/config/ereignisse.js';
-import { MENUE_FASSUNGEN } from '../src/shared/config/menueStart.js';
+import { MatchController } from '../../src/engine/match.js';
+import { ReplayRecorder, playReplay } from '../../src/engine/replay.js';
+import { EREIGNISSE, EREIGNISSE_ALT, EREIGNISSE_START, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_STANDARD, normalisiereEreignisse } from '../../src/shared/config/ereignisse.js';
+import { MENUE_FASSUNGEN } from '../../src/shared/config/menueStart.js';
 
 function spiele(seed, ereignisse, maxRounds = 8) {
   const m = new MatchController({ seed, teams: 2, playersPerTeam: 2, preset: 'hills', ereignisse, maxRounds, turnDurationMs: 300 });
@@ -193,7 +193,7 @@ test('Fassung 6: Strickoma verteilt Gummibärchen (+5), strickt ein (Einfrieren 
 });
 
 test('Fassung 7: Blizzard setzt volle Windstärke und lässt nur Figuren im Freien frieren (nie tödlich); Fassung 6 kennt ihn nicht', async () => {
-  const { MAX_WIND } = await import('../src/shared/config/wind.js');
+  const { MAX_WIND } = await import('../../src/shared/config/wind.js');
   for (let seed = 1; seed <= 10; seed += 1) assert.ok(!spiele(seed, EREIGNISSE_STRICKOMA).liste.some(e => e.art === 'blizzard'));
   const m = new MatchController({ seed: 3, teams: 2, playersPerTeam: 1, preset: 'hills', ereignisse: EREIGNISSE_BLIZZARD });
   m.start();

@@ -10,17 +10,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { MatchController } from '../src/engine/match.js';
-import { MatchSeedManager } from '../src/shared/seed.js';
-import { SeededRandom } from '../src/shared/prng.js';
-import { erzeugeAutonomeKarte } from '../src/shared/terrainGen3.js';
-import { pruefeErreichbarkeit } from '../src/shared/erreichbarkeit.js';
-import { gehSchritt } from '../src/engine/systems/bewegungSystem.js';
-import { BEWEGUNG } from '../src/shared/config/bewegung.js';
-import { SCHACHT_MIN_BREITE, SCHACHT_MIN_BREITE_13, NAHT_STEIGUNG_MAX, BRUECKE_DICKE, BRUECKE_STEIGUNG_MAX } from '../src/shared/terrainKomposition.js';
+import { MatchController } from '../../src/engine/match.js';
+import { MatchSeedManager } from '../../src/shared/seed.js';
+import { SeededRandom } from '../../src/shared/prng.js';
+import { erzeugeAutonomeKarte } from '../../src/shared/terrainGen3.js';
+import { pruefeErreichbarkeit } from '../../src/shared/erreichbarkeit.js';
+import { gehSchritt } from '../../src/engine/systems/bewegungSystem.js';
+import { BEWEGUNG } from '../../src/shared/config/bewegung.js';
+import { SCHACHT_MIN_BREITE, SCHACHT_MIN_BREITE_13, NAHT_STEIGUNG_MAX, BRUECKE_DICKE, BRUECKE_STEIGUNG_MAX } from '../../src/shared/terrainKomposition.js';
 import {
   GELAENDE_RAMPE, GELAENDE_FORM, GELAENDE_STANDARD, normalisiereGelaende,
-} from '../src/shared/config/gelaende.js';
+} from '../../src/shared/config/gelaende.js';
 
 const hash = (bitmap) => {
   let h = 2166136261;

@@ -5,7 +5,7 @@
  *     node scripts/check-rund.mjs                       # 960 und 1920 px, Seeds 1 bis 6
  *     node scripts/check-rund.mjs --seiten=5760 --seeds=1,2,3
  *
- * Exit 1, wenn ein Wert die Grenzen des Tests (`tests/gelaende-fassung-14.test.js`) reißt.
+ * Exit 1, wenn ein Wert die Grenzen des Tests (`tests/langsam/gelaende-fassung-14.test.js`) reißt.
  */
 import { KARTENARTEN_RUND } from '../src/shared/config/gelaende.js';
 import { messeRundeKarte } from '../tools/rund-messung.mjs';

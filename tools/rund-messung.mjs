@@ -1,5 +1,5 @@
 /**
- * Messung der runden Kartenarten (N-40), gemeinsam genutzt von `scripts/check-rund.mjs` und `tests/gelaende-fassung-14.test.js`.
+ * Messung der runden Kartenarten (N-40), gemeinsam genutzt von `scripts/check-rund.mjs` und `tests/langsam/gelaende-fassung-14.test.js`.
  * Alles hier ist Messung am fertigen Match, nichts davon wirkt auf Engine oder Replay.
  */
 import { MatchController } from '../src/engine/match.js';

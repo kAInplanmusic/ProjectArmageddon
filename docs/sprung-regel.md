@@ -149,7 +149,7 @@ Zeilenangaben auf den Stand 2026-11-04 nachgezogen (N-45).
 | `src/client/main.js` | Doku von `Main#jump` (Grenze entfallen, `jumpsLeft` = `null`) |
 | `src/client/ereignisse.js` | `jumped`-Zweig: `jumpsLeft` wird NICHT gelesen, `double` trägt die Unterscheidung |
 | `tests/weapon-identity.test.js` | Grenze-Test umgedreht, Zug-Reset-Test neu gefasst, vier Tests für die neue Regel (zehn Sprünge ohne Schaden, Luft-Kette, Fallschaden-Schwelle, Sendefilter) |
-| `tests/anti-cheat.test.js` | „Ein dritter Sprung im selben Zug wird abgelehnt" → „Die Bodenregel gilt weiter, die Zahlengrenze nicht mehr" |
+| `tests/langsam/anti-cheat.test.js` | „Ein dritter Sprung im selben Zug wird abgelehnt" → „Die Bodenregel gilt weiter, die Zahlengrenze nicht mehr" |
 | `tests/e2e/online-sprung-abwurf.spec.mjs` | `rahmen.jumpsLeft` → `toBeNull()` |
 
 ## 5. Zusatz: die drei Dauer meldenden Zustandsarten sind jetzt gedrosselt

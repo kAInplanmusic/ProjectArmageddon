@@ -28,7 +28,7 @@ const karte = (seed, width, height, fassung) => erzeugeAutonomeKarte({ rng: new 
 
 test('Marke: Fassung 10 ist gültig und der Standard, 9 bleibt gültig, Unbekanntes fällt auf den Standard', () => {
   assert.equal(GELAENDE_WEIT, 10);
-  assert.ok(GELAENDE_STANDARD >= GELAENDE_WEIT); // seit Fassung 11 höher (`gelaende-fassung-11.test.js`)
+  assert.ok(GELAENDE_STANDARD >= GELAENDE_WEIT); // seit Fassung 11 höher (`tests/langsam/gelaende-fassung-11.test.js`)
   assert.equal(normalisiereGelaende(GELAENDE_OHNE_SCHACHT), 9);
   assert.equal(normalisiereGelaende(10), 10);
   assert.equal(normalisiereGelaende(10), 10);

@@ -42,7 +42,7 @@
  *     Klassenvertrag ergab für Strahlwaffen dreimal denselben Rohschaden (BAL-02). Ab Fassung 17
  *     gilt EIN Vertrag für beide Pfade: `weapon.damage × Klassenfaktor × Buff`, jeder Faktor genau
  *     einmal; der Kettenblitz rechnet den Klassenfaktor einmal vor dem Sprungabfall. Fassungen 1 bis
- *     16 bleiben bitgleich (`tests/waffen-fassung.test.js`, `tests/klassenfaktor-pfade.test.js`).
+ *     16 bleiben bitgleich (`tests/langsam/waffen-fassung.test.js`, `tests/klassenfaktor-pfade.test.js`).
  *   - `WAFFEN_FEUERWESEN` (20, Standard): wie 19; das Feuerwesen (`pa_118`) ist ein Läufer, der bei Berührung in fünf
  *     Feuerkugeln zerbirst (`config/waffen-f20.js`, `engine/feuerwesen.js`).
  *   - `WAFFEN_STREU` (19): wie 18; die Schrotflinte streut fünf Kugeln (BAL-16).
@@ -51,7 +51,7 @@
  *   - `WAFFEN_TEMPO` (15): wie 14, dazu `WAFFEN_F15_WERTE` (`config/waffen-f15.js`): Schaden je
  *     Katalogkategorie angehoben, damit eine Figur nach 3 bis 4 Treffern fällt (Median gemessen, siehe
  *     `docs/balance-tempo-2026-11-05.md`). Der Katalog bleibt unverändert; Fassungen 1 bis 14 lesen die Schicht
- *     nicht und bleiben bitgleich (Prüfsummen in `tests/waffen-fassung.test.js`).
+ *     nicht und bleiben bitgleich (Prüfsummen in `tests/langsam/waffen-fassung.test.js`).
  *   - `WAFFEN_MINE` (12): wie 11, dazu `WAFFEN_F12_WERTE`: die Impulsbombe (`pa_030`) ist die Mine (Wurf oder Ablegen, bleibt liegen,
  *     sofort scharf; Wirkung in `systems/bodenobjektSystem.js`, nur mit Bodenobjektfassung 2). Katalogzahl und Beutetopf bleiben.
  *   - `WAFFEN_MUNITION` (11): wie 10, dazu vier Munitionsklassen (unendlich, 1, 2, 3 Schuss; `config/munition.js`),
@@ -74,7 +74,7 @@
  * `WAFFEN_ALT_WERTE` hält je geänderter Waffe die Altwerte jener Felder, die sich
  * durch die Korrektur geändert haben (`damage` und der daraus abgeleitete
  * `powerScore`; Stufe, Abklingzeit, Reichweite, Zünder bleiben unverändert).
- * `tests/waffen-fassung.test.js` belegt: Katalog + Altwerte = der Katalog vor der
+ * `tests/langsam/waffen-fassung.test.js` belegt: Katalog + Altwerte = der Katalog vor der
  * Korrektur (Prüfsumme), und ein Spiel mit `waffen: 1` verläuft wie vorher.
  *
  * @module config/waffen-fassung
@@ -357,7 +357,7 @@ export const WAFFEN_F5_WERTE = Object.freeze({
  * Die Auslese gleicht den KATALOG an das an, was der Motor in Fassung 5 liest (Spielwert, Strahlfelder,
  * Selbstwirkungen); sie ändert kein Gefecht. Die Fassungen 1 bis 4 lesen aber den Katalog selbst (Schaden der
  * Fernbüchse 65 statt 42, Radius der Alten Dame 30 statt 0): Sie bekommen diese Altwerte als unterste Schicht
- * zurück, damit ihre Aufzeichnungen und die Prüfsummen in `tests/waffen-fassung.test.js` Bit für Bit gelten.
+ * zurück, damit ihre Aufzeichnungen und die Prüfsummen in `tests/langsam/waffen-fassung.test.js` Bit für Bit gelten.
  * Dazu gehören `powerScore` und `powerTier` (Anzeige und Beute lesen den Katalog, nicht diese Schicht).
  */
 export const WAFFEN_F4_WERTE = Object.freeze({
@@ -453,7 +453,7 @@ export function getWaffe(id, fassung = WAFFEN_STANDARD) {
    * Fassung 14 (AERO): Der Windfaktor kommt aus der Fassungsschicht
    * `WINDFAKTOR_JE_WAFFE` — die Katalogeinträge selbst bleiben unverändert, damit
    * die Prüfsummen und die Objekt-Identität der alten Fassungen gelten
-   * (tests/waffen-fassung.test.js). Der Motor liest das Feld erst, wenn
+   * (tests/langsam/waffen-fassung.test.js). Der Motor liest das Feld erst, wenn
    * `config.wind` mindestens 2 ist (`shooting.js`, `windFaktorFuerWaffe`).
    */
   const faktor = WINDFAKTOR_JE_WAFFE[id];

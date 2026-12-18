@@ -7,8 +7,8 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BIOME, karte } from '../scripts/biom-wirkung.mjs';
-import { MENUE_KARTENTYP } from '../src/shared/config/menueStart.js';
+import { BIOME, karte } from '../../scripts/biom-wirkung.mjs';
+import { MENUE_KARTENTYP } from '../../src/shared/config/menueStart.js';
 
 const SEED = 20261111;
 

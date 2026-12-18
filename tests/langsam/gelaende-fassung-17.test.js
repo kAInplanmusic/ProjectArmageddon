@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import {
   GELAENDE_ABSTAND, GELAENDE_START, GELAENDE_STANDARD, KARTENARTEN_RUND, RUND_AB_BREITE, START_ABSTAND_MIN, normalisiereGelaende,
-} from '../src/shared/config/gelaende.js';
-import { neuesMatch } from '../scripts/bot-partien.mjs';
+} from '../../src/shared/config/gelaende.js';
+import { neuesMatch } from '../../scripts/bot-partien.mjs';
 
 test('Marke: 17 ist gültig (Standard 19), 16 bleibt gültig', () => {
   assert.equal(GELAENDE_ABSTAND, 17);

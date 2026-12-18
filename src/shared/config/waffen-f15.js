@@ -6,7 +6,7 @@
  * Nahkampf 130, Fernkampf 100, Okkultist 70) — angehoben wird der Schaden, und zwar
  * als **eigene Datenschicht über dem Katalog**. `config/weapons.js` bleibt
  * unverändert, damit die Fassungen 1 bis 14 Bit für Bit dieselben Werte lesen
- * (Prüfsummen in `tests/waffen-fassung.test.js`).
+ * (Prüfsummen in `tests/langsam/waffen-fassung.test.js`).
  *
  * ## Was die Messung zeigte (vorher)
  *

@@ -242,7 +242,7 @@ export const WEAPON_IDENTITIES = Object.freeze({
  * Alte Aufzeichnungen müssen unverändert laufen: Die Altwerte stehen in
  * `src/shared/config/waffen-fassung.js` (`WAFFEN_ALT_WERTE`), ausgewählt über
  * `config.waffen` im Replay-Kopf. Die Stufe (`powerTier`) bleibt bei jeder
- * Korrektur gleich (Test `tests/waffen-fassung.test.js`).
+ * Korrektur gleich (Test `tests/langsam/waffen-fassung.test.js`).
  *
  * Kontaktwaffen (wirken nur bis ca. 40 px): rund +20 bis +27 % Schaden. Nur Waffen
  * mit Schadenswert aus der Designdatei (`damageSource: 'source'`): bei abgeleiteten
@@ -300,7 +300,7 @@ export const BALANCE_KORREKTUREN_4 = Object.freeze({
  * Flugprofile der Katalogfassung 4 (`config.waffen: 4`): 22 Wurf- und Schusswaffen der Art
  * `direct_hit` flogen in nur zwei Bahnen (10 Klingen: 40,8 / 1,15 / 1 Abpraller; 12 Schusswaffen:
  * 70 / 1 / 0), fühlten sich also gleich an. Jetzt hat jede eine eigene Bahn (Tempo, Schwerkraft,
- * Abpraller, Rückstoß); Schaden, Magazin und Stufe bleiben (`tests/waffen-fassung.test.js`).
+ * Abpraller, Rückstoß); Schaden, Magazin und Stufe bleiben (`tests/langsam/waffen-fassung.test.js`).
  * Muster: schwere Klingen kurz und hart, Degen und Messer flach und schnell, Handtuch lasch,
  * Granate und Axt mit Abprallern.
  */
@@ -1368,7 +1368,7 @@ const weapons = raw.weapons.map(entry => {
    * Ableitung liest alle drei. Das Feld steht NICHT am Katalogeintrag, sondern
    * als Fassungsschicht in `WINDFAKTOR_JE_WAFFE` (unten erzeugt): Alte Fassungen
    * bleiben dadurch dieselben Objekte (Prüfsummen und Identität in
-   * `tests/waffen-fassung.test.js`).
+   * `tests/langsam/waffen-fassung.test.js`).
    */
   windFaktorMerker[entry.id] = windFactorFor(weapon);
 

@@ -8,13 +8,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BIOMREGELN_ALT, BIOMREGELN_STROEMUNG, BIOMREGELN_SCHWERKRAFT, BIOMREGELN_STANDARD, BIOM_STROEMUNG, normalisiereBiomregeln, stroemungFuer, verschiebeWind,
-} from '../src/shared/config/biomregeln.js';
-import { MAX_WIND } from '../src/shared/config/wind.js';
-import { neuesMatch } from '../scripts/bot-partien.mjs';
-import { biomregelText } from '../src/client/biomregelAnzeige.js';
-import { ReplayRecorder } from '../src/engine/replay.js';
-import { MatchController } from '../src/engine/match.js';
-import { MENUE_FASSUNGEN } from '../src/shared/config/menueStart.js';
+} from '../../src/shared/config/biomregeln.js';
+import { MAX_WIND } from '../../src/shared/config/wind.js';
+import { neuesMatch } from '../../scripts/bot-partien.mjs';
+import { biomregelText } from '../../src/client/biomregelAnzeige.js';
+import { ReplayRecorder } from '../../src/engine/replay.js';
+import { MatchController } from '../../src/engine/match.js';
+import { MENUE_FASSUNGEN } from '../../src/shared/config/menueStart.js';
 
 const NEAR = (a, b, eps = 1.5e-4) => Math.abs(a - b) <= eps;
 

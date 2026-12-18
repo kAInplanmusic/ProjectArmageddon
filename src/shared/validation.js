@@ -22,7 +22,7 @@ export const INPUT_LIMITS = Object.freeze({
    * Wert in MILLISEKUNDEN (400 ms), der als Tickzahl verwendet wird
    * (`isTickInWindow`). Die wirksame Grenze war also immer 400 Ticks, nicht
    * 400 ms. Die Zahl bleibt (sie ist gewollt: ein langsamer Client liegt
-   * gemessen 34 Ticks zurück, `tests/anti-cheat.test.js`), nur die Einheit
+   * gemessen 34 Ticks zurück, `tests/langsam/anti-cheat.test.js`), nur die Einheit
    * steht jetzt richtig da und hängt nicht mehr an einer ms-Konstante.
    *
    * Grenzen, die bewusst bleiben: Fehlt `tick` im Befehl, nimmt der Server den
