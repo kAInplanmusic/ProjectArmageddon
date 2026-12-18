@@ -32,6 +32,11 @@ import { TERRAIN_PRESETS } from '../src/shared/terrainGen.js';
 import {
   leseBlock, pruefeTestlauf, renderBlock, setzeBlock, zaehleDateien,
 } from './lib/testzahlen.mjs';
+/*
+ * P1-1: Die Gate-Liste kommt aus `lib/gates.mjs` — NIEMALS `checks.mjs`
+ * importieren (führt bei Import alles aus, und `check:docs` ist selbst Gate #1).
+ */
+import { GATES } from './lib/gates.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const lies = pfad => readFileSync(join(root, pfad), 'utf8');
@@ -42,7 +47,8 @@ const MASTER = lies('MASTERDOTO.md');
 let TESTLAUF = null;
 try { TESTLAUF = JSON.parse(lies('docs/testlauf.json')); } catch { /* unten gemeldet */ }
 const MATRIX = lies('docs/matrix-terrain-waffen-wirkung.md');
-const CHECKS = lies('scripts/checks.mjs');
+const CONTRIB = lies('CONTRIBUTING.md');
+const ENTW = lies('docs/entwicklung.md');
 const PKG = JSON.parse(lies('package.json'));
 
 /* ------------------------------------------------ Die Wirklichkeit (gemessen) */
@@ -50,7 +56,7 @@ const WIRKLICH = {
   waffen: WEAPONS.length,
   kategorien: new Set(WEAPONS.map(w => w.category)).size,
   terrainArten: Object.keys(TERRAIN_PRESETS).length,
-  gates: (CHECKS.match(/skript: '/g) ?? []).length,
+  gates: GATES.length,
   unitDateien: zaehleDateien(root, 'tests', '.test.js'),
   e2eSpecs: zaehleDateien(root, 'tests/e2e', '.spec.mjs'),
   zuender: WEAPONS.filter(w => w.fuseTime > 0).length,
@@ -71,12 +77,13 @@ function zahl(dateiName, text, muster, soll, was, gruppe = 1) {
     fehler(`${dateiName}: nennt ${was} nicht (Muster ${muster})`);
     return;
   }
+  const zeile = text.slice(0, treffer.index).split('\n').length;
   const gefunden = Number(treffer[gruppe]);
   if (gefunden !== soll) {
-    fehler(`${dateiName}: ${gefunden} ${was} — wirklich ${soll}`);
+    fehler(`${dateiName}, Zeile ${zeile}: ${gefunden} ${was} — erwartet ${soll}`);
     return;
   }
-  ok(`${dateiName}: ${gefunden} ${was}`);
+  ok(`${dateiName}: ${gefunden} ${was} (Zeile ${zeile})`);
 }
 
 console.log('Zahlen in der Dokumentation — gegen den Code geprüft\n');
@@ -148,6 +155,8 @@ if (!TESTLAUF) {
 
 console.log('\nWerkzeuge und Umgebung:');
 zahl('MASTERDOTO', MASTER, /\*\*(\d+) Gates in/, WIRKLICH.gates, 'Gates');
+zahl('CONTRIBUTING', CONTRIB, /alle (\d+) Prüfwerkzeuge/, WIRKLICH.gates, 'Prüfwerkzeuge');
+zahl('entwicklung', ENTW, /\*\*Alle (\d+) Prüfwerkzeuge in einem Lauf\*\*/, WIRKLICH.gates, 'Prüfwerkzeuge');
 if (!WIRKLICH.node) {
   fehler('package.json: `engines.node` fehlt — die CI pinnt eine Version, das Projekt sagt nichts');
 } else if (!MASTER.includes(`\`${WIRKLICH.node}\` festgeschrieben`)) {
