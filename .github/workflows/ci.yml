@@ -75,8 +75,22 @@ jobs:
       # Schnellteil (384 von 404 Dateien, gemessen 5,9 min lokal / ~4 min hier):
       # Katalog-, PRNG-, Regel- und Karten-Tests. Der Langzeit-Shard läuft im
       # eigenen Job `langsam` — ein roter dort blockiert den Merge nicht.
+      # Bei Fehlschlag wandern die Details in Annotationen (::error::), weil die
+      # Roh-Logs über Azure-Blobs ausgebaut werden.
       - name: Katalog und Schnellteil (test:unit)
-        run: npm run test:unit
+        shell: bash
+        run: |
+          npm run test:unit 2>&1 | tee unit.log
+          code=$?
+          if [ "$code" -ne 0 ]; then
+            grep -m10 -E "^✖|not ok |# fail" unit.log | while IFS= read -r zeile; do
+              echo "::error::$zeile"
+            done
+            grep -m5 -A8 -E "AssertionError|Error \[|expected|actual" unit.log | while IFS= read -r zeile; do
+              echo "::error::$zeile"
+            done
+            exit "$code"
+          fi
         env:
           PA_PYTHON: python
 
