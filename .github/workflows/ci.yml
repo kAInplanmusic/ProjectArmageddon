@@ -8,6 +8,20 @@ on:
   pull_request:
     branches: [main]
 
+# Least Privilege (P0-1): Die Pipeline schreibt nirgends ins Repo — sie prüft,
+# baut und legt Artefakte ab. Ohne diesen Block gilt das Repo-Default-Permissions-
+# set des Tokens (u. a. schreibende Inhalte), das mehr erlaubt als nötig.
+# `server-hochfahren.yml` hat denselben Block bereits.
+permissions:
+  contents: read
+
+# Keine Doppelläufe bei schnellen Folgepushes: ein neuer Lauf für denselben Ref
+# verdrängt den alten (bei Pull Requests) bzw. wartet (bei main — dort wird nichts
+# abgebrochen, die Merge-Regel verlangt den letzten Stand).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     name: Lint, Tests & Build
