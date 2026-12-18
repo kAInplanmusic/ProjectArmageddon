@@ -1,5 +1,5 @@
 /**
- * Werte der Waffenfassung 21 über der Fassung 20 (Entscheidungen des Auftraggebers vom 2026-11-11, siehe `docs/TODO.md` Zeile ENTSCHEIDUNGEN-2026-11-11)
+ * Werte der Waffenfassung 21 über der Fassung 20 (Entscheidungen des Auftraggebers vom 2026-11-11, siehe `docs/EndSSOT.md` Zeile ENTSCHEIDUNGEN-2026-11-11)
  * Zeile ENTSCHEIDUNGEN-2026-11-11, Nummern (8) bis (25)).
  *
  * Alles, was den Spielablauf verändert, steht hinter dieser Versionsmarke (AGENTS.md §2): Aufzeichnungen der

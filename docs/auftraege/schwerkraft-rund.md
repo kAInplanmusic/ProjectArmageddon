@@ -1,4 +1,4 @@
-# Spezifikation: Schwerkraft zur Kartenmitte und schwache Schwerkraft (TODO 2.12a)
+# Spezifikation: Schwerkraft zur Kartenmitte und schwache Schwerkraft (EndSSOT 2.12a)
 
 Stand 2026-12-01. Grundlage: Entscheidung des Auftraggebers vom 2026-11-28 (`docs/SSOT.md`, Teil D): „Runde Karten:
 Schwerkraft zur Kartenmitte; Schwebekarten: keine oder schwache Atmosphäre.“ Diese Datei beschreibt, was gebaut wird, in
