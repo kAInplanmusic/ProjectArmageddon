@@ -342,6 +342,8 @@ Ordnername folgt deshalb der Datenlage, nicht der Rev.-1-Idee `tests/messung/`:
 Testsummen identisch zum Stand vor dem Split: **3397 Tests, 3396 grün, 1
 übersprungen, 0 rot**. `check:docs`-Zählung (`tests/` + `tests/langsam/` = 404,
 `.spec.mjs` = 83) bleibt gültig; `zaehleDateien` zählt rekursiv, damit der Umzug
-in den Zähler-Test „Tests entfernt?“ nicht auslöst. Der CI-Testjob läuft weiter
-als Vollauf (eine Zusammenfassung nötig) — eine CI-Umschichtung auf getrennte
-Jobs ist eine Owner-Entscheidung (TODO-rev2, P0-3).
+in den Zähler-Test „Tests entfernt?“ nicht auslöst. In CI läuft die Suite seit
+2026-12-18 geteilt: der Required-Job „Lint, Tests & Build“ (`npm run test:unit`)
+plus der nicht blockierende Job „Langzeit-Tests (tests/langsam/)“ mit
+Log-Artefakt (Entscheidung „Ja aufteilen“, TODO-rev2 P0-3/Nachtrag); lokal
+bleibt `npm test` = beide Teile die Merge-Regel (AGENTS §3).

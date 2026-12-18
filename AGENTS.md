@@ -21,7 +21,10 @@ unverändert weiter.
 
 ## §3 Prüfen vor dem Übergeben
 
-- `npm test` (Unit, setzt `PA_ZUGPAUSE_SEKUNDEN=0`) muss grün sein.
+- `npm test` (Unit, setzt `PA_ZUGPAUSE_SEKUNDEN=0`) muss grün sein. In CI läuft
+  die Suite seit 2026-12-18 geteilt: der Required-Job „Lint, Tests & Build“
+  (`npm run test:unit`) plus der nicht blockierende Job „Langzeit-Tests
+  (tests/langsam/)“ — lokal bleibt `npm test` = beide Teile die Merge-Regel.
 - `npm run check:docs` muss grün sein. Testzahlen stehen **nicht von Hand** in
   `README.md`/`MASTERDOTO.md`, sondern in erzeugten Blöcken aus `docs/testlauf.json`
   (`npm run testlauf:erfassen` nach einem nachweisbaren Lauf, dann
