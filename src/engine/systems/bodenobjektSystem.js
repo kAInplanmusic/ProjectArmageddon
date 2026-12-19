@@ -25,7 +25,7 @@
  */
 import { COMPONENT_SIGNATURES } from '../ecs/world.js';
 import { beameZumPortal } from '../portal.js';
-import { MINEN, FAESSER, BIOMOBJEKTE, ALLE_BIOMOBJEKTE, BODENOBJEKTE_BREIT_BASIS, BODENOBJEKTE_BREIT_MAX, MINEN_AUSGANG, minenAusgang, PLATTEN, SACKEN } from '../../shared/config/bodenobjekte.js';
+import { MINEN, FAESSER, BIOMOBJEKTE, BIOMOBJEKTE_LISTEN, BIOMOBJEKTE_REGELN, biomobjektProfil, BODENOBJEKTE_BREIT_BASIS, BODENOBJEKTE_BREIT_MAX, MINEN_AUSGANG, minenAusgang, PLATTEN, SACKEN } from '../../shared/config/bodenobjekte.js';
 import { damageTypeId } from '../damageTypes.js';
 import { wendeExplosionAn } from '../explosion.js';
 import { freierPlatz } from '../turret.js';
@@ -67,10 +67,14 @@ export class BodenobjektSystem {
   /** Bodenobjektfassung 10: Druckplatten liegen und lösen aus. */
   #platten = false;
 
-  constructor({ rng, world, events, q, faesser = false, abwurf = false, biom = null, breit = false, biomobjekte = BIOMOBJEKTE, platten = false, sacken = false, platten2 = false }) {
+  /** Bodenobjektfassung 14: Objektvielfalt je Biom — Listen, Eigenschaften (`hp`, `beweglich`, `brennbar`, `baum`) und Varianten. */
+  #biom4 = false;
+
+  constructor({ rng, world, events, q, faesser = false, abwurf = false, biom = null, breit = false, biomobjekte = BIOMOBJEKTE, platten = false, sacken = false, platten2 = false, biom4 = false }) {
     this.#platten = platten;
     this.#platten2 = platten2;
     this.#sacken = sacken;
+    this.#biom4 = biom4;
     // Bodenobjektfassung 6: auf breiter Karte wachsen Zahl und Obergrenzen der Bodenobjekte mit der Breite (Faktor Breite/2560, 1 bis 2,5);
     // bis 2560 px Breite ist der Faktor 1 und der Zufallsstrom identisch zur Fassung 5.
     this.#faktor = breit ? Math.max(1, Math.min(BODENOBJEKTE_BREIT_MAX, q.breite / BODENOBJEKTE_BREIT_BASIS)) : 1;
@@ -135,6 +139,10 @@ export class BodenobjektSystem {
       .sort((a, b) => a.id - b.id)
       .map(m => ({
         ...(m.biomobjekt ? { biomobjekt: m.biomobjekt } : {}),
+        // Bodenobjektfassung 14: nur wenn die Instanz sie hat — die älteren Fassungen bleiben bitgleich.
+        ...(m.variante !== undefined ? { variante: m.variante } : {}),
+        ...(m.hp !== undefined ? { hp: m.hp } : {}),
+        ...(m.brennt > 0 ? { brennt: m.brennt } : {}),
         id: m.id, typ: m.typ, x: m.x, y: m.y, ownerId: m.ownerId, teamId: m.teamId, art: m.art,
         blindgaenger: m.blindgaenger, ausgeloest: m.ausgeloest, fallend: Boolean(m.fallend),
       }));
@@ -145,21 +153,32 @@ export class BodenobjektSystem {
    *
    * @returns {object|null} der Eintrag, `null` bei voller Karte
    */
-  lege(x, y, { ownerId = null, teamId = null, art = MINEN_ART.ABGELEGT, typ = OBJEKT_TYP.MINE, landetBeiTick = null } = {}) {
+  lege(x, y, { ownerId = null, teamId = null, art = MINEN_ART.ABGELEGT, typ = OBJEKT_TYP.MINE, landetBeiTick = null, biomobjekt = null } = {}) {
     if (this.#minen.size >= MINEN.maximum) return null;
     const mine = {
       id: this.#naechsteId, typ, x: Math.round(x), y: Math.round(y), ownerId, teamId, art,
       blindgaenger: false, ausgeloest: false, fallend: landetBeiTick !== null, landetBeiTick,
     };
-    if (typ === OBJEKT_TYP.FASS && this.#biom) mine.biomobjekt = this.#biom;
+    if (typ === OBJEKT_TYP.FASS && this.#biom) {
+      if (this.#biom4) {
+        // Bodenobjektfassung 14: Objekt aus der Liste des Bioms — der Kartenaufbau nennt es fest (Reihenfolge der Liste),
+        // Abwurf und Waffe ziehen aus dem Seed. Die Variante (Größe/Farbe/Form) und die Lebenspunkte kommen aus dem Profil.
+        const liste = BIOMOBJEKTE_LISTEN[this.#biom];
+        const key = biomobjekt ?? (liste ? liste[this.#rng.nextIntBelow(liste.length)] : this.#biom);
+        mine.biomobjekt = key;
+        mine.variante = this.#rng.nextIntBelow(BIOMOBJEKTE_REGELN.skalierung.length);
+        const profil = biomobjektProfil(key);
+        if (profil?.hp !== undefined) mine.hp = profil.hp;
+      } else mine.biomobjekt = this.#biom;
+    }
     this.#naechsteId += 1;
     this.#minen.set(mine.id, mine);
     if (typ === OBJEKT_TYP.FASS && landetBeiTick !== null) {
-      this.#events.emit('fass_abgeworfen', { ...(mine.biomobjekt ? { biomobjekt: mine.biomobjekt } : {}), fassId: mine.id, x: mine.x, y: mine.y, flugTicks: FAESSER.flugTicks });
+      this.#events.emit('fass_abgeworfen', { ...(mine.biomobjekt ? { biomobjekt: mine.biomobjekt } : {}), ...(mine.variante !== undefined ? { variante: mine.variante } : {}), fassId: mine.id, x: mine.x, y: mine.y, flugTicks: FAESSER.flugTicks });
     } else if (typ === OBJEKT_TYP.PLATTE) {
       this.#events.emit('platte_placed', { platteId: mine.id, x: mine.x, y: mine.y });
     } else if (typ === OBJEKT_TYP.FASS) {
-      this.#events.emit('fass_placed', { ...(mine.biomobjekt ? { biomobjekt: mine.biomobjekt } : {}), fassId: mine.id, x: mine.x, y: mine.y });
+      this.#events.emit('fass_placed', { ...(mine.biomobjekt ? { biomobjekt: mine.biomobjekt } : {}), ...(mine.variante !== undefined ? { variante: mine.variante } : {}), fassId: mine.id, x: mine.x, y: mine.y });
     } else {
       this.#events.emit('mine_placed', {
         mineId: mine.id, x: mine.x, y: mine.y, ownerId, teamId, art,
@@ -179,7 +198,19 @@ export class BodenobjektSystem {
       if (objekt.typ === OBJEKT_TYP.PLATTE) continue; // Druckplatten löst nur eine Figur aus (Fassung 10)
       if (objekt.typ === OBJEKT_TYP.FASS && !this.#faesser) continue;
       const reichweite = radius + (objekt.typ === OBJEKT_TYP.FASS ? FAESSER.halbeBreite : 0);
-      if (Math.hypot(objekt.x - x, objekt.y - y) <= reichweite) objekt.ausgeloest = true;
+      if (Math.hypot(objekt.x - x, objekt.y - y) > reichweite) continue;
+      const profil = this.#biom4 && objekt.biomobjekt ? biomobjektProfil(objekt.biomobjekt) : null;
+      if (profil?.hp !== undefined) {
+        // Bodenobjektfassung 14, zerstörbar: je erreichte Explosionsreichweite ein Lebenspunkt; ohne `schaden`
+        // löst das Objekt nicht aus, es geht höchstens weg.
+        objekt.hp -= 1;
+        if (objekt.hp <= 0) this.#zerstoere(objekt, 'explosion');
+        else if (profil.beweglich) this.#schiebe(objekt, x);
+        continue;
+      }
+      if (profil?.beweglich) this.#schiebe(objekt, x);
+      if (profil && profil.schaden === undefined) continue; // unzerstörbar, ohne Wirkung: bleibt liegen
+      objekt.ausgeloest = true;
     }
   }
 
@@ -286,8 +317,10 @@ export class BodenobjektSystem {
 
   /** Liegende Fässer (Bodenobjektfassung 3): wie die liegenden Minen, mit eigener Anzahl und denselben Abständen. */
   #setzeFaesser(start) {
+    // Bodenobjektfassung 14: je Biom einmal jedes Objekt seiner Liste (2–4), in Listenreihenfolge; ohne Liste wie bisher.
+    const liste = this.#biom4 && this.#biom ? BIOMOBJEKTE_LISTEN[this.#biom] ?? null : null;
     const minF = Math.round((this.#biom ? 1 : FAESSER.liegendMin) * this.#faktor);
-    const anzahl = minF + this.#rng.nextIntBelow(Math.round(FAESSER.liegendMax * this.#faktor) - Math.round(FAESSER.liegendMin * this.#faktor) + 1);
+    const anzahl = liste ? liste.length : minF + this.#rng.nextIntBelow(Math.round(FAESSER.liegendMax * this.#faktor) - Math.round(FAESSER.liegendMin * this.#faktor) + 1);
     const VERSUCHE = 12;
     for (let i = 0; i < anzahl; i += 1) {
       let gesetzt = false;
@@ -304,7 +337,7 @@ export class BodenobjektSystem {
         const nahBeiStart = start.some(s => this.#abstand(s, platz) < MINEN.liegendAbstandStart);
         const nahBeiAnderem = [...this.#minen.values()].some(m => this.#abstand(m, platz) < MINEN.liegendAbstandUntereinander);
         if (nahBeiStart || nahBeiAnderem) continue;
-        if (this.lege(platz.x, platz.y, { art: MINEN_ART.LIEGEND, typ: OBJEKT_TYP.FASS })) gesetzt = true;
+        if (this.lege(platz.x, platz.y, { art: MINEN_ART.LIEGEND, typ: OBJEKT_TYP.FASS, ...(liste ? { biomobjekt: liste[i] } : {}) })) gesetzt = true;
       }
     }
   }
@@ -386,6 +419,10 @@ export class BodenobjektSystem {
     // 0c. Fassung 11: Objekte ohne Auflage sacken nach (Kennung aufsteigend; nicht auf Planeten).
     if (this.#sacken && !this.#q.planetPunkt && this.#q.isSolid) this.#sackeNach();
 
+    // 0d. Bodenobjektfassung 14: brennbare Objekte fangen am brennenden Boden Feuer, brennen `brandTicks` und sind dann
+    // weg (explosiv: sie gehen in Flammen auf; die Kette in Stufe 2 sprengt sie im selben Takt).
+    if (this.#biom4) this.#brenneMit();
+
     // 1. Neue Auslösungen durch Figuren (Mine nach Kennung, Figur nach Entity-ID).
     const figuren = this.#figuren();
     if (figuren.length > 0) {
@@ -452,10 +489,60 @@ export class BodenobjektSystem {
     // Die Kette (Minen und Fässer im Wirkradius) läuft über `explosionBei`, das `wendeExplosionAn` für jede Explosion aufruft.
   }
 
+  /**
+   * Bodenobjektfassung 14: ein brennbares Objekt zündet, solange die Zelle darunter brennt; nach `brandTicks` ist es
+   * weg — ein explosives Objekt geht in Flammen auf und läuft über die Kette weiter. Reihenfolge wie immer nach Kennung.
+   */
+  #brenneMit() {
+    for (const objekt of this.#sortierte()) {
+      if (objekt.typ !== OBJEKT_TYP.FASS || objekt.fallend || objekt.ausgeloest) continue;
+      const profil = objekt.biomobjekt ? biomobjektProfil(objekt.biomobjekt) : null;
+      if (!profil?.brennbar) continue;
+      if (objekt.brennt > 0) {
+        objekt.brennt -= 1;
+        if (objekt.brennt <= 0) {
+          if (profil.schaden !== undefined) objekt.ausgeloest = true;
+          else this.#zerstoere(objekt, 'feuer');
+        }
+        continue;
+      }
+      if (this.#q.feuerBrennt?.(objekt.x, objekt.y)) {
+        objekt.brennt = BIOMOBJEKTE_REGELN.brandTicks;
+        this.#events.emit('objekt_brennt', { id: objekt.id, brennt: objekt.brennt });
+      }
+    }
+  }
+
+  /**
+   * Bodenobjektfassung 14: ein Objekt ist weg (Explosion oder Feuer). Bäume fallen um — Richtung aus dem Seed
+   * (`BODENOBJEKTE`-Zweig), damit zwei Rechner dasselbe Melden.
+   */
+  #zerstoere(objekt, grund) {
+    this.#minen.delete(objekt.id);
+    const profil = objekt.biomobjekt ? biomobjektProfil(objekt.biomobjekt) : null;
+    const baum = profil?.baum ? 1 : 0;
+    const richtung = baum ? (this.#rng.next() < 0.5 ? -1 : 1) : 0;
+    this.#events.emit('objekt_zerstoert', {
+      id: objekt.id, x: objekt.x, y: objekt.y, ...(objekt.biomobjekt ? { objekt: objekt.biomobjekt } : {}),
+      grund, baum, richtung, ...(objekt.variante !== undefined ? { variante: objekt.variante } : {}),
+    });
+  }
+
+  /** Bodenobjektfassung 14, beweglich: eine Explosion schiebt das Objekt `schub` px zurück — nicht in den Fels. */
+  #schiebe(objekt, vonX) {
+    const richtung = Math.sign(objekt.x - vonX);
+    if (richtung === 0) return;
+    const neu = Math.round(objekt.x + richtung * BIOMOBJEKTE_REGELN.schub);
+    if (this.#q.isSolid?.(neu, objekt.y)) return;
+    objekt.x = neu;
+    objekt.px = neu;
+    this.#events.emit('objekt_bewegt', { id: objekt.id, x: objekt.x, y: objekt.y });
+  }
+
   /** Ein Fass explodiert: immer, ohne Zufall; löst Nachbarn über `explosionBei` aus. */
   #sprengeFass(fass) {
     this.#minen.delete(fass.id);
-    const profil = ALLE_BIOMOBJEKTE[fass.biomobjekt] ?? FAESSER; // nur gelegt, wenn die Fassung das Objekt kennt
+    const profil = biomobjektProfil(fass.biomobjekt) ?? FAESSER; // nur gelegt, wenn die Fassung das Objekt kennt
     const damageType = damageTypeId(profil.schadensart);
     const material = wendeExplosionAn(this.#world, {
       x: fass.x, y: fass.y, damage: profil.schaden, blastRadius: profil.radius, knockback: profil.rueckstoss,

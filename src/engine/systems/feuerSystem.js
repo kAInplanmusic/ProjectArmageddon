@@ -111,6 +111,9 @@ export class FeuerSystem {
 
   get brennendeZellen() { return this.#brennt.size; }
 
+  /** Brennt an der Stelle eine Zelle? (Bodenobjektfassung 14: brennbare Objekte fangen Feuer.) */
+  brenntBei(x, y) { return this.#brennt.has(this.#zelleAn(x, y)); }
+
   get lavaZellen() { return this.#lava.size; }
 
   /** Stand für Werkzeuge und Tests. */

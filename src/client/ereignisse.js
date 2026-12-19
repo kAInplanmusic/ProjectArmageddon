@@ -1,4 +1,4 @@
-import { ALLE_BIOMOBJEKTE } from '../shared/config/bodenobjekte.js';
+import { biomobjektProfil } from '../shared/config/bodenobjekte.js';
 import { WEAPONS_BY_ID } from '../shared/config/weapons.js';
 import { trefferstopp } from './trefferstopp.js';
 import { kameraEffekte } from './kameraEffekte.js';
@@ -802,13 +802,13 @@ export const EREIGNIS_WIRKUNGEN = {
 
   // Fässer (Bodenobjektfassung 3): liegen von Anfang an; die Explosion kommt als `explosion` (Krater, Blitz, Klang).
   fass_placed: beide((k, n) => {
-    k.fernzustand?.minen?.()?.set(n.fassId, { id: n.fassId, ...(n.biomobjekt ? { biomobjekt: n.biomobjekt } : {}), typ: 'fass', x: n.x, y: n.y, ownerId: null, teamId: null, art: 'liegend', blindgaenger: false, ausgeloest: false });
+    k.fernzustand?.minen?.()?.set(n.fassId, { id: n.fassId, ...(n.biomobjekt ? { biomobjekt: n.biomobjekt } : {}), ...(n.variante !== undefined ? { variante: n.variante } : {}), typ: 'fass', x: n.x, y: n.y, ownerId: null, teamId: null, art: 'liegend', blindgaenger: false, ausgeloest: false });
   }),
 
   // Abwurf (Bodenobjektfassung 4): das Fass fällt wie eine Kiste; die Landung steht sofort fest, gezeichnet wird der Fall.
   fass_abgeworfen: beide((k, n) => {
     k.fernzustand?.minen?.()?.set(n.fassId, {
-      id: n.fassId, ...(n.biomobjekt ? { biomobjekt: n.biomobjekt } : {}), typ: 'fass', x: n.x, y: n.y, ownerId: null, teamId: null, art: 'liegend', blindgaenger: false,
+      id: n.fassId, ...(n.biomobjekt ? { biomobjekt: n.biomobjekt } : {}), ...(n.variante !== undefined ? { variante: n.variante } : {}), typ: 'fass', x: n.x, y: n.y, ownerId: null, teamId: null, art: 'liegend', blindgaenger: false,
       ausgeloest: false, fallend: true, abwurfBeginn: Date.now(), flugMs: Math.round(n.flugTicks * 1000 / 60),
     });
     k.hud?.log('Ein Fass wird abgeworfen', 'neutral');
@@ -823,8 +823,25 @@ export const EREIGNIS_WIRKUNGEN = {
   fass_exploded: beide((k, n) => {
     kameraEffekte.ketteGlied('Fass');
     k.fernzustand?.minen?.()?.delete(n.fassId);
-    k.hud?.log(ALLE_BIOMOBJEKTE[n.biomobjekt]?.label ? ALLE_BIOMOBJEKTE[n.biomobjekt].label + ' ausgelöst' : 'Ein Fass explodiert', 'accent');
+    const profil = biomobjektProfil(n.biomobjekt);
+    k.hud?.log(profil?.label ? profil.label + ' ausgelöst' : 'Ein Fass explodiert', 'accent');
     k.renderer?.addFlash(n.x, n.y, 30, { color: '#ff9a3d' });
+  }),
+
+  // Bodenobjektfassung 14 (TODO 2.12d): zerstörbare, brennbare und bewegliche Biomobjekte.
+  objekt_zerstoert: beide((k, n) => {
+    k.fernzustand?.minen?.()?.delete(n.id);
+    const profil = biomobjektProfil(n.objekt);
+    k.hud?.log(n.baum ? `🌳 ${profil?.label ?? 'Ein Baum'} fällt um!` : `${profil?.label ?? 'Ein Objekt'} wird zerstört`, n.baum ? 'bad' : 'neutral');
+    k.renderer?.addFlash(n.x, n.y, 22, { color: n.baum ? '#9ab060' : '#c9b79c' });
+  }),
+  objekt_brennt: beide((k, n) => {
+    const o = k.fernzustand?.minen?.()?.get(n.id);
+    if (o) o.brennt = n.brennt;
+  }),
+  objekt_bewegt: beide((k, n) => {
+    const o = k.fernzustand?.minen?.()?.get(n.id);
+    if (o) { o.x = n.x; o.y = n.y; }
   }),
 
   // Druckplatten (Bodenobjektfassung 10, TODO 2.12f): liegen von Anfang an; Steinschlag und Falle kommen als `explosion`.
