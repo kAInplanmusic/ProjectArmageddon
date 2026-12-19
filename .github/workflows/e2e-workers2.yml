@@ -38,16 +38,41 @@ jobs:
       - name: Chromium-Abhängigkeiten installieren
         run: npx playwright install --with-deps chromium
 
+      # `github`-Reporter: Fehlschläge werden zu Check-Run-Annotations, die
+      # über die API lesbar sind (Log-Abruf ist in der Sandbox gesperrt);
+      # zusätzlich wandert die Fehlerliste in die Step-Summary.
       - name: E2E-Hauptrunde mit zwei Workern
         env:
           PA_OHNE_BILDVERGLEICH: '1'
           PA_E2E_WORKERS: '2'
-        run: npx playwright test --project=chromium --workers=2
+        run: |
+          npx playwright test --project=chromium --workers=2 --reporter=list,github 2>&1 | tee /tmp/e2e-haupt.log
+          STATUS=${PIPESTATUS[0]}
+          if [ "$STATUS" -ne 0 ]; then
+            {
+              echo '### E2E-Hauptrunde rot (workers=2)'
+              echo '```'
+              grep -E 'failed|✘|Error:' /tmp/e2e-haupt.log | tail -40
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$STATUS"
 
       - name: E2E-Messdateien serial (Bildzeiten lastempfindlich)
         env:
           PA_OHNE_BILDVERGLEICH: '1'
-        run: npx playwright test --project=messend --workers=1
+        run: |
+          npx playwright test --project=messend --workers=1 --reporter=list,github 2>&1 | tee /tmp/e2e-mess.log
+          STATUS=${PIPESTATUS[0]}
+          if [ "$STATUS" -ne 0 ]; then
+            {
+              echo '### E2E-Messdateien rot'
+              echo '```'
+              grep -E 'failed|✘|Error:' /tmp/e2e-mess.log | tail -40
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$STATUS"
 
       - name: E2E-Bericht ablegen
         if: ${{ !cancelled() }}
