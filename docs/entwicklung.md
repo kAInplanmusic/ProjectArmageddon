@@ -478,6 +478,26 @@ scripts/
   verify-render.mjs         Pixel-Verifikation der Darstellung
 ```
 
+### Direkte Tests der vier Flächen (P2-1, 2026-12-19)
+
+Vier Flächen hatten vor diesem Punkt KEINE eigene Testdatei (Schritt-0-Befund:
+`grep -l "PhysicsSystem\|EntityManager" tests/*.test.js` war leer, `mathe.js`
+und `profilSicherung.js` nur über indirekte Treffer). Sie sind jetzt direkt
+getestet:
+
+| Fläche | Testdatei | Deckt ab |
+|---|---|---|
+| `src/engine/systems/physicsSystem.js` | `tests/physics-system.test.js` | Determinismus (100 Schritte bitgleich), Gegenprobe `computeLinearDragPosition`, Sprungkandidaten Projectile/Health/Crate, extreme/NaN-Werte, dt-Ignoranz |
+| `src/engine/ecs/entityManager.js` | `tests/entity-manager.test.js` | IDs, Wiedervergabe (LIFO), Doppel-Entfernen, Iteration mit Ziel-Puffer, `restore` |
+| `src/client/mathe.js` | `tests/mathe.test.js` | `begrenze`/`glatt` mit NaN, ±Infinity, min>max; Property-Schleife über 1000 deterministische Zufallswerte |
+| `src/client/profilSicherung.js` + `src/shared/identity.js` | `tests/profil-sicherung.test.js` | Round-trip Export/Import, kaputtes JSON, falsches Format/Version, falsche Feldtypen, DOM-Verdrahtung mit Stub-Dokument |
+
+**Fund:** Der Direkttest brachte einen Fehler im `EntityManager` ans Licht —
+`removeEntity` gab bei jedem Aufruf neu frei (Guard prüfte nur `has()`, nicht
+den Aktiv-Status). Zwei Systeme, die dieselbe Entity im selben Tick entfernten,
+hätten dieselbe ID doppelt vergeben. Behoben in `entityManager.js`; der Test
+`doppeltes Entfreien` sichert das ab.
+
 ## Determinismus
 
 Alle Simulationszufälle stammen aus einem Match-Seed:
