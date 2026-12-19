@@ -70,6 +70,14 @@ Die Kamera dreht nicht (Entscheidung 2026-11-28).
 
 Bot-Messung über 48 Seeds je Modus (Partiedauer, Schaden, Siegverteilung, Geschosse außerhalb), Fallschaden, Seil.
 
+**Gemessen (2026-12-19, 48 Seeds je Modus, Kit 4, runder Planet, `node scripts/bot-radial.mjs --modus=20|21`):**
+Fassung 21 gegen Fassung 20 — Partiedauer Median 4,9 → 4,8 min (P90 11,3 → 9,9, Max 15,5 gleich),
+Runden-Median 12 → 11, Schaden je Partie 279,0 → 278,3, Trefferquote 0,33 → 0,34, Schüsse je Partie
+27,4 → 26,2, Siegverteilung 24/24 → 25/23, keine offenen und keine unentschiedenen Partien, Geschosse
+am Kartenrand 0 in beiden Modi, Fallschaden 2 Ereignisse (3,9 Schaden) in beiden, Seil 0 (der Bot
+bedient kein Seil — der Zähler steht als Beleg). Keine Verschlechterung durch die fünf Radialposten.
+Sichtabnahme am Gerät steht noch.
+
 ## 4. Entschieden (Auftraggeber, 2026-12-01)
 
 1. Schwebekarten: **0,1–0,3** der normalen Schwerkraft.
