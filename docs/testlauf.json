@@ -1,12 +1,12 @@
 {
   "unit": {
-    "tests": 3446,
-    "bestanden": 3445,
+    "tests": 3454,
+    "bestanden": 3453,
     "rot": 0,
     "uebersprungen": 1,
-    "dateien": 410,
+    "dateien": 412,
     "datum": "2026-12-19",
-    "commit": "8d21482"
+    "commit": "d96e7df"
   },
   "e2e": {
     "tests": 425,
