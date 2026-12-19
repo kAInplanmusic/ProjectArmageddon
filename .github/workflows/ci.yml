@@ -235,8 +235,10 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-  # E2E in vier Teilen (je eigener Runner): Die Suite läuft mit einem Worker (feste Ports der
-  # Multiplayer-Tests), am Stück dauert sie zu lange. Playwright teilt die Specs mit `--shard`
+  # E2E in vier Teilen (je eigener Runner): Der Runner hat zwei Kerne, die
+  # messenden Dateien sind lastempfindlich — hier bleibt ein Worker (P3-3c:
+  # der Gewinn aus workers > 1 gilt lokalen Läufen, Nachweis-Workflow
+  # e2e-workers2.yml). Playwright teilt die Specs mit `--shard`
   # deterministisch auf; jeder Teil startet seinen eigenen Dev-Server und legt Bericht und
   # Spuren unter eigenem Namen ab. `fail-fast: false`: ein roter Teil bricht die anderen nicht ab.
   e2e:

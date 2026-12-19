@@ -1,0 +1,53 @@
+# P3-3c (Rev.-2-Plan): Akzeptanznachweis „workers > 1 ohne neue Flakes".
+#
+# Die Hauptrunde läuft hier mit ZWEI Workern (die Multiplayer-Specs haben
+# je eine freie Port-Nummer, Port-Audit 2026-12-19), die bildzeitmessenden
+# Dateien danach serial (--workers=1) — genau wie `npm run test:e2e` lokal.
+# Zwei grüne Läufe dieser Datei erfüllen das Akzeptanzkriterium; die
+# Produktion bleibt beim vorhandenen Shard-Lauf in ci.yml (unverändert).
+#
+# Manuell auslösen:
+#   gh workflow run e2e-workers2.yml --ref arena/0ccf34a6-projectarmageddon
+name: E2E mit zwei Workern (P3-3c)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  e2e-workers2:
+    name: Hauptrunde 2 Worker, Messdateien serial
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Chromium-Abhängigkeiten installieren
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E-Hauptrunde mit zwei Workern
+        env:
+          PA_OHNE_BILDVERGLEICH: '1'
+          PA_E2E_WORKERS: '2'
+        run: npx playwright test --project=chromium --workers=2
+
+      - name: E2E-Messdateien serial (Bildzeiten lastempfindlich)
+        env:
+          PA_OHNE_BILDVERGLEICH: '1'
+        run: npx playwright test --project=messend --workers=1
+
+      - name: E2E-Bericht ablegen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-workers2
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore

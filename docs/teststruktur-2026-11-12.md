@@ -31,32 +31,48 @@ Dateien in `tests/langsam/` (siehe unten):
 ### `npm run test:full` (vollständig)
 
 Alle Tests inklusive E2E-Spezifikationen:
-- `test` (Schnellteil + `tests/langsam/`) + `test:e2e -- --workers=1`
+- `test` (Schnellteil + `tests/langsam/`) + `test:e2e`
   (Korrektur 2026-12-18: die alte Angabe `--jobs=1` erreichte Playwright nie —
-  npm frisst die Flag, Playwright kennt sie nicht; korrekt ist `-- --workers=1`,
-  ohnehin erzwingt `playwright.config.mjs` `workers: 1`)
+  npm frisst die Flag, Playwright kennt es nicht. Korrektur 2026-12-19 (P3-3c):
+  `test:e2e` ketten selbst `--project=chromium` und `--project=messend
+  --workers=1`; ein angehängtes `--workers=1` wäre dort doppelt und wird
+  nicht mehr mitgeführt)
 
-**Laufzeit**: E2E ist seriell, weil Multiplayer-Tests feste Ports benötigen
-(`docs/entwicklung.md`: ~40 min für die E2E allein)
+**Laufzeit**: E2E lokal mit zwei Workern in der Hauptrunde, die vier
+messenden Dateien danach serial (`docs/entwicklung.md`: ~40 min für die
+E2E allein)
 
-## E2E-Serialisierung
+## E2E-Parallelität (P3-3c, 2026-12-19)
 
-Die E2E-Tests laufen **ausschließlich seriell** (`workers: 1` in `playwright.config.mjs`).
+**Audit:** Kein Spec hat mehr feste Ports — alle 11 Server-Specs holen sich
+`await freierPort()` (Helfer `tests/e2e/helfer/freier-port.mjs`, Kommentare
+„früher fest 32xx"). Der alte Grund für reine Serialität („feste Ports,
+5173/5174") ist damit gegenstandslos.
 
-Grund: Viele Specs starten einen eigenen Serverprozess und nutzen feste Ports (5173, 5174, etc.). Parallele Ausführung würde Kollisionen verursachen.
+**Jetzt:**
+- `playwright.config.mjs`: `workers: 2` lokal (`PA_E2E_WORKERS` überschreibbar),
+  `workers: 1` in CI — der Shard-Lauf in `ci.yml` bleibt unverändert.
+- Zwei Projekte: `chromium` (402 Prüfungen, 79 Dateien) und `messend`
+  (23 Prüfungen in `profiling`, `dynamik`, `wasser-spiegelung`,
+  `waffen-animation` — die bildzeitmessenden, LASTempfindlichen Dateien).
+  `npm run test:e2e` führt `chromium` zuerst aus und `messend` danach mit
+  `--workers=1`; die Messdateien laufen nie unter paralleler Last.
+- Akzeptanznachweis „zwei Läufe mit workers > 1 ohne neue Flakes":
+  Workflow `.github/workflows/e2e-workers2.yml` (manuell per
+  `gh workflow run e2e-workers2.yml`).
 
-### Bekannte Flakes
+**Bekannte Flakes** (unverändert, auch mit zwei Workern zu beobachten):
 
 1. **online-sprung-abwurf Timeout**: Der Test `gehen-online.spec.mjs` prüft das Abschalten von Online-Spielen. Bei langsamer Netzwerk-Emulation kann es zu Timeout kommen.
-2. **profiling 60-Hz-Budget**: Tests wie `profiling.spec.mjs` prüfen die Frame-Zeit. Auf überlasteten CI-Runnern kann der 60-Hz-Budget (16,7 ms) unterschritten werden.
+2. **profiling 60-Hz-Budget**: Tests wie `profiling.spec.mjs` prüfen die Frame-Zeit. Auf überlasteten CI-Runnern kann der 60-Hz-Budget (16,7 ms) unterschritten werden. (Grund, warum `messend` serial läuft.)
 
-### Retires
+### Retries
 
 In CI-Modus (`CI=true`) werden einzelne Tests mit `--retries 1` wiederholt, um flüchtige Fehler zu kompensieren.
 
 ## Dateien
 
-- Unit-Tests: `tests/*.test.js` + `tests/langsam/*.test.js` (404 Dateien: 384 flach, 20 in `tests/langsam/`; Zählung `scripts/lib/testzahlen.mjs`, Stand 2026-12-18)
+- Unit-Tests: `tests/*.test.js` + `tests/langsam/*.test.js` (410 Dateien: 390 flach, 20 in `tests/langsam/`; Zählung `scripts/lib/testzahlen.mjs`, Stand 2026-12-19)
 - E2E-Tests: `tests/e2e/*.spec.mjs` (83 Spezifikationen, Stand 2026-12-18; die Zahl von 2026-11-12 war 79)
 - Test-Harness: `tests/test-harness.js`
 - Hilfsdateien: `tests/helfer/`
