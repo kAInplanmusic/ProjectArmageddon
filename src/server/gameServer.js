@@ -2128,17 +2128,47 @@ export class GameServer {
 
 
 /**
+ * Hash-Muster der Vite-8-Ausgabe (P2-2): `name-XXXXXXXX.ext` mit acht
+ * Zeichen aus `[A-Za-z0-9_-]` vor der Endung. Geprüft gegen `npm run build`:
+ * alle 1303 Dateien in `dist/assets/` matchen, keine Wurzeldatei
+ * (`index.html`, `manifest.webmanifest`, Icons) — die bleiben `no-cache`,
+ * ebenso `version.json`. Vorsicht bei scheinbar hashigen Namen ohne Build:
+ * Der Vergleich läuft über den Dateinamen, eine Wurzeldatei
+ * `mein-file-abc12345.js` würde mitgezählt; in diesem Build existiert keine.
+ */
+const HASH_MUSTER = /-[A-Za-z0-9_-]{8}\.[A-Za-z0-9]+$/;
+/** Cache-Header für Inhalts-Hash-Dateien — identisch zu Caddy `@unveraenderlich`. */
+const IMMUTABLE_CACHE_CONTROL = 'public, max-age=31536000, immutable';
+
+/**
  * Liefert den gebauten Client aus `dist/` aus.
  *
  * Damit läuft die Produktion single-origin: Der Server bedient Spiel und
  * WebSocket-Endpunkt unter derselben Herkunft. Existiert kein Build, wird
  * nichts ausgeliefert und der Aufrufer antwortet mit 404.
  *
+ * Cache-Regeln (P2-2):
+ *  - Hash-Dateien (`HASH_MUSTER`): `immutable` und **Read-Through** — genau
+ *    einmal lesen, dann aus dem Speicher (Zähler-Test in
+ *    `tests/static-cache.test.js`); kein `readFileSync` pro Request.
+ *  - Alles andere (HTML, `version.json`, Wurzel-Icons): `no-cache` + starker
+ *    Kandidaten-ETag aus Größe/Änderungszeit; `If-None-Match` → 304 ohne Körper.
+ *
  * @param {string} [distDir='dist']
+ * @param {object} [optionen]
+ * @param {typeof readFileSync} [optionen.dateiLeser] - injizierbar für Zähl-Tests
+ * @param {typeof statSync} [optionen.dateiInfo] - injizierbar für Zähl-Tests
  * @returns {function(object, object, URL): boolean}
  */
-function createDistHandler(distDir = 'dist') {
+export function createDistHandler(distDir = 'dist', { dateiLeser = readFileSync, dateiInfo = statSync } = {}) {
   const root = resolve(process.cwd(), distDir);
+  /*
+   * Read-Through-Speicher für Hash-Dateien: bei gleichem Pfad ändert sich der
+   * Inhalt nie (deshalb immutable), also wird er genau einmal gelesen. Der
+   * Eintrag lebt wie der Prozess — ein Deploy mit gleichem Pfad setzt ohnehin
+   * einen Neustart voraus, sonst läge ein halb alter Client daneben.
+   */
+  const immutableCache = new Map();
   const MIME = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
@@ -2183,9 +2213,27 @@ function createDistHandler(distDir = 'dist') {
      */
     if (candidate !== root && !candidate.startsWith(root + sep)) return false;
 
+    /*
+     * P2-2 Read-Through: eine Hash-Datei, die schon im Speicher liegt, wird
+     * ohne erneuten Stat/Aufruf bedient — der Pfad ist oben bereits gegen
+     * Ausbruch geprüft und der Eintrag entstand nur nach erfolgreichem Lesen.
+     */
+    const hashig = HASH_MUSTER.test(candidate);
+    if (hashig) {
+      const eintrag = immutableCache.get(candidate);
+      if (eintrag) {
+        response.writeHead(200, eintrag.kopf);
+        if (request.method === 'HEAD') return response.end(), true;
+        response.end(eintrag.body);
+        return true;
+      }
+    }
+
     let filePath = candidate;
+    let datei = null;
     try {
-      if (!statSync(filePath).isFile()) return false;
+      datei = dateiInfo(filePath);
+      if (!datei.isFile()) return false;
     } catch {
       // SPA-Fallback: unbekannte Pfade ohne Endung erhalten index.html.
       if (relative.includes('.')) return false;
@@ -2198,17 +2246,51 @@ function createDistHandler(distDir = 'dist') {
       if (relative === 'api' || relative.startsWith('api/')) return false;
       filePath = resolve(root, 'index.html');
       try {
-        if (!statSync(filePath).isFile()) return false;
+        datei = dateiInfo(filePath);
+        if (!datei.isFile()) return false;
       } catch {
         return false;
       }
     }
 
-    const body = readFileSync(filePath);
+    const endung = extname(filePath);
+
+    if (hashig) {
+      // Erst lesen (Zähler: genau ein Lesen je Pfad), dann aus dem Speicher.
+      let eintrag = immutableCache.get(filePath);
+      if (!eintrag) {
+        const koerper = dateiLeser(filePath);
+        eintrag = {
+          body: koerper,
+          kopf: {
+            'content-type': MIME[endung] ?? 'application/octet-stream',
+            'content-length': koerper.length,
+            'cache-control': IMMUTABLE_CACHE_CONTROL,
+          },
+        };
+        immutableCache.set(filePath, eintrag);
+      }
+      response.writeHead(200, eintrag.kopf);
+      if (request.method === 'HEAD') return response.end(), true;
+      response.end(eintrag.body);
+      return true;
+    }
+
+    // Frische Dateien (HTML, version.json, Wurzel-Icons): jedes Mal lesen,
+    // ETag aus Größe + Änderungszeit — ohne Hash über den ganzen Körper.
+    const body = dateiLeser(filePath);
+    const etag = `W/"${datei.size.toString(16)}-${Math.floor(datei.mtimeMs).toString(16)}"`;
+    const ifNoneMatch = request.headers['if-none-match'];
+    if (ifNoneMatch && ifNoneMatch.split(',').some(t => t.trim() === etag)) {
+      response.writeHead(304, { 'cache-control': 'no-cache', etag });
+      response.end();
+      return true;
+    }
     response.writeHead(200, {
-      'content-type': MIME[extname(filePath)] ?? 'application/octet-stream',
+      'content-type': MIME[endung] ?? 'application/octet-stream',
       'content-length': body.length,
       'cache-control': 'no-cache',
+      etag,
     });
     if (request.method === 'HEAD') return response.end(), true;
     response.end(body);

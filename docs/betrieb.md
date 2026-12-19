@@ -56,6 +56,31 @@ Der Kern ist **deterministisch**: Ein Seed erzeugt dieselbe Karte und denselben
 Verlauf. Das ist nicht nur eine Spielzusicherung, sondern die Grundlage der
 Persistenz (siehe unten).
 
+### Statische Dateien und Caching
+
+Der Server bedient den Build aus `dist/` (single-origin) und teilt statische
+Dateien in zwei Klassen ein (P2-2):
+
+| Klasse | Erkennung | Header | Verhalten |
+|---|---|---|---|
+| Gebaute Assets | Dateiname mit Inhalts-Hash (`name-XXXXXXXX.ext`, Vite-8-Muster, gegen `npm run build` geprüft) | `Cache-Control: public, max-age=31536000, immutable` | **Read-Through**: genau einmal lesen, dann aus dem Speicher — kein Dateizugriff pro Request |
+| Alles andere (`index.html`, `version.json`, Wurzel-Icons, `manifest.webmanifest`) | kein Hash-Muster | `Cache-Control: no-cache` + `ETag` (Größe/Änderungszeit) | Bei `If-None-Match` identisch: `304` ohne Körper |
+
+Nach einem Deploy sieht kein Spieler einen alten Client: `index.html` und
+`version.json` sind immer frisch, gehashte Assets dürfen erst beim nächsten
+Deploy neu geladen werden. Ein Proxy davor (Caddy, `@unveraenderlich`/`@frisch`)
+schickt dieselben Werte; wo beide setzen, gewinnt wie immer der Proxy.
+
+Beleg (gegen einen laufenden Build):
+
+```console
+$ curl -sI http://127.0.0.1:3000/assets/index-DR9P4U-c.css | grep -i cache-control
+cache-control: public, max-age=31536000, immutable
+$ curl -sI http://127.0.0.1:3000/index.html | grep -iE 'cache-control|etag'
+cache-control: no-cache
+etag: W/"882a-1a28bceee9c"
+```
+
 ### Persistenz
 
 Der Server sichert laufende Lobbys alle 10 Sekunden und beim Beenden. Ein

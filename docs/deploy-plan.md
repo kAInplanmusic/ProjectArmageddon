@@ -242,6 +242,9 @@ Ratenbegrenzung): `docs/sicherheit-vor-oeffentlich.md`.
 **Caddy:** Vorlage `deploy/Caddyfile.beispiel` (TLS automatisch, `/ws` durchgereicht, HSTS,
 `nosniff`, `X-Frame-Options`, CSP erst als Report-Only, Kompression nur für Text, lange
 Cache-Zeit nur für `/assets/*`, `/healthz` nach außen gesperrt, API-Körper ≤ 16 KB).
+Die Cache-Werte kennt seit P2-2 auch der Spielserver selbst (Hash-Endungen
+`public, max-age=31536000, immutable`, HTML/`version.json` `no-cache`) — mit und
+ohne Proxy gelten damit dieselben Regeln; vor Caddy gewinnt wie immer dessen Header.
 
 ```bash
 sudo install -m 644 /opt/projectarmageddon/current/deploy/Caddyfile.beispiel /etc/caddy/Caddyfile

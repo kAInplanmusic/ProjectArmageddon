@@ -67,6 +67,9 @@
 	# Gebaute Dateien mit Inhalts-Hash im Namen dürfen lange im Cache liegen;
 	# index.html und version.json nie (sonst sieht ein Spieler nach einem Deploy
 	# den alten Client gegen den neuen Server).
+	# P2-2: Der Spielserver erkennt Hash-Dateien selbst (name-XXXXXXXX.ext)
+	# und sendet dieselben Werte — dieser Block gewinnt hier, ohne Proxy gilt
+	# der Serverwert (Read-Through + ETag/304 siehe docs/betrieb.md).
 	@unveraenderlich path /assets/*
 	header @unveraenderlich Cache-Control "public, max-age=31536000, immutable"
 	@frisch path / /index.html /version.json
