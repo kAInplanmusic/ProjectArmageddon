@@ -207,6 +207,12 @@ export const CONTROL = Object.freeze({
    * geändert hat, und mit jedem Vollsnapshot (später Beitritt).
    */
   WASSER: 'wasser',
+  /**
+   * Server -> Client: Boote zur Anzeige (`[{id, x, y, gestrandet}]`, Bodenobjektfassung 13, TODO 2.12f). Wie `wasser`:
+   * mit dem Vollsnapshot und danach nur bei Änderung; der Client hängt das Feld an `state.boote` des Ansichtszustands.
+   * Der binäre Snapshot führt Boote nicht (variable Länge je Karte) — die Steuernachricht ist der Anzeigeweg.
+   */
+  BOOTE: 'boote',
 });
 
 const COORD_SCALE = 4;      // 0.25 px Auflösung

@@ -30,8 +30,8 @@ function becken({ wind = 0, wasser = true } = {}) {
 }
 const rng = folge => { let i = 0; return { next: () => folge[i++ % folge.length] } };
 
-test('Fassung 13 ist gültig (noch nicht Standard, Bootsbild fehlt); 12 bleibt gültig', () => {
-  assert.ok(BODENOBJEKTE_STANDARD >= BODENOBJEKTE_PLATTEN_2);
+test('Fassung 13 ist gültig und Standard (Bootsbild steht, TODO 2.12f); 12 bleibt gültig', () => {
+  assert.equal(BODENOBJEKTE_STANDARD, BODENOBJEKTE_BOOTE);
   assert.equal(normalisiereBodenobjekte(BODENOBJEKTE_BOOTE), BODENOBJEKTE_BOOTE);
   assert.equal(normalisiereBodenobjekte(BODENOBJEKTE_PLATTEN_2), BODENOBJEKTE_PLATTEN_2);
 });

@@ -577,6 +577,11 @@ export class NetworkClient {
         this.#emit('wasser', message);
         break;
 
+      case CONTROL.BOOTE:
+        // Bootslage zur Anzeige (Bodenobjektfassung 13, TODO 2.12f); geprüft wird beim Einhängen in `main.js`.
+        this.#emit('boote', message);
+        break;
+
       case CONTROL.RESUME_FAILED: {
         /*
          * RT-1: Das Fortsetzen ging nicht. Der Client entscheidet — und zwar

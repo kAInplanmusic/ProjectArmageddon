@@ -1450,6 +1450,7 @@ export class LobbySession {
     // Terrain-Hash zusammen mit dem Vollsnapshot (siehe CONTROL.TERRAIN_HASH).
     if (forceFull) this.#broadcastControl(CONTROL.TERRAIN_HASH, this.terrainStand(false));
     this.#sendeWasser(forceFull);
+    this.#sendeBoote(forceFull);
 
     /*
      * Die Delta-Basis gilt NUR für Empfänger, die diesen Snapshot bekommen haben
@@ -1526,6 +1527,20 @@ export class LobbySession {
     this.#broadcastControl(CONTROL.WASSER, nutzlast);
   }
   #wasserKennung = null;
+
+  /**
+   * Boote zur Anzeige (Bodenobjektfassung 13, TODO 2.12f): dieselbe Taktung und derselbe Änderungsschluss wie das Wasser —
+   * die Liste ist klein (1–2 Boote), JSON reicht; der binäre Snapshot führt Boote nicht.
+   */
+  #sendeBoote(forceFull) {
+    const boote = this.match.boote?.snapshot() ?? [];
+    if (!forceFull && this.snapshotCounter % WASSER_INTERVALL !== 0) return;
+    const kennung = JSON.stringify(boote);
+    if (!forceFull && kennung === this.#booteKennung) return;
+    this.#booteKennung = kennung;
+    this.#broadcastControl(CONTROL.BOOTE, { boote });
+  }
+  #booteKennung = null;
 
   #broadcastControl(type, payload) {
     const message = controlMessage(type, payload);
