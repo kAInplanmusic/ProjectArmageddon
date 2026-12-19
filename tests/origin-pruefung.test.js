@@ -3,6 +3,7 @@ import test from 'node:test';
 import { request as httpAnfrage } from 'node:http';
 import WebSocket from 'ws';
 import { GameServer, leseErlaubteOrigins } from '../src/server/gameServer.js';
+import { createCaptureLogger } from '../src/server/logger.js';
 
 /*
  * SRV-4: Origin-Prüfung an Lobby-API (CORS) und WebSocket — nur mit Schalter (`erlaubteOrigins` bzw.
@@ -116,4 +117,82 @@ test('Web-Zugang (Option D): Seite auf www + eigene sslip-Adresse erlaubt, WebSo
     assert.equal(await wsVersuch(port, www), 'offen');
     assert.equal(await wsVersuch(port, 'https://fremd.example'), 403);
   } finally { await server.close(); }
+});
+
+/*
+ * P1-3 (Rev.-2-Plan): Sicherheits-Defaults.
+ * Drei Header auf JEDE Antwort, healthz meldet die Policy, offene Policy bei
+ * öffentlichem Binden wird sichtbar (Log) — und mit PA_ORIGIN_STRENG=1
+ * verweigert der Server den Start ohne Liste. Default bleibt unverändert:
+ * Loopback ohne Liste startet weiterhin (Verhalten wie bisher).
+ */
+test('P1-3: nosniff, DENY und no-referrer auf jeder HTTP-Antwort', async () => {
+  const { server, url } = await start();
+  try {
+    for (const pfad of ['/healthz', '/gibtsnicht', '/api/lobby/create']) {
+      const antwort = pfad.startsWith('/api')
+        ? await fetch(`${url}${pfad}`, { method: 'OPTIONS', headers: { origin: 'https://fremd.example' } })
+        : await fetch(`${url}${pfad}`);
+      assert.equal(antwort.headers.get('x-content-type-options'), 'nosniff', pfad);
+      assert.equal(antwort.headers.get('x-frame-options'), 'DENY', pfad);
+      assert.equal(antwort.headers.get('referrer-policy'), 'no-referrer', pfad);
+    }
+  } finally { await server.close(); }
+});
+
+test('P1-3: healthz meldet originPolicy (offen ohne Liste, liste mit Liste)', async () => {
+  const ohne = await start();
+  const mit = await start({ erlaubteOrigins: ['https://spiel.example'] });
+  try {
+    const offen = await (await fetch(`${ohne.url}/healthz`)).json();
+    const liste = await (await fetch(`${mit.url}/healthz`)).json();
+    assert.equal(offen.originPolicy, 'offen', 'ohne Liste ist die Policy offen');
+    assert.equal(liste.originPolicy, 'liste', 'mit Liste ist sie eingeschränkt');
+  } finally { await ohne.server.close(); await mit.server.close(); }
+});
+
+test('P1-3: öffentliches Binden ohne Liste warnt (origin_policy_offen), Loopback nicht', async () => {
+  const warner = createCaptureLogger();
+  const loopback = new GameServer({ erlaubteOrigins: null, logger: warner.logger });
+  await loopback.listen(0, '127.0.0.1');
+  try {
+    assert.equal(
+      warner.datensaetze().filter(d => d.event === 'origin_policy_offen').length, 0,
+      'Loopback braucht keine Warnung',
+    );
+  } finally { await loopback.close(); }
+
+  const oeffentlich = new GameServer({ erlaubteOrigins: null, logger: warner.logger });
+  await oeffentlich.listen(0, '0.0.0.0');
+  try {
+    const warns = warner.datensaetze().filter(d => d.event === 'origin_policy_offen');
+    assert.equal(warns.length, 1, 'öffentliche Bindung ohne Liste wird gemeldet');
+    assert.equal(warns[0].host, '0.0.0.0');
+  } finally { await oeffentlich.close(); }
+});
+
+test('P1-3: PA_ORIGIN_STRENG=1 — ohne Liste kein Start auf öffentlich, mit Liste oder Loopback schon', async () => {
+  const strengOhne = new GameServer({ erlaubteOrigins: null, originStreng: true, logger: createCaptureLogger().logger });
+  await assert.rejects(
+    () => strengOhne.listen(0, '0.0.0.0'),
+    /PA_ORIGIN_STRENG=1.*PA_ERLAUBTE_ORIGINS/s,
+    'Startverbot mit Verweis auf Env und Doku',
+  );
+  await strengOhne.close().catch(() => {});
+
+  const strengMit = new GameServer({
+    erlaubteOrigins: ['https://spiel.example'], originStreng: true, logger: createCaptureLogger().logger,
+  });
+  const info = await strengMit.listen(0, '0.0.0.0');
+  try {
+    const antwort = await (await fetch(`${info.url}/healthz`)).json();
+    assert.equal(antwort.status, 'ok', 'mit Liste startet der Server öffentlich');
+    assert.equal(antwort.originPolicy, 'liste');
+  } finally { await strengMit.close(); }
+
+  const strengLoopback = new GameServer({ erlaubteOrigins: null, originStreng: true, logger: createCaptureLogger().logger });
+  await strengLoopback.listen(0, '127.0.0.1');
+  try {
+    assert.ok(true, 'Loopback startet auch ohne Liste');
+  } finally { await strengLoopback.close(); }
 });

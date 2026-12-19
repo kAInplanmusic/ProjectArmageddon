@@ -33,7 +33,8 @@ Der Server liefert zwei Dinge aus **einem** Prozess:
 | `PA_STATE_PATH` | Ablage der Lobby-Daten | `.pa-state/lobbies.json` |
 | `PA_MAX_LOBBYS` | Obergrenze gleichzeitiger Lobbys (darüber: HTTP 503) | `500` |
 | `PA_LOBBYS_PRO_MINUTE` | Neue Lobbys je Adresse und Minute (darüber: HTTP 429) | `30` |
-| `PA_ERLAUBTE_ORIGINS` | Kommagetrennte Origins für Lobby-API (CORS) und WebSocket (SRV-4); der eigene Origin und Anfragen ohne Origin gehen immer, fremde bekommen 403 | leer = jeder Origin (wie bisher) |
+| `PA_ERLAUBTE_ORIGINS` | Kommagetrennte Origins für Lobby-API (CORS) und WebSocket (SRV-4); der eigene Origin und Anfragen ohne Origin gehen immer, fremde bekommen 403 | leer = jeder Origin **plus Warnung** beim Start, wenn nicht nur Loopback gebunden wird (Log-Ereignis `origin_policy_offen`, Feld `originPolicy: offen` in `/healthz`) |
+| `PA_ORIGIN_STRENG` | `1` = der Server verweigert den Start, wenn `PA_ERLAUBTE_ORIGINS` fehlt und öffentlich gebunden wird (P1-3). Produktion: Liste **und** diese Env; Loopback-Starts bleiben immer möglich | aus (nur Warnung) |
 | `PA_EIGENER_ORIGIN` | Der eigene Origin, unter dem der Server das Spiel ausliefert (z. B. `https://spiel.example`). Nur mit `PA_ERLAUBTE_ORIGINS` wirksam: Dann zählt allein er als eigener Origin, dem `Host`-Header wird nicht vertraut (Schutz vor DNS-Rebinding). Für Server ohne festen Hostnamen empfohlen | leer = eigener Origin über den `Host`-Header |
 | `PA_VERTRAUTE_PROXYS` | Kommagetrennte Adressen vertrauter Reverse-Proxys (z. B. `127.0.0.1,::1`). Kommt eine Anfrage von dort, zählt für `PA_LOBBYS_PRO_MINUTE` der letzte `X-Forwarded-For`-Eintrag statt der Proxy-Adresse (`src/server/clientAdresse.js`) | leer = Header wird nie gelesen |
 | `PA_LOBBY_LEER_MS` | Lobby ohne jede Verbindung wird nach dieser Zeit samt Sitzung entfernt | `900000` (15 min) |

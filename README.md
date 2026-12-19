@@ -29,7 +29,9 @@ Auf dem Startbildschirm startet **Spielen** sofort eine Partie mit zufälliger W
 (Teams, Karte, Biom, Fraktionen).
 
 Online spielen: `npm run server` starten, im Menü unter **Server** `http://127.0.0.1:3000` eintragen. Der erste
-Spieler erstellt die Lobby, die anderen treten mit der angezeigten Lobby-ID bei.
+Spieler erstellt die Lobby, die anderen treten mit der angezeigten Lobby-ID bei. Ohne Origin-Liste
+(`PA_ERLAUBTE_ORIGINS`) nimmt der Server jeden Origin an — beim öffentlichen Binden warnt er beim Start
+(`origin_policy_offen`), mit `PA_ORIGIN_STRENG=1` startet er ohne Liste gar nicht; Details `docs/betrieb.md`.
 
 ## Welche Datei enthält was
 

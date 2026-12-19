@@ -46,6 +46,10 @@
 	}
 
 	# Sicherheits-Header für die ganze Seite.
+	# Hinweis P1-3: Der Spielserver sendet nosniff, X-Frame-Options: DENY und
+	# Referrer-Policy: no-referrer selbst (auf JEDE Antwort, auch ohne Proxy).
+	# Hier gilt, was Caddy setzt — Referrer-Policy ist hier bewusst lockerer
+	# (strict-origin-when-cross-origin) als die serverseitige no-referrer-Vorgabe.
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"

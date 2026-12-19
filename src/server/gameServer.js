@@ -103,6 +103,37 @@ function leseSweepIntervallMs(wert) {
   return minuten * 60_000;
 }
 
+/**
+ * Bindet der Server nur auf Loopback? Hostname und IPv4/IPv6-Varianten von
+ * `127.0.0.1` zählen dazu; alles andere (`0.0.0.0`, `::`, echte Adressen,
+ * Rechnernamen) ist von außen erreichbar (P1-3).
+ *
+ * @param {string} host Bindeadresse aus `listen(port, host)`
+ * @returns {boolean}
+ */
+function istLoopback(host) {
+  const h = String(host ?? '127.0.0.1').toLowerCase();
+  return h === 'localhost' || h === '::1' || h === '0:0:0:0:0:0:0:1'
+    || h.startsWith('127.') || h === '::ffff:127.0.0.1';
+}
+
+/**
+ * Drei Sicherheits-Header auf JEDE HTTP-Antwort (P1-3, Rev.-2-Plan):
+ * `nosniff` verhindert MIME-Sniffing, `DENY` blockt Einbettung in Frames
+ * (Clickjacking), `no-referrer` lässt keine URL an Dritte abfließen.
+ * Gesetzt an der EINEN Stelle, durch die alles fließt (`#handleHttp`) —
+ * JSON, Static, 403, 404. Kein CSP hier: der kann Inline-Styles in
+ * `index.html` brechen (eigener Folgetask mit Report-Only, siehe
+ * `deploy/Caddyfile.beispiel`).
+ *
+ * @param {object} response `node:http`-Antwort
+ */
+function setzeSicherheitsHeader(response) {
+  response.setHeader('X-Content-Type-Options', 'nosniff');
+  response.setHeader('X-Frame-Options', 'DENY');
+  response.setHeader('Referrer-Policy', 'no-referrer');
+}
+
 export class GameServer {
   /** Obergrenze der Adressen im Verlauf der Lobby-Anlegungen (siehe `#createVerlaufBeschneiden`). */
   static MAX_CREATE_ADRESSEN = 5000;
@@ -165,6 +196,8 @@ export class GameServer {
     zugPauseTicks = null,
     erlaubteOrigins = leseErlaubteOrigins(process.env.PA_ERLAUBTE_ORIGINS),
     eigenerOrigin = leseErlaubteOrigins(process.env.PA_EIGENER_ORIGIN)?.[0] ?? null,
+    /* P1-3: `PA_ORIGIN_STRENG=1` verweigert den Start ohne Liste bei öffentlichem Binden. */
+    originStreng = process.env.PA_ORIGIN_STRENG === '1',
     bauinfo = leseBauinfo(),
     vertrauteProxys = leseVertrauteProxys(process.env.PA_VERTRAUTE_PROXYS),
   } = {}) {
@@ -180,6 +213,8 @@ export class GameServer {
      */
     // Origins vergleicht der Browser klein geschrieben; Einträge wie `https://Spiel.example` passen sonst nie.
     this.erlaubteOrigins = erlaubteOrigins ? new Set(erlaubteOrigins.map(o => String(o).toLowerCase())) : null;
+    /** P1-3: Startverbot bei offener Origin-Policy und öffentlichem Binden. */
+    this.originStreng = originStreng;
     /**
      * Review 2026-11-04 (DNS-Rebinding): Ohne `PA_EIGENER_ORIGIN` gilt als eigener Origin, was zum `Host`-Header
      * passt — eine fremde Domain, die auf die Server-IP zeigt, schickt aber zueinander passende Header. Mit
@@ -1199,6 +1234,9 @@ export class GameServer {
   }
 
   async #handleHttp(request, response) {
+    // P1-3: Sicherheits-Header zuerst — sie gehören auf JEDE Antwort
+    // (JSON, Static, 204, 403, 404), unabhängig vom weiteren Pfad.
+    setzeSicherheitsHeader(response);
     const url = new URL(request.url, 'http://localhost');
 
     // Der Client kann von einem anderen Origin laufen (Dev-Server, CDN).
@@ -1231,6 +1269,8 @@ export class GameServer {
         lobbies: this.#lobbies.size,
         sessions: this.#sessions.size,
         protocol: PROTOCOL_VERSION,
+        // P1-3: 'offen' = ohne Liste jeder Origin; 'liste' = PA_ERLAUBTE_ORIGINS gesetzt.
+        originPolicy: this.erlaubteOrigins ? 'liste' : 'offen',
         version: this.bauinfo.version,
         build: { gitSha: this.bauinfo.gitSha, bauzeit: this.bauinfo.bauzeit, quelle: this.bauinfo.quelle },
         uptimeMs,
@@ -2024,6 +2064,25 @@ export class GameServer {
   }
 
   listen(port = 3000, host = '127.0.0.1') {
+    /*
+     * P1-3: Origin-Policy bei Start sichtbar machen. Ohne Liste nimmt der
+     * Server jeden Origin an (Verhalten bleibt wie gehabt) — aber bei
+     * öffentlichem Binden soll das niemand übersehen: einmal als Log-Warnung
+     * (plus `originPolicy` in /healthz für Monitoring), und mit
+     * `PA_ORIGIN_STRENG=1` gar nicht erst als Start.
+     */
+    if (!this.erlaubteOrigins && !istLoopback(host)) {
+      if (this.originStreng) {
+        return Promise.reject(new Error(
+          `PA_ORIGIN_STRENG=1: kein Start ohne PA_ERLAUBTE_ORIGINS bei Bindung auf ${host} — `
+          + 'Beispiel in deploy/betrieb.env.example, Checkliste in docs/deploy-plan.md (Abschnitte 6 und 14).',
+        ));
+      }
+      this.logger.warn('origin_policy_offen', 'Origin-Liste offen bei öffentlicher Bindung — jeder Origin wird angenommen', {
+        host,
+        hinweis: 'docs/betrieb.md: PA_ERLAUBTE_ORIGINS setzen und PA_ORIGIN_STRENG=1 für Produktion',
+      });
+    }
     return new Promise((resolve, reject) => {
       this.#httpServer.once('error', reject);
       this.#httpServer.listen(port, host, () => {

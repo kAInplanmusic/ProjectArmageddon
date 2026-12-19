@@ -386,3 +386,38 @@ test('Das Startskript ist über npm erreichbar', () => {
   assert.match(quelle, /npm run server/,
     'der Verweis auf npm run server ist verschwunden');
 });
+
+/*
+ * P1-3 (Rev.-2-Plan): `PA_ORIGIN_STRENG=1` — Startverbot bei offener
+ * Origin-Policy und öffentlichem Binden. Der echte Prozess (Env,
+ * scripts/server.mjs) muss abbrechen; mit Liste läuft er und meldet die
+ * Policy in /healthz.
+ */
+test('P1-3: PA_ORIGIN_STRENG=1 ohne Liste bricht den Start auf 0.0.0.0 ab', async () => {
+  const port = await freierPort();
+  const s = starteServer(port, {
+    HOST: '0.0.0.0', PA_ORIGIN_STRENG: '1', PA_ERLAUBTE_ORIGINS: '',
+  });
+  await assert.rejects(
+    () => s.bereit,
+    /PA_ORIGIN_STRENG=1/,
+    `Der Start muss mit Klartext scheitern:\n${s.ausgabe()}`,
+  );
+  assert.equal(s.prozess.exitCode, 1, 'Exit-Code 1, kein Lauf im Hintergrund');
+  if (s.prozess.exitCode === null) s.prozess.kill('SIGKILL');
+});
+
+test('P1-3: PA_ORIGIN_STRENG=1 MIT Liste startet öffentlich und meldet originPolicy=liste', async () => {
+  const port = await freierPort();
+  const s = starteServer(port, {
+    HOST: '0.0.0.0', PA_ORIGIN_STRENG: '1', PA_ERLAUBTE_ORIGINS: 'https://spiel.example',
+  });
+  try {
+    await s.bereit;
+    const antwort = await (await fetch(`http://127.0.0.1:${port}/healthz`)).json();
+    assert.equal(antwort.status, 'ok');
+    assert.equal(antwort.originPolicy, 'liste', 'healthz zeigt die gesetzte Liste');
+  } finally {
+    if (s.prozess.exitCode === null) await beende(s.prozess);
+  }
+});
