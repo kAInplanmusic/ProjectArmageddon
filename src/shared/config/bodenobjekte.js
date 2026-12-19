@@ -78,6 +78,16 @@ export const BODENOBJEKTE_PLATTEN_2 = 12;
  * das Boot erreicht, zerstört es (`boot_zerstoert`). Fassung 12 bleibt bitgleich.
  */
 export const BODENOBJEKTE_BOOTE = 13;
+/**
+ * Fassung 14 (TODO 2.12d „Biomelemente“): **Mehr Objekte je Biom, mit Eigenschaften.** Jedes Sonderbiom legt statt eines
+ * einzelnen Biomobjekts `BIOMOBJEKTE_LISTEN` Objekte (2–4 je Biom, Auswahl und Größe aus dem Seed); jedes Objekt kennt neben der
+ * Wirkung einer Bombe (`schaden` …) die Eigenschaften `hp` (zerstörbar: so viele Explosionsreichweiten übersteht es),
+ * `beweglich` (Explosionen schieben es `BIOMOBJEKTE_REGELN.schub` px zurück), `brennbar` (Feuer fängt es, nach
+ * `brandTicks` ist es weg — explosiv: es geht in Flammen auf) und `baum` (Stamm aus Holz: brennt und fällt um). Die Instanz
+ * trägt `variante` (Größe/Farbe/Form aus dem Seed). Fassung 13 bleibt bitgleich; wie bei den Booten ist 14 noch nicht Standard,
+ * bis der Client die neue Zeichnung trägt.
+ */
+export const BODENOBJEKTE_BIOM_4 = 14;
 // Fassung 13 ist noch nicht Standard: der Client zeichnet Boote noch nicht (TODO 2.12f, offen).
 export const BODENOBJEKTE_STANDARD = BODENOBJEKTE_PLATTEN_2;
 /**
@@ -165,9 +175,147 @@ export function biomobjekteFuer(fassung) {
   return fassung >= BODENOBJEKTE_BIOM ? BIOMOBJEKTE : Object.freeze({});
 }
 
+/**
+ * Fassung 14 (Biomvielfalt): Regeln der Objekteigenschaften. `brandTicks` = Dauer des Brandes je Takt (~2 s bei 20 t/s),
+ * `schub` = Rückstoß einer Explosion auf `bewegliche` Objekte (px), `skalierung` = Größe je `variante` (0–2), `listeMin`/`listeMax`
+ * = Anzahl der Objekte je Biom in `BIOMOBJEKTE_LISTEN`.
+ */
+export const BIOMOBJEKTE_REGELN = Object.freeze({
+  listeMin: 2, listeMax: 4, brandTicks: 42, schub: 26, skalierung: Object.freeze([0.86, 1, 1.14]),
+});
+
+/**
+ * Fassung 14: Je Sonderbiom 2–4 Objekte aus der Gesamtliste (`docs/biome/gesamtliste.md`), in fester Reihenfolge; die Platzierung
+ * zieht aus der Liste (Seed). Das erste Objekt je Biom ist das bisherige Biomobjekt der Fassung 9 (gleiche Werte, eigene Kennung),
+ * damit die Partie ihr Objekt behält. `resonanzkristall`, `rissplitter` und `meteoritenbrocken` teilen sich mehrere Biome wie bisher.
+ */
+export const BIOMOBJEKTE_LISTEN = Object.freeze({
+  vulkan: Object.freeze(['dampfventil', 'obsidianstelen', 'schmiedeofen']),
+  kristallhoehle: Object.freeze(['resonanzkristall', 'leuchtkristall', 'minenlore']),
+  dschungel: Object.freeze(['giftbluete', 'insektennest', 'tempelbruecke']),
+  eiswueste: Object.freeze(['eislinse', 'schneehoehle', 'eisbruecke']),
+  duenen: Object.freeze(['kaktusbuendel', 'sandsteinmonument', 'totholzknochen']),
+  schrott: Object.freeze(['kondensatorbank', 'autowrack', 'metallplatte']),
+  kristallarchipel: Object.freeze(['resonanzkristall', 'spiegelwand', 'magnetkran']),
+  riff: Object.freeze(['seeigel', 'schiffswrack', 'korallenstock']),
+  pilzwald: Object.freeze(['sporenbovist', 'riesenpilz', 'myzelnetz']),
+  kosmos: Object.freeze(['antimateriekapsel', 'satellitenwrack', 'asteroid']),
+  schwebinseln: Object.freeze(['windsteinsaeule', 'nebelbruecke', 'schwebekristall']),
+  fabrik: Object.freeze(['druckkessel', 'presse', 'dampfrohr']),
+  burg: Object.freeze(['pulverfass', 'burgmauer', 'fallgitter']),
+  schlackeschmiede: Object.freeze(['schlackeuebel', 'schmelzofen', 'lavaglaswand']),
+  surreal: Object.freeze(['rissplitter', 'teersee', 'traumportal']),
+  tempelstadt: Object.freeze(['runenstein', 'rankenaufzug', 'saeurebecken']),
+  tiefsee: Object.freeze(['treibmine', 'leuchtalgen', 'hydrothermalquelle']),
+  dimensionsriss: Object.freeze(['rissplitter', 'stabilisator', 'fragment']),
+  kristallwald: Object.freeze(['resonanzkristall', 'baumriese', 'kolossstamm']),
+  planet_eis: Object.freeze(['meteoritenbrocken', 'kristall', 'monument']),
+  planet_lava: Object.freeze(['meteoritenbrocken', 'kristall', 'monument']),
+  planet_sand: Object.freeze(['meteoritenbrocken', 'kristall', 'monument']),
+  planet_dschungel: Object.freeze(['meteoritenbrocken', 'kristall', 'monument']),
+  planet_rost: Object.freeze(['meteoritenbrocken', 'kristall', 'monument']),
+  planet_stein: Object.freeze(['meteoritenbrocken', 'kristall', 'monument']),
+});
+
+/**
+ * Fassung 14: Die Objekte selbst (Kennung → Profil). Felder wie die Biomobjekte der Fassung 9 (`label`, `farbe`, `licht`,
+ * `schaden` … für die Wirkung einer Bombe) plus die Eigenschaften: `hp` (Explosionen übersteht es so viele Reichweiten; ohne `hp`
+ * und ohne `schaden` ist es unzerstörbar), `beweglich` (Explosionen schieben es weg), `brennbar` (Feuer fängt es), `baum`
+ * (Stamm: brennt und fällt um), `form` (Pfad in `client/biomobjektBild.js`). Erste Ansätze, nicht balanciert.
+ */
+export const BIOMOBJEKTE_4 = Object.freeze({
+  // Vulkan (1): Dampfventil wie Fassung 5, dazu Obsidianstelen und der Schmiedeofen.
+  dampfventil: { label: 'Dampfventil', farbe: '#ac5a34', licht: '#fff1a2', schaden: 12, radius: 100, rueckstoss: 260, gelaendeSchaden: 8, schadensart: 'fire', form: 'vulkan' },
+  obsidianstelen: { label: 'Obsidianstelen', farbe: '#2c2430', licht: '#8a6ff0', hp: 3, form: 'riesen' },
+  schmiedeofen: { label: 'Schmiedeofen', farbe: '#5a4038', licht: '#ff9a4a', hp: 2, brennbar: 1, form: 'fabrik' },
+  // Kristallhöhlen (2): Resonanzkristall wie Fassung 9, dazu Leuchtkristalle und eine Minenlore.
+  resonanzkristall: { label: 'Resonanzkristall', farbe: '#8fd8ff', licht: '#f0fbff', schaden: 34, radius: 70, rueckstoss: 60, gelaendeSchaden: 40, schadensart: 'electric', form: 'kristall' },
+  leuchtkristall: { label: 'Leuchtkristall', farbe: '#c8f4ff', licht: '#eaffff', hp: 1, form: 'kristall' },
+  minenlore: { label: 'Minenlore', farbe: '#7a6a52', licht: '#ffd27a', hp: 2, beweglich: 1, form: 'schrott' },
+  // Dschungel & Sumpf (3): Giftblüte wie Fassung 7, dazu Insektennester und Tempelbrücken.
+  giftbluete: { label: 'Giftblüte', farbe: '#7c3fa6', licht: '#b6ff5c', schaden: 26, radius: 92, rueckstoss: 30, gelaendeSchaden: 4, schadensart: 'poison', form: 'dschungel' },
+  insektennest: { label: 'Insektennest', farbe: '#6a4a28', licht: '#c8b060', hp: 1, brennbar: 1, form: 'dschungel' },
+  tempelbruecke: { label: 'Tempelbrücke', farbe: '#8a8478', licht: '#d8d0c0', hp: 3, form: 'burg' },
+  // Eiswüste (4): Eislinse wie Fassung 5, dazu Schneehöhlen und Eisbrücken.
+  eislinse: { label: 'Eislinse', farbe: '#70cce6', licht: '#e4fbff', schaden: 22, radius: 78, rueckstoss: 25, gelaendeSchaden: 66, schadensart: 'ice', form: 'eiswueste' },
+  schneehoehle: { label: 'Schneehöhle', farbe: '#dff4ff', licht: '#ffffff', hp: 2, form: 'eiswueste' },
+  eisbruecke: { label: 'Eisbrücke', farbe: '#a8dcf0', licht: '#e8f8ff', hp: 3, form: 'eiswueste' },
+  // Wüstendünen (5): Kaktusbündel wie Fassung 9, dazu Sandsteinmonumente und Totholz mit Knochen.
+  kaktusbuendel: { label: 'Kaktusbündel', farbe: '#4f8a3a', licht: '#f6e27a', schaden: 22, radius: 56, rueckstoss: 70, gelaendeSchaden: 10, schadensart: 'physical', form: 'duenen' },
+  sandsteinmonument: { label: 'Sandsteinmonument', farbe: '#c8a060', licht: '#f0d8a0', hp: 3, form: 'burg' },
+  totholzknochen: { label: 'Totholz & Knochen', farbe: '#9a8a70', licht: '#e0d8c0', hp: 1, brennbar: 1, form: 'riesen' },
+  // Schrottplatz (6): Kondensatorbank wie Fassung 5, dazu Autowracks und Metallplatten.
+  kondensatorbank: { label: 'Kondensatorbank', farbe: '#62747c', licht: '#ffe64c', schaden: 72, radius: 54, rueckstoss: 35, gelaendeSchaden: 16, schadensart: 'electric', form: 'schrott' },
+  autowrack: { label: 'Autowrack', farbe: '#7a4a3a', licht: '#c08060', hp: 3, form: 'schrott' },
+  metallplatte: { label: 'Metallplatte', farbe: '#8a949c', licht: '#d0dce4', hp: 2, beweglich: 1, form: 'schrott' },
+  // Kristall-Archipel (7): Resonanzkristall, dazu Spiegelwände und Magnetkräne.
+  spiegelwand: { label: 'Spiegelwand', farbe: '#b0e8f8', licht: '#ffffff', hp: 3, form: 'kristall' },
+  magnetkran: { label: 'Magnetkran', farbe: '#6a7a88', licht: '#ffcf5a', hp: 2, form: 'rohr' },
+  // Korallenriff (8): Seeigel wie Fassung 9, dazu Schiffswracks und Korallenstöcke.
+  seeigel: { label: 'Seeigel', farbe: '#3b2a4a', licht: '#ff6fae', schaden: 20, radius: 64, rueckstoss: 30, gelaendeSchaden: 6, schadensart: 'poison', form: 'riff' },
+  schiffswrack: { label: 'Schiffswrack', farbe: '#5a4632', licht: '#a88860', hp: 3, form: 'schrott' },
+  korallenstock: { label: 'Korallenstock', farbe: '#ff8a9a', licht: '#ffc0c8', hp: 1, form: 'tiefsee' },
+  // Pilzwald (9): Sporenbovist wie Fassung 7, dazu Riesenpilze und Myzelnetze.
+  sporenbovist: { label: 'Sporenbovist', farbe: '#c9a36b', licht: '#f4ffd0', schaden: 14, radius: 120, rueckstoss: 180, gelaendeSchaden: 2, schadensart: 'nature', form: 'pilzwald' },
+  riesenpilz: { label: 'Riesenpilz', farbe: '#c05a7a', licht: '#ffd8e8', hp: 1, brennbar: 1, form: 'pilzwald' },
+  myzelnetz: { label: 'Myzelnetz', farbe: '#d8d0c0', licht: '#f4f0e8', hp: 1, beweglich: 1, form: 'dschungel' },
+  // Asteroidenfeld (10): Antimateriekapsel wie Fassung 9, dazu Satellitenwracks und Asteroiden.
+  antimateriekapsel: { label: 'Antimateriekapsel', farbe: '#1f2438', licht: '#7affff', schaden: 60, radius: 60, rueckstoss: 120, gelaendeSchaden: 70, schadensart: 'void', form: 'kosmos' },
+  satellitenwrack: { label: 'Satellitenwrack', farbe: '#9aa4b0', licht: '#dfe8f4', hp: 3, form: 'schrott' },
+  asteroid: { label: 'Asteroid', farbe: '#5a5048', licht: '#c8a888', hp: 2, form: 'kosmos' },
+  // Kristallines Schwebearchipel (16): Windsteinsäule wie Fassung 9, dazu Nebelbrücken und schwebende Kristalle.
+  windsteinsaeule: { label: 'Windsteinsäule', farbe: '#9fb7c4', licht: '#e6ffff', schaden: 8, radius: 110, rueckstoss: 380, gelaendeSchaden: 4, schadensart: 'wind', form: 'schwebinseln' },
+  nebelbruecke: { label: 'Nebelbrücke', farbe: '#c8d8e0', licht: '#f0f8fc', hp: 2, form: 'schwebinseln' },
+  schwebekristall: { label: 'Schwebekristall', farbe: '#a0d0f0', licht: '#e8f4ff', hp: 1, form: 'kristall' },
+  // Fabrik (12): Druckkessel wie Fassung 7, dazu Pressen und Dampfrohre.
+  druckkessel: { label: 'Druckkessel', farbe: '#8a8f96', licht: '#ffd27a', schaden: 30, radius: 72, rueckstoss: 320, gelaendeSchaden: 28, schadensart: 'explosive', form: 'fabrik' },
+  presse: { label: 'Presse', farbe: '#6a6e74', licht: '#ffc85a', hp: 3, form: 'fabrik' },
+  dampfrohr: { label: 'Dampfrohr', farbe: '#7a7f86', licht: '#b0b8c0', hp: 2, form: 'rohr' },
+  // Burgfelsen (13): Pulverfass wie Fassung 9, dazu Burgmauern und Fallgitter.
+  pulverfass: { label: 'Pulverfass', farbe: '#6a4a2a', licht: '#ffcc55', schaden: 45, radius: 70, rueckstoss: 90, gelaendeSchaden: 42, schadensart: 'explosive', brennbar: 1, form: 'burg' },
+  burgmauer: { label: 'Burgmauer', farbe: '#8a7a66', licht: '#c8b89a', hp: 3, form: 'burg' },
+  fallgitter: { label: 'Fallgitter', farbe: '#5a5048', licht: '#a89880', hp: 3, form: 'burg' },
+  // Planet (14): Meteoritenbrocken wie Fassung 9, dazu Kristalle und Monumente (alle sechs Arten gleich).
+  meteoritenbrocken: { label: 'Meteoritenbrocken', farbe: '#6b5a52', licht: '#ffb347', schaden: 38, radius: 60, rueckstoss: 90, gelaendeSchaden: 50, schadensart: 'explosive', form: 'kosmos' },
+  kristall: { label: 'Kristall', farbe: '#a8c8e8', licht: '#e0f0ff', hp: 1, form: 'kristall' },
+  monument: { label: 'Monument', farbe: '#7a7468', licht: '#c0b8a8', hp: 3, form: 'riesen' },
+  // Schlackeschmiede (15): Schlackekübel wie Fassung 9, dazu Schmelzöfen und Lavaglaswände.
+  schlackeuebel: { label: 'Schlackekübel', farbe: '#4a3a34', licht: '#ff8a2a', schaden: 35, radius: 64, rueckstoss: 60, gelaendeSchaden: 30, schadensart: 'fire', form: 'schlacke' },
+  schmelzofen: { label: 'Schmelzofen', farbe: '#4a3a34', licht: '#ff7a2a', hp: 3, form: 'fabrik' },
+  lavaglaswand: { label: 'Lavaglaswand', farbe: '#3a2a28', licht: '#ff6a3a', hp: 2, form: 'vulkan' },
+  // Surreale Schwebewelt (11): Rissplitter wie Fassung 9, dazu Teerseen und Traumportale.
+  rissplitter: { label: 'Rissplitter', farbe: '#5b3b8c', licht: '#ff7bff', schaden: 30, radius: 80, rueckstoss: 220, gelaendeSchaden: 20, schadensart: 'spatial', form: 'riss' },
+  teersee: { label: 'Teersee', farbe: '#241c2e', licht: '#6a4a8a', hp: 2, form: 'surreal' },
+  traumportal: { label: 'Traumportal', farbe: '#6a4ab0', licht: '#c0a0ff', hp: 2, form: 'riss' },
+  // Bio-Alien-Tempelstadt (17): Runenstein wie Fassung 7, dazu Rankenaufzüge und Säurebecken.
+  runenstein: { label: 'Runenstein', farbe: '#6d6a8f', licht: '#9ef0ff', schaden: 40, radius: 64, rueckstoss: 80, gelaendeSchaden: 72, schadensart: 'arcane', form: 'tempelstadt' },
+  rankenaufzug: { label: 'Rankenaufzug', farbe: '#4a6a3a', licht: '#9ac070', hp: 2, beweglich: 1, form: 'dschungel' },
+  saeurebecken: { label: 'Säurebecken', farbe: '#8ab030', licht: '#d0f070', hp: 2, form: 'dschungel' },
+  // Abyssale Tiefsee (18): Treibmine wie Fassung 9, dazu Leuchtalgenfelder und Hydrothermalquellen.
+  treibmine: { label: 'Treibmine', farbe: '#3d4a52', licht: '#ff5a4a', schaden: 55, radius: 58, rueckstoss: 70, gelaendeSchaden: 44, schadensart: 'explosive', form: 'tiefsee' },
+  leuchtalgen: { label: 'Leuchtalgen', farbe: '#3a8a8a', licht: '#70f0e0', hp: 1, form: 'tiefsee' },
+  hydrothermalquelle: { label: 'Hydrothermalquelle', farbe: '#3a3a4a', licht: '#ff9a5a', hp: 2, form: 'tiefsee' },
+  // Dimensionsriss (19): Rissplitter, dazu Stabilisatoren und schwebende Fragmente.
+  stabilisator: { label: 'Stabilisator', farbe: '#5a5a70', licht: '#a0a0ff', hp: 3, form: 'dimension' },
+  fragment: { label: 'Fragment', farbe: '#6a4a9a', licht: '#d0a0ff', hp: 1, form: 'riss' },
+  // Versteinerter Kristallwald (20): Resonanzkristall, dazu die Bäume — Stamm aus Holz: brennt und fällt um.
+  baumriese: { label: 'Versteinerter Baumriese', farbe: '#6a7a5a', licht: '#c8d8a0', hp: 2, brennbar: 1, baum: 1, form: 'riesen' },
+  kolossstamm: { label: 'Kolossstamm', farbe: '#7a6a4a', licht: '#d0b888', hp: 2, brennbar: 1, baum: 1, form: 'riesen' },
+});
+
+/**
+ * Profil zu einer Objekt- oder Biom-Kennung: Fassung 14 kennt die Objekte (`BIOMOBJEKTE_4`), ältere Fassungen legen die
+ * Biom-Kennung der Fassung 5–9 (`ALLE_BIOMOBJEKTE`) — dieselbe Auflösung in Motor und Client, damit Ereignisse beider
+ * Fassungen lesbar bleiben.
+ */
+export function biomobjektProfil(key) {
+  if (!key) return null;
+  return BIOMOBJEKTE_4[key] ?? ALLE_BIOMOBJEKTE[key] ?? null;
+}
+
 /** Unbekannte Werte fallen auf den Standard (wie `normalisiereBewegung`); das Fehlen im Replay-Kopf löst `fromJSON` auf ALT auf. */
 export function normalisiereBodenobjekte(fassung) {
-  return fassung === BODENOBJEKTE_ALT || fassung === BODENOBJEKTE_MINEN || fassung === BODENOBJEKTE_FAESSER || fassung === BODENOBJEKTE_ABWURF || fassung === BODENOBJEKTE_BIOM || fassung === BODENOBJEKTE_BREIT || fassung === BODENOBJEKTE_BIOM_2 || fassung === BODENOBJEKTE_PORTAL || fassung === BODENOBJEKTE_BIOM_3 || fassung === BODENOBJEKTE_AUSLOESER || fassung === BODENOBJEKTE_SACKEN || fassung === BODENOBJEKTE_PLATTEN_2 || fassung === BODENOBJEKTE_BOOTE ? fassung : BODENOBJEKTE_STANDARD;
+  return fassung === BODENOBJEKTE_ALT || fassung === BODENOBJEKTE_MINEN || fassung === BODENOBJEKTE_FAESSER || fassung === BODENOBJEKTE_ABWURF || fassung === BODENOBJEKTE_BIOM || fassung === BODENOBJEKTE_BREIT || fassung === BODENOBJEKTE_BIOM_2 || fassung === BODENOBJEKTE_PORTAL || fassung === BODENOBJEKTE_BIOM_3 || fassung === BODENOBJEKTE_AUSLOESER || fassung === BODENOBJEKTE_SACKEN || fassung === BODENOBJEKTE_PLATTEN_2 || fassung === BODENOBJEKTE_BOOTE || fassung === BODENOBJEKTE_BIOM_4 ? fassung : BODENOBJEKTE_STANDARD;
 }
 
 /** Ausgang einer Auslösung. */

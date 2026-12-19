@@ -151,6 +151,10 @@ export const EREIGNIS_KATALOG = Object.freeze({
   boot_gesetzt: { klasse: 'zustand', stumm: 'Bodenobjektfassung 13: Lage im Zustand (`boote`); Anzeige folgt mit dem Bootsbild' },
   boot_zerstoert: { klasse: 'zustand', stumm: 'Bodenobjektfassung 13: Boot fehlt im Zustand; Anzeige folgt mit dem Bootsbild' },
   bodenobjekt_sackt: { klasse: 'zustand', stumm: 'nur Lage: der Online-Client schreibt die Minenliste fort' },
+  // Bodenobjektfassung 14 (TODO 2.12d): zerstörbare, brennbare und bewegliche Biomobjekte.
+  objekt_zerstoert: { klasse: 'anzeige', anim: ['addFlash'] },
+  objekt_brennt: { klasse: 'zustand', stumm: 'der Brand steht im Mineneintrag (`brennt`)' },
+  objekt_bewegt: { klasse: 'zustand', stumm: 'nur Lage: der Client schiebt den Eintrag' },
   turret_deployed: { klasse: 'zustand', anim: ['addFlash'] },
   turret_expired: { klasse: 'zustand' },
   turret_fired: { klasse: 'zustand', klang: ['geschuetz'], anim: ['addFlash'] },

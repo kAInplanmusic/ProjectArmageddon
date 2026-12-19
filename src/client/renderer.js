@@ -1,4 +1,4 @@
-import { zeichneBiomobjekt } from './biomobjektBild.js';
+import { zeichneBiomobjekt, zeichneBrand } from './biomobjektBild.js';
 import { gegenstandSkala } from './gegenstandSkala.js';
 /**
  * Canvas-Renderer für Project Armageddon.
@@ -1105,7 +1105,7 @@ export class Renderer {
     this.ctx.beginPath();
     this.ctx.ellipse(1, 2, 11, 3, 0, 0, Math.PI * 2);
     this.ctx.fill();
-    if (zeichneBiomobjekt(this.ctx, fass.biomobjekt)) { this.ctx.restore(); return; }
+    if (zeichneBiomobjekt(this.ctx, fass.biomobjekt, fass.variante)) { zeichneBrand(this.ctx, fass); this.ctx.restore(); return; }
     this.ctx.fillStyle = '#8a3b2a';
     this.ctx.strokeStyle = '#3a1710';
     this.ctx.lineWidth = 1.5;
@@ -1123,7 +1123,7 @@ export class Renderer {
     this.ctx.fillRect(-9, -12, 18, 5);
     this.ctx.fillStyle = '#1b1b1b';
     for (let i = -9; i < 9; i += 6) this.ctx.fillRect(i, -12, 3, 5);
-    this.ctx.restore();
+    zeichneBrand(this.ctx, fass); this.ctx.restore();
   }
 
   #drawTurrets(turrets) {
