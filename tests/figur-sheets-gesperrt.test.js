@@ -26,3 +26,17 @@ for (const [schluessel, zelle] of Object.entries(ERWARTET)) {
     }
   });
 }
+
+// TODO 4.8: Die 8-Bit-Figur zeigt nur noch die Tod-Rolle; alles andere fällt
+// auf das Seitenbild mit prozeduraler Animation zurück, bis die Blätter (B1)
+// neu erzeugt sind. Bauplan und Gesicht wie in `CHARACTERS` (quadruped/tier).
+const HEXFANG = Object.freeze({ morphologie: 'quadruped', identitaet: { gesicht: 'tier' } });
+
+test('pixel/00_nullpointer-exception: nur die Tod-Rolle, kein Gehzyklus', () => {
+  const eintrag = manifest.figuren['pixel/00_nullpointer-exception'];
+  assert.ok(eintrag, 'Manifesteintrag fehlt');
+  const f = freigabeFuer(HEXFANG, eintrag);
+  assert.equal(f.freigabe, 'geprueft', 'Freigabe über Sichtprüfung im Manifest');
+  assert.deepEqual(f.rollen, { tod: 7 }, 'Außer Tod keine Rolle im Blatt');
+  assert.equal(f.gehen, null, 'Gehzyklus bleibt aus');
+});
