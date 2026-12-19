@@ -147,7 +147,17 @@ export const EREIGNISSE_DEALER = 16;
  * Körper liegt, trifft ihn mit vollem Schaden statt mit Abfall. Bis Fassung 16 fliegt alles durch ihn hindurch.
  */
 export const EREIGNISSE_DIREKT = 17;
-export const EREIGNISSE_STANDARD = EREIGNISSE_DIREKT;
+/**
+ * Fassung 18 (2026-12-19): **Ölteppich und Lawinenschnee** (TODO 2.13j/r, offene Punkte der
+ * Ereignisliste). Das U-Boot legt beim Auftauchen einen Ölteppich (`oelRadius` px um die
+ * Wasserstelle) — die Explosion entzündet ihn, ein Torpedo lässt ihn liegen, bis ihn Hitze
+ * später findet; er brennt aus und wird zu Asche. Die Lawine legt nach dem Rutschschlag
+ * echten Schnee ins Gelände (`lawineSchneeRadius` px je Trefferstelle, sonst eine zufällige
+ * Oberfläche): Überlagerung Stoff `schnee` auf festem Boden, sichtbar und begehbar.
+ * Bis Fassung 17 bleibt beides aus.
+ */
+export const EREIGNISSE_OEL = 18;
+export const EREIGNISSE_STANDARD = EREIGNISSE_OEL;
 /** Fassung 16: Angebotsarten mit Gewicht. */
 export const DEALER_ANGEBOTE = Object.freeze({ leben: 1, waffe: 1, opfer: 0.6 });
 /** Fassung 13: Besucher, die bis zum Rundenende als Ziel stehen. */
@@ -246,6 +256,10 @@ export const EREIGNISSE = Object.freeze({
   ubootRadius: 55,
   ubootSchadenMin: 20,
   ubootSchadenMax: 30,
+  /** Ab Fassung 18: Ölteppich (Radius px um die Auftauchstelle des U-Boots). */
+  oelRadius: 48,
+  /** Ab Fassung 18: Schneefläche der Lawine (Radius px je Trefferstelle). */
+  lawineSchneeRadius: 40,
   /** Ab Fassung 13: Biom-Ereignisse und Biom-Besucher (nur in `BIOM_NUR`). */
   gewichte13: Object.freeze({ blondine: 1, gewitter: 1, erdbeben: 0.8, heiler: 0.9, regen: 1, strickoma: 1, blizzard: 0.8, vulkanausbruch: 1.5, ratten: 1, flugzeugabsturz: 0.6, ufo: 0.7, uboot: 0.8,
     meteoritenschauer: 1.6, sandsturm: 1.6, lawine: 1.6, sporenwolke: 1.6, kristallregen: 1.6, yeti: 1.4, pilzschamanin: 1.4, schrotthaendler: 1.4 }),
@@ -341,5 +355,5 @@ export const EREIGNISSE = Object.freeze({
 
 /** Unbekannte Werte fallen auf die alte Fassung (keine Ereignisse), damit eine fremde Angabe nichts einschaltet. */
 export function normalisiereEreignisse(fassung) {
-  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN || fassung === EREIGNISSE_BESUCHER || fassung === EREIGNISSE_UNGLUECKE || fassung === EREIGNISSE_BIOME || fassung === EREIGNISSE_BIOMWELT || fassung === EREIGNISSE_HURRIKAN || fassung === EREIGNISSE_TSUNAMI || fassung === EREIGNISSE_DEALER || fassung === EREIGNISSE_DIREKT ? fassung : EREIGNISSE_ALT;
+  return fassung === EREIGNISSE_START || fassung === EREIGNISSE_FEUER_RISSE || fassung === EREIGNISSE_HEILER || fassung === EREIGNISSE_REGEN || fassung === EREIGNISSE_STRICKOMA || fassung === EREIGNISSE_BLIZZARD || fassung === EREIGNISSE_VULKAN || fassung === EREIGNISSE_RATTEN || fassung === EREIGNISSE_BESUCHER || fassung === EREIGNISSE_UNGLUECKE || fassung === EREIGNISSE_BIOME || fassung === EREIGNISSE_BIOMWELT || fassung === EREIGNISSE_HURRIKAN || fassung === EREIGNISSE_TSUNAMI || fassung === EREIGNISSE_DEALER || fassung === EREIGNISSE_DIREKT || fassung === EREIGNISSE_OEL ? fassung : EREIGNISSE_ALT;
 }

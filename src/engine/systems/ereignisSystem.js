@@ -14,7 +14,7 @@ import { WET_LEVEL } from '../../shared/config/water.js';
 import { PLAYER_HALF_HEIGHT } from '../../shared/config/player.js';
 import { beameZumPortal } from '../portal.js';
 import { waehleWaffeNachStufe } from './lootSystem.js';
-import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_BESUCHER, EREIGNISSE_UNGLUECKE, EREIGNISSE_BIOME, EREIGNISSE_BIOMWELT, EREIGNISSE_HURRIKAN, EREIGNISSE_TSUNAMI, EREIGNISSE_DEALER, EREIGNISSE_DIREKT, DEALER_ANGEBOTE, ZIEL_BESUCHER_13, BIOM_NUR, BIOM_EREIGNIS_FAKTOREN, VULKAN_BIOME_12, ZIEL_BESUCHER, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
+import { EREIGNISSE, EREIGNISSE_FEUER_RISSE, EREIGNISSE_HEILER, EREIGNISSE_REGEN, EREIGNISSE_STRICKOMA, EREIGNISSE_BLIZZARD, EREIGNISSE_VULKAN, EREIGNISSE_RATTEN, EREIGNISSE_BESUCHER, EREIGNISSE_UNGLUECKE, EREIGNISSE_BIOME, EREIGNISSE_BIOMWELT, EREIGNISSE_HURRIKAN, EREIGNISSE_TSUNAMI, EREIGNISSE_DEALER, EREIGNISSE_DIREKT, EREIGNISSE_OEL, DEALER_ANGEBOTE, ZIEL_BESUCHER_13, BIOM_NUR, BIOM_EREIGNIS_FAKTOREN, VULKAN_BIOME_12, ZIEL_BESUCHER, VULKAN_BIOME } from '../../shared/config/ereignisse.js';
 
 export class EreignisSystem {
   #match;
@@ -546,6 +546,9 @@ export class EreignisSystem {
     const r = this.#regeln;
     if (wasser.length === 0) return;
     const stelle = wasser[Math.floor(this.#rng.next() * wasser.length)];
+    // Fassung 18 (Ölteppich): Beim Auftauchen läuft Öl aus — die Explosion darunter entzündet
+    // die Schicht (Hitze-Einschlag), der Torpedo lässt sie liegen, bis eine Waffe sie findet.
+    if (this.#fassung >= EREIGNISSE_OEL) this.#match.feuerSystem?.oelVerteilen(stelle.x, stelle.y, r.oelRadius);
     const schaden = this.#zahl(r.ubootSchadenMin, r.ubootSchadenMax);
     if (this.#rng.next() < r.ubootTorpedo) {
       const ziel = [...figuren].sort((a, b) => Math.abs(a.x - stelle.x) - Math.abs(b.x - stelle.x) || a.id - b.id)[0];
@@ -587,10 +590,25 @@ export class EreignisSystem {
     const r = this.#regeln;
     const richtung = this.#rng.next() < 0.5 ? -1 : 1;
     const getroffen = [];
+    const stellen = [];
     for (const f of figuren) {
       if (!this.#imFreien(f)) continue;
       getroffen.push({ playerId: f.id, betrag: this.#nichtToedlich(h, f.id, this.#zahl(r.lawineSchadenMin, r.lawineSchadenMax)) });
+      stellen.push({ x: f.x, y: f.y + 4 });
       h.stosse(f.id, richtung * r.lawineStoss, -r.lawineStoss * 0.4);
+    }
+    // Fassung 18 (Lawinenschnee): Die Lawine legt echten Schnee ins Gelände — je Trefferstelle
+    // eine Fläche; donnert sie ins Leere, rutscht sie auf einer zufälligen Oberfläche aus.
+    if (this.#fassung >= EREIGNISSE_OEL) {
+      const fs = this.#match.feuerSystem;
+      if (fs) {
+        if (stellen.length === 0) {
+          const x = Math.round(40 + this.#rng.next() * (this.#match.width - 80));
+          const y = h.surfaceYAt(x);
+          if (Number.isFinite(y)) stellen.push({ x, y });
+        }
+        for (const s of stellen) fs.schneeVonLawine(s.x, s.y, r.lawineSchneeRadius);
+      }
     }
     this.#match.events.emit('ereignis', { art: 'lawine', richtung, getroffen });
   }

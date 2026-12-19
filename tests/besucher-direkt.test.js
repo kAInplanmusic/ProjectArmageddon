@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { MatchController } from '../src/engine/match.js';
-import { EREIGNISSE, EREIGNISSE_DEALER, EREIGNISSE_DIREKT, EREIGNISSE_STANDARD } from '../src/shared/config/ereignisse.js';
+import { EREIGNISSE, EREIGNISSE_DEALER, EREIGNISSE_DIREKT, EREIGNISSE_OEL, EREIGNISSE_STANDARD } from '../src/shared/config/ereignisse.js';
 
 /** Flache Karte, ein Besucher neben einer Figur, Schütze `abstand` px links von ihm auf gleicher Höhe. */
 function bereit(fassung, abstand) {
@@ -41,8 +41,9 @@ function schiesse(m, schuetze, waffe) {
   return liste;
 }
 
-test('Fassung 17 ist Standard; Fassung 16 bleibt gültig', () => {
-  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_DIREKT);
+test('Fassung 18 ist Standard; Fassung 17 und 16 bleiben gültig', () => {
+  assert.equal(EREIGNISSE_STANDARD, EREIGNISSE_OEL);
+  assert.ok(EREIGNISSE_OEL > EREIGNISSE_DIREKT);
   assert.ok(EREIGNISSE_DIREKT > EREIGNISSE_DEALER);
 });
 

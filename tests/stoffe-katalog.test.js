@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { STOFFE, STOFF } from '../src/shared/config/stoffe.js';
+import { STOFFE, STOFF, STOFF_OEL } from '../src/shared/config/stoffe.js';
 import { NEUE_BIOME, SONDERBIOM_IDS } from '../src/shared/config/biome-neu.js';
 import { rezeptFuer, ALTE_REZEPTE } from '../src/shared/config/stoff-rezepte.js';
 
@@ -24,8 +24,12 @@ test('Katalog: Kennungen sind lückenlos, der Basiskatalog hat die benannten Ken
 
 test('Katalog: Reihenfolge der Kennungen ist festgeschrieben (neue Stoffe nur ans Ende)', () => {
   // Wer einen Stoff einfügt oder umsortiert, verschiebt Kennungen und bricht Stoffkarten alter Replays.
-  assert.equal(STOFFE.length, 126);
-  assert.equal(fnv(STOFFE.map((s) => s.key).join(',')), 3143453692, 'Schlüsselreihenfolge geändert');
+  assert.equal(STOFFE.length, 127);
+  assert.equal(fnv(STOFFE.map((s) => s.key).join(',')), 2772381564, 'Schlüsselreihenfolge geändert');
+  // Ereignisfassung 18: Öl hängt als letzte Kennung hinter dem Biom-Katalog.
+  assert.equal(STOFF_OEL, 126);
+  assert.equal(STOFFE[STOFF_OEL].key, 'oel');
+  assert.equal(STOFFE[STOFF_OEL].brennbar, true);
 });
 
 test('Katalog: Basisstoffe behalten ihre Werte, nur neue Felder kommen dazu', () => {

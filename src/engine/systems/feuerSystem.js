@@ -28,7 +28,7 @@
  *
  * @module FeuerSystem
  */
-import { STOFF, stoffById } from '../../shared/config/stoffe.js';
+import { STOFF, STOFF_OEL, stoffById } from '../../shared/config/stoffe.js';
 import { FEUER, FEUER_ZELLE as ZELLE, FEUER_ENTFACHT, FEUER_EIS, FEUER_METALL, FEUER_HITZEWAFFE, METALL_SCHMELZEN, feuerfestFaktor } from '../../shared/config/feuer.js';
 
 const METALL = new Set(METALL_SCHMELZEN.stoffe);
@@ -162,8 +162,11 @@ export class FeuerSystem {
 
   #brennbar(idx) {
     if (idx < 0 || this.#brennt.has(idx) || this.#lava.has(idx) || this.#nass.has(idx)) return false;
-    if (this.#karte.ueber[idx] !== 0 || !stoffById(this.#karte.feld[idx]).brennbar) return false;
     if (geschuetztAm(this.#karte, this.#mitteX(idx), this.#mitteY(idx))) return false;
+    // Fassung 18 (Ölteppich): Die Ölschicht auf dem Wasser brennt — weder Boden noch Unterwasser
+    // zählen; Waffen-Nässe kann sie nicht tränken (#nass setzt nur auf Überlagerung-frei).
+    if (this.#karte.ueber[idx] === STOFF_OEL + 1) return true;
+    if (this.#karte.ueber[idx] !== 0 || !stoffById(this.#karte.feld[idx]).brennbar) return false;
     return this.#fest(idx) && !this.#unterWasser(idx);
   }
 
@@ -273,6 +276,77 @@ export class FeuerSystem {
     }
   }
 
+  /**
+   * Fassung 18 (TODO 2.13j, Ölteppich): Ölschicht auf die Wasserzellen im Radius legen —
+   * Überlagerung auf der Stoffkarte, das Wasser bleibt stehen. Meldet `oelteppich` mit
+   * Zellenpaaren `[idx, stoff, ...]` (dieselbe Kodierung wie `wasser_gefriert`).
+   *
+   * @param {number} x Pixelmitte
+   * @param {number} y Pixelmitte
+   * @param {number} radius Reichweite in Pixeln
+   * @returns {number[]} die belegten Zellen als Paare; leer, wenn keine Wasserzelle erfasst ist
+   */
+  oelVerteilen(x, y, radius) {
+    const k = this.#karte;
+    const reich = radius + ZELLE;
+    const gx0 = Math.max(0, Math.floor((x - reich) / ZELLE));
+    const gx1 = Math.min(k.spalten - 1, Math.floor((x + reich) / ZELLE));
+    const gy0 = Math.max(0, Math.floor((y - reich) / ZELLE));
+    const gy1 = Math.min(k.zeilen - 1, Math.floor((y + reich) / ZELLE));
+    const zellen = [];
+    for (let gy = gy0; gy <= gy1; gy += 1) {
+      for (let gx = gx0; gx <= gx1; gx += 1) {
+        const dx = gx * ZELLE + ZELLE / 2 - x;
+        const dy = gy * ZELLE + ZELLE / 2 - y;
+        if (dx * dx + dy * dy > reich * reich) continue;
+        const idx = gy * k.spalten + gx;
+        if (this.#fest(idx) || !this.#unterWasser(idx)) continue;
+        if (k.ueber[idx] !== 0) continue;
+        k.ueber[idx] = STOFF_OEL + 1;
+        zellen.push(idx, STOFF_OEL);
+      }
+    }
+    if (zellen.length > 0) this.#events.emit('oelteppich', { zellen });
+    return zellen;
+  }
+
+  /**
+   * Fassung 18 (TODO 2.13r, Lawine): Schnee auf den festen Boden im Radius legen — nur die
+   * oberste Schicht (die Zelle darüber ist Luft), vorhandene Überlagerungen bleiben unberührt.
+   * Meldet `schnee_auf_boden` mit Zellenpaaren `[idx, stoff, ...]`.
+   *
+   * @param {number} x Pixelmitte (Trefferstelle oder Oberfläche)
+   * @param {number} y Pixelmitte
+   * @param {number} radius Reichweite in Pixeln
+   * @returns {number[]} die belegten Zellen als Paare
+   */
+  schneeVonLawine(x, y, radius) {
+    const k = this.#karte;
+    const reich = radius + ZELLE;
+    const gx0 = Math.max(0, Math.floor((x - reich) / ZELLE));
+    const gx1 = Math.min(k.spalten - 1, Math.floor((x + reich) / ZELLE));
+    const gy0 = Math.max(0, Math.floor((y - reich) / ZELLE));
+    const gy1 = Math.min(k.zeilen - 1, Math.floor((y + reich) / ZELLE));
+    const zellen = [];
+    for (let gy = gy0; gy <= gy1; gy += 1) {
+      for (let gx = gx0; gx <= gx1; gx += 1) {
+        const dx = gx * ZELLE + ZELLE / 2 - x;
+        const dy = gy * ZELLE + ZELLE / 2 - y;
+        if (dx * dx + dy * dy > reich * reich) continue;
+        const idx = gy * k.spalten + gx;
+        if (!this.#fest(idx) || k.ueber[idx] !== 0) continue;
+        if (gy > 0) {
+          const ober = idx - k.spalten;
+          if (this.#terrain.isSolid(this.#mitteX(ober), this.#mitteY(ober))) continue;
+        }
+        k.ueber[idx] = STOFF.SCHNEE + 1;
+        zellen.push(idx, STOFF.SCHNEE);
+      }
+    }
+    if (zellen.length > 0) this.#events.emit('schnee_auf_boden', { zellen });
+    return zellen;
+  }
+
   #melde(typ, daten) {
     if (typ === 'feuer_schritt' && daten.neu.length + daten.aus.length + daten.asche.length === 0) return;
     const grenze = FEUER.maxZellenJeEreignis;
@@ -321,7 +395,8 @@ export class FeuerSystem {
       else this.#nass.set(idx, n - 1);
     }
     for (const [idx, z] of [...this.#brennt]) {
-      if (this.#nass.has(idx) || (!z.luft && this.#unterWasser(idx))) {
+      // Fassung 18: Die Ölschicht brennt auf dem Wasser weiter (die Nässe-Regel löscht nur Bodenfeuer).
+      if (this.#nass.has(idx) || (!z.luft && this.#unterWasser(idx) && this.#karte.ueber[idx] !== STOFF_OEL + 1)) {
         this.#brennt.delete(idx);
         aus.push(idx);
         continue;
