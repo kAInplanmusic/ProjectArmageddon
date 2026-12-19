@@ -6,16 +6,24 @@
 # Zwei grüne Läufe dieser Datei erfüllen das Akzeptanzkriterium; die
 # Produktion bleibt beim vorhandenen Shard-Lauf in ci.yml (unverändert).
 #
-# Manuell auslösen:
-#   gh workflow run e2e-workers2.yml --ref arena/0ccf34a6-projectarmageddon
+# Auslösung:
+#  - vor dem Merge (Workflow existiert nur auf dem PR-Branch): das Label
+#    `e2e-workers2` auf die PR setzen — der `labeled`-Trigger wertet die
+#    Workflow-Datei der PR-Version aus; für den zweiten Nachweis-Lauf Label
+#    entfernen und erneut setzen.
+#  - nach dem Merge von main aus:
+#    gh workflow run e2e-workers2.yml
 name: E2E mit zwei Workern (P3-3c)
 
 on:
   workflow_dispatch:
+  pull_request:
+    types: [labeled]
 
 jobs:
   e2e-workers2:
     name: Hauptrunde 2 Worker, Messdateien serial
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'e2e-workers2'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
