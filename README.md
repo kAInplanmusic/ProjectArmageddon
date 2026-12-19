@@ -29,7 +29,9 @@ Auf dem Startbildschirm startet **Spielen** sofort eine Partie mit zufälliger W
 (Teams, Karte, Biom, Fraktionen).
 
 Online spielen: `npm run server` starten, im Menü unter **Server** `http://127.0.0.1:3000` eintragen. Der erste
-Spieler erstellt die Lobby, die anderen treten mit der angezeigten Lobby-ID bei.
+Spieler erstellt die Lobby, die anderen treten mit der angezeigten Lobby-ID bei. Ohne Origin-Liste
+(`PA_ERLAUBTE_ORIGINS`) nimmt der Server jeden Origin an — beim öffentlichen Binden warnt er beim Start
+(`origin_policy_offen`), mit `PA_ORIGIN_STRENG=1` startet er ohne Liste gar nicht; Details `docs/betrieb.md`.
 
 ## Welche Datei enthält was
 
@@ -60,10 +62,17 @@ Spieler erstellt die Lobby, die anderen treten mit der angezeigten Lobby-ID bei.
 - Eine Übersicht über die Wirkung jeder der 150 Waffen auf jedes Gelände steht in
   `docs/matrix-terrain-waffen-wirkung.md`.
 
+## Lizenz
+
+Die Software steht unter der **ISC-Lizenz** — voller Text in [`LICENSE`](LICENSE),
+Copyright (c) 2026 kAInplanmusic. Fremdmaterial (Musik, Grafiken, Auftragsmaterial)
+bleibt bei den in [`CREDITS.md`](CREDITS.md) genannten Rechteinhabern und ist
+nicht von der ISC-Lizenz erfasst.
+
 ## Stand der Prüfungen
 
 <!-- testzahlen:start (erzeugt von scripts/check-docs.mjs --schreiben, nicht von Hand ändern) -->
-- Unit/Integration (`npm test`): **3397 Tests**, 3396 grün, 1 übersprungen, 0 rot; 404 Testdateien beim Lauf (2026-12-18, Stand `f25ef05`).
+- Unit/Integration (`npm test`): **3445 Tests**, 3444 grün, 1 übersprungen, 0 rot; 410 Testdateien beim Lauf (2026-12-19, Stand `b40ca44`).
 - Browser-E2E (`npx playwright test --list`): **425 Tests in 83 Spezifikationen** (Zählung 2026-12-17, Stand `d9bfe1ff`; das ist eine Zählung, kein Lauf).
 - Aktuelle Dateizahlen: `npm run check:docs` (zählt die getrackten Dateien). Erfassen: `npm run testlauf:erfassen`. Verlauf: `git log -p -- docs/testlauf.json`.
 <!-- testzahlen:ende -->

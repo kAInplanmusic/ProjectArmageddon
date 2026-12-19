@@ -33,10 +33,12 @@ Der Server liefert zwei Dinge aus **einem** Prozess:
 | `PA_STATE_PATH` | Ablage der Lobby-Daten | `.pa-state/lobbies.json` |
 | `PA_MAX_LOBBYS` | Obergrenze gleichzeitiger Lobbys (darüber: HTTP 503) | `500` |
 | `PA_LOBBYS_PRO_MINUTE` | Neue Lobbys je Adresse und Minute (darüber: HTTP 429) | `30` |
-| `PA_ERLAUBTE_ORIGINS` | Kommagetrennte Origins für Lobby-API (CORS) und WebSocket (SRV-4); der eigene Origin und Anfragen ohne Origin gehen immer, fremde bekommen 403 | leer = jeder Origin (wie bisher) |
+| `PA_ERLAUBTE_ORIGINS` | Kommagetrennte Origins für Lobby-API (CORS) und WebSocket (SRV-4); der eigene Origin und Anfragen ohne Origin gehen immer, fremde bekommen 403 | leer = jeder Origin **plus Warnung** beim Start, wenn nicht nur Loopback gebunden wird (Log-Ereignis `origin_policy_offen`, Feld `originPolicy: offen` in `/healthz`) |
+| `PA_ORIGIN_STRENG` | `1` = der Server verweigert den Start, wenn `PA_ERLAUBTE_ORIGINS` fehlt und öffentlich gebunden wird (P1-3). Produktion: Liste **und** diese Env; Loopback-Starts bleiben immer möglich | aus (nur Warnung) |
 | `PA_EIGENER_ORIGIN` | Der eigene Origin, unter dem der Server das Spiel ausliefert (z. B. `https://spiel.example`). Nur mit `PA_ERLAUBTE_ORIGINS` wirksam: Dann zählt allein er als eigener Origin, dem `Host`-Header wird nicht vertraut (Schutz vor DNS-Rebinding). Für Server ohne festen Hostnamen empfohlen | leer = eigener Origin über den `Host`-Header |
 | `PA_VERTRAUTE_PROXYS` | Kommagetrennte Adressen vertrauter Reverse-Proxys (z. B. `127.0.0.1,::1`). Kommt eine Anfrage von dort, zählt für `PA_LOBBYS_PRO_MINUTE` der letzte `X-Forwarded-For`-Eintrag statt der Proxy-Adresse (`src/server/clientAdresse.js`) | leer = Header wird nie gelesen |
 | `PA_LOBBY_LEER_MS` | Lobby ohne jede Verbindung wird nach dieser Zeit samt Sitzung entfernt | `900000` (15 min) |
+| `PA_SESSION_SWEEP_MIN` | Sweep-Intervall für abgelaufene Sitzungszeilen in Minuten (`0` = aus; Ereignis `sitzungen_aufgeraeumt` mit `entfernt` im Log). Nur bei Benutzung verworfene Zeilen werden sonst nie entfernt | `60` |
 | `PA_ZUGPAUSE_SEKUNDEN` | Zugpause vor jedem Zug (`0` = keine; Tests setzen 0) | `3` |
 
 `LOG_FORMAT=json` gibt je Ereignis **eine Zeile** aus — das ist die Form, die
@@ -53,6 +55,31 @@ kann nur seine eigenen Eingaben verfälschen.
 Der Kern ist **deterministisch**: Ein Seed erzeugt dieselbe Karte und denselben
 Verlauf. Das ist nicht nur eine Spielzusicherung, sondern die Grundlage der
 Persistenz (siehe unten).
+
+### Statische Dateien und Caching
+
+Der Server bedient den Build aus `dist/` (single-origin) und teilt statische
+Dateien in zwei Klassen ein (P2-2):
+
+| Klasse | Erkennung | Header | Verhalten |
+|---|---|---|---|
+| Gebaute Assets | Dateiname mit Inhalts-Hash (`name-XXXXXXXX.ext`, Vite-8-Muster, gegen `npm run build` geprüft) | `Cache-Control: public, max-age=31536000, immutable` | **Read-Through**: genau einmal lesen, dann aus dem Speicher — kein Dateizugriff pro Request |
+| Alles andere (`index.html`, `version.json`, Wurzel-Icons, `manifest.webmanifest`) | kein Hash-Muster | `Cache-Control: no-cache` + `ETag` (Größe/Änderungszeit) | Bei `If-None-Match` identisch: `304` ohne Körper |
+
+Nach einem Deploy sieht kein Spieler einen alten Client: `index.html` und
+`version.json` sind immer frisch, gehashte Assets dürfen erst beim nächsten
+Deploy neu geladen werden. Ein Proxy davor (Caddy, `@unveraenderlich`/`@frisch`)
+schickt dieselben Werte; wo beide setzen, gewinnt wie immer der Proxy.
+
+Beleg (gegen einen laufenden Build):
+
+```console
+$ curl -sI http://127.0.0.1:3000/assets/index-DR9P4U-c.css | grep -i cache-control
+cache-control: public, max-age=31536000, immutable
+$ curl -sI http://127.0.0.1:3000/index.html | grep -iE 'cache-control|etag'
+cache-control: no-cache
+etag: W/"882a-1a28bceee9c"
+```
 
 ### Persistenz
 

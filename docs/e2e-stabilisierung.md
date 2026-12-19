@@ -28,6 +28,9 @@ Wave-4 E2E-Tests (402 Specs) scheiterten massenhaft mit `net::ERR_CONNECTION_REF
 ## Aktueller Lauf
 - PID: 578660
 - Modus: `CI=true npx playwright test --project=chromium --reporter=line --retries=2`
+  (seit P3-3c schließt `--project=chromium` die vier bildzeitmessenden Dateien
+  aus — für einen vollständigen Lauf `npm run test:e2e` oder beide Projekte
+  nennen)
 - Port: 5199
 - Tempo: ~60s/Test
 - Geschätzte Dauer: ~40 min

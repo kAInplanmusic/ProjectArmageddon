@@ -1,0 +1,86 @@
+# P3-3c (Rev.-2-Plan): Akzeptanznachweis „workers > 1 ohne neue Flakes".
+#
+# Die Hauptrunde läuft hier mit ZWEI Workern (die Multiplayer-Specs haben
+# je eine freie Port-Nummer, Port-Audit 2026-12-19), die bildzeitmessenden
+# Dateien danach serial (--workers=1) — genau wie `npm run test:e2e` lokal.
+# Zwei grüne Läufe dieser Datei erfüllen das Akzeptanzkriterium; die
+# Produktion bleibt beim vorhandenen Shard-Lauf in ci.yml (unverändert).
+#
+# Auslösung:
+#  - vor dem Merge (Workflow existiert nur auf dem PR-Branch): das Label
+#    `e2e-workers2` auf die PR setzen — der `labeled`-Trigger wertet die
+#    Workflow-Datei der PR-Version aus; für den zweiten Nachweis-Lauf Label
+#    entfernen und erneut setzen.
+#  - nach dem Merge von main aus:
+#    gh workflow run e2e-workers2.yml
+name: E2E mit zwei Workern (P3-3c)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+jobs:
+  e2e-workers2:
+    name: Hauptrunde 2 Worker, Messdateien serial
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'e2e-workers2'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Chromium-Abhängigkeiten installieren
+        run: npx playwright install --with-deps chromium
+
+      # `github`-Reporter: Fehlschläge werden zu Check-Run-Annotations, die
+      # über die API lesbar sind (Log-Abruf ist in der Sandbox gesperrt);
+      # zusätzlich wandert die Fehlerliste in die Step-Summary.
+      - name: E2E-Hauptrunde mit zwei Workern
+        env:
+          PA_OHNE_BILDVERGLEICH: '1'
+          PA_E2E_WORKERS: '2'
+        run: |
+          npx playwright test --project=chromium --workers=2 --reporter=list,github 2>&1 | tee /tmp/e2e-haupt.log
+          STATUS=${PIPESTATUS[0]}
+          if [ "$STATUS" -ne 0 ]; then
+            {
+              echo '### E2E-Hauptrunde rot (workers=2)'
+              echo '```'
+              grep -E 'failed|✘|Error:' /tmp/e2e-haupt.log | tail -40
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$STATUS"
+
+      - name: E2E-Messdateien serial (Bildzeiten lastempfindlich)
+        env:
+          PA_OHNE_BILDVERGLEICH: '1'
+        run: |
+          npx playwright test --project=messend --workers=1 --reporter=list,github 2>&1 | tee /tmp/e2e-mess.log
+          STATUS=${PIPESTATUS[0]}
+          if [ "$STATUS" -ne 0 ]; then
+            {
+              echo '### E2E-Messdateien rot'
+              echo '```'
+              grep -E 'failed|✘|Error:' /tmp/e2e-mess.log | tail -40
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$STATUS"
+
+      - name: E2E-Bericht ablegen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-workers2
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore

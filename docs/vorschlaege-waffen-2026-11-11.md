@@ -2,7 +2,8 @@
 
 Auftrag: Für fünf Punkte setzt der Agent nichts um, sondern legt Vorschläge mit Messwerten vor. Gemessen mit `scripts/waffen-balance.mjs`
 (`messeWaffe`, Fernkampf-Schütze, Ziel 1000 LP, Hügelkarte, acht Entfernungen 40 bis 1700 px, echte Schüsse), Waffenfassung 20 am 2026-11-12.
-Vergleichsgröße: Median des besten Treffers je Stufe aus `docs/waffenbalance-2026-11-09/messung-150.json` (Fassung 15, Angriffswaffen):
+Vergleichsgröße: Median des besten Treffers je Stufe aus `docs/waffenbalance-2026-11-09/messung-150.json` (Fassung 15, Angriffswaffen;
+die Messdatei liegt seit P3-1 nicht mehr im Git, lokal bleibt sie erhalten — `docs/repo-gewicht-runbook.md`):
 common 40, uncommon 55,5, rare 56,3, epic 77,9, legendary 102,1. Das Verhältnis „Bestwert / Stufenmedian“ ist eine Richtgröße, keine Messung
 derselben Läufe (anderer Aufbau, andere Fassung); jede Zahl unten ist ungeprüft im Spiel gegen echte Gegner.
 

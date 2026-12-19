@@ -79,8 +79,19 @@ export class FigurenKarte {
        * müsste; die Haltung der Figur ist Sache der Bildproduktion.
        */
       const zeichen = klassenSvg(klasse, { groesse: 13 });
-      if (zeichen) this.klasse.innerHTML = `${zeichen} <span>${KLASSEN_NAME[klasse] ?? klasse ?? ''}</span>`;
-      else this.klasse.textContent = KLASSEN_NAME[klasse] ?? klasse ?? '';
+      if (zeichen) {
+        /*
+         * P3-3b: Knoten statt innerHTML. Der Klassenname wird als Text
+         * gesetzt (kein HTML-Parsing, kein Verlust von Sonderzeichen), das
+         * Zeichen als SVG-Knoten eingefügt — Inhalt von klassenSvg ist
+         * eigene Konfiguration, aber der Name läuft trotzdem nie durch ein
+         * Parser-Raster.
+         */
+        const svgKnoten = new DOMParser().parseFromString(zeichen, 'image/svg+xml').documentElement;
+        const span = document.createElement('span');
+        span.textContent = KLASSEN_NAME[klasse] ?? klasse ?? '';
+        this.klasse.replaceChildren(svgKnoten, span);
+      } else this.klasse.textContent = KLASSEN_NAME[klasse] ?? klasse ?? '';
       /*
        * In Klassenfassung 3 sind Rollen- und Klassenname identisch („Nahkampf“
        * stand zweimal nebeneinander). Der Rollen-Chip entfällt dann; in den

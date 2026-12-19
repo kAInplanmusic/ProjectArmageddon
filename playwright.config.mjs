@@ -36,6 +36,16 @@ function resolveChannel() {
 const channel = resolveChannel();
 
 /**
+ * P3-3c: Dateien mit bildzeitmessenden Prüfungen (Lastempfindlich —
+ * `docs/entwicklung.md`, Zeile E2E). Sie laufen als EIGENES Projekt NACH der
+ * Hauptrunde und in `npm run test:e2e` mit `--workers=1` — weder die
+ * Hauptrunde noch sie selbst laufen dann doppelt unter Last. Die Ports aller
+ * Specs sind längst `freierPort()` (Audit 2026-12-19: kein fester Port mehr),
+ * die Hauptrunde darf daher lokal mit zwei Workern laufen.
+ */
+const MESS_DATEIEN = /(profiling|dynamik|wasser-spiegelung|waffen-animation)\.spec\.mjs$/;
+
+/**
  * Port des Dev-Servers: `PA_PORT` (Standard 5173).
  *
  * Belegt ein fremder Server Port 5173 (andere Agenten, andere Worktrees), weicht man mit
@@ -61,10 +71,12 @@ export default defineConfig({
   globalSetup: './tests/e2e/helfer/global-setup.mjs',
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  // Ein Worker: die Multiplayer-Tests starten einen eigenen Serverprozess und
-  // teilen sich feste Ports, parallele Läufe würden kollidieren.
+  // Eine Datei läuft in einem Worker (fullyParallel: false). Zahl der Worker:
+  // lokal 2 — die Multiplayer-Tests haben seit dem Port-Audit (P3-3c) je eine
+  // freie Port-Nummer und kollidieren nicht mehr; CI sharded ohnehin 4× und
+  // bleibt bei 1 (unverändert). Mit `PA_E2E_WORKERS` überschreibbar.
   fullyParallel: false,
-  workers: 1,
+  workers: Number(process.env.PA_E2E_WORKERS ?? '') || (process.env.CI ? 1 : 2),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
   use: {
@@ -78,6 +90,15 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: MESS_DATEIEN,
+      use: { ...devices['Desktop Chrome'], ...(channel ? { channel } : {}) },
+    },
+    {
+      // Läuft in `npm run test:e2e` als zweite, serialisierte Phase
+      // (--workers=1); ohne den Chain-Befehl mischt `npx playwright test`
+      // beide Projekte — für Messläufe immer `npm run test:e2e` nehmen.
+      name: 'messend',
+      testMatch: MESS_DATEIEN,
       use: { ...devices['Desktop Chrome'], ...(channel ? { channel } : {}) },
     },
   ],

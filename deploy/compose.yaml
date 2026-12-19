@@ -39,6 +39,9 @@ services:
       PA_STATE_PATH: /data/lobbies.json
       # Hinter Caddy auf dem Host kommt jede Verbindung über die Docker-Brücke.
       PA_VERTRAUTE_PROXYS: ${PA_VERTRAUTE_PROXYS:-}
+      # P1-3 (Produktion scharf): erst mit gesetzter Origin-Liste aktivieren —
+      # ohne PA_ERLAUBTE_ORIGINS verweigert PA_ORIGIN_STRENG=1 den Start.
+      # PA_ORIGIN_STRENG: "1"
     volumes:
       - spielstand:/data
     read_only: true

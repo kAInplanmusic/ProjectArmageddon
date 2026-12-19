@@ -4,7 +4,9 @@ Eine ehrliche Bestandsaufnahme. Du hast vermutet, dass wir bald an Grenzen
 stoßen — **das tun wir, aber nicht dort, wo man es erwartet.**
 
 **Stand:** 2026-09-20 (Zahlen nachgemessen; die früheren Werte in Klammern sind
-vom 2026-09-17 und waren seither überholt).
+vom 2026-09-17 und waren seither überholt). **Überholt** durch den Abschnitt
+**Stand 2026-12-18** am Ende dieser Datei (Split `tests/langsam/`, gemessene
+Laufzeiten) — die Tabellen unten sind ein Snapshot dieses Stands.
 
 ---
 

@@ -339,11 +339,11 @@ landet als aufhebbare Kiste — nie im Wasser. Die verbleibende Munition reist m
 | `npm run check:effects` | Prüft, ob jedes Wirkfeld des Katalogs im Motor ankommt |
 | `npm run check:targeting` | Prüft die Zielart (`targeting`) gegen die Wirkung — 0 Widersprüche erwartet |
 | `npm run check:damage-types` | Prüft Schadensart und Sichtlinie aller 150 Waffen |
-| `npm run checks` | **Alle 22 Prüfwerkzeuge in einem Lauf** (~52 s); Exit-Code 1, sobald eines fehlschlägt |
+| `npm run checks` | **Alle 23 Prüfwerkzeuge in einem Lauf** (~52 s); Exit-Code 1, sobald eines fehlschlägt |
 | `npm test` | Unit- und Integrationstests (Integrationstest: `tests/integration-ereignisablauf.test.js` Mini-Partie Schuss bis Klang, `tests/replay-altkoepfe.test.js` Altmarken, E2E `online-einschlag.spec.mjs`); Zahlen im Block „Testzahlen“ unter der Tabelle; gemessen **14,8 min** (2026-12-18, 2 Kerne, `--test-concurrency=4`; vor dem Split 29,2 min — `tests/*.test.js` + `tests/langsam/*.test.js` laufen in EINEM `node --test`-Aufruf, damit `testlauf:erfassen` eine Zusammenfassung liest; setzt `PA_ZUGPAUSE_SEKUNDEN=0`, damit die Server-Tests ohne Zugpause laufen). 1 Test wird übersprungen, wenn scipy/Pillow fehlen (BAL-09). Verlauf der Zahlen: `git log -p -- docs/testlauf.json`. |
 | `npm run test:unit` | Schnellteil: alle Unit-Dateien **ohne** `tests/langsam/` (384 von 404); gemessen **5,9 min** (2026-12-18, 2 Kerne, `--test-concurrency=4`). Die alte Beschreibung „Nur PRNG/Seed/Loot" war falsch: bis 2026-12-18 lief `test:unit` byte-identisch den Vollauf. |
 | `npm run test:langsam` | Opt-in-Shard: die 20 langsamsten Unit-Dateien (alle ≥ 30 s je Datei, Per-Datei-Messung 2026-12-18 — Geländefassungen, Biomregeln, Waffenfassung, Audits). Liste und Schwelle: `docs/testgrenzen.md`, Abschnitt 2026-12-18. |
-| `npm run test:e2e` | Browser-E2E; Zahlen im Block „Testzahlen“ unter der Tabelle (gezählt über `npx playwright test --list`), ~40 min seriell. 7 davon messen Bildzeiten; sie sind LASTempfindlich — parallel zu schreibenden Arbeitern werden sie rot, ohne dass etwas kaputt ist. Siehe `docs/testgrenzen.md` |
+| `npm run test:e2e` | Browser-E2E; Zahlen im Block „Testzahlen“ unter der Tabelle (gezählt über `npx playwright test --list`), ~40 min. Zwei Phasen (P3-3c): erst `--project=chromium` (402 Prüfungen, lokal `workers: 2` — alle Specs haben freie Ports), dann die vier bildzeitmessenden Dateien `--project=messend` (23 Prüfungen) mit `--workers=1`. Die Messdateien sind LASTempfindlich — parallel zu schreibenden Arbeitern werden sie rot, ohne dass etwas kaputt ist. CI sharded weiter 4× mit einem Worker; Nachweis-Workflow `e2e-workers2.yml` (dispatch). Siehe `docs/testgrenzen.md` |
 | `npm run test:all` | Tests und E2E hintereinander |
 | `npm run lint` | ESLint (CI-Gate, bricht bei Fehlern ab) |
 | `npm run smoke` | Headless-Match bis Spielende |
@@ -477,6 +477,26 @@ scripts/
   smoke-match.mjs           Headless-Match
   verify-render.mjs         Pixel-Verifikation der Darstellung
 ```
+
+### Direkte Tests der vier Flächen (P2-1, 2026-12-19)
+
+Vier Flächen hatten vor diesem Punkt KEINE eigene Testdatei (Schritt-0-Befund:
+`grep -l "PhysicsSystem\|EntityManager" tests/*.test.js` war leer, `mathe.js`
+und `profilSicherung.js` nur über indirekte Treffer). Sie sind jetzt direkt
+getestet:
+
+| Fläche | Testdatei | Deckt ab |
+|---|---|---|
+| `src/engine/systems/physicsSystem.js` | `tests/physics-system.test.js` | Determinismus (100 Schritte bitgleich), Gegenprobe `computeLinearDragPosition`, Sprungkandidaten Projectile/Health/Crate, extreme/NaN-Werte, dt-Ignoranz |
+| `src/engine/ecs/entityManager.js` | `tests/entity-manager.test.js` | IDs, Wiedervergabe (LIFO), Doppel-Entfernen, Iteration mit Ziel-Puffer, `restore` |
+| `src/client/mathe.js` | `tests/mathe.test.js` | `begrenze`/`glatt` mit NaN, ±Infinity, min>max; Property-Schleife über 1000 deterministische Zufallswerte |
+| `src/client/profilSicherung.js` + `src/shared/identity.js` | `tests/profil-sicherung.test.js` | Round-trip Export/Import, kaputtes JSON, falsches Format/Version, falsche Feldtypen, DOM-Verdrahtung mit Stub-Dokument |
+
+**Fund:** Der Direkttest brachte einen Fehler im `EntityManager` ans Licht —
+`removeEntity` gab bei jedem Aufruf neu frei (Guard prüfte nur `has()`, nicht
+den Aktiv-Status). Zwei Systeme, die dieselbe Entity im selben Tick entfernten,
+hätten dieselbe ID doppelt vergeben. Behoben in `entityManager.js`; der Test
+`doppeltes Entfreien` sichert das ab.
 
 ## Determinismus
 

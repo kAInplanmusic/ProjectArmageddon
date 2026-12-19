@@ -17,7 +17,7 @@
 - `npm run lint` — ESLint
 - `npm run validate` — Modul-Importe
 - `npm run build` — Vite-Build
-- `npm run checks` — alle 21 Prüfwerkzeuge
+- `npm run checks` — alle 23 Prüfwerkzeuge
 
 ## PR requirements
 - Clear description

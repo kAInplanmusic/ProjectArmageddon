@@ -242,6 +242,9 @@ Ratenbegrenzung): `docs/sicherheit-vor-oeffentlich.md`.
 **Caddy:** Vorlage `deploy/Caddyfile.beispiel` (TLS automatisch, `/ws` durchgereicht, HSTS,
 `nosniff`, `X-Frame-Options`, CSP erst als Report-Only, Kompression nur für Text, lange
 Cache-Zeit nur für `/assets/*`, `/healthz` nach außen gesperrt, API-Körper ≤ 16 KB).
+Die Cache-Werte kennt seit P2-2 auch der Spielserver selbst (Hash-Endungen
+`public, max-age=31536000, immutable`, HTML/`version.json` `no-cache`) — mit und
+ohne Proxy gelten damit dieselben Regeln; vor Caddy gewinnt wie immer dessen Header.
 
 ```bash
 sudo install -m 644 /opt/projectarmageddon/current/deploy/Caddyfile.beispiel /etc/caddy/Caddyfile
@@ -376,6 +379,7 @@ setzen (`docker network inspect projectarmageddon_default`).
 | `HOST` | `127.0.0.1` | Spielport nur lokal (Vorgabe; Startskript bricht bei anderem Wert ohne `PA_ERLAUBE_OEFFENTLICH=yes` ab) |
 | `PA_ERLAUBTE_ORIGINS` | `https://<DOMAIN>` | Lobby-API (CORS) und WebSocket nur von der eigenen Seite (SRV-4); fremde Origins 403 |
 | `PA_EIGENER_ORIGIN` | `https://<DOMAIN>` | eigener Origin fest, `Host`-Header zählt nicht (Schutz vor DNS-Rebinding) |
+| `PA_ORIGIN_STRENG` | `1` | P1-3: ohne `PA_ERLAUBTE_ORIGINS` kein Start bei öffentlichem Binden; ohne Env nur Warnung (`origin_policy_offen`) plus `originPolicy` in `/healthz` |
 | `PA_VERTRAUTE_PROXYS` | `127.0.0.1,::1` | Lobby-Limit je Adresse zählt den echten Client aus `X-Forwarded-For` (`src/server/clientAdresse.js`); ohne: alle Spieler = eine Adresse |
 | `PA_MAX_LOBBYS` / `PA_LOBBYS_PRO_MINUTE` / `PA_LOBBY_LEER_MS` | 500 / 30 / 900000 (Vorgaben) | Gesamtdeckel (503), Anlegen je Adresse (429), Verfall leerer Lobbys |
 
@@ -443,7 +447,7 @@ keine Kosten.
 - [ ] `sichern.sh` → `wiederherstellen.sh --trocken` auf dem Knoten durchgelaufen
 - [ ] ufw aktiv; Port 3000 von außen geschlossen (Gegenprobe); 22/80/443 wie Abschnitt 6
 - [ ] Caddy: gültiges Zertifikat, HSTS/nosniff im Kopf, `/healthz` außen 404, `wss://…/ws` verbindet
-- [ ] `PA_ERLAUBTE_ORIGINS`, `PA_EIGENER_ORIGIN`, `PA_VERTRAUTE_PROXYS` gesetzt
+- [ ] `PA_ERLAUBTE_ORIGINS`, `PA_EIGENER_ORIGIN`, `PA_VERTRAUTE_PROXYS`, `PA_ORIGIN_STRENG=1` gesetzt
 - [ ] Entscheidung Anmeldung getroffen (Konten gebaut **oder** Zugang eingeschränkt **oder** bewusst offen)
 - [ ] `smoke.mjs --aussen` gegen die Domain grün, `probe-spiel.mjs` auf dem Knoten grün; eine echte Partie mit Menschen (DEP-6)
 - [ ] `systemd-analyze security projectarmageddon.service` auf dem Knoten ≤ 2.0

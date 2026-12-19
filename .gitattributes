@@ -1,0 +1,34 @@
+# Schwergewichte markieren (P3-1, Phase A).
+#
+# Zweck: künftige große Binärdateien nie als Text behandeln (kein
+# Zeilen-Diff, kein Merge-Versuch) — das ist ohne LFS aktiv und bricht
+# keine Klonen.
+
+# Bewegte/quellnahe Formate generell binär.
+*.mov binary
+*.mp4 binary
+*.psd binary
+*.heic binary
+*.zip binary
+
+# Quellmaterial-Ordner (Handyfotos, UI-Studien, Fraktionsrohlinge) — die
+# PNG/JPG-Dateien darin sind Dump-Bilder, kein Text. Pfadmuster mit
+# Leerzeichen brauchen Anführung.
+assets/weapons/source/** binary
+"assets/ui design/**" binary
+assets/fraktionen/** binary
+
+# ---------------------------------------------------------------------
+# LFS — erst nach Owner-Entscheidung aktivieren (P3-1 Phase B).
+#
+# WARUM AUSKOMMENTIERT: Eine aktive filter=lfs-Regel zwingt JEDE
+# Klon-Instanz zu installiertem Git-LFS; Klonen ohne LFS brechen hart
+# (Checkout-Fehler). Deshalb steht die Umsetzung im Runbook
+# `docs/repo-gewicht-runbook.md` und wird dort gemeinsam mit dem
+# History-Rewrite eingebaut — nicht still hier.
+#
+# So sehen die Regeln später aus (Reihenfolge: erst migrate, dann Regeln):
+#   *.mov filter=lfs diff=lfs merge=lfs -text
+#   assets/weapons/source/** filter=lfs diff=lfs merge=lfs -text
+#   "assets/ui design/**" filter=lfs diff=lfs merge=lfs -text
+# ---------------------------------------------------------------------

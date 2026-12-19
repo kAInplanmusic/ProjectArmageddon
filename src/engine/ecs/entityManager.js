@@ -39,7 +39,13 @@ export class EntityManager {
    * @param {number} entityId
    */
   removeEntity(entityId) {
-    if (this.#entityActive.has(entityId)) {
+    /*
+     * Nur AKTIVE Entities werden freigegeben (P2-1-Fund): der alte Guard
+     * prüfte nur `has()` — ein zweiter Entfern-Aufruf (zwei Systeme im
+     * selben Tick) hätte dieselbe ID ein zweites Mal in die Freiliste
+     * gepusht und damit zwei zukünftige Entities auf eine ID gesetzt.
+     */
+    if (this.#entityActive.get(entityId)) {
       this.#entityActive.set(entityId, false);
       this.#entityComponents.delete(entityId);
       this.#freeIds.push(entityId);

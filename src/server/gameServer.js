@@ -87,6 +87,52 @@ export { SIMULATION_HZ };
  */
 const PRUNE_INTERVAL_MS = 5_000;
 
+/**
+ * Sweep-Intervall für abgelaufene Sitzungszeilen aus `PA_SESSION_SWEEP_MIN`
+ * (Minuten; P1-2, Rev.-2-Plan). Default 60; `0` schaltet den Sweep ab (Tests,
+ * Werkzeuge); unbekannt oder ungültig → 60. Bewusst NICHT `Number(x) || Default`
+ * wie anderswo: Hier bedeutet `0` „aus“ und darf nicht auf den Default fallen.
+ *
+ * @param {string|undefined} wert Wert der Umgebungsvariable
+ * @returns {number} Intervall in Millisekunden
+ */
+function leseSweepIntervallMs(wert) {
+  if (wert === undefined) return 60 * 60_000;
+  const minuten = Number(wert);
+  if (!Number.isFinite(minuten) || minuten < 0) return 60 * 60_000;
+  return minuten * 60_000;
+}
+
+/**
+ * Bindet der Server nur auf Loopback? Hostname und IPv4/IPv6-Varianten von
+ * `127.0.0.1` zählen dazu; alles andere (`0.0.0.0`, `::`, echte Adressen,
+ * Rechnernamen) ist von außen erreichbar (P1-3).
+ *
+ * @param {string} host Bindeadresse aus `listen(port, host)`
+ * @returns {boolean}
+ */
+function istLoopback(host) {
+  const h = String(host ?? '127.0.0.1').toLowerCase();
+  return h === 'localhost' || h === '::1' || h === '0:0:0:0:0:0:0:1'
+    || h.startsWith('127.') || h === '::ffff:127.0.0.1';
+}
+
+/**
+ * Drei Sicherheits-Header auf JEDE HTTP-Antwort (P1-3, Rev.-2-Plan):
+ * `nosniff` verhindert MIME-Sniffing, `DENY` blockt Einbettung in Frames
+ * (Clickjacking), `no-referrer` lässt keine URL an Dritte abfließen.
+ * Gesetzt an der EINEN Stelle, durch die alles fließt (`#handleHttp`) —
+ * JSON, Static, 403, 404. Kein CSP hier: der kann Inline-Styles in
+ * `index.html` brechen (eigener Folgetask mit Report-Only, siehe
+ * `deploy/Caddyfile.beispiel`).
+ *
+ * @param {object} response `node:http`-Antwort
+ */
+function setzeSicherheitsHeader(response) {
+  response.setHeader('X-Content-Type-Options', 'nosniff');
+  response.setHeader('X-Frame-Options', 'DENY');
+  response.setHeader('Referrer-Policy', 'no-referrer');
+}
 
 export class GameServer {
   /** Obergrenze der Adressen im Verlauf der Lobby-Anlegungen (siehe `#createVerlaufBeschneiden`). */
@@ -106,6 +152,14 @@ export class GameServer {
    * mitgeändert.
    */
   #pruneTimer = null;
+  /**
+   * Eigener Zeitgeber für den Sitzungs-Sweep (`sitzungenAufraeumen`, P1-2):
+   * abgelaufene Sitzungszeilen werden nur bei BENUTZUNG verworfen, die Zeilen
+   * selbst wachsen ohne Aufräumen unbegrenzt. Intervall `PA_SESSION_SWEEP_MIN`
+   * (Default 60 min, `0` = aus) — wieder ein eigener Zeitgeber, aus demselben
+   * Grund wie oben: drei Aufgaben, drei Intervalle.
+   */
+  #sessionSweepTimer = null;
   /**
    * Ergebnisse der Zustandsprüfung je wiederhergestellter Lobby.
    *
@@ -130,6 +184,7 @@ export class GameServer {
     persistence = null,
     persistenceIntervalMs = 10_000,
     pruneIntervalMs = PRUNE_INTERVAL_MS,
+    sessionSweepIntervalMs = leseSweepIntervallMs(process.env.PA_SESSION_SWEEP_MIN),
     logger = null,
     /* Konten: `undefined` = beim ersten Aufruf öffnen, `null` = abgeschaltet, Objekt = fertiger Dienst (Tests). */
     konten = undefined,
@@ -141,6 +196,8 @@ export class GameServer {
     zugPauseTicks = null,
     erlaubteOrigins = leseErlaubteOrigins(process.env.PA_ERLAUBTE_ORIGINS),
     eigenerOrigin = leseErlaubteOrigins(process.env.PA_EIGENER_ORIGIN)?.[0] ?? null,
+    /* P1-3: `PA_ORIGIN_STRENG=1` verweigert den Start ohne Liste bei öffentlichem Binden. */
+    originStreng = process.env.PA_ORIGIN_STRENG === '1',
     bauinfo = leseBauinfo(),
     vertrauteProxys = leseVertrauteProxys(process.env.PA_VERTRAUTE_PROXYS),
   } = {}) {
@@ -156,6 +213,8 @@ export class GameServer {
      */
     // Origins vergleicht der Browser klein geschrieben; Einträge wie `https://Spiel.example` passen sonst nie.
     this.erlaubteOrigins = erlaubteOrigins ? new Set(erlaubteOrigins.map(o => String(o).toLowerCase())) : null;
+    /** P1-3: Startverbot bei offener Origin-Policy und öffentlichem Binden. */
+    this.originStreng = originStreng;
     /**
      * Review 2026-11-04 (DNS-Rebinding): Ohne `PA_EIGENER_ORIGIN` gilt als eigener Origin, was zum `Host`-Header
      * passt — eine fremde Domain, die auf die Server-IP zeigt, schickt aber zueinander passende Header. Mit
@@ -231,6 +290,8 @@ export class GameServer {
     this.#kontenArt = kontenArt;
     /** Intervall der Verwaltungsrunde (Tests setzen es klein). */
     this.pruneIntervalMs = pruneIntervalMs;
+    /** Intervall des Sitzungs-Sweeps in ms (`0` = aus; Tests setzen es klein). */
+    this.sessionSweepIntervalMs = sessionSweepIntervalMs;
     this.#createVerlauf = new Map();
     this.#leerBeobachtet = new Map();
 
@@ -535,6 +596,43 @@ export class GameServer {
     if (this.#pruneTimer) clearInterval(this.#pruneTimer);
     this.#pruneTimer = null;
     return this;
+  }
+
+  /**
+   * Startet den Sitzungs-Sweep — alle `PA_SESSION_SWEEP_MIN` Minuten werden
+   * abgelaufene Sitzungszeilen verworfen (`sitzungenAufraeumen`, P1-2).
+   * Wie `startPruning` idempotent und `unref`tingt; Intervall `0` (Env
+   * `PA_SESSION_SWEEP_MIN=0`) lässt den Zeitgeber ganz stehen.
+   */
+  startSessionSweep() {
+    if (this.sessionSweepIntervalMs <= 0) return this;
+    if (this.#sessionSweepTimer) return this;
+    this.#sessionSweepTimer = setInterval(() => this.sitzungenAufraeumen(), this.sessionSweepIntervalMs);
+    if (typeof this.#sessionSweepTimer.unref === 'function') this.#sessionSweepTimer.unref();
+    return this;
+  }
+
+  stopSessionSweep() {
+    if (this.#sessionSweepTimer) clearInterval(this.#sessionSweepTimer);
+    this.#sessionSweepTimer = null;
+    return this;
+  }
+
+  /**
+   * Entfernt abgelaufene Sitzungszeilen und meldet das Ergebnis — die EINE
+   * Stelle, die `KontoSpeicher#sitzungenAufraeumen` ruft (vorher ohne Aufrufer,
+   * Rev.-2-Plan P1-2). Bei abgeschalteten oder noch nicht geöffneten Konten
+   * passiert nichts (kein Zwangs-Öffnen der Datei).
+   *
+   * @param {number} [jetzt=Date.now()]
+   * @returns {number} Anzahl entfernter Zeilen
+   */
+  sitzungenAufraeumen(jetzt = Date.now()) {
+    const dienst = this.#holeKonten();
+    if (!dienst) return 0;
+    const entfernt = dienst.speicher.sitzungenAufraeumen(jetzt);
+    this.logger.info('sitzungen_aufgeraeumt', 'Abgelaufene Sitzungen entfernt', { entfernt });
+    return entfernt;
   }
 
   /**
@@ -1136,6 +1234,9 @@ export class GameServer {
   }
 
   async #handleHttp(request, response) {
+    // P1-3: Sicherheits-Header zuerst — sie gehören auf JEDE Antwort
+    // (JSON, Static, 204, 403, 404), unabhängig vom weiteren Pfad.
+    setzeSicherheitsHeader(response);
     const url = new URL(request.url, 'http://localhost');
 
     // Der Client kann von einem anderen Origin laufen (Dev-Server, CDN).
@@ -1168,6 +1269,8 @@ export class GameServer {
         lobbies: this.#lobbies.size,
         sessions: this.#sessions.size,
         protocol: PROTOCOL_VERSION,
+        // P1-3: 'offen' = ohne Liste jeder Origin; 'liste' = PA_ERLAUBTE_ORIGINS gesetzt.
+        originPolicy: this.erlaubteOrigins ? 'liste' : 'offen',
         version: this.bauinfo.version,
         build: { gitSha: this.bauinfo.gitSha, bauzeit: this.bauinfo.bauzeit, quelle: this.bauinfo.quelle },
         uptimeMs,
@@ -1961,6 +2064,25 @@ export class GameServer {
   }
 
   listen(port = 3000, host = '127.0.0.1') {
+    /*
+     * P1-3: Origin-Policy bei Start sichtbar machen. Ohne Liste nimmt der
+     * Server jeden Origin an (Verhalten bleibt wie gehabt) — aber bei
+     * öffentlichem Binden soll das niemand übersehen: einmal als Log-Warnung
+     * (plus `originPolicy` in /healthz für Monitoring), und mit
+     * `PA_ORIGIN_STRENG=1` gar nicht erst als Start.
+     */
+    if (!this.erlaubteOrigins && !istLoopback(host)) {
+      if (this.originStreng) {
+        return Promise.reject(new Error(
+          `PA_ORIGIN_STRENG=1: kein Start ohne PA_ERLAUBTE_ORIGINS bei Bindung auf ${host} — `
+          + 'Beispiel in deploy/betrieb.env.example, Checkliste in docs/deploy-plan.md (Abschnitte 6 und 14).',
+        ));
+      }
+      this.logger.warn('origin_policy_offen', 'Origin-Liste offen bei öffentlicher Bindung — jeder Origin wird angenommen', {
+        host,
+        hinweis: 'docs/betrieb.md: PA_ERLAUBTE_ORIGINS setzen und PA_ORIGIN_STRENG=1 für Produktion',
+      });
+    }
     return new Promise((resolve, reject) => {
       this.#httpServer.once('error', reject);
       this.#httpServer.listen(port, host, () => {
@@ -1979,10 +2101,11 @@ export class GameServer {
   async close() {
     // Vor dem Herunterfahren sichern, damit ein Neustart das Match fortsetzen kann.
     this.stopPersistence();
-    // Beide Zeitgeber gehören zu einem laufenden Server; ein stehender soll
-    // nicht weiter aufräumen. (Beide sind `unref`t, aber ein offener Zeitgeber
-    // nach `close()` wäre ein Leck in Tests.)
+    // Die Zeitgeber gehören zu einem laufenden Server; ein stehender soll
+    // nicht weiter aufräumen. (Alle sind `unref`tingt, aber ein offener
+    // Zeitgeber nach `close()` wäre ein Leck in Tests.)
     this.stopPruning();
+    this.stopSessionSweep();
     // NET-1: Alle laufenden match_over-Wiederholungen stoppen
     for (const eintrag of this.#matchOverTimer.values()) clearInterval(eintrag.timer);
     this.#matchOverTimer.clear();
@@ -2005,17 +2128,47 @@ export class GameServer {
 
 
 /**
+ * Hash-Muster der Vite-8-Ausgabe (P2-2): `name-XXXXXXXX.ext` mit acht
+ * Zeichen aus `[A-Za-z0-9_-]` vor der Endung. Geprüft gegen `npm run build`:
+ * alle 1303 Dateien in `dist/assets/` matchen, keine Wurzeldatei
+ * (`index.html`, `manifest.webmanifest`, Icons) — die bleiben `no-cache`,
+ * ebenso `version.json`. Vorsicht bei scheinbar hashigen Namen ohne Build:
+ * Der Vergleich läuft über den Dateinamen, eine Wurzeldatei
+ * `mein-file-abc12345.js` würde mitgezählt; in diesem Build existiert keine.
+ */
+const HASH_MUSTER = /-[A-Za-z0-9_-]{8}\.[A-Za-z0-9]+$/;
+/** Cache-Header für Inhalts-Hash-Dateien — identisch zu Caddy `@unveraenderlich`. */
+const IMMUTABLE_CACHE_CONTROL = 'public, max-age=31536000, immutable';
+
+/**
  * Liefert den gebauten Client aus `dist/` aus.
  *
  * Damit läuft die Produktion single-origin: Der Server bedient Spiel und
  * WebSocket-Endpunkt unter derselben Herkunft. Existiert kein Build, wird
  * nichts ausgeliefert und der Aufrufer antwortet mit 404.
  *
+ * Cache-Regeln (P2-2):
+ *  - Hash-Dateien (`HASH_MUSTER`): `immutable` und **Read-Through** — genau
+ *    einmal lesen, dann aus dem Speicher (Zähler-Test in
+ *    `tests/static-cache.test.js`); kein `readFileSync` pro Request.
+ *  - Alles andere (HTML, `version.json`, Wurzel-Icons): `no-cache` + starker
+ *    Kandidaten-ETag aus Größe/Änderungszeit; `If-None-Match` → 304 ohne Körper.
+ *
  * @param {string} [distDir='dist']
+ * @param {object} [optionen]
+ * @param {typeof readFileSync} [optionen.dateiLeser] - injizierbar für Zähl-Tests
+ * @param {typeof statSync} [optionen.dateiInfo] - injizierbar für Zähl-Tests
  * @returns {function(object, object, URL): boolean}
  */
-function createDistHandler(distDir = 'dist') {
+export function createDistHandler(distDir = 'dist', { dateiLeser = readFileSync, dateiInfo = statSync } = {}) {
   const root = resolve(process.cwd(), distDir);
+  /*
+   * Read-Through-Speicher für Hash-Dateien: bei gleichem Pfad ändert sich der
+   * Inhalt nie (deshalb immutable), also wird er genau einmal gelesen. Der
+   * Eintrag lebt wie der Prozess — ein Deploy mit gleichem Pfad setzt ohnehin
+   * einen Neustart voraus, sonst läge ein halb alter Client daneben.
+   */
+  const immutableCache = new Map();
   const MIME = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
@@ -2060,9 +2213,27 @@ function createDistHandler(distDir = 'dist') {
      */
     if (candidate !== root && !candidate.startsWith(root + sep)) return false;
 
+    /*
+     * P2-2 Read-Through: eine Hash-Datei, die schon im Speicher liegt, wird
+     * ohne erneuten Stat/Aufruf bedient — der Pfad ist oben bereits gegen
+     * Ausbruch geprüft und der Eintrag entstand nur nach erfolgreichem Lesen.
+     */
+    const hashig = HASH_MUSTER.test(candidate);
+    if (hashig) {
+      const eintrag = immutableCache.get(candidate);
+      if (eintrag) {
+        response.writeHead(200, eintrag.kopf);
+        if (request.method === 'HEAD') return response.end(), true;
+        response.end(eintrag.body);
+        return true;
+      }
+    }
+
     let filePath = candidate;
+    let datei = null;
     try {
-      if (!statSync(filePath).isFile()) return false;
+      datei = dateiInfo(filePath);
+      if (!datei.isFile()) return false;
     } catch {
       // SPA-Fallback: unbekannte Pfade ohne Endung erhalten index.html.
       if (relative.includes('.')) return false;
@@ -2075,17 +2246,51 @@ function createDistHandler(distDir = 'dist') {
       if (relative === 'api' || relative.startsWith('api/')) return false;
       filePath = resolve(root, 'index.html');
       try {
-        if (!statSync(filePath).isFile()) return false;
+        datei = dateiInfo(filePath);
+        if (!datei.isFile()) return false;
       } catch {
         return false;
       }
     }
 
-    const body = readFileSync(filePath);
+    const endung = extname(filePath);
+
+    if (hashig) {
+      // Erst lesen (Zähler: genau ein Lesen je Pfad), dann aus dem Speicher.
+      let eintrag = immutableCache.get(filePath);
+      if (!eintrag) {
+        const koerper = dateiLeser(filePath);
+        eintrag = {
+          body: koerper,
+          kopf: {
+            'content-type': MIME[endung] ?? 'application/octet-stream',
+            'content-length': koerper.length,
+            'cache-control': IMMUTABLE_CACHE_CONTROL,
+          },
+        };
+        immutableCache.set(filePath, eintrag);
+      }
+      response.writeHead(200, eintrag.kopf);
+      if (request.method === 'HEAD') return response.end(), true;
+      response.end(eintrag.body);
+      return true;
+    }
+
+    // Frische Dateien (HTML, version.json, Wurzel-Icons): jedes Mal lesen,
+    // ETag aus Größe + Änderungszeit — ohne Hash über den ganzen Körper.
+    const body = dateiLeser(filePath);
+    const etag = `W/"${datei.size.toString(16)}-${Math.floor(datei.mtimeMs).toString(16)}"`;
+    const ifNoneMatch = request.headers['if-none-match'];
+    if (ifNoneMatch && ifNoneMatch.split(',').some(t => t.trim() === etag)) {
+      response.writeHead(304, { 'cache-control': 'no-cache', etag });
+      response.end();
+      return true;
+    }
     response.writeHead(200, {
-      'content-type': MIME[extname(filePath)] ?? 'application/octet-stream',
+      'content-type': MIME[endung] ?? 'application/octet-stream',
       'content-length': body.length,
       'cache-control': 'no-cache',
+      etag,
     });
     if (request.method === 'HEAD') return response.end(), true;
     response.end(body);
@@ -2159,6 +2364,9 @@ export async function startServer(options = {}) {
    * `tests/server-lobby-verfall.test.js` tut das.
    */
   server.startPruning();
+  // P1-2: Sitzungs-Sweep läuft im Betrieb mit; Intervall/Env: docs/betrieb.md
+  // (PA_SESSION_SWEEP_MIN, Default 60 min, 0 = aus).
+  server.startSessionSweep();
   return { server, restored, ...info };
 }
 
