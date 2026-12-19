@@ -49,3 +49,6 @@ WORKER-REPORT.md
 docs/waffenbalance-*/*
 !docs/waffenbalance-2026-11-09/freistellung/
 !docs/waffenbalance-2026-11-09/kollisionsmatrix.json
+
+# Lokale Schlüssel (nie committen)
+.env
