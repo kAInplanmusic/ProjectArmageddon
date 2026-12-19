@@ -280,7 +280,11 @@ export class SqliteSpeicher {
     return Number(this.#db.prepare('DELETE FROM sitzungen WHERE konto_id = ?').run(kontoId).changes);
   }
 
-  /** Entfernt abgelaufene Sitzungen; gibt deren Anzahl zurück. */
+  /**
+   * Entfernt abgelaufene Sitzungen; gibt deren Anzahl zurück.
+   * Einziger Rufer: `GameServer#sitzungenAufraeumen` (Sweep alle
+   * `PA_SESSION_SWEEP_MIN` Minuten, P1-2).
+   */
   sitzungenAufraeumen(jetzt) {
     return Number(this.#db.prepare('DELETE FROM sitzungen WHERE laeuft_ab <= ?').run(jetzt).changes);
   }
@@ -463,6 +467,11 @@ export class JsonSpeicher {
     return vorher - this.#daten.sitzungen.length;
   }
 
+  /**
+   * Entfernt abgelaufene Sitzungen; gibt deren Anzahl zurück.
+   * Einziger Rufer: `GameServer#sitzungenAufraeumen` (P1-2), Gegenstück zur
+   * SQLite-Fassung oben.
+   */
   sitzungenAufraeumen(jetzt) {
     const vorher = this.#daten.sitzungen.length;
     this.#daten.sitzungen = this.#daten.sitzungen.filter(sitzung => sitzung.laeuft_ab > jetzt);

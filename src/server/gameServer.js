@@ -87,6 +87,21 @@ export { SIMULATION_HZ };
  */
 const PRUNE_INTERVAL_MS = 5_000;
 
+/**
+ * Sweep-Intervall für abgelaufene Sitzungszeilen aus `PA_SESSION_SWEEP_MIN`
+ * (Minuten; P1-2, Rev.-2-Plan). Default 60; `0` schaltet den Sweep ab (Tests,
+ * Werkzeuge); unbekannt oder ungültig → 60. Bewusst NICHT `Number(x) || Default`
+ * wie anderswo: Hier bedeutet `0` „aus“ und darf nicht auf den Default fallen.
+ *
+ * @param {string|undefined} wert Wert der Umgebungsvariable
+ * @returns {number} Intervall in Millisekunden
+ */
+function leseSweepIntervallMs(wert) {
+  if (wert === undefined) return 60 * 60_000;
+  const minuten = Number(wert);
+  if (!Number.isFinite(minuten) || minuten < 0) return 60 * 60_000;
+  return minuten * 60_000;
+}
 
 export class GameServer {
   /** Obergrenze der Adressen im Verlauf der Lobby-Anlegungen (siehe `#createVerlaufBeschneiden`). */
@@ -106,6 +121,14 @@ export class GameServer {
    * mitgeändert.
    */
   #pruneTimer = null;
+  /**
+   * Eigener Zeitgeber für den Sitzungs-Sweep (`sitzungenAufraeumen`, P1-2):
+   * abgelaufene Sitzungszeilen werden nur bei BENUTZUNG verworfen, die Zeilen
+   * selbst wachsen ohne Aufräumen unbegrenzt. Intervall `PA_SESSION_SWEEP_MIN`
+   * (Default 60 min, `0` = aus) — wieder ein eigener Zeitgeber, aus demselben
+   * Grund wie oben: drei Aufgaben, drei Intervalle.
+   */
+  #sessionSweepTimer = null;
   /**
    * Ergebnisse der Zustandsprüfung je wiederhergestellter Lobby.
    *
@@ -130,6 +153,7 @@ export class GameServer {
     persistence = null,
     persistenceIntervalMs = 10_000,
     pruneIntervalMs = PRUNE_INTERVAL_MS,
+    sessionSweepIntervalMs = leseSweepIntervallMs(process.env.PA_SESSION_SWEEP_MIN),
     logger = null,
     /* Konten: `undefined` = beim ersten Aufruf öffnen, `null` = abgeschaltet, Objekt = fertiger Dienst (Tests). */
     konten = undefined,
@@ -231,6 +255,8 @@ export class GameServer {
     this.#kontenArt = kontenArt;
     /** Intervall der Verwaltungsrunde (Tests setzen es klein). */
     this.pruneIntervalMs = pruneIntervalMs;
+    /** Intervall des Sitzungs-Sweeps in ms (`0` = aus; Tests setzen es klein). */
+    this.sessionSweepIntervalMs = sessionSweepIntervalMs;
     this.#createVerlauf = new Map();
     this.#leerBeobachtet = new Map();
 
@@ -535,6 +561,43 @@ export class GameServer {
     if (this.#pruneTimer) clearInterval(this.#pruneTimer);
     this.#pruneTimer = null;
     return this;
+  }
+
+  /**
+   * Startet den Sitzungs-Sweep — alle `PA_SESSION_SWEEP_MIN` Minuten werden
+   * abgelaufene Sitzungszeilen verworfen (`sitzungenAufraeumen`, P1-2).
+   * Wie `startPruning` idempotent und `unref`tingt; Intervall `0` (Env
+   * `PA_SESSION_SWEEP_MIN=0`) lässt den Zeitgeber ganz stehen.
+   */
+  startSessionSweep() {
+    if (this.sessionSweepIntervalMs <= 0) return this;
+    if (this.#sessionSweepTimer) return this;
+    this.#sessionSweepTimer = setInterval(() => this.sitzungenAufraeumen(), this.sessionSweepIntervalMs);
+    if (typeof this.#sessionSweepTimer.unref === 'function') this.#sessionSweepTimer.unref();
+    return this;
+  }
+
+  stopSessionSweep() {
+    if (this.#sessionSweepTimer) clearInterval(this.#sessionSweepTimer);
+    this.#sessionSweepTimer = null;
+    return this;
+  }
+
+  /**
+   * Entfernt abgelaufene Sitzungszeilen und meldet das Ergebnis — die EINE
+   * Stelle, die `KontoSpeicher#sitzungenAufraeumen` ruft (vorher ohne Aufrufer,
+   * Rev.-2-Plan P1-2). Bei abgeschalteten oder noch nicht geöffneten Konten
+   * passiert nichts (kein Zwangs-Öffnen der Datei).
+   *
+   * @param {number} [jetzt=Date.now()]
+   * @returns {number} Anzahl entfernter Zeilen
+   */
+  sitzungenAufraeumen(jetzt = Date.now()) {
+    const dienst = this.#holeKonten();
+    if (!dienst) return 0;
+    const entfernt = dienst.speicher.sitzungenAufraeumen(jetzt);
+    this.logger.info('sitzungen_aufgeraeumt', 'Abgelaufene Sitzungen entfernt', { entfernt });
+    return entfernt;
   }
 
   /**
@@ -1979,10 +2042,11 @@ export class GameServer {
   async close() {
     // Vor dem Herunterfahren sichern, damit ein Neustart das Match fortsetzen kann.
     this.stopPersistence();
-    // Beide Zeitgeber gehören zu einem laufenden Server; ein stehender soll
-    // nicht weiter aufräumen. (Beide sind `unref`t, aber ein offener Zeitgeber
-    // nach `close()` wäre ein Leck in Tests.)
+    // Die Zeitgeber gehören zu einem laufenden Server; ein stehender soll
+    // nicht weiter aufräumen. (Alle sind `unref`tingt, aber ein offener
+    // Zeitgeber nach `close()` wäre ein Leck in Tests.)
     this.stopPruning();
+    this.stopSessionSweep();
     // NET-1: Alle laufenden match_over-Wiederholungen stoppen
     for (const eintrag of this.#matchOverTimer.values()) clearInterval(eintrag.timer);
     this.#matchOverTimer.clear();
@@ -2159,6 +2223,9 @@ export async function startServer(options = {}) {
    * `tests/server-lobby-verfall.test.js` tut das.
    */
   server.startPruning();
+  // P1-2: Sitzungs-Sweep läuft im Betrieb mit; Intervall/Env: docs/betrieb.md
+  // (PA_SESSION_SWEEP_MIN, Default 60 min, 0 = aus).
+  server.startSessionSweep();
   return { server, restored, ...info };
 }
 

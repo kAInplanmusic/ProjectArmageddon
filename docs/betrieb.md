@@ -37,6 +37,7 @@ Der Server liefert zwei Dinge aus **einem** Prozess:
 | `PA_EIGENER_ORIGIN` | Der eigene Origin, unter dem der Server das Spiel ausliefert (z. B. `https://spiel.example`). Nur mit `PA_ERLAUBTE_ORIGINS` wirksam: Dann zählt allein er als eigener Origin, dem `Host`-Header wird nicht vertraut (Schutz vor DNS-Rebinding). Für Server ohne festen Hostnamen empfohlen | leer = eigener Origin über den `Host`-Header |
 | `PA_VERTRAUTE_PROXYS` | Kommagetrennte Adressen vertrauter Reverse-Proxys (z. B. `127.0.0.1,::1`). Kommt eine Anfrage von dort, zählt für `PA_LOBBYS_PRO_MINUTE` der letzte `X-Forwarded-For`-Eintrag statt der Proxy-Adresse (`src/server/clientAdresse.js`) | leer = Header wird nie gelesen |
 | `PA_LOBBY_LEER_MS` | Lobby ohne jede Verbindung wird nach dieser Zeit samt Sitzung entfernt | `900000` (15 min) |
+| `PA_SESSION_SWEEP_MIN` | Sweep-Intervall für abgelaufene Sitzungszeilen in Minuten (`0` = aus; Ereignis `sitzungen_aufgeraeumt` mit `entfernt` im Log). Nur bei Benutzung verworfene Zeilen werden sonst nie entfernt | `60` |
 | `PA_ZUGPAUSE_SEKUNDEN` | Zugpause vor jedem Zug (`0` = keine; Tests setzen 0) | `3` |
 
 `LOG_FORMAT=json` gibt je Ereignis **eine Zeile** aus — das ist die Form, die

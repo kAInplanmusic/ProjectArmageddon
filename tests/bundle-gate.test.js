@@ -71,7 +71,7 @@ test('sourceMappingURL ohne Map zählt als Verstoß', () => {
   }
 });
 
-test('Grenzdatei: alle Größen gesetzt, Sourcemaps 0; Gate steht in checks und CI-Kommentar', () => {
+test('Grenzdatei: alle Größen gesetzt, Sourcemaps 0; Gate steht in gates.mjs und package.json', () => {
   const g = JSON.parse(fs.readFileSync(path.join(WURZEL, 'scripts/bundle-grenzen.json'), 'utf8'));
   for (const wert of [g.haupt.roh, g.haupt.gzip, g.start.roh, g.start.gzip, g.dist.roh]) {
     assert.ok(Number.isInteger(wert) && wert > 0, `Grenze fehlt: ${wert}`);
@@ -80,7 +80,8 @@ test('Grenzdatei: alle Größen gesetzt, Sourcemaps 0; Gate steht in checks und 
   assert.equal(g.sourcemapVerweise, 0);
   const paket = JSON.parse(fs.readFileSync(path.join(WURZEL, 'package.json'), 'utf8'));
   assert.match(paket.scripts['check:bundle'], /bundle-gate\.mjs --bauen/);
-  assert.match(fs.readFileSync(path.join(WURZEL, 'scripts/checks.mjs'), 'utf8'), /skript: 'check:bundle'/);
+  // P1-1: Die Gate-Liste liegt in scripts/lib/gates.mjs (nicht mehr in checks.mjs).
+  assert.match(fs.readFileSync(path.join(WURZEL, 'scripts/lib/gates.mjs'), 'utf8'), /skript: 'check:bundle'/);
   // Sourcemaps bleiben im Bau aus (BUILD-1).
   assert.match(fs.readFileSync(path.join(WURZEL, 'vite.config.mjs'), 'utf8'), /sourcemap:\s*false/);
 });
