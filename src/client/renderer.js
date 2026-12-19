@@ -1130,7 +1130,7 @@ export class Renderer {
     for (const turret of turrets) {
       const farbe = TEAM_COLORS[(turret.teamId ?? 0) % TEAM_COLORS.length];
       this.ctx.save();
-      this.ctx.translate(turret.x, turret.y + 7);
+      this.ctx.translate(turret.x, turret.y); if (this.planetZentrum) this.ctx.rotate(planetDrehung(turret.x, turret.y, this.planetZentrum)); this.ctx.translate(0, 7); // Biomregel 21: Fuß zur Mitte (TODO 2.12a)
       const gg = this.gegenstandSkala('geschuetz');
       this.ctx.scale(gg, gg);
       this.ctx.translate(0, -7); // Sockelunterkante bleibt auf dem Boden

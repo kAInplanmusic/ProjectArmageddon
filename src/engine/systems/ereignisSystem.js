@@ -510,8 +510,8 @@ export class EreignisSystem {
     const anzahl = this.#zahl(r.flugzeugKistenMin, r.flugzeugKistenMax);
     for (let i = 0; i < anzahl; i += 1) {
       const kx = Math.round(Math.max(20, Math.min(this.#match.width - 20, x + (this.#rng.next() * 2 - 1) * r.flugzeugRadius)));
-      const ky = h.surfaceYAt(kx);
-      if (Number.isFinite(ky) && ky < this.#match.height - 2 && h.legeKiste?.(this.#rng, kx, ky - KISTE_KANTE) != null) kisten += 1;
+      const p = h.kistenPunkt(kx); // Biomregel 21: auf dem Planeten radial (TODO 2.12a), sonst kx, surfaceYAt − KISTE_KANTE
+      if (p && Number.isFinite(p.y) && p.y + KISTE_KANTE < this.#match.height - 2 && h.legeKiste?.(this.#rng, p.x, p.y) != null) kisten += 1;
     }
     this.#match.events.emit('ereignis', { art: 'flugzeugabsturz', x, y, richtung, getroffen, kisten });
   }
@@ -685,8 +685,8 @@ export class EreignisSystem {
     const anzahl = this.#zahl(r.schrottKistenMin, r.schrottKistenMax);
     for (let i = 0; i < anzahl; i += 1) {
       const kx = Math.round(Math.max(20, Math.min(this.#match.width - 20, ort.x + (i - (anzahl - 1) / 2) * 40)));
-      const ky = h.surfaceYAt(kx);
-      if (Number.isFinite(ky) && ky < this.#match.height - 2 && h.legeKiste?.(this.#rng, kx, ky - KISTE_KANTE) != null) kisten += 1;
+      const p = h.kistenPunkt(kx); // Biomregel 21: auf dem Planeten radial (TODO 2.12a), sonst kx, surfaceYAt − KISTE_KANTE
+      if (p && Number.isFinite(p.y) && p.y + KISTE_KANTE < this.#match.height - 2 && h.legeKiste?.(this.#rng, p.x, p.y) != null) kisten += 1;
     }
     this.#match.events.emit('ereignis', { art: 'schrotthaendler', x: ort.x, y: ort.y, kisten });
   }
