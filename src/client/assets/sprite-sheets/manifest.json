@@ -983,7 +983,21 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "hocke": false,
+     "idle": false,
+     "luft": false,
+     "tod": true,
+     "treffer": false,
+     "walk": false
+    },
+    "pruefer": "Agent am Kontaktbogen (Ansicht Walk/Aktionsblatt, 2026-12-19); Auftraggeberentscheidung TODO 4.8; Abnahme durch den Auftraggeber offen (§8)",
+    "grund": "Nur die Tod-Zelle ist lesbar; Gehzyklus und übrige Rollen bleiben bis zur B1-Neuerzeugung der 8-Bit-Blätter aus und fallen auf Seitenbild mit prozeduraler Animation zurück"
+   }
   },
   "pixel/01_pyrofox-a": {
    "aktion": "pixel/01_pyrofox-a__aktion.webp",

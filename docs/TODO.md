@@ -389,7 +389,7 @@ Wiederholung mit 48 Seeds, wenn sich Gewichte ändern.
 | 4.5 HINTERGRÜNDE | Hintergründe des Auftraggebers (`uploaded/`, `IMG_*`) einsetzen; Wasser `foam_lines`/`oil_slick`; dynamische Himmelsfarbe; Stil der Foto-Kulissen; Menügruppe Panoramen | `src/client/kulissenQuelle.js`, `kulissenUrls.js`, `panoramen.js`, `bodenMotiv.js` (Boden nach Motiv) |
 | 4.6 BIOM-15-20 | 15 Streifen oben, 16 Facetten gitterartig, 17 Fries klein, 18 Tiefsee-Feinschliff, Fantasywald-Deko; Kristallarchipel-Grading 1,1 s → 0,4 s | `src/client/sonderKulissen.js`, `biomGrading.js`, `fantasywaldDeko.js` |
 | 4.7 NAHTEN | Keramik und Metall: sichtbare Brüche, nahtlos neu | `src/client/stoffTexturen.js`, Texturen |
-| 4.8 SPRITES | Emotionsblätter der 8-Bit-Figuren; `pixel/00_nullpointer-exception` nur mit Tod-Rolle; Glättung je Fraktion für Pixelkunst (einfache Glättung war ohne sichtbare Wirkung, 2026-11-27); zwei gesperrte Walk-Zellen (`chrome-code-shifter`, `buffer-flow-swarm`); Luchs-Emotionszellen | `src/client/figurSheets.js`, `scripts/sprites-erzeugen/` |
+| 4.8 SPRITES | Glättung je Fraktion für Pixelkunst (einfache Glättung war ohne sichtbare Wirkung, 2026-11-27); pixel-Walk-/Aktionsblätter neu erzeugen (B1-Paket: Walk-Blatt 2026-12-19 gesichtet — unleserliches Grün-Rauschen; Erzeugung braucht den Together-/Runware-Schlüssel, der im Agenten-Lauf abwesend ist) | `scripts/sprites-erzeugen/`, `docs/auftraege/bildagenten-2026-11-09.md` (B1) |
 | 4.9 LOOK-3 | Prüfbild mit gefüllter Lava gegen `ref-3-vulkanschmiede-hud` | `tests/e2e/visuell.spec.mjs` |
 | 4.10 BESTÄNDE | Ungenutzte Texturen, Normalmap, Intro-Video, 73 ungenutzte Stoffe, isometrische Biom-Objekte: als Referenz kennzeichnen, nichts löschen (Entscheidung 2026-11-11) | `docs/n34-ungenutzte-bestaende.md` |
 | 4.11 FIGUREN-NEU | Rückmeldung 2026-11-25 „Figuren sehen schlecht aus“: neue Figurenbilder und Geländetexturen brauchen Bildbudget | wartet auf Freigabe (Abschnitt 9) |
@@ -452,6 +452,7 @@ Wiederholung mit 48 Seeds, wenn sich Gewichte ändern.
 | 2026-12-18 | **P3-3a `scripts/auslagern/lauf.mjs`:** löschen — nirgends referenziert, Auto-Commit mit hartcodierter Attribution (Rev.-2-Plan, Entscheidungspunkt 4) |
 | 2026-12-18 | **P3-2 LICENSE:** ISC eintragen mit Rechteinhaber **„kAInplanmusic, 2026“** (Commit-Signatur), danach README-Lizenzabschnitt, `CREDITS.md`-Verweis, GitHub-Erkennung prüfen (Rev.-2-Plan) |
 | 2026-12-18 | **Bildbudget:** Neues Bildmaterial (Figuren, Geländetexturen, Teilsprites für 2.10) **darf** aus dem freigegebenen +10-€-Budget erzeugt werden; danach Sichtabnahme durch den Auftraggeber. Ersetzt die offene Frage aus Abschnitt 9 |
+| 2026-12-19 | **TODO 4.8 Teilstand:** Emotionsblätter der 8-Bit-Fraktion (9/9 mit `identitaet.grundlage: 'sichtpruefung'`), Luchs-Emotionszellen und die zwei gesperrten Walk-Zellen waren bereits erledigt (Tests grün); `pixel/00_nullpointer-exception` jetzt **nur mit Tod-Rolle** (Manifest `identitaet.rollen`: alles `false` außer `tod: true`, Gehzyklus aus — fällt bis zur B1-Neuerzeugung auf Seitenbild mit prozeduraler Animation zurück). Offen in 4.8: Glättung je Fraktion; B1-Neuerzeugung der pixel-Walk-/Aktionsblätter (Bildschlüssel im Agenten-Lauf abwesend, Erzeugung daher nicht möglich — kein Schlüssel im Repo oder Chat) |
 
 ## 8. Abnahmen durch den Auftraggeber (maschinell nicht möglich)
 
