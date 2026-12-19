@@ -70,11 +70,15 @@ export class BodenobjektSystem {
   /** Bodenobjektfassung 14: Objektvielfalt je Biom — Listen, Eigenschaften (`hp`, `beweglich`, `brennbar`, `baum`) und Varianten. */
   #biom4 = false;
 
-  constructor({ rng, world, events, q, faesser = false, abwurf = false, biom = null, breit = false, biomobjekte = BIOMOBJEKTE, platten = false, sacken = false, platten2 = false, biom4 = false }) {
+  /** Biomregel 21 (TODO 2.12a): geworfene Minen und abgelegte Fässer suchen ihren Platz radial um die Kartenmitte. */
+  #rundum2 = false;
+
+  constructor({ rng, world, events, q, faesser = false, abwurf = false, biom = null, breit = false, biomobjekte = BIOMOBJEKTE, platten = false, sacken = false, platten2 = false, biom4 = false, rundum2 = false }) {
     this.#platten = platten;
     this.#platten2 = platten2;
     this.#sacken = sacken;
     this.#biom4 = biom4;
+    this.#rundum2 = rundum2;
     // Bodenobjektfassung 6: auf breiter Karte wachsen Zahl und Obergrenzen der Bodenobjekte mit der Breite (Faktor Breite/2560, 1 bis 2,5);
     // bis 2560 px Breite ist der Faktor 1 und der Zufallsstrom identisch zur Fassung 5.
     this.#faktor = breit ? Math.max(1, Math.min(BODENOBJEKTE_BREIT_MAX, q.breite / BODENOBJEKTE_BREIT_BASIS)) : 1;
@@ -109,6 +113,7 @@ export class BodenobjektSystem {
       surfaceYAt: x => this.#q.surfaceYAt(x),
       bodenNahe: (x, y) => this.#q.bodenNahe(x, y),
       waterLevelAt: (x, y) => this.#q.waterLevelAt(x, y),
+      planetPunkt: this.#rundum2 ? this.#q.planetPunkt ?? null : null, // Biomregel 21: geworfene Minen radial (TODO 2.12a)
     }, figurX + (seite < 0 ? -1 : 1) * abstand, figurY);
     if (!platz) return null;
     return this.lege(platz.x, platz.y, {
@@ -129,6 +134,7 @@ export class BodenobjektSystem {
       surfaceYAt: px => this.#q.surfaceYAt(px),
       bodenNahe: (px, py) => this.#q.bodenNahe(px, py),
       waterLevelAt: (px, py) => this.#q.waterLevelAt(px, py),
+      planetPunkt: this.#rundum2 ? this.#q.planetPunkt ?? null : null, // Biomregel 21: abgelegte Fässer radial (TODO 2.12a)
     }, x, y);
     return platz ? this.lege(platz.x, platz.y, { ownerId, teamId, art: MINEN_ART.ABGEWORFEN, typ }) : null;
   }

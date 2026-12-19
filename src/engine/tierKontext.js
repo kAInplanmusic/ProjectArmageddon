@@ -11,6 +11,7 @@
  */
 import { COMPONENT_SIGNATURES } from './ecs/world.js';
 import { legeKiste, legeSelteneWaffenkiste } from './systems/lootSystem.js';
+import { KISTE_KANTE } from '../shared/config/kisten.js';
 
 /** Liegende, unaufgehobene Kisten in fester Reihenfolge (Entity-ID aufsteigend). */
 function liegendeKisten(world) {
@@ -46,6 +47,12 @@ export function baueTierKontext(q) {
      * laufen.
      */
     bodenNahe: (x, y) => q.bodenNahe?.(x, y) ?? q.surfaceYAt?.(x) ?? 0,
+    /**
+     * Lage für eine zu legendende Kiste (Biomregel 21, TODO 2.12a): auf dem Planeten der radiale Punkt um die Mitte
+     * (`kistenPunkt` des Matches, schon um `KISTE_KANTE` nach außen verrückt), sonst wie bisher `{x, surfaceYAt − KISTE_KANTE}`.
+     * Bitgleich, solange kein `kistenPunkt` durchgereicht wird.
+     */
+    kistenPunkt: x => q.kistenPunkt?.(x) ?? (q.surfaceYAt ? { x, y: q.surfaceYAt(x) - KISTE_KANTE } : null),
     kisten: () => liegendeKisten(world),
     kisteVerzehren: id => { if (world.isActive(id)) world.removeEntity(id); },
     legeKiste: (rng, x, y) => legeKiste(world, rng, x, y, q.kisten),

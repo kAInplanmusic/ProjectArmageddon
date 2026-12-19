@@ -118,6 +118,15 @@ export const BIOMREGELN_LAST = 19;
  * weniger als zuvor (6 statt 14 Leben je Sekunde). Fassung 19 bleibt bitgleich.
  */
 export const BIOMREGELN_MOOR = 20;
+/**
+ * Fassung 21 (2026-12-18, TODO 2.12a „Offen: Seil, Geschütze, geworfene Minen, Ereignis-Kisten radial“): **Alles, was auf
+ * dem Boden steht, liegt auf dem Planeten.** Geschütze (`freierPlatz` mit `planetPunkt`), geworfene Minen und abgelegte
+ * Fässer der Waffe (`wirf`/`setzeAn`) suchen ihren Platz radial, Kisten der Rundenereignisse (Flugzeugabsturz,
+ * Schrotthändler) landen über `kistenY` auf der Oberfläche, und das Seil schwingt um die Kartenmitte statt nach unten
+ * (`pendelSchritt` mit `zentrum`, nur `+ − · /` und `sqrt`). Fassung 20 bleibt bitgleich; noch nicht Standard — erst
+ * Bot-Messung (Schritt D) und Sichtabnahme.
+ */
+export const BIOMREGELN_RUNDUM_2 = 21;
 export const BIOMREGELN_STANDARD = BIOMREGELN_MOOR;
 /** Fassung 19: Dicke, ab der Boden trägt (px), und Kraterradius des Nachgebens. */
 export const LAST = Object.freeze({
@@ -154,7 +163,7 @@ export const BIOM_SCHWERKRAFT_SCHWACH = Object.freeze({
 export function normalisiereBiomregeln(fassung) {
   return fassung === BIOMREGELN_ALT || fassung === BIOMREGELN_STROEMUNG || fassung === BIOMREGELN_SCHWERKRAFT
     || fassung === BIOMREGELN_WASSER || fassung === BIOMREGELN_WASSERLAUF || fassung === BIOMREGELN_TREIBEN
-    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM || fassung === BIOMREGELN_GLAETTE || fassung === BIOMREGELN_AUFPRALL || fassung === BIOMREGELN_WEHE || fassung === BIOMREGELN_LAST || fassung === BIOMREGELN_MOOR
+    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM || fassung === BIOMREGELN_GLAETTE || fassung === BIOMREGELN_AUFPRALL || fassung === BIOMREGELN_WEHE || fassung === BIOMREGELN_LAST || fassung === BIOMREGELN_MOOR || fassung === BIOMREGELN_RUNDUM_2
     ? fassung : BIOMREGELN_STANDARD;
 }
 

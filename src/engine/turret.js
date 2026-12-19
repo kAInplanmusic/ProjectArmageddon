@@ -188,7 +188,8 @@ export function freierPlatz(quelle, startX, startY = null) {
     const gerundet = Math.round(x);
     if (gerundet < PLAYER_HALF_WIDTH || gerundet > quelle.breite - PLAYER_HALF_WIDTH) continue;
     // Biomregel 15: auf dem Planeten liegt der Platz rund um die Oberfläche (`planetBodenpunkt`, 6 px davor).
-    if (quelle.planetPunkt && startY === null) {
+    // Biomregel 21: auch mit Figurhöhe (Geschütz, geworfene Minen) — die Höhe kommt dann aus der Rundlage.
+    if (quelle.planetPunkt) {
       const p = quelle.planetPunkt(gerundet / quelle.breite);
       if (p && quelle.waterLevelAt(p.x, p.y) < WET_LEVEL) return p;
       continue;

@@ -30,6 +30,7 @@
  */
 import { PLAYER_HALF_WIDTH, PLAYER_HALF_HEIGHT } from '../shared/config/player.js';
 import { SEIL, seilStufe, seilWerte } from '../shared/config/seil.js';
+import { BIOMREGELN_RUNDUM_2 } from '../shared/config/biomregeln.js';
 import { WET_LEVEL } from '../shared/config/water.js';
 import { getWeapon } from '../shared/config/weapons.js';
 
@@ -105,9 +106,12 @@ export function gewickelt(punkte) {
  * @param {{x:number, y:number, vx:number, vy:number, punkte:{x:number,y:number,seite?:number}[], laenge:number,
  *   maxLaenge:number, sx:number, sy:number}} s - Lage, Tempo, Drehpunkte (Anker zuerst), Gesamtlänge, Absicht
  *   (sx: −1 links/+1 rechts schwingen, sy: −1 einholen/+1 ausfahren)
+ * @param {object} [werte] - Wertetabelle der Seilfassung
+ * @param {{x:number, y:number}|null} [zentrum] - Biomregel 21 (TODO 2.12a): Kartenmitte; dort zeigt die Schwerkraft
+ *   zur Mitte statt nach unten (Betrag bleibt `werte.schwerkraft`, nur `+ − · /` und `sqrt`)
  * @returns {{x:number, y:number, vx:number, vy:number, punkte:object[], laenge:number, amBoden:boolean}}
  */
-export function pendelSchritt(terrain, s, werte = SEIL) {
+export function pendelSchritt(terrain, s, werte = SEIL, zentrum = null) {
   let { x, y, vx, vy, laenge } = s;
   const punkte = s.punkte.map(p => ({ ...p }));
   let dreh = punkte[punkte.length - 1];
@@ -134,7 +138,13 @@ export function pendelSchritt(terrain, s, werte = SEIL) {
   }
 
   // 2. Kräfte: Schwerkraft, Schwung entlang der Bahn, Luftwiderstand, Tempogrenze.
-  vy += werte.schwerkraft;
+  // Biomregel 21: auf dem Planeten zeigt die Schwerkraft zur Kartenmitte (Betrag gleich, Richtung radial).
+  if (zentrum) {
+    const gx = zentrum.x - x;
+    const gy = zentrum.y - y;
+    const gd = Math.sqrt(gx * gx + gy * gy);
+    if (gd > 1) { vx += (werte.schwerkraft * gx) / gd; vy += (werte.schwerkraft * gy) / gd; }
+  } else vy += werte.schwerkraft;
   if (s.sx !== 0) {
     const dx = x - dreh.x;
     const dy = y - dreh.y;
@@ -386,7 +396,7 @@ export class SeilSystem {
     const erg = pendelSchritt(m.terrain, {
       x, y, vx: welt.getComponent(h.id, 'Velocity', 'x') ?? 0, vy: welt.getComponent(h.id, 'Velocity', 'y') ?? 0,
       punkte: h.punkte, laenge: h.laenge, maxLaenge: h.maxLaenge, sx: absicht.sx, sy: absicht.sy,
-    }, this.#werte);
+    }, this.#werte, m.biomregeln >= BIOMREGELN_RUNDUM_2 ? m.schwerkraftZentrum : null); // Biomregel 21: Seil zur Mitte
     welt.setComponent(h.id, 'Position', 'x', erg.x);
     welt.setComponent(h.id, 'Position', 'y', erg.y);
     welt.setComponent(h.id, 'Velocity', 'x', erg.vx);
