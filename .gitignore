@@ -39,6 +39,13 @@ artifacts/
 npm-debug.log*
 WORKER-REPORT.md
 
-# Generierte Waffenbalance-Reports (P3-1): bleiben lokal / Artefakt,
-# nicht im Git — Herkunft der Zahlen in docs/vorschlaege-waffen-2026-11-11.md
-docs/waffenbalance-*/
+# Generierte Waffenbalance-Reports (P3-1): bleiben lokal / Artefakt, nicht im
+# Git — Herkunft der Zahlen in docs/vorschlaege-waffen-2026-11-11.md.
+# Ausnahme: zwei Test-Fixtures, die die Suite ohne Ausfall braucht
+# (BAL-12 Kollisionsmatrix-Beleg, BAL-09 Freistellungsbilder — Fund nach dem
+# ersten Entfernen: CI-Checkout ohne diese Dateien war rot).
+# Muster auf INHALT des Ordners (nicht den Ordner selbst), sonst greifen die
+# Ausnahmen nicht (Elternverzeichnis-Regel von gitignore).
+docs/waffenbalance-*/*
+!docs/waffenbalance-2026-11-09/freistellung/
+!docs/waffenbalance-2026-11-09/kollisionsmatrix.json

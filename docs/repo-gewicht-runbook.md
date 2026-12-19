@@ -31,7 +31,12 @@ Historie senkt das Pack.
      (1,1 MB), `assets/ui design/**` (4,3 MB), `assets/fraktionen/**`
      (16 MB, `grep` = 0 Treffer im Build).
    - *generierte Reports (raus):* `docs/waffenbalance-2026-11-09/**`
-     (41 Dateien, 16 MB) — nur HEAD-Schrumpfung, das Pack bleibt.
+     (29 von 41 Dateien, ~14,4 MB — nur HEAD-Schrumpfung, das Pack bleibt).
+     **Ausnahme nach Fund:** 12 Test-Fixtures bleiben getrackt
+     (`freistellung/**` + `kollisionsmatrix.json`, ~1,6 MB), weil
+     `tests/bal-12-kollisionsmatrix.test.js` und
+     `tests/waffen-freistellung.test.js` sie ohne Ausfall lesen — der erste
+     Versuch (alles raus) war auf CI mit genau diesen beiden rot.
 2. **Reports aus Git:** `git rm -r --cached` + `.gitignore`
    (`docs/waffenbalance-*/`) — lokal bleiben sie liegen; Zahlen daraus
    sind in `docs/vorschlaege-waffen-2026-11-11.md` zitiert.
@@ -53,11 +58,15 @@ git lfs migrate info --include="assets/weapons/source/**,*.mov"
 # 2. Quellmaterial nach LFS (optional, Owner-Entscheidung):
 git lfs migrate import --include="assets/weapons/source/**,*.mov,assets/ui design/**"
 
-# 3. Generierte Reports aus der GESAMTEN Historie:
-#    entweder BFG …
-java -jar bfg.jar --delete-folders "waffenbalance-*" pa-rewrite.git
-#    … oder filter-repo:
-git filter-repo --path-glob 'docs/waffenbalance-*' --invert-paths
+# 3. Generierte Reports aus der GESAMTEN Historie — ABER die zwei
+#    Test-Fixtures NICHT anfassen (sonst ist die Suite rot):
+#    freistellung/** und kollisionsmatrix.json vorher nach tests/fixtures/
+#    verschieben und die Tests umstellen, ODER gezielt nur der Rest raus:
+java -jar bfg.jar --delete-files "index.html" --delete-files "messung-150.json" pa-rewrite.git
+git filter-repo --path-glob 'docs/waffenbalance-*/index.html' \
+                --path-glob 'docs/waffenbalance-*/messung-*.json' \
+                --path-glob 'docs/waffenbalance-*/bodenprobe.json' \
+                --invert-paths
 
 # 4. Aufräumen und neu vermessen:
 git reflog expire --expire=now --all && git gc --prune=now --aggressive
