@@ -1,5 +1,10 @@
 # Credits
 
+> Die **Software** dieses Repos steht unter ISC ([`LICENSE`](LICENSE),
+> Copyright (c) 2026 kAInplanmusic) — hier geht es nur um das **fremde
+> Material**: Musik, Grafiken und Auftragsmaterial bleiben bei den unten
+> genannten Rechteinhabern.
+
 ## Musik
 
 Die Musikstücke in `src/client/assets/music/` — **Heathcliff**, **Thief**, **Cliffhanger** —

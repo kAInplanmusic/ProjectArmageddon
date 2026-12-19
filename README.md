@@ -62,6 +62,13 @@ Spieler erstellt die Lobby, die anderen treten mit der angezeigten Lobby-ID bei.
 - Eine Übersicht über die Wirkung jeder der 150 Waffen auf jedes Gelände steht in
   `docs/matrix-terrain-waffen-wirkung.md`.
 
+## Lizenz
+
+Die Software steht unter der **ISC-Lizenz** — voller Text in [`LICENSE`](LICENSE),
+Copyright (c) 2026 kAInplanmusic. Fremdmaterial (Musik, Grafiken, Auftragsmaterial)
+bleibt bei den in [`CREDITS.md`](CREDITS.md) genannten Rechteinhabern und ist
+nicht von der ISC-Lizenz erfasst.
+
 ## Stand der Prüfungen
 
 <!-- testzahlen:start (erzeugt von scripts/check-docs.mjs --schreiben, nicht von Hand ändern) -->
