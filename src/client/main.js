@@ -1361,7 +1361,7 @@ class Game {
     this.hud.log('Verbinde mit Server …', 'accent');
     this.mode = 'online';
     this.stats = null; // TODO 2.16: Online-Kennzahlen beginnen je Partie neu (`#onlineStatistik`)
-    this.onlineWasser = null; // TODO 2.13b: Wasserfeld der neuen Partie kommt vom Server
+    this.onlineWasser = null; this.onlineBoote = null; // TODO 2.13b Wasserfeld, TODO 2.12f Bootslage: neue Partie, Werte kommen vom Server
     // UI-1: Anzeigewerte der VORIGEN Online-Partie verwerfen (Mahlstrom-Einschnitt, geschätzte Zugdauer).
     this.remoteInset = 0;
     this.remoteTurnDurationMs = 0;
@@ -1531,7 +1531,7 @@ class Game {
     }));
     // Terrain-Hash: Abgleich der eigenen Karte mit der des Servers (alle ~2 s).
     this.terrainAbweichungOffen = false;
-    client.on('wasser', meldung => { this.onlineWasser = dekodiereWasser(meldung) ?? this.onlineWasser ?? null; }); // TODO 2.13b
+    client.on('wasser', meldung => { this.onlineWasser = dekodiereWasser(meldung) ?? this.onlineWasser ?? null; }); client.on('boote', meldung => { const l = meldung?.boote; this.onlineBoote = Array.isArray(l) && l.every(b => Number.isFinite(b?.x) && Number.isFinite(b?.y)) ? l : this.onlineBoote ?? null; }); // TODO 2.13b wasser, TODO 2.12f boote: Steuernachrichten vom Server
     client.on('terrain_hash', meldung => { this.renderer.feuerOptik?.uebernimmMeldung(meldung.feuer, this.renderer.stoffkarte); this.#pruefeTerrainHash(meldung); }); // Feuer/Lava: EREIGNIS-1
     client.on('terrain_state', stand => { this.#baueKarteNeu(stand); this.renderer.feuerOptik?.uebernimmMeldung(stand.feuer, this.renderer.stoffkarte); });
     client.on('lobby_state', payload => {
@@ -1954,7 +1954,7 @@ class Game {
        */
       turrets: snapshot.turrets ?? [],
       // Minen: nicht im binären Snapshot, sondern aus dem Beitrittszustand und den Ereignissen `mine_*`.
-      bodenobjekte: [...(this.remoteMinen?.values() ?? [])],
+      bodenobjekte: [...(this.remoteMinen?.values() ?? [])], boote: this.onlineBoote ?? null, // Bodenobjektfassung 13 (TODO 2.12f): Bootslage per Steuernachricht, lokal liefert getState `boote`
       ...(this.remoteSeil ? { seil: this.remoteSeil } : {}), ...(this.remoteFeuerwesen?.size ? { feuerwesen: [...this.remoteFeuerwesen.values()] } : {}), // Seil und Feuerwesen: aus den Ereignissen `seil_*`, `feuerwesen_*`
       /*
        * Günther aus dem Snapshot (Protokoll v7).

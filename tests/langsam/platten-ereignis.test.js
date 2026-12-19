@@ -27,8 +27,8 @@ function trete(m) {
   return { id, e: m.consumeEvents() };
 }
 
-test('Fassung 12 ist der Standard; 11 bleibt gültig', () => {
-  assert.equal(BODENOBJEKTE_STANDARD, BODENOBJEKTE_PLATTEN_2);
+test('Fassung 12 ist erreicht (Standard 13 seit den Booten); 11 bleibt gültig', () => {
+  assert.ok(BODENOBJEKTE_STANDARD >= BODENOBJEKTE_PLATTEN_2, 'der Standard bringt mindestens die Druckplatten mit');
   assert.equal(normalisiereBodenobjekte(BODENOBJEKTE_SACKEN), BODENOBJEKTE_SACKEN);
   assert.deepEqual(Object.keys(PLATTEN.wirkungen12).sort(), ['ereignis', 'falle', 'kisten', 'portal', 'steinschlag']);
 });

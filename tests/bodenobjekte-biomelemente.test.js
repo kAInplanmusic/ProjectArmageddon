@@ -57,12 +57,13 @@ function baue(biom, bodenobjekte, seed) {
 
 const biomEintraege = m => m.bodenobjektSystem.snapshot().filter(o => o.biomobjekt);
 
-test('Marke: 14 ist die neue Fassung, noch nicht Standard (Boote warten auf ihr Bild)', () => {
+test('Marke: 14 ist die neue Fassung, Standard ist 13 (Bootsbild steht)', () => {
   assert.equal(BODENOBJEKTE_BIOM_4, 14);
   assert.ok(BODENOBJEKTE_BIOM_4 > BODENOBJEKTE_BOOTE);
   assert.equal(normalisiereBodenobjekte(BODENOBJEKTE_BIOM_4), BODENOBJEKTE_BIOM_4);
   assert.equal(normalisiereBodenobjekte(BODENOBJEKTE_BOOTE), BODENOBJEKTE_BOOTE);
-  assert.equal(BODENOBJEKTE_STANDARD, BODENOBJEKTE_PLATTEN_2, 'Standard bleibt 12, bis die Boote ihr Bild haben');
+  assert.equal(BODENOBJEKTE_STANDARD, BODENOBJEKTE_BOOTE, 'Standard 13, seit der Client Boote zeichnet (TODO 2.12f)');
+  assert.ok(BODENOBJEKTE_BIOM_4 > BODENOBJEKTE_STANDARD, '14 ist noch nicht Standard');
 });
 
 test('Config: jedes der 25 Sonderbiome hat 2–4 Objekte mit Profil, Eigenschaften und gültiger Schadensart', () => {

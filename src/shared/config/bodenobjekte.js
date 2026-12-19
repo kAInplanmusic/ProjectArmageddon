@@ -88,8 +88,8 @@ export const BODENOBJEKTE_BOOTE = 13;
  * bis der Client die neue Zeichnung trägt.
  */
 export const BODENOBJEKTE_BIOM_4 = 14;
-// Fassung 13 ist noch nicht Standard: der Client zeichnet Boote noch nicht (TODO 2.12f, offen).
-export const BODENOBJEKTE_STANDARD = BODENOBJEKTE_PLATTEN_2;
+// Fassung 13 ist Standard, seit der Client Boote zeichnet (TODO 2.12f, 2026-12-19): `bootBild.js` im Renderer, Online über `CONTROL.BOOTE`.
+export const BODENOBJEKTE_STANDARD = BODENOBJEKTE_BOOTE;
 /**
  * Fassung 13: halbe Deckbreite, Deck- und Rumpfdicke, Freibord (px); Treiben je Takt aus Wind (`wind` × Windwert) und höchstens
  * `maxTempo`; Anzahl je Karte, Abstand zum Ufer, freier Luftraum über dem Wasser und Abstand untereinander (px).

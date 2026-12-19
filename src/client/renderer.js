@@ -37,7 +37,7 @@ import { FeuerOptik, faerbeZellen, ZELLFARBE } from './feuerOptik.js';
 import { leseUeberStand } from '../shared/feuerStand.js';
 import { SheetEffekte, LEUCHT_FARBE } from './effektSheets.js';
 import { strahlArt, schweifArt } from './waffenOptik.js';
-import { zeichnePortal } from './portalBild.js'; import { GRAB_FUSS, Graeber, zeichneGraeber } from './grabsteinBild.js';
+import { zeichnePortal } from './portalBild.js'; import { GRAB_FUSS, Graeber, zeichneGraeber } from './grabsteinBild.js'; import { zeichneBoote } from './bootBild.js';
 import { MinenAlter, minenZustand, zeichneMinenFuss, minenLampe, SchildAnzeige, zeichneFigurSchild, BereitPuls } from './waffenZustandsOptik.js';
 import { zeichneStrahl, zeichneFamilienSchweif, zeichneMuendungsfeuer } from './waffenOptikZeichnen.js';
 import { planetenBilder } from './planetenKulisse.js';
@@ -2172,7 +2172,7 @@ export class Renderer {
     zeichneWasser(this, water, wasserNeu);
     // Feenlichter schweben über dem Gelände, aber unter den Figuren (Lesbarkeit der Figuren geht vor).
     if (this.fantasyDeko) zeichneFeenlichter(this.ctx, this.fantasyDeko, this.time / 60, this.reducedMotion, this.partikelDichte);
-    this.#drawBlastPreview(aimPreview, blastRadius);
+    this.#drawBlastPreview(aimPreview, blastRadius); zeichneBoote(this.ctx, state.boote); // Bodenobjektfassung 13 (TODO 2.12f): Boote unter allem, was auf ihnen liegt
     // Kackhaufen liegen auf dem Boden, Günther darüber.
     this.#drawPoopPiles(state.guenther?.haufen ?? []);
     /*
