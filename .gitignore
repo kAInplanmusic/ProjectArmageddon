@@ -38,3 +38,7 @@ artifacts/
 *.log
 npm-debug.log*
 WORKER-REPORT.md
+
+# Generierte Waffenbalance-Reports (P3-1): bleiben lokal / Artefakt,
+# nicht im Git — Herkunft der Zahlen in docs/vorschlaege-waffen-2026-11-11.md
+docs/waffenbalance-*/
