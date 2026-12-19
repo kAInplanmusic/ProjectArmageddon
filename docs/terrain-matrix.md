@@ -141,3 +141,4 @@ Wucht (Standard), Hitze (Feuer, Drache, Energie, Plasma), Kälte (Eis), Ätz (S�
 | Wolkenstein | weich | normal | fest | 1.15 | 1.15 | 1.15 | 1.15 | 1.15 | 1.03 | splittert (1) |
 | Wurzeln | normal | normal | fest | 1 | 1.2 | 1 | 1 | 1 | 0.9 | brennt |
 | Zeitkristall | hart | glatt | fest | 0.8 | 0.8 | 0.8 | 0.72 | 0.92 | 0.8 | splittert (4) |
+| Öl | weich | normal | fest | 1.2 | 1.38 | 1.2 | 1.2 | 1.2 | 1.08 | brennt |

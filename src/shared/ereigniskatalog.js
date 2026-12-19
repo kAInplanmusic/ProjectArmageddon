@@ -48,6 +48,10 @@ export const EREIGNIS_KATALOG = Object.freeze({
   feuer_lava: { klasse: 'zustand', anim: ['feuerLava'] },
   lava_erstarrt: { klasse: 'zustand', klang: ['zischen'], anim: ['lavaErstarrt'] },
   wasser_gefriert: { klasse: 'zustand', klang: ['zischen'], anim: ['lavaErstarrt'] },
+  // Ereignisfassung 18: Öl auf dem Wasser, Schnee nach der Lawine — Zustand in der Stoffkarte,
+  // gleiche Zellenpaar-Übernahme wie `wasser_gefriert`; beide ohne eigenen Klang.
+  oelteppich: { klasse: 'zustand', anim: ['lavaErstarrt'] },
+  schnee_auf_boden: { klasse: 'zustand', anim: ['lavaErstarrt'] },
   lava_ausbruch: { klasse: 'anzeige', klang: ['lava_grollen'], anim: ['feuerAusbruch', 'addFlash', 'sheetGlut'] },
   flammenwand: { klasse: 'anzeige', klang: ['flammen'], anim: ['feuerAusbruch'] },
   ragnarok_beginnt: { klasse: 'anzeige', anim: ['startRagnarok'] },

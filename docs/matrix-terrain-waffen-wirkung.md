@@ -381,4 +381,5 @@ Die Stoffkarte (`src/shared/stoffkarte.js`) entsteht aus Seed + Biom und wird vo
 | Wolkenstein (`wolkenstein`) | weich | 1,38 / 1,1 | 1,26 | 1,32 | 1,38 | 1,38 | – |
 | Wurzeln (`wurzeln`) | normal | 1 / 0,9 | 1 | 1,2 | 1 | 1 | brennt |
 | Zeitkristall (`zeitkristall`) | hart | 0,6 / 0,3 | 0,28 | 0,6 | 0,6 | 0,54 | – |
+| Öl (`oel`) | weich | 1,44 / 1,21 | 1,32 | 1,59 | 1,44 | 1,44 | brennt |
 

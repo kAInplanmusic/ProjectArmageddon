@@ -13,8 +13,8 @@ import {
   STOFF_TEXTUR, TEXTUR_NAMEN, TEXTUR_GROESSE, NAHT_SCHWELLE, nahtWert, registriereStoffTextur, leereStoffTexturen, stoffTextur,
 } from '../src/client/stoffTexturen.js';
 
-test('Jeder der 126 Stoffe hat 5, 6 oder 7 Varianten, fest aus der Kennung', () => {
-  assert.equal(STOFFE.length, 126);
+test('Jeder der 127 Stoffe hat 5, 6 oder 7 Varianten, fest aus der Kennung', () => {
+  assert.equal(STOFFE.length, 127);
   const haeufigkeit = { 5: 0, 6: 0, 7: 0 };
   for (let id = 0; id < STOFFE.length; id += 1) {
     const k = variantenAnzahl(id);

@@ -170,12 +170,28 @@ const ZUSATZ_FELDER = ['glanz', 'textur', 'kontur', 'bruch', 'leitfaehig', 'reib
 const zusatz = (m) => Object.fromEntries(ZUSATZ_FELDER.filter(f => m && f in m).map(f => [f, m[f]]));
 const BASIS_KEYS = new Set(STOFFE_BASIS.map(s => s.key));
 
+/**
+ * Ereignisfassung 18 (TODO 2.13j): **Öl** — die brennbare Wasserschicht des Ölteppichs.
+ * Kennung ans Ende des Katalogs (Reihenfolge festgeschrieben, `tests/stoffe-katalog.test.js`);
+ * kein Rezeptur und keine Karte nutzt sie, alte Replays bleiben unverändert. Das Öl liegt als
+ * Überlagerung (`karte.ueber`) auf Wasserzellen, nie als Bodenmaterial.
+ */
+const OEL_EINTRAG = Object.freeze({
+  key: 'oel', label: 'Öl', haerte: 'weich', radius: 1.2, tiefe: 1.1, bruechig: 0,
+  brennbar: true, schmelzbar: false, anfaellig: Object.freeze({ nass: 0.9, hitze: 1.15 }),
+  farbe: Object.freeze([26, 24, 22]),
+});
+
 export const STOFFE = Object.freeze([
   ...STOFFE_BASIS.map(s => Object.freeze({ ...s, ...zusatz(BIOM_NACH_KEY.get(s.key)) })),
   ...MATERIALIEN_BIOME.filter(m => !BASIS_KEYS.has(m.key)).map((m, i) => Object.freeze({
     ...m, id: STOFFE_BASIS.length + i, anfaellig: Object.freeze({ ...m.anfaellig }), farbe: Object.freeze([...m.farbe]),
   })),
+  Object.freeze({ ...OEL_EINTRAG, id: STOFFE_BASIS.length + MATERIALIEN_BIOME.filter(m => !BASIS_KEYS.has(m.key)).length }),
 ]);
+
+/** Kennung des Öls (Ereignisfassung 18, `OEL_EINTRAG`) — außerhalb von `STOFF`, weil der Basiskatalog nur die ersten 18 benennt. */
+export const STOFF_OEL = STOFFE.length - 1;
 
 /** Stoff nach Kennung; Unbekanntes fällt auf Erde (die Vorgabe) zurück. */
 export function stoffById(id) {

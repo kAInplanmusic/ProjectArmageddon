@@ -14,7 +14,7 @@
  * @module feuerOptik
  */
 import { FEUER_ZELLE as ZELLE } from '../shared/config/feuer.js';
-import { STOFF } from '../shared/config/stoffe.js';
+import { STOFF, STOFF_OEL } from '../shared/config/stoffe.js';
 import { leseFeuerStand } from '../shared/feuerStand.js';
 
 export const MAX_TEILCHEN = 280;
@@ -32,6 +32,9 @@ export const ZELLFARBE = Object.freeze({
   [STOFF.ASCHE]: 'rgba(70, 66, 68, 0.82)',
   [STOFF.BASALT]: 'rgba(52, 48, 56, 0.9)',
   [STOFF.OBSIDIAN]: 'rgba(30, 26, 40, 0.92)',
+  // Ereignisfassung 18: Schnee der Lawine (helle Deckung) und die Ölschicht auf dem Wasser.
+  [STOFF.SCHNEE]: 'rgba(228, 236, 244, 0.88)',
+  [STOFF_OEL]: 'rgba(20, 18, 16, 0.74)',
 });
 
 /**

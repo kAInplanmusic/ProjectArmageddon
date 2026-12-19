@@ -399,6 +399,10 @@ export const EREIGNIS_WIRKUNGEN = {
     const sp = k.renderer?.stoffkarte?.spalten || 1;
     k.sound?.verarbeite({ type: 'zischen', x: (n.zellen[0] % sp) * 8, y: Math.floor(n.zellen[0] / sp) * 8 });
   }),
+  // Ereignisfassung 18 (TODO 2.13j/r): Öl auf dem Wasser und Schnee nach der Lawine —
+  // dieselbe Zellenpaar-Kodierung wie `wasser_gefriert`.
+  oelteppich: beide((k, n) => { k.renderer?.lavaErstarrt(n); }),
+  schnee_auf_boden: beide((k, n) => { k.renderer?.lavaErstarrt(n); }),
   lava_ausbruch: beide((k, n) => {
     k.renderer?.feuerAusbruch(n, false);
     k.renderer?.addFlash?.(n.x, n.y, 40);
