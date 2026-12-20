@@ -18,6 +18,12 @@
  *   node scripts/bot-partien.mjs [--seeds=24] [--kit=4] [--json] [--fehler=0.02] [--denkzeit=8] [--zugregeln=2]
  *                                [--waffen=1]
  *                                [--teams=2] [--pro-team=2]
+ *                                [--ereignisse]
+ *
+ * `--ereignisse` zählt für die Bot-Messung (EndSSOT 2.13m/2.13o): Dealer-Angebote,
+ * -handel und -Verläufe über den `ereignis`-Hook sowie den Götter-Plan je Partie
+ * (`match.guentherSystem.goetterPlan`): Laune, Besuche, Schaden und Dauer mit und
+ * ohne Günther/Cookie.
  */
 import { MatchController } from '../src/engine/match.js';
 import { MENUE_KARTENTYP, MENUE_FASSUNGEN } from '../src/shared/config/menueStart.js';
@@ -36,6 +42,8 @@ const KITS = args.kit ? [Number(args.kit)] : [3, 4];
 const WAFFEN = args.waffen ? Number(args.waffen) : undefined;
 /** Zugregelfassung der Partien: 1 = alt (Vorgabe, die dokumentierten Messwerte), 2 = mit Rückzugsfrist (`--zugregeln=2`). */
 const ZUGREGELN = args.zugregeln ? Number(args.zugregeln) : undefined;
+/** Bot-Messung der Ereignisse (EndSSOT 2.13m Dealer, 2.13o Götter): zählt Angebote und Götter-Pläne. */
+const EREIGNISSE_ZAEHL = 'ereignisse' in args;
 
 /** Kleiner deterministischer Strom (Werkzeug, nicht Engine). */
 function strom(seed) {
@@ -200,7 +208,27 @@ function main() {
 const ergebnis = {};
 for (const kit of KITS) {
   const partien = [];
-  for (let i = 0; i < SEEDS; i += 1) partien.push(spiele(7000 + i * 131, kit));
+  const zaehler = [];
+  for (let i = 0; i < SEEDS; i += 1) {
+    const seed = 7000 + i * 131;
+    // Ereignis-Haken nur bei --ereignisse: sonst bleibt der Lauf unverändert.
+    const z = EREIGNISSE_ZAEHL ? { seed, dealer: { angebot: 0, handel: 0, weg: 0 }, plan: null } : null;
+    const hooks = z ? {
+      ereignis: (liste, m) => {
+        z.plan ??= m.guentherSystem?.goetterPlan ?? null;
+        for (const e of liste) {
+          if (e.type === 'ereignis' && e.payload?.art === 'dealer') {
+            const phase = e.payload.phase;
+            z.dealer[phase] = (z.dealer[phase] ?? 0) + 1;
+          }
+        }
+      },
+      beiZug: m => { z.plan ??= m.guentherSystem?.goetterPlan ?? null; },
+    } : {};
+    const b = spiele(seed, kit, hooks);
+    partien.push(b);
+    if (z) { z.schaden = b.schaden; z.minuten = b.minuten; zaehler.push(z); }
+  }
   const mittel = f => partien.reduce((s, p) => s + p[f], 0) / partien.length;
   ergebnis[kit] = {
     partien: partien.length,
@@ -219,6 +247,32 @@ for (const kit of KITS) {
     fehlschlaege: partien.reduce((m, p) => { for (const [k, v] of Object.entries(p.fehl)) m[k] = (m[k] ?? 0) + v; return m; }, {}),
     reserveAnteil: Number((partien.reduce((s, p) => s + p.nurReserve, 0) / Math.max(1, partien.reduce((s, p) => s + p.schuesse, 0))).toFixed(2)),
   };
+  if (zaehler.length) {
+    const mitG = zaehler.filter(z => (z.plan?.guenther?.length ?? 0) > 0);
+    const ohneG = zaehler.filter(z => (z.plan?.guenther?.length ?? 0) === 0);
+    const mitC = zaehler.filter(z => (z.plan?.cookie?.length ?? 0) > 0);
+    const schnitt = (menge, f) => menge.length ? Number((menge.reduce((s, z) => s + z[f], 0) / menge.length).toFixed(1)) : null;
+    const launen = {};
+    for (const z of zaehler) { const l = z.plan?.laune ?? 'ohne'; launen[l] = (launen[l] ?? 0) + 1; }
+    ergebnis[kit].ereignisse = {
+      dealer: {
+        angebote: zaehler.reduce((s, z) => s + z.dealer.angebot, 0),
+        partienMitAngebot: zaehler.filter(z => z.dealer.angebot > 0).length,
+        handel: zaehler.reduce((s, z) => s + z.dealer.handel, 0),
+        weg: zaehler.reduce((s, z) => s + z.dealer.weg, 0),
+      },
+      goetter: {
+        launen,
+        mitGuenther: mitG.length, mitCookie: mitC.length,
+        guentherBesuche: zaehler.reduce((s, z) => s + (z.plan?.guenther?.length ?? 0), 0),
+        cookieBesuche: zaehler.reduce((s, z) => s + (z.plan?.cookie?.length ?? 0), 0),
+        schadenMitGuenther: schnitt(mitG, 'schaden'),
+        schadenOhneGuenther: schnitt(ohneG, 'schaden'),
+        minutenMitGuenther: schnitt(mitG, 'minuten'),
+        minutenOhneGuenther: schnitt(ohneG, 'minuten'),
+      },
+    };
+  }
 }
 
 if (args.json) {
@@ -230,6 +284,12 @@ if (args.json) {
     console.log(`  Spieldauer Median ${e.medianMinuten} min (P90 ${e.p90Minuten}, Max ${e.maxMinuten}), Runden Median ${e.medianRunden}`);
     console.log(`  Trefferquote ${e.trefferquote}, Schaden/Schuss ${e.schadenProSchuss}, Schüsse/Partie ${e.schuesseProPartie} in ${e.zuegeProPartie} Zügen, Reserve-Anteil ${e.reserveAnteil}, Züge ohne Schuss ${e.zuegeOhneSchuss}`);
     if (Object.keys(e.fehlschlaege).length) console.log(`  abgelehnte Schüsse: ${JSON.stringify(e.fehlschlaege)}`);
+    if (e.ereignisse) {
+      const d = e.ereignisse.dealer; const g = e.ereignisse.goetter;
+      console.log(`  Dealer: ${d.angebote} Angebote in ${d.partienMitAngebot}/${e.partien} Partien, ${d.handel} Handel, ${d.weg} weitergezogen`);
+      console.log(`  Götter: Launen ${JSON.stringify(g.launen)}, Günther in ${g.mitGuenther}/${e.partien} (${g.guentherBesuche} Besuche), Cookie in ${g.mitCookie}/${e.partien} (${g.cookieBesuche} Besuche)`);
+      console.log(`  Schaden je Partie mit Günther ${g.schadenMitGuenther} vs. ohne ${g.schadenOhneGuenther}; Dauer ${g.minutenMitGuenther} vs. ${g.minutenOhneGuenther} min`);
+    }
   }
 }
 }
