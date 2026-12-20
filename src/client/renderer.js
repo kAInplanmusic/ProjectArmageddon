@@ -462,7 +462,7 @@ export class Renderer {
     // Art des Strahls nach der Waffe (`waffenOptik.strahlArt`); der Laser trägt ihre Blitzfarbe (Sprite-Manifest).
     const waffe = this.waffe(optionen.waffeId ? optionen.waffeId : null);
     const farbe = waffe ? holeWaffenSprite(waffe)?.flashColor : null;
-    this.effects.push(erzeugeStrahl(fromX, fromY, toX, toY, { ...optionen, art: strahlArt(waffe), ...(farbe ? { color: farbe } : null) }));
+    this.effects.push(erzeugeStrahl(fromX, fromY, toX, toY, { ...optionen, art: optionen.art ?? strahlArt(waffe), ...(farbe ? { color: farbe } : null) }));
   }
 
   /** Einschlag als Sprite-Bildfolge (Sheet `explosion`, bei großem Radius mit Nachglühen). */
