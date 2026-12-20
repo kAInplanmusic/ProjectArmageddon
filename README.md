@@ -38,7 +38,7 @@ Spieler erstellt die Lobby, die anderen treten mit der angezeigten Lobby-ID bei.
 | Datei | Inhalt |
 |---|---|
 | `README.md` | Diese Übersicht |
-| [`docs/TODO.md`](docs/TODO.md) | **Die einzige Aufgabenliste.** Alles Offene, jede Entscheidung des Auftraggebers, offene Branches, was als Nächstes wo zu bauen ist |
+| [`docs/EndSSOT.md`](docs/EndSSOT.md) | **Die einzige Aufgabenliste und EndSSOT.** Alles Offene, jede Entscheidung des Auftraggebers, Abnahmen und nächste Bauschritte |
 | [`docs/SSOT.md`](docs/SSOT.md) | **SSOT = „Single Source of Truth“, die eine maßgebliche Quelle.** Sagt für jedes Thema, welche Datei verbindlich ist, wenn zwei Stellen sich widersprechen; Teil D ist das Wunschbild des Spiels |
 | [`AGENTS.md`](AGENTS.md) | Arbeitsregeln für alle, die am Projekt arbeiten (auch KI-Agenten): Prüfen, Mergen, nichts mieten |
 | [`docs/entwicklung.md`](docs/entwicklung.md) | Handbuch für Entwickler: alle Befehle, Steuerung im Detail, Architektur, Protokoll, Spielregeln, Waffenkatalog |
@@ -54,7 +54,7 @@ Spieler erstellt die Lobby, die anderen treten mit der angezeigten Lobby-ID bei.
 ## Wichtig zu wissen
 
 - **Es ist ein Entwicklungsstand**, kein fertiges Spiel. Die Balance ist gemessen, aber noch nicht mit Menschen
-  getestet (siehe `docs/TODO.md`, Abschnitt 8).
+  getestet (siehe `docs/EndSSOT.md`, Abschnitt 8).
 - **Fortschritt liegt im Browser.** Profil, Erfolge und Statistik werden lokal gespeichert; im Profil gibt es
   „Fortschritt sichern“ und „Sicherung laden“.
 - **Alte Aufzeichnungen bleiben abspielbar.** Jede Regeländerung bekommt eine Fassungsnummer; eine Partie spielt immer

@@ -3,7 +3,7 @@
 Stand 2026-11-24. Quelle: Auftraggeber 2026-11-12 (in Git, `3038981`): Portale/Beamer **zufällig und sehr selten** in der Karte;
 Ziel ist ein **taktisch günstiger Ort oder ein Ort mit Munition/Kiste**; nutzbar **nur mit Gegenstück**: entweder eine Waffe
 (Teleportplattform oder Portalkanone), mit der man sich oder einen anderen zum Portal beamt, oder zwei Waffen bzw. zwei Spieler, die
-beide Enden nutzen; ohne Gegenstück passiert nichts. Offen in `docs/TODO.md` 2.10.
+beide Enden nutzen; ohne Gegenstück passiert nichts. Offen in `docs/EndSSOT.md` 2.10.
 
 ## 1. Was es heute gibt
 
@@ -26,7 +26,7 @@ beide Enden nutzen; ohne Gegenstück passiert nichts. Offen in `docs/TODO.md` 2.
 | Zugkosten | Der Einsatz ist ein normaler Schuss: Munition, Rückzugsfrist, Zugende wie sonst | Keine Sonderregel im Zugablauf |
 | Haltbarkeit | Das Portal bleibt die ganze Partie; Explosionen zerstören es nicht | Ein Kartenziel, das verschwindet, lohnt das Hinlaufen nicht |
 | Versionsmarke | **Bodenobjektfassung 8** (`config.bodenobjekte`): Portal und neue Waffenwirkung; Fassung 7 und älter bitgleich | Ein Weltobjekt wie Minen und Fässer |
-| Anzeige | Ring in Violett mit Leuchten (Client), Ereignis `portal_sprung` mit Start und Ziel (zwei Blitze, Protokollzeile), Hinweiszeile zu Partiebeginn „Portal: Auf der Karte liegt ein Portal …“; eigener Klang in Stufe 2 | Lesbarkeit; Sichtabnahme in `docs/TODO.md` Abschnitt 8 |
+| Anzeige | Ring in Violett mit Leuchten (Client), Ereignis `portal_sprung` mit Start und Ziel (zwei Blitze, Protokollzeile), Hinweiszeile zu Partiebeginn „Portal: Auf der Karte liegt ein Portal …“; eigener Klang in Stufe 2 | Lesbarkeit; Sichtabnahme in `docs/EndSSOT.md` Abschnitt 8 |
 
 ## 3. Abnahme
 

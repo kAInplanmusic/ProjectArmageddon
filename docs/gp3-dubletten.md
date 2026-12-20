@@ -1,6 +1,6 @@
 # GP-3 – Waffen-Dubletten & Fassung-10-Werte UI (Stand 2026-11-12)
 
-## Ausgangslage (aus TODO.md)
+## Historische Ausgangslage (frühere TODO.md; aktuelle Aufgabenliste: `docs/EndSSOT.md`)
 
 > Waffen-Dubletten: Staffelung in Fassung 10/11 umgesetzt; offen bleibt:
 > - Nahkämpfer mit identischen Flugwerten, aber schwächere Schwesterwaffe (Piratenhaken/Hakenklinge, Mehrzweckmesser/Kampfmesser, Rapier/Taschenmesser)

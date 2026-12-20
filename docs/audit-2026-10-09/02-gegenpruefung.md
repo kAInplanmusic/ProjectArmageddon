@@ -34,6 +34,6 @@ Validierung der Engine/Physik/Terrain-Berechnungen durch unabhängige Modelle.
 - **Engine/Physik/Terrain**: Bericht des abgebrochenen Laufs verloren → **muss neu durchgeführt werden**
 
 ## Verknüpfungen
-- TODO.md QA-4
+- Historischer TODO.md-Verweis QA-4; aktueller Aufgabenstatus in `docs/EndSSOT.md`.
 - 00-claude-rest §4/§6
 - docs/balance-rollen-2026-11-12.md (Gegenprobe Bahn)

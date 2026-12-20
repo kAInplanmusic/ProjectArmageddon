@@ -5,13 +5,13 @@ woanders (in einem Bericht, einem alten Plan, einem Kommentar) etwas anderes, gi
 andere Stelle ist veraltet. Diese Datei fasst die früheren SSOT-Dokumente zusammen: die AAB-Regeln (vorher
 `docs/AAB-SSOT.md`, unten in Teil B) und den Verweis auf die Biom-Quelle (`docs/biome-ssot.md`, Teil C). Teil D hält das
 **Wunschbild des Auftraggebers** fest: wie das Spiel werden soll. Was davon schon gebaut ist und was fehlt, steht dort je
-Punkt mit Verweis auf die Aufgabe in `docs/TODO.md`.
+Punkt mit Verweis auf die Aufgabe in `docs/EndSSOT.md`.
 
 ## Teil A: Welche Quelle gilt wofür
 
 | Thema | Verbindliche Quelle | Hinweis |
 |---|---|---|
-| Offene Arbeit, Pläne, Entscheidungen des Auftraggebers | `docs/TODO.md` | Die einzige Aufgabenliste; andere Listen gibt es nicht mehr |
+| Offene Arbeit, Pläne, Entscheidungen des Auftraggebers | `docs/EndSSOT.md` | Die einzige Aufgabenliste; `docs/TODO.md` ist nur eine Weiterleitung |
 | Arbeitsregeln (Prüfen, Mergen, Kosten) | `AGENTS.md` | Nur der Auftraggeber ändert sie |
 | Waffen: Werte, Namen, Seltenheit | `src/shared/config/weapons.js` (Katalog) und `src/shared/config/waffen-fassung.js` mit `waffen-f*.js` (Werte je Fassung) | `project_armageddon_weapon_index.csv` ist die Liste für Menschen |
 | Startausrüstung, legendäre Waffen | `src/shared/config/ausruestung.js`, `ausruestung-spezial.js` (erzeugt von `scripts/ausruestung-zuordnen.mjs`) | |

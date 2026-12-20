@@ -6,7 +6,7 @@
  * Der Knopf öffnete nur das Menü. Die alte Partie lief weiter: `match` und
  * `mode` blieben stehen, und die Taste R fragte im Menü „Match verlassen?".
  *
- * ## Die Entscheidung (docs/TODO.md Abschnitt 7)
+ * ## Die Entscheidung (docs/EndSSOT.md Abschnitt 7)
  *
  * Echter Neustart: Zustand leeren, dann sofort ein neues Match mit denselben Teams
  * und Regeln. Seit 2026-11-28 („Keine Map gibt es zweimal“) auf einer NEUEN Karte:

@@ -2,7 +2,7 @@
 
 *Auftraggeber-Nachricht vom 2026-11-05, wörtlich in Stichpunkten; darunter der
 Ist-Stand im Code, die Entscheidungen des Agenten und die Arbeitspakete.
-Diese Datei ergänzt `docs/plan-produktion.md`, in Git; heute `docs/TODO.md`; die Einzelliste bleibt
+Diese Datei ergänzt `docs/plan-produktion.md`, in Git; aktuelle Aufgabenliste `docs/EndSSOT.md`; die Einzelliste bleibt
 `docs/TODO-SSOT.md`.*
 
 ## 1. Der Auftrag
