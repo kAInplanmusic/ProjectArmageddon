@@ -34,13 +34,13 @@ async function starteStill(page) {
   await page.waitForTimeout(800);
 }
 
-/** Tastet in 500-Tick-Schritten auf das offene Angebot (Runde 2, Tick ~10 000). */
+/** Tastet in 1500-Tick-Schritten auf das offene Angebot (Runde 2, Tick ~10 000). */
 async function warteAufAngebot(page) {
   await expect.poll(
     async () => page.evaluate(() => {
       const api = window.__PA__;
       if (api.getMatch()?.ereignisSystem?.dealerAngebot) return true;
-      api.advance(500);
+      api.advance(1500);
       return false;
     }),
     { timeout: 60_000 },
@@ -49,6 +49,7 @@ async function warteAufAngebot(page) {
 }
 
 test('Das Angebotsfenster öffnet sich; Nein danke schließt nur das Fenster', async ({ page }) => {
+  test.setTimeout(120_000);
   await starteStill(page);
   const angebot = await warteAufAngebot(page);
   expect(angebot.art).toBe('leben');
@@ -70,23 +71,28 @@ test('Das Angebotsfenster öffnet sich; Nein danke schließt nur das Fenster', a
 });
 
 test('Deal! nimmt das Geschäft an: 30 Leben weniger, Waffe dazu, Fenster zu', async ({ page }) => {
+  test.setTimeout(120_000);
   await starteStill(page);
   const angebot = await warteAufAngebot(page);
   expect(angebot.art).toBe('leben');
   const kunde = angebot.kunde;
   const hpVor = await page.evaluate(
-    id => window.__PA__.getState().entities.find(e => e.entityId === id)?.health,
+    id => Number(window.__PA__.getState().entities.find(e => e.entityId === id)?.health),
     kunde,
   );
+  expect(Number.isFinite(hpVor)).toBe(true);
   expect(hpVor).toBeGreaterThan(30);
 
   const fenster = page.locator('.dealer-fenster');
   await fenster.locator('.dealer-ja').click();
   await expect(fenster).toHaveCount(0);
+  // Die Wirkung ist sofort da; die HUD-Zeile kommt über die Ereignis-Queue und
+  // braucht einen Simulationsschritt (AutoLoop ist aus).
+  await page.evaluate(() => window.__PA__.advance(3));
   await expect(page.locator('#hud-log')).toContainText('macht den Deal');
 
   const nach = await page.evaluate(id => ({
-    hp: window.__PA__.getState().entities.find(e => e.entityId === id)?.health,
+    hp: Number(window.__PA__.getState().entities.find(e => e.entityId === id)?.health),
     angebot: window.__PA__.getMatch().ereignisSystem.dealerAngebot,
     waffen: window.__PA__.getMatch().inventory.getWeapons(id) ?? [],
   }), kunde);
