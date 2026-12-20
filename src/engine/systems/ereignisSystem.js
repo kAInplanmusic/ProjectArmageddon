@@ -732,6 +732,14 @@ export class EreignisSystem {
       if (!this.#imFreien(f)) continue;
       getroffen.push({ playerId: f.id, betrag: this.#nichtToedlich(h, f.id, r.blizzardKaelte) });
     }
+    // Fassung 18 (TODO 2.13a): Der Sturm legt eine Schneeschicht auf den offenen Boden
+    // (Gehen bremst über `bremst` der Stoffkarte) und friert die Wasseroberfläche —
+    // dieselbe Kälte wie die Kältewaffe, nur flächig. Vor dem Ereignis, wie die Lawine.
+    if (this.#fassung >= EREIGNISSE_OEL) {
+      const fs = this.#match.feuerSystem;
+      fs?.schneeVonBlizzard?.();
+      fs?.gefriereWasserOberflaeche?.();
+    }
     this.#match.events.emit('ereignis', { art: 'blizzard', richtung, getroffen });
   }
 

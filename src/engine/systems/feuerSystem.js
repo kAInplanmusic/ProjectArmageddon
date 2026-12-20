@@ -240,21 +240,8 @@ export class FeuerSystem {
         const dy = gy * ZELLE + ZELLE / 2 - y;
         if (dx * dx + dy * dy > reich * reich) continue;
         const idx = gy * k.spalten + gx;
-        if (gruppe === 'kaelte') {
-          if (this.#fest(idx) || !this.#unterWasser(idx)) continue;
-          for (let py = gy * ZELLE; py < (gy + 1) * ZELLE; py += 1) {
-            for (let px = gx * ZELLE; px < (gx + 1) * ZELLE; px += 1) {
-              if (px >= this.#terrain.width || py >= this.#terrain.height || this.#terrain.isSolid(px, py)) continue;
-              this.#terrain.setPixel(px, py, true);
-              pixel.push(px, py);
-            }
-          }
-          for (let wy = Math.floor(gy * ZELLE / s); wy < Math.ceil((gy + 1) * ZELLE / s); wy += 1) {
-            for (let wx = Math.floor(gx * ZELLE / s); wx < Math.ceil((gx + 1) * ZELLE / s); wx += 1) feld.setLevel(wx, wy, 0);
-          }
-          k.ueber[idx] = STOFF.EIS + 1;
-          gefroren.push(idx, STOFF.EIS);
-        } else if (this.#fest(idx) && this.#stoff(idx).key === 'eis' && this.#zerstoerung) {
+        if (gruppe === 'kaelte') this.#kaelteZelle(idx, feld, gefroren, pixel);
+        else if (this.#fest(idx) && this.#stoff(idx).key === 'eis' && this.#zerstoerung) {
           const mx = this.#mitteX(idx);
           const my = this.#mitteY(idx);
           this.#zerstoerung.krater(mx, my, ZELLE * 0.75, 100, 'brand');
@@ -348,6 +335,107 @@ export class FeuerSystem {
     }
     if (zellen.length > 0) this.#events.emit('schnee_auf_boden', { zellen });
     return zellen;
+  }
+
+  /**
+   * Eine nasse Zelle gefrieren lassen (Kälte, TODO 2.12e): Die Geländepixel der Zelle
+   * werden fest, das Wasser der Zelle geht auf 0, die Überlagerung steht auf `eis`.
+   * Deterministisch, ohne Zufall; Festes und Trockenes schützt die Methode selbst.
+   * Zweiter Aufrufer: `gefriereWasserOberflaeche` (TODO 2.13a).
+   *
+   * @param {number} idx Zelle der Stoffkarte
+   * @param {object} feld Wasserfeld (`wasser()`)
+   * @param {number[]} gefroren Sammelliste für `wasser_gefriert` (Paare)
+   * @param {number[]} pixel Sammelliste für `terrain_added` (Pixel)
+   * @returns {boolean} ob die Zelle gefroren wurde
+   */
+  #kaelteZelle(idx, feld, gefroren, pixel) {
+    if (this.#fest(idx) || !this.#unterWasser(idx)) return false;
+    const k = this.#karte;
+    const gx = idx % k.spalten;
+    const gy = Math.floor(idx / k.spalten);
+    const s = feld.worldScale;
+    for (let py = gy * ZELLE; py < (gy + 1) * ZELLE; py += 1) {
+      for (let px = gx * ZELLE; px < (gx + 1) * ZELLE; px += 1) {
+        if (px >= this.#terrain.width || py >= this.#terrain.height || this.#terrain.isSolid(px, py)) continue;
+        this.#terrain.setPixel(px, py, true);
+        pixel.push(px, py);
+      }
+    }
+    for (let wy = Math.floor(gy * ZELLE / s); wy < Math.ceil((gy + 1) * ZELLE / s); wy += 1) {
+      for (let wx = Math.floor(gx * ZELLE / s); wx < Math.ceil((gx + 1) * ZELLE / s); wx += 1) feld.setLevel(wx, wy, 0);
+    }
+    k.ueber[idx] = STOFF.EIS + 1;
+    gefroren.push(idx, STOFF.EIS);
+    return true;
+  }
+
+  /**
+   * Fassung 18 (TODO 2.13a, Blizzard): Schneeschicht über den ganzen offenen Boden —
+   * nur die oberste trockene Schicht (Zelle darüber ist Luft und nicht nass),
+   * bestehende Überlagerungen bleiben unberührt. Dieselben Bedingungen wie
+   * `schneeVonLawine`, nur ohne Radius. Meldet `schnee_auf_boden` mit Zellenpaaren.
+   *
+   * @returns {number[]} die belegten Zellen als Paare
+   */
+  schneeVonBlizzard() {
+    const k = this.#karte;
+    const zellen = [];
+    for (let idx = 0; idx < k.ueber.length; idx += 1) {
+      if (!this.#fest(idx) || k.ueber[idx] !== 0 || this.#unterWasser(idx)) continue;
+      const gy = Math.floor(idx / k.spalten);
+      if (gy > 0) {
+        const ober = idx - k.spalten;
+        if (this.#terrain.isSolid(this.#mitteX(ober), this.#mitteY(ober))) continue;
+        if (this.#unterWasser(ober)) continue;
+      }
+      k.ueber[idx] = STOFF.SCHNEE + 1;
+      zellen.push(idx, STOFF.SCHNEE);
+    }
+    if (zellen.length > 0) this.#events.emit('schnee_auf_boden', { zellen });
+    return zellen;
+  }
+
+  /**
+   * Fassung 18 (TODO 2.13a, Blizzard): Die Wasseroberfläche gefriert — die oberste
+   * nasse Zelle jeder Wassersäule wird zu Eis (wie die Kältewaffe, `#kaelteZelle`),
+   * das Wasser darunter bleibt flüssig. Meldet `wasser_gefriert` und `terrain_added`
+   * und weckt die Wassersimulation im gefrorenen Bereich.
+   *
+   * @returns {number[]} die gefrorenen Zellen als Paare
+   */
+  gefriereWasserOberflaeche() {
+    const k = this.#karte;
+    const feld = this.#q.wasser?.() ?? null;
+    if (!feld) return [];
+    const gefroren = [];
+    const pixel = [];
+    // Zweipassig: Die Oberfläche gilt NUR nach dem Zustand VOR dem Gefrieren —
+    // sonst friert das Austrocknen der einen Zelle die darunter zur „Oberfläche"
+    // und die ganze Säule stürzt wie ein Kartenhaus nach unten weg.
+    const oben = [];
+    for (let idx = 0; idx < k.ueber.length; idx += 1) {
+      if (!this.#unterWasser(idx)) continue;
+      const gy = Math.floor(idx / k.spalten);
+      if (gy > 0 && this.#unterWasser(idx - k.spalten)) continue; // nur die Oberfläche
+      oben.push(idx);
+    }
+    for (const idx of oben) this.#kaelteZelle(idx, feld, gefroren, pixel);
+    if (gefroren.length > 0) {
+      this.#events.emit('wasser_gefriert', { zellen: gefroren });
+      if (pixel.length > 0) {
+        this.#terrain.logEintrag(['p', ...pixel]);
+        this.#events.emit('terrain_added', { zellen: pixel });
+      }
+      let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
+      for (let i = 0; i < gefroren.length; i += 2) {
+        const cx = (gefroren[i] % k.spalten) * ZELLE + ZELLE / 2;
+        const cy = Math.floor(gefroren[i] / k.spalten) * ZELLE + ZELLE / 2;
+        x0 = Math.min(x0, cx); x1 = Math.max(x1, cx); y0 = Math.min(y0, cy); y1 = Math.max(y1, cy);
+      }
+      feld.wecke?.((x0 + x1) / 2, (y0 + y1) / 2, Math.hypot(x1 - x0, y1 - y0) / 2 + ZELLE);
+    }
+    return gefroren;
   }
 
   #melde(typ, daten) {
