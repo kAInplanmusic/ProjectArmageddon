@@ -14,6 +14,7 @@ import { getTurnDurationForSize } from '../engine/systems/turnSystem.js';
 import { isKnownSidegrade } from '../shared/config/sidegrades.js';
 import { normalisiereBiomWahl, normalisiereKartenart } from '../shared/config/gelaende.js';
 import { wirksameGroesse } from '../engine/kartenWahl.js';
+import { kartenMasseFuer, MAP_GROESSE_AUTO } from '../engine/karte.js';
 import { CLASS_DEFINITIONS, LEGACY_CLASS_DEFINITIONS, CLASS_ARCHETYPES } from '../shared/config/classes.js';
 
 export const LOBBY_STATUS = Object.freeze({
@@ -270,6 +271,11 @@ export class LobbyManager {
     // `kolossal` gibt es nur auf 1:1 (5760²); auf jedem anderen Format wird die Lobby als `riesig` geführt (gleiche Maße und Zugzeit
     // wie in der Engine), damit sie nichts nennt, was es nicht gibt. Unbekanntes wird wie bisher `mittel`.
     const kartenGroesse = wirksameGroesse(mapSize, kartenformat);
+    // „Automatisch“ (TODO 2.12b(3)): Dieselbe Flächenrechnung wie im Motor
+    // (`kartenMasseFuer` mit denselben Teams, Format und Seed) — Lobby und
+    // Motor nennen damit dieselbe Zugzeit. Ohne Seed (freie API) gilt der
+    // Wert bis zum Sessionstart als Andeutung; verbindlich ist der Motor.
+    const autoMasse = kartenGroesse === MAP_GROESSE_AUTO ? kartenMasseFuer(teams, kartenformat, seed) : null;
     const ausrichtung = formGewaehlt ? ausrichtungFuerFormat(kartenformat) : orientation;
 
     /*
@@ -349,8 +355,9 @@ export class LobbyManager {
       mapFormat: kartenformat,
       mapSize: kartenGroesse,
       // Die Zugzeit kommt aus DERSELBEN Quelle wie im Motor (30/40/50 s) —
-      // die Spielerzahl beeinflusst sie nicht mehr.
-      turnDurationMs: getTurnDurationForSize(kartenGroesse),
+      // die Spielerzahl beeinflusst sie nicht mehr. „Automatisch“ rechnet
+      // aus der Fläche (TODO 2.12b(3)).
+      turnDurationMs: getTurnDurationForSize(kartenGroesse, autoMasse),
       // Sidegrades je Spielerplatz — Teil der Match-Konfiguration wie `preset`.
       sidegrades: geprüfteSidegrades,
       // Klassenwahl je Spielerplatz — ebenfalls Konfiguration, kein Zufall.
@@ -425,10 +432,12 @@ export class LobbyManager {
       preset: lobby.preset,
       orientation: lobby.orientation,
       // Form und Stufe samt Zugzeit — die Lobby zeigt damit dieselbe Zahl, die
-      // der Motor durchsetzt (eine Quelle: `getTurnDurationForSize`).
+      // der Motor durchsetzt (eine Quelle: `getTurnDurationForSize`; „automatisch“
+      // wie im Motor aus der Fläche, TODO 2.12b(3)).
       mapFormat: lobby.mapFormat ?? '16:9',
       mapSize: lobby.mapSize ?? 'mittel',
-      turnDurationMs: getTurnDurationForSize(lobby.mapSize),
+      turnDurationMs: getTurnDurationForSize(lobby.mapSize, lobby.mapSize === MAP_GROESSE_AUTO
+        ? kartenMasseFuer(lobby.teams, lobby.mapFormat ?? '16:9', lobby.seed) : null),
       // Die Sidegrades gehören in die Beschreibung: Ohne sie sähe der Client
       // nicht, mit welchem Profil die Figuren antreten.
       sidegrades: Array.isArray(lobby.sidegrades) ? [...lobby.sidegrades] : null,

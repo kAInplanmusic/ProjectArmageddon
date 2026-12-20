@@ -14,6 +14,7 @@
 
 import { MATCH_RULES } from '../../shared/config/match.js';
 import { COMPONENT_SIGNATURES } from '../ecs/world.js';
+import { MAP_SIZES, MAP_FORMAT_VORGABE, MAP_GROESSEN } from '../karte.js';
 
 export class TurnSystem {
   #world;
@@ -140,6 +141,51 @@ export class TurnSystem {
 export default TurnSystem;
 
 /**
+ * Anker der Zugzeit-Leiter (TODO 2.12b(3): „Zugzeit nach Fläche statt Stufe“).
+ *
+ * Die Stufenflächen sind über alle Formate praktisch dieselben (±2 %,
+ * `engine/karte.js` FORMATE) — gelesen wird die bitgleiche 16:9-Tabelle.
+ * Interpoliert wird auf der KANTE (sqrt der Fläche): die Wege in der Partie
+ * wachsen mit der Kante, nicht mit der Fläche.
+ */
+const ZEIT_ANKER = Object.freeze(MAP_GROESSEN.map((stufe) => {
+  const { width, height } = MAP_SIZES[MAP_FORMAT_VORGABE][stufe];
+  return Object.freeze({ kante: Math.sqrt(width * height), ms: MATCH_RULES.turnTimers[stufe].seconds * 1000 });
+}));
+
+/**
+ * Zugdauer für eine Karten FLÄCHE (TODO 2.12b(3)).
+ *
+ * Stufenweise lineare Interpolation zwischen den Ankern der Leiter; außerhalb
+ * geklemmt: kleiner als `klein` bekommt 30 s, größer als `riesig` 55 s (die
+ * iPhone-Grenze von 16,8 Mio. px liegt knapp darüber und wird auch so bedient).
+ *
+ * Aufzeichnungen sind nicht berührt: Der Replay-Kopf trägt `turnDurationMs`
+ * (immer gesetzt, `server/lobbySession.js`) und schlägt jede Ableitung.
+ *
+ * @param {number} width - Kartenbreite in Pixeln
+ * @param {number} height - Kartenhöhe in Pixeln
+ * @returns {number|null} Millisekunden; `null`, wenn aus den Maßen keine Fläche folgt
+ */
+export function getTurnDurationForFlaeche(width, height) {
+  const flaeche = Number(width) * Number(height);
+  if (!Number.isFinite(flaeche) || flaeche <= 0) return null;
+  const kante = Math.sqrt(flaeche);
+  if (kante <= ZEIT_ANKER[0].kante) return ZEIT_ANKER[0].ms;
+  const letzter = ZEIT_ANKER[ZEIT_ANKER.length - 1];
+  if (kante >= letzter.kante) return letzter.ms;
+  for (let i = 1; i < ZEIT_ANKER.length; i += 1) {
+    const unten = ZEIT_ANKER[i - 1];
+    const oben = ZEIT_ANKER[i];
+    if (kante <= oben.kante) {
+      const t = (kante - unten.kante) / (oben.kante - unten.kante);
+      return Math.round(unten.ms + (oben.ms - unten.ms) * t);
+    }
+  }
+  return letzter.ms;
+}
+
+/**
  * Zugdauer nach KARTENGRÖSSE — die eine Quelle für Lobby, Server, HUD und
  * Replay-Kopf.
  *
@@ -147,13 +193,21 @@ export default TurnSystem;
  * 50 s. Größere Karte = längere Wege = mehr Bedenkzeit. Die Spielerzahl spielt
  * keine Rolle mehr; `turnDurationMs` einer Partie schlägt diesen Wert weiterhin.
  *
+ * Seit TODO 2.12b(3) rechnet die Funktion bei Karten MIT Maßen („automatisch“)
+ * aus der Fläche (`getTurnDurationForFlaeche`) — eine Fläche zwischen zwei
+ * Stufen bekommt ihre Zwischenzeit, statt auf die nächstgelegene Stufe zu
+ * schnappen. Feste Stufen (ohne `masse`) laufen bitgleich über die Tabelle.
+ *
  * Eine unbekannte Stufe fällt auf die Vorgabe zurück, wie die übrige
  * Konfiguration — `krieg` (Altstufe, nur lesbar) bekommt die größte Zeit.
  *
  * @param {string} [groesse='mittel']
+ * @param {{width: number, height: number}|null} [masse] - Maße der Karte; gilt vor der Stufe
  * @returns {number} Millisekunden
  */
-export function getTurnDurationForSize(groesse = 'mittel') {
+export function getTurnDurationForSize(groesse = 'mittel', masse = null) {
+  const ausFlaeche = masse ? getTurnDurationForFlaeche(masse.width, masse.height) : null;
+  if (ausFlaeche !== null) return ausFlaeche;
   const stufe = MATCH_RULES.turnTimers[groesse];
   if (stufe) return stufe.seconds * 1000;
   if (groesse === 'krieg') return MATCH_RULES.turnTimers.gross.seconds * 1000;
