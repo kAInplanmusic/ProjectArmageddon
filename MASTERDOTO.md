@@ -7,7 +7,7 @@ Diese Datei ist **keine Arbeitsliste** mehr. Die einzige offene Liste steht in
 Nur die von `check:docs` geprüften Kennzahlen bleiben als Kompatibilitätsvermerk:
 
 <!-- testzahlen:start (erzeugt von scripts/check-docs.mjs --schreiben, nicht von Hand ändern) -->
-- Unit/Integration (`npm test`): **3472 Tests**, 3471 grün, 1 übersprungen, 0 rot; 415 Testdateien beim Lauf (2026-12-19, Stand `e0e3182`).
+- Unit/Integration (`npm test`): **3478 Tests**, 3477 grün, 1 übersprungen, 0 rot; 416 Testdateien beim Lauf (2026-12-20, Stand `988f8df`).
 - Browser-E2E (`npx playwright test --list`): **425 Tests in 83 Spezifikationen** (Zählung 2026-12-17, Stand `d9bfe1ff`; das ist eine Zählung, kein Lauf).
 - Aktuelle Dateizahlen: `npm run check:docs` (zählt die getrackten Dateien). Erfassen: `npm run testlauf:erfassen`. Verlauf: `git log -p -- docs/testlauf.json`.
 <!-- testzahlen:ende -->
