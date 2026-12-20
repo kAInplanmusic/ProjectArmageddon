@@ -1088,7 +1088,7 @@ export const EREIGNIS_WIRKUNGEN = {
       else k.hud?.log('🕶️ Der Dealer ist weitergezogen', 'neutral');
       k.dealer?.(n);
     } else if (n.art === 'tsunami') {
-      k.hud?.log(`🌊 Tsunami ${n.richtung < 0 ? 'von rechts' : 'von links'}! Das Wasser steigt${anzahl(n.getroffen) ? `, ${anzahl(n.getroffen)} Figur(en) werden weggespült` : ''}`, 'bad');
+      k.hud?.log(`🌊 Tsunami ${n.richtung < 0 ? 'von rechts' : 'von links'}! Das Wasser steigt${anzahl(n.getroffen) ? `, ${anzahl(n.getroffen)} Figur(en) werden weggespült` : ''}${n.objekte ? `, ${n.objekte} Objekt(e) mitgeschwemmt` : ''}`, 'bad');
     } else if (n.art === 'hurrikan') {
       k.hud?.log(`🌀 Hurrikan ${n.richtung < 0 ? 'nach links' : 'nach rechts'}!${anzahl(n.gestossen) ? ` ${anzahl(n.gestossen)} Figur(en) weggeweht` : ''}${anzahl(n.kisten) ? `, ${anzahl(n.kisten)} Kiste(n) fliegen mit` : ''}`, 'bad');
     } else if (n.art === 'meteoritenschauer') {
