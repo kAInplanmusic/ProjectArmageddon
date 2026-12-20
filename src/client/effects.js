@@ -130,10 +130,12 @@ export function schreitePartikelFort(partikel, dt = 1) {
  *
  * @returns {object} der neue Effekt
  */
-export function erzeugeStrahl(fromX, fromY, toX, toY, { hit = false, color = '#ffe066', art = 'laser' } = {}) {
+export function erzeugeStrahl(fromX, fromY, toX, toY, { hit = false, color = '#ffe066', art = 'laser', life = 1, decay = 0.14 } = {}) {
   return {
     kind: 'beam', fromX, fromY, toX, toY, hit, color, art,
-    life: 1, decay: 0.14,
+    // Lebensdauer bewusst wählbar (Torpedolauf 2.13j): Wer eine Bahn über
+    // mehrere Bilder wandern lässt, braucht eine eigene Decay-Zahl.
+    life, decay,
   };
 }
 

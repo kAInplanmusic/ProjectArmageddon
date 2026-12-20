@@ -21,7 +21,7 @@ const STRAHL_FARBEN = Object.freeze({
   laser: FAMILIEN_FARBEN.energie, leuchtspur: FAMILIEN_FARBEN.explosiv, feuer: FAMILIEN_FARBEN.feuer,
   eis: FAMILIEN_FARBEN.eis, wasser: FAMILIEN_FARBEN.wasser, gift: FAMILIEN_FARBEN.gift,
   magie: FAMILIEN_FARBEN.magie, heilig: FAMILIEN_FARBEN.heilig, blitz: FAMILIEN_FARBEN.blitz,
-  wind: FAMILIEN_FARBEN.wind,
+  wind: FAMILIEN_FARBEN.wind, torpedo: FAMILIEN_FARBEN.explosiv,
 });
 
 /** Bildnummer eines Effekts (für das Zittern), still bei reduzierter Bewegung. */
@@ -223,6 +223,32 @@ export function zeichneStrahl(ctx, effect, reduziert = false) {
       verlauf.addColorStop(1, rgba(f.kern, a));
       gerade();
       ctx.strokeStyle = verlauf; ctx.lineWidth = 2.4; ctx.globalAlpha = 1; ctx.stroke();
+      break;
+    }
+    case 'torpedo': {
+      // Sichtbarer Torpedolauf (2.13j): Der Kopf wandert vom Abschuss zum Ziel,
+      // dahinter bleibt die Spur liegen. Bei reduzierter Bewegung steht die Bahn
+      // fertig da und blendet nur aus — keine Bewegung, gleiche Aussage.
+      const u = reduziert ? 1 : 1 - a;
+      const dx = effect.toX - effect.fromX;
+      const dy = effect.toY - effect.fromY;
+      const bei = t => [effect.fromX + dx * t, effect.fromY + dy * t];
+      const [kx, ky] = bei(u);
+      ctx.beginPath();
+      ctx.moveTo(effect.fromX, effect.fromY);
+      ctx.lineTo(kx, ky);
+      strich(rgba(f.rand), 6, a * 0.45);
+      strich(rgba(f.mitte), 2.5, a * 0.75);
+      const [sx, sy] = bei(Math.max(0, u - 0.14));
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(kx, ky);
+      strich(rgba(f.mitte), 5, Math.min(1, a + 0.3));
+      strich('#ffffff', 2.2, Math.min(1, a + 0.5));
+      ctx.fillStyle = rgba(f.kern, a * 0.85);
+      ctx.beginPath();
+      ctx.arc(kx, ky, 2.4 + (reduziert ? 0 : (1 - a) * 1.8), 0, Math.PI * 2);
+      ctx.fill();
       break;
     }
     default: {

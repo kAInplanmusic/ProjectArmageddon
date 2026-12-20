@@ -1053,7 +1053,7 @@ export const EREIGNIS_WIRKUNGEN = {
     if (n.art === 'vulkanausbruch') for (const b of n.bomben ?? []) k.renderer?.sheetEinschlag(b.x, b.y, 50, 'feuer');
     // Unglücke (Fassung 11): Einschlag mit Feuer und Explosionsklang an der Wirkstelle.
     const knall = n.art === 'flugzeugabsturz' ? { x: n.x, y: n.y, r: 80 } : n.art === 'ufo' && n.ausgang === 'absturz' ? { x: n.x, y: n.y, r: 55 }
-      : n.art === 'uboot' ? (n.ausgang === 'torpedo' ? { x: n.ziel?.x, y: n.ziel?.y, r: 50 } : { x: n.x, y: n.y, r: 55 }) : null;
+      : n.art === 'uboot' ? (n.ausgang === 'torpedo' ? null : { x: n.x, y: n.y, r: 55 }) : null;
     // Fassung 13: Meteore und Kristallsplitter.
     for (const m of n.art === 'meteoritenschauer' ? n.einschlaege ?? [] : []) {
       k.renderer?.addBeam(m.x - 260, Math.max(0, m.y - 900), m.x, m.y, { waffeId: 'pa_129', hit: true });
@@ -1125,6 +1125,16 @@ export const EREIGNIS_WIRKUNGEN = {
       const t = (n.getroffen ?? []).length;
       k.hud?.log(n.ausgang === 'torpedo' ? `🚢 Ein U-Boot taucht auf und feuert einen Torpedo${t ? `: ${t} Figur(en) getroffen` : ''}`
         : `🚢 U-Boot-Unfall: es explodiert an der Oberfläche${t ? `, ${t} Figur(en) getroffen` : ''}`, 'bad');
+      // Sichtbarer Torpedolauf (2.13j): Die Bahn läuft vom Boot zum Ziel, der
+      // Einschlag folgt erst, wenn der Kopf angekommen ist — sonst explodiert
+      // das Ziel, bevor der Torpedo überhaupt sichtbar geworden ist.
+      if (n.ausgang === 'torpedo' && Number.isFinite(n.x) && Number.isFinite(n.ziel?.x)) {
+        k.renderer?.addBeam(n.x, n.y, n.ziel.x, n.ziel.y, { art: 'torpedo', decay: 1 / 38 });
+        globalThis.setTimeout?.(() => {
+          k.renderer?.sheetEinschlag(n.ziel.x, n.ziel.y, 50, 'feuer');
+          k.sound?.verarbeite({ type: 'explosion', x: n.ziel.x, y: n.ziel.y, radius: 50 });
+        }, 640);
+      }
     } else if (n.art === 'ratten') {
       const g = (n.gebissen ?? []).length;
       k.hud?.log(`🐀 Rattenplage! ${n.anzahl} Ratten rennen durch${g ? `, ${g} Figur(en) gebissen` : ''}${n.kiste ? ', eine Kiste aufgefressen' : ''}`, 'bad');
