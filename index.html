@@ -474,13 +474,13 @@
             <!-- Wetterwahl entfällt (Entscheidung des Auftraggebers 2026-11-12: Wetter immer zufällig, wie die Kulisse). -->
             <label>Kartengröße
               <select id="cfg-kartengroesse">
-                <!-- TODO 2.12b: Spielerzahl gibt den Bereich, Zufall −25 % bis +50 % (engine/karte.js, kartenMasseFuer). „Spielen“ wählt das. -->
-                <option value="automatisch">Automatisch · nach Spielerzahl, mit Zufall</option>
+                <!-- TODO 2.12b: Spielerzahl gibt den Bereich, Zufall −25 % bis +50 % (engine/karte.js, kartenMasseFuer). Die Vorgabe ist „automatisch“ (seit 2026-12-20); E2E-Specs, die eine feste Größe brauchen, wählen sie ausdrücklich. -->
+                <option value="automatisch" selected>Automatisch · nach Spielerzahl, mit Zufall</option>
                 <option value="klein">Klein · 30 s</option>
                 <option value="kompakt">Kompakt · 35 s</option>
                 <option value="mittel">Mittel · 40 s</option>
                 <option value="weit">Weit · 45 s</option>
-                <option value="gross" selected>Groß · 50 s</option>
+                <option value="gross">Groß · 50 s</option>
                 <option value="riesig">Riesig · 55 s</option>
                 <!-- Nur Format 1:1 (5760 × 5760 = 33,2 Mio. Pixel); auf iOS und bei Grafik „Lite“ gesperrt, bei Ultra mit Warnung (kartenWahlMenue.js). -->
                 <option value="kolossal">Kolossal · 55 s · sehr groß, nur 1:1</option>

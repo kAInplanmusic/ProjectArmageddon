@@ -15,6 +15,7 @@ import { test, expect } from './helfer/test-basis.mjs';
 /** Startet ein lokales Match und wartet, bis es läuft. */
 async function starteMatch(page) {
   await page.goto('/');
+  await page.selectOption('#cfg-kartengroesse', 'gross');
   await page.locator('#start-button').click();
   await page.waitForFunction(() => window.__PA__?.game?.match?.status === 'playing');
 }

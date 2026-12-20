@@ -26,6 +26,7 @@ async function starteMatch(page) {
   await page.goto('/');
   await page.waitForFunction(() => Boolean(window.__PA__?.game), { timeout: 20_000 });
   await page.evaluate(() => window.__PA__.setAutoLoop(false));
+  await page.selectOption('#cfg-kartengroesse', 'gross');
   await page.locator('#start-button').click();
   await page.waitForFunction(() => window.__PA__?.game?.match?.status === 'playing', { timeout: 15_000 });
   await page.evaluate(() => {

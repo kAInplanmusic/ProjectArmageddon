@@ -17,6 +17,7 @@ import { test, expect } from './helfer/test-basis.mjs';
 async function starteLokalesMatch(page, seed = '20260916') {
   await page.goto('/');
   await page.fill('#cfg-seed', String(seed));
+  await page.selectOption('#cfg-kartengroesse', 'gross');
   await page.click('#start-button');
   await page.waitForFunction(() => window.__PA__?.game?.match !== null, null, { timeout: 15_000 });
   // Ein paar Bilder laufen lassen, damit Terrain und Kulisse stehen.

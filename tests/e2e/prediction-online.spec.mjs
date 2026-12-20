@@ -77,6 +77,7 @@ async function starteOnlineMatch(page) {
   await page.goto('/');
   await page.fill('#cfg-seed', '20260916');
   await page.fill('#cfg-server', SERVER_URL);
+  await page.selectOption('#cfg-kartengroesse', 'gross');
   await page.click('#start-button');
 
   await page.waitForFunction(

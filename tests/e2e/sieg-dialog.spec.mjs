@@ -8,6 +8,7 @@ import { test, expect } from './helfer/test-basis.mjs';
 async function bisSieg(page) {
   await page.goto('/');
   await page.fill('#cfg-seed', '4');
+  await page.selectOption('#cfg-kartengroesse', 'gross');
   await page.click('#start-button');
   await page.waitForFunction(() => window.__PA__?.game?.match?.status === 'playing');
   await page.evaluate(() => {

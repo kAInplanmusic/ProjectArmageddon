@@ -10,6 +10,7 @@ test.describe('Touch-Aktionen', () => {
   test('Die Tasten erscheinen am eigenen Zug und lösen Sprung aus', async ({ page }) => {
     await page.goto('/');
     await page.fill('#cfg-seed', '4');
+    await page.selectOption('#cfg-kartengroesse', 'gross');
     await page.tap('#start-button');
     const tasten = page.locator('#touch-aktionen');
     await expect(tasten).toBeVisible({ timeout: 4000 });
@@ -23,6 +24,7 @@ test.describe('Touch-Aktionen', () => {
   test('Abwurf erscheint nur bei abwerfbarer Waffe (begrenzte Munition), nicht bei ∞', async ({ page }) => {
     await page.goto('/');
     await page.fill('#cfg-seed', '4');
+    await page.selectOption('#cfg-kartengroesse', 'gross');
     await page.tap('#start-button');
     const tasten = page.locator('#touch-aktionen');
     await expect(tasten).toBeVisible({ timeout: 4000 });
@@ -44,6 +46,7 @@ test.describe('Touch-Aktionen', () => {
   test('Die Gehen-Knöpfe laufen, solange sie gehalten werden, und halten beim Loslassen an', async ({ page }) => {
     await page.goto('/');
     await page.fill('#cfg-seed', '4');
+    await page.selectOption('#cfg-kartengroesse', 'gross');
     await page.tap('#start-button');
     const tasten = page.locator('#touch-laufen');
     await expect(tasten).toBeVisible({ timeout: 4000 });
@@ -69,6 +72,7 @@ test('Am Desktop sind die Touch-Tasten unsichtbar; das Menü ist ein Dialog und 
   await expect(page.locator('#menu-overlay')).toHaveAttribute('role', 'dialog');
   expect(await page.evaluate(() => document.getElementById('game-canvas').inert)).toBe(true);
   await page.fill('#cfg-seed', '4');
+  await page.selectOption('#cfg-kartengroesse', 'gross');
   await page.click('#start-button');
   await page.waitForTimeout(800);
   expect(await page.evaluate(() => document.getElementById('game-canvas').inert)).toBe(false);
@@ -106,6 +110,7 @@ test.describe('Touch zuerst (TODO 2.1)', () => {
   test('Eine Knopfreihe: Seil ▲/▼ nur am Seil, keine Tastaturhinweise', async ({ page }) => {
     await page.goto('/');
     await page.fill('#cfg-seed', '4');
+    await page.selectOption('#cfg-kartengroesse', 'gross');
     await page.tap('#start-button');
     const tasten = page.locator('#touch-aktionen');
     await expect(tasten).toBeVisible({ timeout: 4000 });
@@ -123,6 +128,7 @@ test.describe('Touch zuerst (TODO 2.1)', () => {
   test('Die Kamera zählt die Knopfreihen als unteren Rand (Figur am Zug darüber)', async ({ page }) => {
     await page.goto('/');
     await page.fill('#cfg-seed', '4');
+    await page.selectOption('#cfg-kartengroesse', 'gross');
     await page.tap('#start-button');
     await expect(page.locator('#touch-aktionen')).toBeVisible({ timeout: 4000 });
     await expect.poll(() => page.evaluate(() => {
@@ -141,6 +147,7 @@ test.describe('Touch zuerst (TODO 2.1)', () => {
 test('Am Desktop bleiben die Tastaturhinweise', async ({ page }) => {
   await page.goto('/');
   await page.fill('#cfg-seed', '4');
+  await page.selectOption('#cfg-kartengroesse', 'gross');
   await page.click('#start-button');
   await expect(page.locator('#hud-kamera kbd')).toBeVisible({ timeout: 4000 });
   await expect(page.locator('.zugpause-hinweis .nur-touch')).toBeHidden();
