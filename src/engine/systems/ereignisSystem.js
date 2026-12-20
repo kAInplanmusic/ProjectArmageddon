@@ -30,6 +30,12 @@ export class EreignisSystem {
   /** Fassung 16: offenes Angebot des Dealers `{kunde, art, waffeId}` oder `null`. */
   #angebot = null;
 
+  /** Fassung 15 (TODO 2.13c): offene Tsunami-Staus — aufgetürmte Wasserzellen mit Rundenziel. */
+  #rueckstau = [];
+
+  /** Laufende Runde (für `#rueckstau`; `rundenbeginn` trägt sie ein). */
+  #runde = 0;
+
   /** Fassung 16: das offene Angebot (für Anzeige und Tests) oder `null`. */
   get dealerAngebot() { return this.#angebot ? { ...this.#angebot } : null; }
 
@@ -189,8 +195,10 @@ export class EreignisSystem {
   /** Zu Rundenbeginn: höchstens ein Ereignis. Liefert die Art oder `null`. */
   rundenbeginn(runde) {
     const r = this.#regeln;
+    this.#runde = runde;
     if (this.#fassung >= EREIGNISSE_BESUCHER) this.#besucherWirkt();
     if (this.#angebot) { this.#match.events.emit('ereignis', { art: 'dealer', phase: 'weg', playerId: this.#angebot.kunde }); this.#angebot = null; }
+    this.#rueckstauPruefen(runde); // TODO 2.13c: unabhängig von der Ereignisschwelle — der Stau sinkt immer
     if (runde < r.abRunde || this.#match.status !== 'playing') return null;
     if (this.#rng.next() >= r.chance) return null;
     return this.#zufallsEreignis();
@@ -468,19 +476,49 @@ export class EreignisSystem {
     if (!feld || wasser.length === 0) return;
     const richtung = this.#rng.next() < 0.5 ? -1 : 1;
     const s = feld.worldScale;
+    const gestaucht = new Set();
     for (const st of wasser) {
       const gx = Math.floor(st.x / s);
       const gy = Math.floor(st.y / s);
-      for (let dx = -1; dx <= 1; dx += 1) for (let k = 1; k <= r.tsunamiHoehe; k += 1) feld.setLevel(gx + dx, gy - k, 1);
+      for (let dx = -1; dx <= 1; dx += 1) for (let k = 1; k <= r.tsunamiHoehe; k += 1) {
+        feld.setLevel(gx + dx, gy - k, 1);
+        gestaucht.add(`${gx + dx},${gy - k}`);
+      }
       feld.wecke(st.x, st.y, s * (r.tsunamiHoehe + 4));
     }
+    // Fassung 18 (TODO 2.13c): Der Stau sinkt nach 2 Zügen von selbst — die Zellen
+    // lagen vor der Welle über dem Wasser, auf 0 gesetzt versickern sie.
+    if (gestaucht.size > 0) this.#rueckstau.push({ zellen: [...gestaucht].map(p => p.split(',').map(Number)), zug: this.#runde + 2 });
+    // Fässer und Minen in Reichweite mit der Welle werfen (Meldung `objekt_bewegt`).
+    const objekte = this.#match.bodenobjektSystem?.weheFaesserUndMinen?.(
+      richtung, this.#zahl(r.tsunamiObjektMin, r.tsunamiObjektMax),
+      x => wasser.some(st => Math.abs(st.x - x) <= r.tsunamiReichweite),
+    ) ?? [];
     const getroffen = [];
     for (const f of figuren) {
       if (!this.#imFreien(f) || !wasser.some(st => Math.abs(st.x - f.x) <= r.tsunamiReichweite)) continue;
       getroffen.push({ playerId: f.id, betrag: this.#nichtToedlich(h, f.id, this.#zahl(r.tsunamiSchadenMin, r.tsunamiSchadenMax)) });
       h.stosse(f.id, richtung * r.tsunamiStoss, -r.tsunamiStoss * 0.6);
     }
-    this.#match.events.emit('ereignis', { art: 'tsunami', richtung, stellen: wasser.length, getroffen, x: wasser[Math.floor(wasser.length / 2)].x, y: wasser[Math.floor(wasser.length / 2)].y });
+    this.#match.events.emit('ereignis', { art: 'tsunami', richtung, stellen: wasser.length, getroffen, objekte: objekte.length, x: wasser[Math.floor(wasser.length / 2)].x, y: wasser[Math.floor(wasser.length / 2)].y });
+  }
+
+  /**
+   * Fassung 18 (TODO 2.13c): Abgelaufene Tsunami-Staus versickern — die aufgetürmten
+   * Zellen gehen auf 0. Läuft zu jedem Rundenbeginn, vor der Ereigniszugabe.
+   *
+   * @param {number} runde laufende Runde
+   * @returns {void}
+   */
+  #rueckstauPruefen(runde) {
+    if (this.#rueckstau.length === 0) return;
+    const feld = this.#match.water;
+    const rest = [];
+    for (const stau of this.#rueckstau) {
+      if (runde < stau.zug) { rest.push(stau); continue; }
+      if (feld) for (const [gx, gy] of stau.zellen) feld.setLevel(gx, gy, 0);
+    }
+    this.#rueckstau = rest;
   }
 
   /** Fassung 11: Einschlag eines Unglücks: Krater, Schaden (nie tödlich), optional Brand und Stoß. */

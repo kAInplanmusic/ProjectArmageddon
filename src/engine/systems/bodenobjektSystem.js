@@ -545,6 +545,33 @@ export class BodenobjektSystem {
     this.#events.emit('objekt_bewegt', { id: objekt.id, x: objekt.x, y: objekt.y });
   }
 
+  /**
+   * Tsunami (TODO 2.13c): Fässer und Minen mit der Welle werfen — `strecke` px in
+   * `richtung` (−1 oder 1), waagerecht und nur wenn das Ziel frei ist, wie `#schiebe`.
+   * Druckplatten bleiben liegen. Meldet je Wechsel `objekt_bewegt`.
+   *
+   * @param {number} richtung −1 oder 1
+   * @param {number} strecke Strecke in Pixeln
+   * @param {(x: number) => boolean} [nahe] Filter auf Objektpositionen (z. B. Wasserreichweite)
+   * @returns {Array<{id: number, von: {x: number, y: number}, nach: {x: number, y: number}}>} die Wege
+   */
+  weheFaesserUndMinen(richtung, strecke, nahe = null) {
+    const wege = [];
+    if ((richtung !== -1 && richtung !== 1) || !(strecke > 0)) return wege;
+    for (const objekt of this.#sortierte()) {
+      if (objekt.typ !== OBJEKT_TYP.FASS && objekt.typ !== OBJEKT_TYP.MINE) continue;
+      if (nahe && !nahe(objekt.x)) continue;
+      const von = { x: objekt.x, y: objekt.y };
+      const neu = Math.round(objekt.x + richtung * strecke);
+      if (neu === von.x || this.#q.isSolid?.(neu, objekt.y)) continue;
+      objekt.x = neu;
+      objekt.px = neu;
+      this.#events.emit('objekt_bewegt', { id: objekt.id, x: objekt.x, y: objekt.y });
+      wege.push({ id: objekt.id, von, nach: { x: neu, y: objekt.y } });
+    }
+    return wege;
+  }
+
   /** Ein Fass explodiert: immer, ohne Zufall; löst Nachbarn über `explosionBei` aus. */
   #sprengeFass(fass) {
     this.#minen.delete(fass.id);

@@ -126,6 +126,8 @@ export const EREIGNISSE_HURRIKAN = 14;
  * (Raster 24 px). Eine Flutwelle aus zufälliger Richtung türmt an jeder Wasserstelle `tsunamiHoehe` Wasserzellen auf; das
  * Wasser läuft über die Ufer und sammelt sich in Mulden. Figuren im Freien bis `tsunamiReichweite` px neben einer Wasserstelle
  * werden in Wellenrichtung gestoßen und nehmen `tsunamiSchadenMin`–`tsunamiSchadenMax` (nie tödlich).
+ * Fassung 18 (TODO 2.13c): Das aufgetürmte Wasser sinkt nach 2 Zügen von selbst (versickert, `#rueckstau` im Ereignissystem);
+ * Fässer und Minen in `tsunamiReichweite` werden `tsunamiObjektMin`–`tsunamiObjektMax` px mit der Welle geworfen (`objekt_bewegt`).
  */
 export const EREIGNISSE_TSUNAMI = 15;
 /**
@@ -279,6 +281,8 @@ export const EREIGNISSE = Object.freeze({
   tsunamiStoss: 4,
   tsunamiSchadenMin: 6,
   tsunamiSchadenMax: 12,
+  tsunamiObjektMin: 60,
+  tsunamiObjektMax: 180,
   hurrikanStoss: 3.5,
   hurrikanKisteMin: 80,
   hurrikanKisteMax: 220,
