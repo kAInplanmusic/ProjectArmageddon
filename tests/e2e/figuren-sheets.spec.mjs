@@ -32,7 +32,7 @@ async function oeffne(page, { ungeprueft = true } = {}) {
    */
   await page.locator('#fraktion-auswahl summary').click();
   await page.locator('#cfg-fraktion-0').selectOption('pirates');
-  await page.selectOption('#cfg-kartengroesse', 'gross');
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.locator('#start-button').click();
   await expect(page.locator('#menu-overlay')).toBeHidden();
   return fehler;

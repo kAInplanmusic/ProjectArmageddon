@@ -10,7 +10,7 @@ test('Neubau der Geländeschicht behält Krater und verdeckte Geheimgänge', asy
   page.on('pageerror', e => fehler.push(String(e)));
   await page.goto('/');
   await page.fill('#cfg-seed', '1');
-  await page.selectOption('#cfg-kartengroesse', 'gross');
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.click('#start-button');
   await page.waitForFunction(() => window.__PA__?.game?.match?.status === 'playing', null, { timeout: 30_000 });
   const stand = await page.evaluate(() => {

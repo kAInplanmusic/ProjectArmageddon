@@ -127,7 +127,7 @@ test.describe('Klassenwahl im Menü', () => {
   test('Ohne Wahl gilt die Klassenreihenfolge', async ({ page }) => {
     // Fassung 3 ist der Standard: nahkampf, fernkampf, okkultist.
     await page.goto('/');
-    await page.selectOption('#cfg-kartengroesse', 'gross');
+    await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
     await page.locator('#start-button').click();
     await page.waitForFunction(() => window.__PA__?.game?.match?.status === 'playing', { timeout: 20_000 });
 

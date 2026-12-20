@@ -24,7 +24,7 @@ for (const f of FORMATE) {
     const fehler = [];
     page.on('pageerror', e => fehler.push(String(e)));
     await page.goto('/?musik=1');
-    await page.selectOption('#cfg-kartengroesse', 'gross');
+    await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
     await page.locator('#start-button').click();
     await expect(page.locator('#menu-overlay')).toBeHidden();
     await page.waitForTimeout(1500);

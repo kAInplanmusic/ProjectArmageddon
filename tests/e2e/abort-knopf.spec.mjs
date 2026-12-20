@@ -48,7 +48,7 @@ async function starteMatch(page) {
   // Warten, bis das Spiel geladen ist (die Debug-Schnittstelle erscheint).
   await page.waitForFunction(() => Boolean(window.__PA__?.game), { timeout: 20_000 });
 
-  await page.selectOption('#cfg-kartengroesse', 'gross');
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.locator('#start-button').click();
 
   // Warten, bis das Match wirklich läuft.

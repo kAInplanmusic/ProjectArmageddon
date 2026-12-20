@@ -16,7 +16,7 @@ async function matchBereit(page) {
 test('Die Zugpause zeigt Hinweis und Zähler, sperrt das Schießen und endet von selbst', async ({ page }) => {
   await page.goto('/?zugpause=6');
   await page.fill('#cfg-seed', '4');
-  await page.selectOption('#cfg-kartengroesse', 'gross');
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.click('#start-button');
   await matchBereit(page);
 
@@ -42,7 +42,7 @@ test('Die Zugpause zeigt Hinweis und Zähler, sperrt das Schießen und endet von
 test('Während der Zugpause verweigert die Engine den Schuss mit „Zugpause" (die Sperre selbst)', async ({ page }) => {
   await page.goto('/?zugpause=6');
   await page.fill('#cfg-seed', '4');
-  await page.selectOption('#cfg-kartengroesse', 'gross');
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.click('#start-button');
   await matchBereit(page);
   await expect(page.locator('#zugpause')).toBeVisible({ timeout: 3000 });
@@ -57,7 +57,7 @@ test('Während der Zugpause verweigert die Engine den Schuss mit „Zugpause" (d
 test('Ein Abbruch während der Pause lässt den Hinweis nicht stehen', async ({ page }) => {
   await page.goto('/?zugpause=6');
   await page.fill('#cfg-seed', '4');
-  await page.selectOption('#cfg-kartengroesse', 'gross');
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.click('#start-button');
   await matchBereit(page);
   await expect(page.locator('#zugpause')).toBeVisible({ timeout: 3000 });

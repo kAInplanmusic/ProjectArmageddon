@@ -53,7 +53,7 @@ for (const [breite, hoehe] of [[390, 844], [412, 915]]) {
       await page.setViewportSize({ width: hoehe, height: breite });
       await expect(hinweis).toBeHidden();
       expect(await page.evaluate(() => document.getElementById('app').inert)).toBe(false);
-      await page.selectOption('#cfg-kartengroesse', 'gross');
+      await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
       await page.locator('#start-button').tap();
       await expect(page.locator('#menu-overlay')).toBeHidden();
       expect(await page.evaluate(() => window.__PA__.game.match?.orientation)).toBe('landscape');

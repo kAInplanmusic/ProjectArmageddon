@@ -25,7 +25,7 @@ async function oeffne(page, seed, karte = null) {
   // Optional: Karte festnageln. Die Menü-Vorgabe ist 24:9/groß (4704×1764); die Software-Rasterung im Test
   // braucht dort so lange je Bild, dass ein ~1,5 s langer Schuss zwischen zwei Bildern endet (frames 0).
   if (karte) await page.evaluate(k => { document.getElementById('cfg-kartenformat').value = k.format; document.getElementById('cfg-kartengroesse').value = k.groesse; }, karte);
-  else await page.selectOption('#cfg-kartengroesse', 'gross');
+  else await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.locator('#cfg-seed').fill(seed);
   await page.locator('#start-button').click();
   await expect(page.locator('#menu-overlay')).toBeHidden();

@@ -15,7 +15,7 @@ async function starte(page) {
   await page.goto('/');
   await page.evaluate(() => localStorage.removeItem('pa.musik.v1'));
   await page.reload();
-  await page.selectOption('#cfg-kartengroesse', 'gross');
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.locator('#start-button').click();
   await expect(page.locator('#menu-overlay')).toBeHidden();
   await page.waitForFunction(() => window.__PA__?.game?.match?.status === 'playing');
@@ -144,7 +144,7 @@ test('Kameraeffekte: Beben schaltet durch, Schalter wirken und bleiben gespeiche
   const fehler = await starte(page);
   await page.evaluate(() => localStorage.removeItem('pa.kameraeffekte'));
   await page.reload();
-  await page.selectOption('#cfg-kartengroesse', 'gross');
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.locator('#start-button').click();
   await expect(page.locator('#menu-overlay')).toBeHidden();
   await page.locator('#hud-menue-knopf').click();
@@ -169,7 +169,7 @@ test('Kameraeffekte: Beben schaltet durch, Schalter wirken und bleiben gespeiche
 
   // Nach dem Neuladen gilt die Wahl weiter (vor dem Matchstart gelesen).
   await page.reload();
-  await page.selectOption('#cfg-kartengroesse', 'gross');
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.locator('#start-button').click();
   await expect(page.locator('#menu-overlay')).toBeHidden();
   const nach = await stand();
