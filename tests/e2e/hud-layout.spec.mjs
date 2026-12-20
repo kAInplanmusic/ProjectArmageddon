@@ -24,6 +24,7 @@ async function oeffne(page, seed) {
   await page.locator('#cfg-fraktion-0').selectOption('pirates');
   await page.locator('#cfg-fraktion-1').selectOption('machina');
   await page.locator('#cfg-seed').fill(seed);
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.locator('#start-button').click();
   await expect(page.locator('#menu-overlay')).toBeHidden();
   return fehler;

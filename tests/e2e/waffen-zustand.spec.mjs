@@ -14,6 +14,7 @@ async function matchStarten(page, seed = '4') {
   page.on('pageerror', e => fehler.push(String(e)));
   await page.goto('/');
   await page.fill('#cfg-seed', seed);
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.click('#start-button');
   await expect(page.locator('#menu-overlay')).toBeHidden();
   await expect(page.locator('#weapon-list .weapon-item').first()).toBeVisible();

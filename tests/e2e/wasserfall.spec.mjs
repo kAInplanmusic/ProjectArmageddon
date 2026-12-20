@@ -13,6 +13,7 @@ test('Wasserfall: Band und Gischt an der Fallstelle, nur am Fels', async ({ page
   await page.waitForFunction(() => Boolean(window.__PA__));
   if (await page.locator('#home-anpassen').isVisible()) await page.locator('#home-anpassen').click();
   await page.locator('#cfg-seed').fill('32');
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.locator('#start-button').click();
   await expect(page.locator('#menu-overlay')).toBeHidden();
   await page.waitForFunction(() => (window.__PA__.game.renderer.wasserFuesse ?? []).length >= 3, null, { timeout: 30_000 });

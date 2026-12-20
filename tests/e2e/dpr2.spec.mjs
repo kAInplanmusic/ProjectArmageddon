@@ -18,6 +18,7 @@ test('DPR 2: HUD und Figuren liegen im Bild, Aufnahmen haben doppelte Pixelzahl'
   await page.waitForFunction(() => Boolean(window.__PA__));
   await page.evaluate(() => window.__PA__.setAutoLoop(false));
   await page.locator('#cfg-seed').fill('1234');
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.locator('#start-button').click();
   await expect(page.locator('#menu-overlay')).toBeHidden();
   await page.waitForTimeout(1800);

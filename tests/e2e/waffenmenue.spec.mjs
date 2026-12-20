@@ -8,6 +8,7 @@ import { test, expect } from './helfer/test-basis.mjs';
 async function matchStarten(page, tap = false) {
   await page.goto('/');
   await page.fill('#cfg-seed', '4');
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   if (tap) await page.tap('#start-button'); else await page.click('#start-button');
   await expect(page.locator('#menu-overlay')).toBeHidden();
   await expect(page.locator('#weapon-list .weapon-item').first()).toBeVisible();

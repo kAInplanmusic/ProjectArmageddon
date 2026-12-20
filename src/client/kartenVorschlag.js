@@ -2,8 +2,9 @@
  * Menü: Kartengröße folgt der Figurenzahl (Vorschlag, keine Regel).
  *
  * Solange die Spielerin die Kartengröße nicht selbst gewählt hat, setzt eine Änderung von „Teams" oder „Einheiten je Spieler" die
- * Größe auf `mapGroesseFuerFiguren(Teams × Einheiten)` (`engine/karte.js`). Eine eigene Wahl bleibt stehen. Das Format 24:9 und die
- * Stufe `gross` sind die Menü-Vorgabe (`index.html`); die Engine-Vorgabe für Replays ohne Angabe bleibt 16:9/mittel.
+ * Größe auf `mapGroesseFuerFiguren(Teams × Einheiten)` (`engine/karte.js`). Eine eigene Wahl bleibt stehen. Die Menü-Vorgabe ist
+ * seit 2026-12-20 „automatisch“ (TODO 2.12b), das Format 24:9 (`index.html`); die Engine-Vorgabe für Replays ohne Angabe
+ * bleibt 16:9/mittel.
  *
  * @module kartenVorschlag
  */

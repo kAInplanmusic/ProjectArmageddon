@@ -10,6 +10,7 @@ test('Einstieg: erste Partie zeigt die Führung, Zielen schaltet weiter, Übersp
   await page.addInitScript(() => { if (!sessionStorage.getItem('einstieg-test')) { localStorage.removeItem('pa.einstieg.v1'); sessionStorage.setItem('einstieg-test', '1'); } });
   await page.goto('/');
   await page.waitForFunction(() => Boolean(window.__PA__?.game));
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.locator('#start-button').click();
   await page.waitForFunction(() => window.__PA__?.game?.match?.status === 'playing', null, { timeout: 20_000 });
 

@@ -86,6 +86,7 @@ test.describe('Sidegrade-Auswahl im Menü', () => {
       return gesetzt;
     });
 
+    await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
     await page.locator('#start-button').click();
     await page.waitForFunction(() => window.__PA__?.game?.match?.status === 'playing');
 
@@ -120,6 +121,7 @@ test.describe('Sidegrade-Auswahl im Menü', () => {
     // Die Abwärtskompatibilität im Browser: Standard ist „ohne Sidegrade", und
     // dann darf sich nichts ändern.
     await page.goto('/');
+    await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
     await page.locator('#start-button').click();
     await page.waitForFunction(() => window.__PA__?.game?.match?.status === 'playing');
 

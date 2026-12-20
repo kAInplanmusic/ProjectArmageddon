@@ -16,6 +16,7 @@ async function oeffne(page) {
   // Höhlenkarte: über der Figur liegt Gelände, an dem das Seil Halt findet.
   await page.locator('#cfg-erweitert').evaluate(d => { d.open = true; });
   await page.locator('#cfg-kartenart').selectOption('hoehle');
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.locator('#start-button').click();
   await expect(page.locator('#menu-overlay')).toBeHidden();
   await expect.poll(() => page.evaluate(() => window.__PA__.isGrounded()), { timeout: 15000 }).toBe(true);

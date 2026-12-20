@@ -13,6 +13,7 @@ async function oeffne(page, { seed = '20260910', fraktionen = null } = {}) {
     for (const [t, id] of fraktionen.entries()) await page.locator(`#cfg-fraktion-${t}`).selectOption(id);
   }
   await page.locator('#cfg-seed').fill(seed);
+  await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.locator('#start-button').click();
   await expect(page.locator('#menu-overlay')).toBeHidden();
   await page.waitForFunction(
