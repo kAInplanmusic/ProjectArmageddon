@@ -55,6 +55,6 @@ Keine externe Konfiguration (`config.yaml` mit MCP-Servern) erforderlich.
 docs/anforderungen-2026-11-05.md
 docs/entwurf-onboarding-sidegrades-counterplay.md
 docs/UEBERGABE-2026-11-12.md
-docs/TODO.md
+docs/EndSSOT.md
 ... (weitere 100 Dateien)
 ```

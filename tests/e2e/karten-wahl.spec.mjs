@@ -29,6 +29,7 @@ const FAKE_WEBGL = () => {
 
 test('Beschriftung deutsch, Felder verweisen auf den Hinweis, Kartenart-Gruppe „Rund“ mit drei Arten', async ({ page }) => {
   await oeffne(page);
+  await expect(page.locator('#cfg-kartengroesse')).toHaveValue('automatisch');
   await expect(page.locator('#cfg-kartengroesse option[value="kolossal"]')).toHaveText(/Kolossal · 55 s · sehr groß, nur 1:1/);
   const gruppe = page.locator('#cfg-kartenart optgroup');
   await expect(gruppe).toHaveAttribute('label', /Rund/);
@@ -39,6 +40,12 @@ test('Beschriftung deutsch, Felder verweisen auf den Hinweis, Kartenart-Gruppe �
   const hinweis = page.locator('#cfg-kartenwahl-hinweis');
   await expect(hinweis).toHaveAttribute('role', 'status');
   await expect(hinweis).toHaveAttribute('aria-live', 'polite');
+});
+
+test('Automatische Vorgabe bleibt bei Teamänderung aktiv', async ({ page }) => {
+  await oeffne(page);
+  await page.selectOption('#cfg-teams', '3');
+  await expect(page.locator('#cfg-kartengroesse')).toHaveValue('automatisch');
 });
 
 test('Runde Art wählen stellt das Format auf 1:1; Formatwechsel bleibt möglich, Lite-Sperrhinweis bleibt erhalten', async ({ page }) => {

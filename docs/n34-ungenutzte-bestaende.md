@@ -4,7 +4,7 @@
 
 **ENTSCHEIDUNGEN-2026-11-11, Punkt 4:** "N-34 ungenutzte Bestände als Referenz kennzeichnen, nichts löschen."
 
-**TODO.md:** "Ungenutzte Bestände klären: 73 von 126 Stoffen in keinem Rezept, `biom-objekte` (isometrisch, passt nicht zur Seitenansicht, 1/5 Platzhalter), `terrain-vorlagen`, 3 ungenutzte Texturen (`hecke`, `kies`, `asche`); verdrahten oder als Referenz kennzeichnen, keine Löschung ohne Freigabe (Maßnahme 7). `GPU_STOFFE = min(126, 32)`: GPU-Pfad hat nur 32 Stofffarben."
+**Historischer TODO.md-Auszug (Stand 2026-11-12, nicht der aktuelle Status):** "Ungenutzte Bestände klären: 73 von 126 Stoffen in keinem Rezept, `biom-objekte` (isometrisch, passt nicht zur Seitenansicht, 1/5 Platzhalter), `terrain-vorlagen`, 3 ungenutzte Texturen (`hecke`, `kies`, `asche`); verdrahten oder als Referenz kennzeichnen, keine Löschung ohne Freigabe (Maßnahme 7). `GPU_STOFFE = min(126, 32)`: GPU-Pfad hat nur 32 Stofffarben." Aktuelle Aufgaben: [`docs/EndSSOT.md`](EndSSOT.md).
 
 ---
 

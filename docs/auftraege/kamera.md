@@ -2,8 +2,8 @@
 
 *Stand: 2026-11-09 · Status: **C1, C2, C4, C5, C6 gebaut und getestet; C3 (Zeitlupe) bewusst nicht in diesem Teil.***
 
-Quelle: `docs/TODO.md`, Zeile KAMERA (MASTERDOTO Backlog Block 4, Fahrplan Nr. 5), Entscheidung des
-Auftraggebers 2026-11-05 (`docs/TODO.md` Abschnitt 7): „Höhepunkte inszenieren."
+Quelle: `docs/EndSSOT.md`, Zeile KAMERA (MASTERDOTO Backlog Block 4, Fahrplan Nr. 5), Entscheidung des
+Auftraggebers 2026-11-05 (`docs/EndSSOT.md` Abschnitt 7): „Höhepunkte inszenieren."
 
 ## 0. Was gebaut ist
 
@@ -24,7 +24,7 @@ Neuladen). Kameraführung unverändert grün: `tests/kamera-ziel.test.js`.
 ## 1. Warum die Verdrahtung so aussieht
 
 `src/client/main.js` ist eine **gemeinsame Datei** und wird von diesem Auftrag nur gelesen
-(`docs/TODO.md` §„Subagenten-Pakete", Regeln). Zwei Effekte brauchen aber Daten aus dem Browser:
+(`docs/EndSSOT.md` §„Subagenten-Pakete", Regeln). Zwei Effekte brauchen aber Daten aus dem Browser:
 
 - **Kettenzähler und Wasser-Sturz** hängen an Ereignissen. Sie sind deshalb Zweige in
   `client/ereignisse.js` (dort steht die Ereignistabelle für beide Betriebsarten) und laufen über den

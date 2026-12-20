@@ -1,13 +1,13 @@
 # MASTERDOTO — stillgelegt
 
 Diese Datei ist **keine Arbeitsliste** mehr. Die einzige offene Liste steht in
-[`docs/TODO.md`](docs/TODO.md), welche Quelle verbindlich ist in [`docs/SSOT.md`](docs/SSOT.md); die alte Historie steht unverändert in Git
+[`docs/EndSSOT.md`](docs/EndSSOT.md), welche Quelle verbindlich ist in [`docs/SSOT.md`](docs/SSOT.md); die alte Historie steht unverändert in Git
 (`git log -- MASTERDOTO.md`).
 
 Nur die von `check:docs` geprüften Kennzahlen bleiben als Kompatibilitätsvermerk:
 
 <!-- testzahlen:start (erzeugt von scripts/check-docs.mjs --schreiben, nicht von Hand ändern) -->
-- Unit/Integration (`npm test`): **3488 Tests**, 3487 grün, 1 übersprungen, 0 rot; 418 Testdateien beim Lauf (2026-12-20, Stand `786db6b85dcdf378ac05a5805bcca2ddfec2ab17`).
+- Unit/Integration (`npm test`): **3488 Tests**, 3487 grün, 1 übersprungen, 0 rot; 418 Testdateien beim Lauf (2026-12-20, Stand `b70640c4850e00e5ffae47cb01b2299b286ac792`).
 - Browser-E2E (`npx playwright test --list`): **425 Tests in 83 Spezifikationen** (Zählung 2026-12-17, Stand `d9bfe1ff`; das ist eine Zählung, kein Lauf).
 - Aktuelle Dateizahlen: `npm run check:docs` (zählt die getrackten Dateien). Erfassen: `npm run testlauf:erfassen`. Verlauf: `git log -p -- docs/testlauf.json`.
 <!-- testzahlen:ende -->

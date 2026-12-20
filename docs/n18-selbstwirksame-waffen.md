@@ -2,7 +2,7 @@
 
 ## Übersicht
 
-Laut TODO.md: "36 selbstwirksame Waffen (`special`/moveset): dokumentieren, was sie bewirken; 52 Waffen ohne Design-`damage` (Generator-Ersatzwert, Balance automatisch erzeugt); '1 von 150 Waffen wirkt nicht' (Stand skalierung/ki-im-betrieb, Messung 'balance:sweep').
+Historischer TODO-Auszug (kein aktueller Status; maßgeblich ist `docs/EndSSOT.md`): "36 selbstwirksame Waffen (`special`/moveset): dokumentieren, was sie bewirken; 52 Waffen ohne Design-`damage` (Generator-Ersatzwert, Balance automatisch erzeugt); '1 von 150 Waffen wirkt nicht' (Stand skalierung/ki-im-betrieb, Messung 'balance:sweep').
 
 **Analyse-Ergebnis:** 118 eindeutige `special:`-Werte in `weapons.js`, davon:
 - **35 echte Selbstwirkungen** (wirken auf den Schützen: Heilung, Schild, Bewegung, Buff, Munition, Turret, Mount)

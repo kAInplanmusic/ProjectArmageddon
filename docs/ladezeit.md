@@ -398,4 +398,4 @@ Karte mit anderen Stoffen holt die fehlenden nach. Der HTTP-Cache hält sie dana
 Offen im Startpfad (größte Posten des Hauptbündels, `vite build`, gerenderte Bytes):
 `shared/config/weapons.js` 176 kB, `client/main.js` 98 kB, `shared/config/factions.js` 70 kB,
 `client/renderer.js` 57 kB, `shared/config/backdrops.js` 50 kB. Ein echter Schnitt „Menü zuerst,
-Match-Code nachladen" verlangt, `main.js` zu zerlegen (siehe `docs/TODO.md` OPT-1/OPT-4).
+Match-Code nachladen" verlangt, `main.js` zu zerlegen (siehe `docs/EndSSOT.md` OPT-1/OPT-4).
