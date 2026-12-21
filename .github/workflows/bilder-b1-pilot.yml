@@ -20,6 +20,19 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pillow
+      # Ohne Schlüssel endete der Lauf bisher grün, ohne je ein Bild zu holen
+      # (tog.py liefert "nicht gesetzt", das Pilot-Skript schluckt das und
+      # beendet ohne Fehler). Der Guard meldet den fehlenden Schlüssel als
+      # Annotation und lässt den Job ausfallen — sichtbar ohne Log-Lesen.
+      - name: Schlüssel prüfen
+        env:
+          TOGETHER_API_KEY: ${{ secrets.TOGETHER_API_KEY }}
+        run: |
+          if [ -z "$TOGETHER_API_KEY" ]; then
+            echo "::error::TOGETHER_API_KEY ist als Repo-Secret nicht gesetzt — B1 kann keine Bilder erzeugen (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          echo "Schlüssel vorhanden."
       - name: Erzeugen
         env:
           TOGETHER_API_KEY: ${{ secrets.TOGETHER_API_KEY }}
