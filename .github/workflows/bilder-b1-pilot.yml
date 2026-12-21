@@ -1,5 +1,6 @@
 # B1 / SPR-4 Pilot: eine Figur der Fraktion „pixel" als 8-Bit-Figur neu erzeugen (docs/auftraege/bildagenten-2026-11-09.md).
-# Läuft nur von Hand (Actions → „Bilder B1 Pilot" → Run workflow). Braucht das Repo-Secret TOGETHER_API_KEY;
+# Läuft nur von Hand (Actions → „Bilder B1 Pilot" → Run workflow). Braucht das Repo-Secret TOGETHERAI_TOKEN —
+# der Workflow reicht es als Env TOGETHER_API_KEY durch, so liest es das Skript (tog.py);
 # der Schlüssel wird nie ausgegeben oder gespeichert. Ergebnis (Rohbilder, 8-Bit-Fassungen, Kontaktbogen)
 # als Artefakt `b1-pilot`; nichts wird ins Repo geschrieben, die Freigabe macht der Auftraggeber per Sicht.
 name: Bilder B1 Pilot
@@ -26,16 +27,16 @@ jobs:
       # Annotation und lässt den Job ausfallen — sichtbar ohne Log-Lesen.
       - name: Schlüssel prüfen
         env:
-          TOGETHER_API_KEY: ${{ secrets.TOGETHER_API_KEY }}
+          TOGETHER_API_KEY: ${{ secrets.TOGETHERAI_TOKEN }}
         run: |
           if [ -z "$TOGETHER_API_KEY" ]; then
-            echo "::error::TOGETHER_API_KEY ist als Repo-Secret nicht gesetzt — B1 kann keine Bilder erzeugen (Settings → Secrets and variables → Actions)."
+            echo "::error::Repo-Secret TOGETHERAI_TOKEN ist nicht gesetzt oder leer — B1 kann keine Bilder erzeugen (Settings → Secrets and variables → Actions)."
             exit 1
           fi
-          echo "Schlüssel vorhanden."
+          echo "Schlüssel vorhanden (Secret TOGETHERAI_TOKEN, als Env TOGETHER_API_KEY durchgereicht)."
       - name: Erzeugen
         env:
-          TOGETHER_API_KEY: ${{ secrets.TOGETHER_API_KEY }}
+          TOGETHER_API_KEY: ${{ secrets.TOGETHERAI_TOKEN }}
         run: python3 scripts/sprites-erzeugen/b1-pixel-pilot.py --ausfuehren --ziel b1-pilot
       - name: Ergebnis ablegen
         if: always()
