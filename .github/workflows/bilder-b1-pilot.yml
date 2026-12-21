@@ -37,7 +37,28 @@ jobs:
       - name: Erzeugen
         env:
           TOGETHER_API_KEY: ${{ secrets.TOGETHERAI_TOKEN }}
-        run: python3 scripts/sprites-erzeugen/b1-pixel-pilot.py --ausfuehren --ziel b1-pilot
+        # Die Ausgabe wird mitgelesen: `tog.py` liefert Fehler als Textzeile
+        # ("ERR …"), die hier als Annotation sichtbar wird — sonst endet ein
+        # Anbieter-Fehler im unsichtbaren Log (Blob-Adressen sind für
+        # Nachleser gesperrt).
+        run: |
+          set +e
+          python3 scripts/sprites-erzeugen/b1-pixel-pilot.py --ausfuehren --ziel b1-pilot 2>&1 | tee erzeugung.log
+          code=${PIPESTATUS[0]}
+          set -e
+          if [ "$code" -ne 0 ] || grep -q "ERR " erzeugung.log; then
+            grep "ERR " erzeugung.log | head -5 | while IFS= read -r zeile; do
+              echo "::error::${zeile}"
+            done || true
+            echo "::error::B1-Erzeugung fehlgeschlagen (Skript-Exit $code, siehe ERR-Zeilen oben)."
+            exit 1
+          fi
+          n=$(find b1-pilot -type f 2>/dev/null | wc -l)
+          if [ "$n" -eq 0 ]; then
+            echo "::error::Keine Bilder erzeugt, aber auch keine Fehlermeldung — unerwarteter Leerlauf."
+            exit 1
+          fi
+          echo "::notice::B1: $n Datei(en) erzeugt."
       - name: Ergebnis ablegen
         if: always()
         uses: actions/upload-artifact@v4
