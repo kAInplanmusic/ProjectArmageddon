@@ -135,3 +135,16 @@ export function ladeTierPosenVor(art) {
   const manifest = Object.values(manifestTabelle()[art] ?? {})[0];
   for (const pose of Object.keys(manifest?.posen ?? {})) holeTierPose(art, pose);
 }
+
+/** Besucher und Unglücke der Ereignisse (TODO 2.13): alle Arten unter `assets/besucher/`. */
+export const BESUCHER_BILDER = Object.freeze(Object.keys(TIER_ANSICHT).filter(art => TIER_ANSICHT[art].ordner.startsWith('besucher/')));
+
+/**
+ * Bildquelle der Tierbühne für Besucher: lädt beim Anlegen alle Posen aller Besucher vor, damit ein Besucher
+ * schon im ersten Bild seines Auftritts zu sehen ist (sonst fehlt er, bis seine Pose geladen ist).
+ * @returns {(art: string, pose: string) => ({bild, anker, kante, spiegeln}|null)}
+ */
+export function besucherBildquelle() {
+  for (const art of BESUCHER_BILDER) ladeTierPosenVor(art);
+  return holeTierPose;
+}

@@ -37,7 +37,7 @@ const SCHWACH = 0.35;
  */
 /** Besucher, deren Wirkung den wartenden Besucher abräumt (Fassung 10 und 13). */
 const BESUCHER_ARTEN = Object.freeze(['blondine', 'heiler', 'strickoma', 'yeti', 'pilzschamanin', 'schrotthaendler']);
-/** Ersatz, solange ein Besucher kein Bild hat. */
+/** Ersatz, falls das Bild eines Besuchers fehlt oder nicht lädt (seit 2026-12-01 haben alle Besucher Bilder). */
 const ERSATZZEICHEN = Object.freeze({ yeti: '🦍', pilzschamanin: '🍄', schrotthaendler: '🧰', dealer: '🕴️' });
 
 export const AUFTRITTE = Object.freeze({
