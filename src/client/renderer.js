@@ -14,7 +14,7 @@ import { WATER_SCALE, TEAM_COLORS } from '../shared/config/match-konstanten.js';
 import { teamMarke } from './teamFarben.js';
 import { DEFAULT_TERRAIN_PALETTE } from '../shared/config/backdrops.js';
 import { TierBuehne } from './tierBuehne.js';
-import { holeTierPose, ladeTierPosenVor } from './tierBilder.js';
+import { besucherBildquelle, holeTierPose, ladeTierPosenVor } from './tierBilder.js';
 import { prefersReducedMotion } from './dom.js';
 import { zeichneWindPfeil } from './windPfeil.js';
 import {
@@ -2207,7 +2207,7 @@ export class Renderer {
     this.#drawFigurEffekte();
     this.#drawGuenther(state.guenther);
     this.#drawCookie(state.cookie);
-    this.tierBuehne.besucherBild ??= (art, pose) => holeTierPose(art, pose); this.tierBuehne.figurSkala = this.figurSkala; // Besucher (TODO 2.13)
+    this.tierBuehne.besucherBild ??= besucherBildquelle(); this.tierBuehne.figurSkala = this.figurSkala; // Besucher (TODO 2.13)
     this.tierBuehne.zeichne(this.ctx);
     this.#drawProjectiles(state.projectiles ?? [], state.entities ?? []);
     this.#drawWiederholung(wiederholung);

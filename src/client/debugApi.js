@@ -118,6 +118,10 @@ export function exposeDebugApi(game) {
       }),
       /** Erdbeben-Optik wie das Ereignis `terrain_quake` (nur Anzeige; für Tests lokal auslösbar). */
       beben: nutzlast => game.renderer.bebenOptik(nutzlast),
+      /** Ereignis an die Tierbühne geben (nur Anzeige, Besucher-Auftritt ohne Motor; für Tests). */
+      tierEreignis: (typ, nutzlast) => game.renderer.tierBuehne.ereignis(typ, nutzlast),
+      /** Ladestand einer Tier- oder Besucherpose: true, sobald das Bild bereitliegt. */
+      tierPoseGeladen: (art, pose) => Boolean(game.renderer.tierBuehne.besucherBild?.(art, pose)?.bild),
       /** Risse und Geröllzellen nach Einschlägen (Zähler und die letzten Zellen). */
       optik: () => ({ ...game.renderer.optik }),
       /** Bildschirmpunkt (Zeichenflächenpixel) eines Kartenpunkts bei aktueller Kamera. */
