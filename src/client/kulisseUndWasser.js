@@ -74,7 +74,8 @@ function zeichneKulisse(r) {
       drawLandmarks(himmel.ctx, r.width, r.height, r.scenery, horizont);
       c = r.kulissenSchicht = { himmel, bewegt, scenery: r.scenery, w: r.width, h: r.height, zeit: -Infinity };
     }
-    if (neu || r.time - c.zeit >= KULISSE_BILDER || r.time < c.zeit) {
+    const frisch = neu || r.time - c.zeit >= KULISSE_BILDER || r.time < c.zeit;
+    if (frisch) {
       c.bewegt.ctx.setTransform(1, 0, 0, 1, 0, 0);
       c.bewegt.ctx.clearRect(0, 0, c.bewegt.canvas.width, c.bewegt.canvas.height);
       c.bewegt.ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
@@ -82,11 +83,39 @@ function zeichneKulisse(r) {
       c.bewegt.ctx.setTransform(1, 0, 0, 1, 0, 0);
       c.zeit = r.time;
     }
-    r.ctx.drawImage(c.himmel.canvas, 0, 0, r.width, r.height);
-    const oben = Math.ceil(r.height * KULISSE_BEWEGT_ANTEIL);
-    r.ctx.drawImage(c.bewegt.canvas, 0, 0, c.bewegt.canvas.width, c.bewegt.canvas.height, 0, 0, r.width, oben);
+    legeKulisseAuf(r, c, frisch, schicht);
     zeichneWetterHinten(r); // Nebelbänke und Blitz auch in der generativen Szene
   }
+
+/**
+ * Himmel und bewegte Schicht auflegen. Solange die bewegte Schicht unverändert ist, liegen beide als EIN
+ * deckendes Bild bereit: Das Hochskalieren der halb aufgelösten Schicht kostet ohne GPU bei 1920×1080 rund
+ * 6 ms je Bild, ein 1:1-Auflegen unter 1 ms. Wird ohnehin jedes Bild neu gezeichnet (unter 20 Bildern/s),
+ * entfällt der Umweg.
+ */
+function legeKulisseAuf(r, c, frisch, schicht) {
+  const oben = Math.ceil(r.height * KULISSE_BEWEGT_ANTEIL);
+  const male = ctx => {
+    ctx.drawImage(c.himmel.canvas, 0, 0, r.width, r.height);
+    ctx.drawImage(c.bewegt.canvas, 0, 0, c.bewegt.canvas.width, c.bewegt.canvas.height, 0, 0, r.width, oben);
+  };
+  if (frisch) {
+    // Zusammenlegen lohnt nur, wenn die letzte Zeichnung mindestens einmal wiederverwendet wurde.
+    c.gesamtGilt = false;
+    c.lohnt = c.wiederverwendet === true;
+    c.wiederverwendet = false;
+    if (!c.lohnt) { male(r.ctx); return; }
+  } else {
+    c.wiederverwendet = true;
+  }
+  if (!c.gesamtGilt) {
+    c.gesamt ??= schicht();
+    if (!c.gesamt) { male(r.ctx); return; }
+    male(c.gesamt.ctx);
+    c.gesamtGilt = true;
+  }
+  r.ctx.drawImage(c.gesamt.canvas, 0, 0, r.width, r.height);
+}
 
   /** Lädt die Hochkant-Fassung der Kulisse einmalig und nur bei Bedarf. */
 function ladeHochBild(r, backdrop) {
