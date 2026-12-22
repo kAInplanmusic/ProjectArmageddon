@@ -465,6 +465,19 @@ select option { background: #14181d; color: var(--ink); }
 @media (max-width: 860px) {
   #menu-overlay .overlay-card { grid-template-columns: minmax(0, 1fr); }
 }
+/* Telefon quer: erst einrichten und starten, dann der Rest. Logo und Tastenliste füllten den ersten Bildschirm, der
+   Startknopf lag weit darunter. Die Startzeile haftet am unteren Rand der Karte. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  #menu-overlay .overlay-card {
+    width: calc(100% - 16px); max-height: calc(100% - 12px); gap: 10px; padding: 10px 12px;
+    grid-template-columns: minmax(0, 1fr); grid-template-areas: 'konfig' 'weitere' 'keymap' 'marke';
+  }
+  #menu-overlay .menu-konfig { gap: 8px; padding: 8px 12px 0; }
+  #menu-overlay .konfig-titel { font-size: 20px; padding-bottom: 2px; }
+  #menu-overlay .menu-logo { width: min(100%, 110px); }
+  #menu-overlay .start-zeile { position: sticky; bottom: -10px; z-index: 2; padding: 8px 0 12px; background: #15191c; }
+  #menu-overlay .start-zeile button { min-height: 44px; padding-block: 6px; }
+}
 
 /* ======================================================= Sieg-Dialog (Entwurf „VICTORY!“) */
 #end-overlay .overlay-card {
@@ -493,11 +506,12 @@ select option { background: #14181d; color: var(--ink); }
 #end-overlay .sieg-schaedel { width: 84px; height: 84px; filter: drop-shadow(0 0 16px rgba(124, 252, 0, 0.55)); }
 /* Revanche und Menü bleiben sichtbar: Rangliste und Kennzahlen schoben sie auf dem Telefon rund 500 px unter den Rand. */
 #end-overlay .end-knoepfe {
-  position: sticky; bottom: 0; z-index: 2; padding: 8px 0; background: rgba(20, 23, 27, 0.97);
+  /* −24 px: bis an den Kartenrand (Innenabstand der Karte), sonst schaut darunter Text hervor. */
+  position: sticky; bottom: -24px; z-index: 2; padding: 10px 0 22px; background: #15191c;
 }
 #end-overlay .end-knoepfe button { min-height: 44px; }
 @media (max-height: 520px) {
-  #end-overlay .end-knoepfe { padding: 4px 0; }
+  #end-overlay .end-knoepfe { padding: 8px 0 12px; }
   #end-overlay .end-knoepfe button { padding-top: 6px; padding-bottom: 6px; font-size: 18px; }
 }
 #winner-text {
