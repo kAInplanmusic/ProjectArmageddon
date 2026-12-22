@@ -409,19 +409,30 @@ function ausDichte(maske, rng, d, fein = 5) {
   const n = new Float32Array(nw * nh);
   for (let i = 0; i < n.length; i += 1) n[i] = (rng.next() - 0.5) * 2 * fein;
   const bm = maske.bitmap;
+  // Spaltenanteile einmal je Spalte statt einmal je Pixel.
+  const feldSpalte = new Int32Array(B);
+  const feldAnteil = new Float64Array(B);
+  const rauschSpalte = new Int32Array(B);
+  const rauschAnteil = new Float64Array(B);
+  for (let x = 0; x < B; x += 1) {
+    const i = Math.floor(x / G);
+    feldSpalte[x] = i;
+    feldAnteil[x] = (x - i * G) / G;
+    const inx = Math.floor(x / Z);
+    rauschSpalte[x] = inx;
+    rauschAnteil[x] = (x - inx * Z) / Z;
+  }
   for (let y = 0; y < H; y += 1) {
     const j = Math.floor(y / G);
     const tv = (y - j * G) / G;
     const jn = Math.floor(y / Z);
     const sv = (y - jn * Z) / Z;
     for (let x = 0; x < B; x += 1) {
-      const i = Math.floor(x / G);
-      const tu = (x - i * G) / G;
-      const k = j * gw + i;
+      const tu = feldAnteil[x];
+      const k = j * gw + feldSpalte[x];
       const w = (feld[k] * (1 - tu) + feld[k + 1] * tu) * (1 - tv) + (feld[k + gw] * (1 - tu) + feld[k + gw + 1] * tu) * tv;
-      const inx = Math.floor(x / Z);
-      const su = (x - inx * Z) / Z;
-      const m = jn * nw + inx;
+      const su = rauschAnteil[x];
+      const m = jn * nw + rauschSpalte[x];
       const r = (n[m] * (1 - su) + n[m + 1] * su) * (1 - sv) + (n[m + nw] * (1 - su) + n[m + nw + 1] * su) * sv;
       bm[y * B + x] = w + r > 0 ? 1 : 0;
     }

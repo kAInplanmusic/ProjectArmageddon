@@ -29,6 +29,38 @@ const HALB_H = 5; // 20 px hoch → ±10 px → ±5 Zellen
 const KOPF = 11; // 22 px Kopfhöhe für einen Stand
 
 /**
+ * Flutfüllung (4er-Nachbarschaft) über die durchlässigen Zellen, ausgehend von `saat` — zeilenweise in Läufen statt Zelle für
+ * Zelle. Ergebnis: 1 = von einer Saat aus erreichbar.
+ *
+ * @param {Uint8Array} offen - 1 = durchlässig
+ */
+function flute(offen, w, h, saat) {
+  const feld = new Uint8Array(w * h);
+  const stapel = [];
+  for (const i of saat) if (i >= 0 && offen[i]) stapel.push(i);
+  while (stapel.length > 0) {
+    const i = stapel.pop();
+    if (feld[i]) continue;
+    const basis = i - (i % w);
+    let a = i;
+    while (a > basis && offen[a - 1]) a -= 1;
+    let b = i;
+    while (b < basis + w - 1 && offen[b + 1]) b += 1;
+    feld.fill(1, a, b + 1);
+    for (const versatz of [-w, w]) {
+      if (basis + versatz < 0 || basis + versatz >= w * h) continue;
+      let inLauf = false;
+      for (let k = a + versatz; k <= b + versatz; k += 1) {
+        const neu = offen[k] === 1 && feld[k] === 0;
+        if (neu && !inLauf) stapel.push(k);
+        inLauf = neu;
+      }
+    }
+  }
+  return feld;
+}
+
+/**
  * @param {Uint8Array} bitmap - 1 = fest, volle Auflösung
  * @param {number} width
  * @param {number} height
@@ -54,20 +86,11 @@ export function pruefeDurchgaenge(bitmap, width, height, starts) {
     return summe[y1 * W + x1] - summe[y0 * W + x1] - summe[y1 * W + x0] + summe[y0 * W + x0] === 0;
   };
 
-  const flute = (ok, saat) => {
-    const feld = new Uint8Array(w * h);
-    const schlange = new Int32Array(w * h);
-    let kopf = 0; let ende = 0;
-    for (const i of saat) if (i >= 0 && !feld[i] && ok(i % w, (i - (i % w)) / w)) { feld[i] = 1; schlange[ende++] = i; }
-    while (kopf < ende) {
-      const i = schlange[kopf++]; const x = i % w; const y = (i - x) / w;
-      if (x > 0 && !feld[i - 1] && ok(x - 1, y)) { feld[i - 1] = 1; schlange[ende++] = i - 1; }
-      if (x < w - 1 && !feld[i + 1] && ok(x + 1, y)) { feld[i + 1] = 1; schlange[ende++] = i + 1; }
-      if (y > 0 && !feld[i - w] && ok(x, y - 1)) { feld[i - w] = 1; schlange[ende++] = i - w; }
-      if (y < h - 1 && !feld[i + w] && ok(x, y + 1)) { feld[i + w] = 1; schlange[ende++] = i + w; }
-    }
-    return feld;
-  };
+  // Durchlässig als Feld: Luft, und Zellen, in die der Figurenkasten passt (einmal gerechnet, die Flut liest nur).
+  const offen = new Uint8Array(w * h);
+  for (let i = 0; i < offen.length; i += 1) offen[i] = fest[i] ? 0 : 1;
+  const passt = new Uint8Array(w * h);
+  for (let y = HALB_H; y + HALB_H + 1 <= h; y += 1) for (let x = HALB_B; x + HALB_B + 1 <= w; x += 1) passt[y * w + x] = frei(x, y) ? 1 : 0;
 
   const saatLuft = [];
   const saatRaum = [];
@@ -78,8 +101,8 @@ export function pruefeDurchgaenge(bitmap, width, height, starts) {
     saatLuft.push(y * w + x);
     for (let d = 0; d <= 4; d += 1) if (y - d >= 0 && frei(x, y - d)) { saatRaum.push((y - d) * w + x); break; }
   }
-  const luft = flute((x, y) => !fest[y * w + x], saatLuft);
-  const raum = flute(frei, saatRaum);
+  const luft = flute(offen, w, h, saatLuft);
+  const raum = flute(passt, w, h, saatRaum);
 
   const bodenBei = (x, y) => {
     for (let d = 0; d <= 4; d += 1) {
