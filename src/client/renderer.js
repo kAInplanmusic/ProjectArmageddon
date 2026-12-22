@@ -76,6 +76,7 @@ import {
 } from './weaponAnimation.js';
 import { drawAmbient } from './sceneryPainter.js';
 import { FANTASYWALD_BIOM, plaziereFantasyDeko, zeichneFantasyNebel, zeichneFeenlichter } from './fantasywaldDeko.js';
+import { zeichneVignette } from './bildschirmSchichten.js';
 import { zeichneWetterVorn, zeichneWetterWelt, zeichneSchneeAuflage } from './wetterLicht.js';
 
 /** Darstellungsgröße des Soldaten gegenüber dem 14 × 20 Pixel großen Körper (nur Anzeige). */
@@ -400,7 +401,6 @@ export class Renderer {
     this.canvas.width = breite;
     this.canvas.height = hoehe;
     this.#liesAnzeigefaktor();
-    this.vignetteMass = null;
     return true;
   }
 
@@ -2262,26 +2262,7 @@ export class Renderer {
       drawAmbient(this.ctx, this.schirmB, this.schirmH, this.scenery, this.time, true, this.partikelDichte);
     }
     zeichneWetterVorn(this.schirm, this.partikelDichte);
-    this.#drawVignette();
-  }
-
-  /** Dunkle Ränder über der Spielwelt (Bildschirm-Effekt, kein Spielzustand): Tiefe und Düsternis. */
-  #drawVignette() {
-    const ctx = this.ctx;
-    const b = ctx.canvas.width;
-    const h = ctx.canvas.height;
-    if (!(b > 0) || !(h > 0)) return;
-    if (this.vignetteMass?.b !== b || this.vignetteMass?.h !== h) {
-      const g = ctx.createRadialGradient(b / 2, h * 0.55, Math.min(b, h) * 0.3, b / 2, h * 0.55, Math.hypot(b, h) * 0.52);
-      g.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      g.addColorStop(1, 'rgba(2, 4, 8, 0.55)');
-      this.vignetteMass = { b, h, g };
-    }
-    ctx.save();
-    ctx.resetTransform(); // nicht `setTransform`: Der Ruck-Test fängt dessen Aufrufe ab
-    ctx.fillStyle = this.vignetteMass.g;
-    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    ctx.restore();
+    zeichneVignette(this.ctx);
   }
 
   /**
