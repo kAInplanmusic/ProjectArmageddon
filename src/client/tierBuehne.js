@@ -63,6 +63,8 @@ export class TierBuehne {
   #wartend = null;
   /** Unglücke (Fassung 11): Fahrzeuge mit Ablauf `{art, alter, dauer, schritte:[{bis, pose, x, y, x2?, y2?}], spiegeln}`. */
   #fahrzeuge = [];
+  /** Vom Renderer gesetzt: Kartenbreite in Pixeln; Besucher treten auf die Seite der Figur, die zur Kartenmitte zeigt. */
+  karteBreite = 0;
   /** Vom Renderer gesetzt: `(art, pose) => {bild, anker, kante, spiegeln}|null` (`tierBilder.holeTierPose`) und der Figurenmaßstab. */
   besucherBild = null;
   /** Rattenschwarm (Fassung 9): `{pfad, anzahl, richtung, alter, dauer}` oder `null`. */
@@ -114,6 +116,14 @@ export class TierBuehne {
     // Eine Blase je Sprecher: die neue ersetzt die alte.
     this.#blasen = this.#blasen.filter(b => b.wer !== wer);
     this.#blasen.push({ text, wer, x, y, pegel, rest, dauer: rest, farbe });
+  }
+
+  /**
+   * Seite neben der Figur am Kartenpunkt `x`: +1 (rechts), wenn die Figur in der linken Kartenhälfte steht, sonst -1.
+   * So steht der Besucher zur Kartenmitte hin und nicht am Rand oder unter der Teamtafel. Ohne Kartenbreite links (wie bisher).
+   */
+  #seite(x) {
+    return this.karteBreite > 0 && x < this.karteBreite / 2 ? 1 : -1;
   }
 
   #starteAuftritt(name, x, y) {
@@ -182,11 +192,12 @@ export class TierBuehne {
         if (BESUCHER_ARTEN.includes(n.art)) this.#wartend = null;
         if (n.art === 'yeti' || n.art === 'pilzschamanin' || n.art === 'schrotthaendler') {
           // Fassung 13: Biom-Besucher wirken an ihrer Stelle (Auftritt wie Heiler und Strickoma).
+          const seite = this.#seite(x);
           this.#besucher = this.#besucher.filter(b => b.art !== n.art);
-          this.#besucher.push({ art: n.art, x: x - 46, y, blick: 1, alter: 0, dauer: 3.4, wirkung: 'wirkung' });
+          this.#besucher.push({ art: n.art, x: x + seite * 46, y, blick: -seite, alter: 0, dauer: 3.4, wirkung: 'wirkung' });
           const spruch = { yeti: 'Kuscheln oder Schneeball?', pilzschamanin: 'Ein Schlückchen gefällig?', schrotthaendler: 'Zum Mitnehmen, gratis!' }[n.art];
           const farbe = { yeti: '#9fd8ff', pilzschamanin: '#b07cc6', schrotthaendler: '#d9a441' }[n.art];
-          this.#blase(spruch, n.art, x - 46, y - 92 * (this.figurSkala || 1), { pegel: 0.7, rest: 2.6, farbe });
+          this.#blase(spruch, n.art, x + seite * 46, y - 92 * (this.figurSkala || 1), { pegel: 0.7, rest: 2.6, farbe });
           this.#teilchenDazu(n.art === 'yeti' ? 'stern' : n.art === 'pilzschamanin' ? 'herz' : 'kruemel', x, y - 24, 8, { streuX: 40, abnahme: 0.02, farbe });
           this.#starteAuftritt('ereignis_blondine', x, y);
           break;
@@ -195,8 +206,9 @@ export class TierBuehne {
           // Fassung 16: Der Dealer taucht kurz neben dem Kunden auf und nuschelt (kann nicht richtig reden).
           if (n.phase === 'angebot') {
             this.#besucher = this.#besucher.filter(b => b.art !== 'dealer');
-            this.#besucher.push({ art: 'dealer', x: x - 40, y, blick: 1, alter: 0, dauer: 4, wirkung: 'wirkung' });
-            this.#blase('Ey … du … Deal?', 'dealer', x - 40, y - 80 * (this.figurSkala || 1), { pegel: 0.4, rest: 2.6, farbe: '#d9a441' });
+            const seite = this.#seite(x);
+            this.#besucher.push({ art: 'dealer', x: x + seite * 40, y, blick: -seite, alter: 0, dauer: 4, wirkung: 'wirkung' });
+            this.#blase('Ey … du … Deal?', 'dealer', x + seite * 40, y - 80 * (this.figurSkala || 1), { pegel: 0.4, rest: 2.6, farbe: '#d9a441' });
           } else if (n.phase === 'handel') this.#teilchenDazu('stern', x, y - 30, 6, { streuX: 14, abnahme: 0.03, r: 6, farbe: '#d9a441' });
           break;
         }
@@ -249,23 +261,24 @@ export class TierBuehne {
         }
         if (n.art === 'blondine' || n.art === 'heiler' || n.art === 'strickoma') {
           // Die Blondine tritt neben die Figur, Heiler und Strickoma stehen am Bodenpunkt des Ereignisses.
-          const neben = -46; // neben die Figur, nicht auf sie
+          const seite = this.#seite(x);
           const fussY = n.art === 'blondine' ? y + 10 : y;
           this.#besucher = this.#besucher.filter(b => b.art !== n.art);
-          this.#besucher.push({ art: n.art, x: x + neben, y: fussY, blick: 1, alter: 0, dauer: 3.4,
+          // neben die Figur (zur Kartenmitte hin), nicht auf sie; der Besucher schaut zur Figur
+          this.#besucher.push({ art: n.art, x: x + seite * 46, y: fussY, blick: -seite, alter: 0, dauer: 3.4,
             wirkung: n.art === 'blondine' && n.ausgang !== 'kuss' ? 'auftritt' : 'wirkung' });
         }
         if (n.art === 'blondine' && n.ausgang === 'kuss') {
-          this.#blase('Mwah! 💋', 'blondine', x - 46, y - 105 * (this.figurSkala || 1), { pegel: 0.6, rest: 2.2, farbe: '#ff5fa2' });
+          this.#blase('Mwah! 💋', 'blondine', x + this.#seite(x) * 46, y - 105 * (this.figurSkala || 1), { pegel: 0.6, rest: 2.2, farbe: '#ff5fa2' });
           this.#teilchenDazu('herz', x, y - 30, 8, { streuX: 16, abnahme: 0.011 });
           this.#starteAuftritt('ereignis_blondine', x, y);
         } else if (n.art === 'blondine') {
-          this.#blase('HAHAHA! 😂', 'blondine', x - 46, y - 105 * (this.figurSkala || 1), { pegel: 1, rest: 2.4, farbe: '#e5484d' });
+          this.#blase('HAHAHA! 😂', 'blondine', x + this.#seite(x) * 46, y - 105 * (this.figurSkala || 1), { pegel: 1, rest: 2.4, farbe: '#e5484d' });
           this.#teilchenDazu('stern', x, y - 24, 4, { streuX: 12, abnahme: 0.03, r: 5 });
           this.#starteAuftritt('ereignis_blondine', x, y);
         } else if (n.art === 'strickoma') {
           const spruch = ['Gummibärchen, Schätzchen?', 'Zwei rechts, zwei links …', 'Wo ist mein Wollknäuel?', 'Früher war hier alles Wiese!'];
-          this.#blase(spruch[Math.abs(Math.round(x)) % spruch.length], 'strickoma', x - 46, y - 92 * (this.figurSkala || 1), { pegel: 0.6, rest: 3, farbe: '#b07cc6' });
+          this.#blase(spruch[Math.abs(Math.round(x)) % spruch.length], 'strickoma', x + this.#seite(x) * 46, y - 92 * (this.figurSkala || 1), { pegel: 0.6, rest: 3, farbe: '#b07cc6' });
           this.#teilchenDazu('herz', x, y - 26, 4, { streuX: 30, abnahme: 0.015, farbe: '#ff9fd0' });
           this.#teilchenDazu('staub', x, y - 10, 6, { streuX: 36, abnahme: 0.02, r: 8, farbe: '#9aa86a' });
           this.#starteAuftritt('ereignis_blondine', x, y);
@@ -282,7 +295,7 @@ export class TierBuehne {
         } else if (n.art === 'regen') {
           this.#beben = { staerke: Math.max(this.#beben.staerke, 0.1), rest: 0.3, dauer: 0.3 };
         } else if (n.art === 'heiler') {
-          this.#blase('Rumpel-di-pumpel, heil ist der Kumpel!', 'heiler', x - 46, y - 90 * (this.figurSkala || 1), { pegel: 0.7, rest: 3, farbe: '#3fbf6a' });
+          this.#blase('Rumpel-di-pumpel, heil ist der Kumpel!', 'heiler', x + this.#seite(x) * 46, y - 90 * (this.figurSkala || 1), { pegel: 0.7, rest: 3, farbe: '#3fbf6a' });
           this.#teilchenDazu('herz', x, y - 30, 10, { streuX: 40, abnahme: 0.01, farbe: '#3fbf6a' });
           this.#starteAuftritt('ereignis_blondine', x, y);
         } else if (n.art === 'erdbeben') {
@@ -402,7 +415,8 @@ export class TierBuehne {
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(ein, aus));
     ctx.translate(b.x, b.y - hops);
-    if (p.spiegeln) ctx.scale(-1, 1);
+    // Die Bilder schauen nach rechts; blick -1 (Besucher rechts der Figur) dreht sie zur Figur.
+    if (Boolean(p.spiegeln) !== (b.blick < 0)) ctx.scale(-1, 1);
     ctx.drawImage(p.bild, -p.anker.x * s, -p.anker.y * s, 256 * s, 256 * s);
     ctx.restore();
   }
