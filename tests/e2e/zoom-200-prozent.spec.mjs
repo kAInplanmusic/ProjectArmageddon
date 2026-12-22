@@ -91,29 +91,25 @@ test('200 % Zoom: Menü scrollt, Startknopf ist mit der Maus erreichbar', async 
   expect(karte.scrollBreite, 'Die Menükarte darf nicht seitlich überlaufen')
     .toBeLessThanOrEqual(karte.clientBreite);
 
-  // Der Startknopf liegt zunächst unterhalb des Fensters. Ein echtes Mausrad
-  // über der Karte muss ihn hereinscrollen — Tastatur allein reicht nicht,
-  // denn ein Mausspieler hat keine andere Möglichkeit.
+  // Der Startknopf ist sofort vollständig sichtbar (bis 2026-12-22 lag er unter dem Fenster und musste
+  // hereingescrollt werden) und bleibt es, während das Mausrad bis ans Ende der Karte blättert.
   const start = page.locator('#start-button');
-  const vorher = await start.boundingBox();
-  expect(vorher.y, 'Der Startknopf liegt bei 200 % erwartungsgemäß unter dem Fenster')
-    .toBeGreaterThan(450);
+  imFenster('#start-button', await rechteck(page, '#start-button'));
 
+  // Ein echtes Mausrad muss auch das Kartenende erreichen — Tastatur allein reicht nicht,
+  // denn ein Mausspieler hat keine andere Möglichkeit.
   await page.locator('#menu-overlay .overlay-card').hover();
-  /*
-   * In kleinen Schritten scrollen statt einmal ans Ende: Ein Sprung an das
-   * Kartenende schiebt den Startknopf oben wieder hinaus. So verhält sich
-   * auch ein Mausrad — der Test hält an, sobald das Ziel sichtbar ist.
-   */
+  const ende = page.locator('#menu-overlay .menu-logo');
   const sichtbar = async () => {
-    const box = await start.boundingBox();
+    const box = await ende.boundingBox();
     return Boolean(box && box.y >= 0 && box.y + box.height <= 450.5);
   };
-  for (let i = 0; i < 15 && !(await sichtbar()); i += 1) {
+  expect(await sichtbar(), 'Prüfstand: das Kartenende liegt zunächst außerhalb').toBe(false);
+  for (let i = 0; i < 60 && !(await sichtbar()); i += 1) {
     await page.mouse.wheel(0, 200);
     await page.waitForTimeout(40);
   }
-  expect(await sichtbar(), 'Der Startknopf muss nach dem Scrollen vollständig sichtbar sein').toBe(true);
+  expect(await sichtbar(), 'Das Kartenende muss mit dem Mausrad erreichbar sein').toBe(true);
 
   await start.click();
   await expect(page.locator('#menu-overlay')).toBeHidden();
@@ -168,8 +164,20 @@ test('200 % Zoom: HUD-Knöpfe und Waffenmenü bleiben im Fenster', async ({ page
     return { scrollHoehe: el.scrollHeight, clientHoehe: el.clientHeight, overflowY: getComputedStyle(el).overflowY };
   });
   expect(liste.overflowY).toBe('auto');
-  expect(liste.scrollHoehe, 'Die Waffenliste muss bei 200 % scrollen statt abgeschnitten zu werden')
-    .toBeGreaterThan(liste.clientHoehe);
+  // Die kompakten Kacheln passen inzwischen ohne Scrollen; passen sie nicht, muss die Liste scrollen. Entscheidend
+  // ist, dass jede Waffe ganz ins Fenster kommt und keine abgeschnitten bleibt.
+  expect(liste.scrollHoehe).toBeGreaterThanOrEqual(liste.clientHoehe);
+  const kacheln = page.locator('#waffenmenue-liste .wm-opt');
+  const anzahl = await kacheln.count();
+  expect(anzahl).toBeGreaterThan(5);
+  const rahmen = await rechteck(page, '#waffenmenue-liste');
+  for (let i = 0; i < anzahl; i += 1) {
+    await kacheln.nth(i).scrollIntoViewIfNeeded();
+    const box = await kacheln.nth(i).boundingBox();
+    expect(box.y, `Waffe ${i + 1}: oben abgeschnitten`).toBeGreaterThanOrEqual(rahmen.y - 1);
+    expect(box.y + box.height, `Waffe ${i + 1}: unten abgeschnitten`).toBeLessThanOrEqual(rahmen.unten + 1);
+    expect(box.x + box.width, `Waffe ${i + 1}: rechts abgeschnitten`).toBeLessThanOrEqual(rahmen.rechts + 1);
+  }
 
   await page.keyboard.press('Escape');
   await expect(page.locator('#waffenmenue')).toBeHidden();

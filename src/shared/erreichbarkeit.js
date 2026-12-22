@@ -52,56 +52,75 @@
  * @returns {Int32Array} Flächennummer je Pixel, -1 für Luft
  */
 export function findeFlaechen(bitmap, width, height) {
+  const { anzahlLaeufe, anfang, ende, zeile, nummer, groessen } = zerlegeLaeufe(bitmap, width, height);
   const flaeche = new Int32Array(width * height).fill(-1);
-  const groessen = [];
-  let naechste = 0;
-  /*
-   * QV-7 (gemessen): Diese Füllung war mit 32 % der größte Einzelposten des Matchstarts. Der Grund war
-   * nicht der Algorithmus, sondern ein Array-Literal samt Destrukturierung je Nachbar und Pixel. Jetzt:
-   * ein einziger Stapel als Int32Array (höchstens einmal je Pixel eingetragen) und die vier Nachbarn
-   * ausgeschrieben. Ergebnis unverändert — Nummer und Größe hängen nur von der Scan-Reihenfolge der
-   * Startpixel ab, nicht von der Reihenfolge innerhalb einer Fläche (Test: tests/erreichbarkeit-flaechen.test.js).
-   */
-  const stapel = new Int32Array(width * height);
-  const letzteZeile = height - 1;
+  for (let i = 0; i < anzahlLaeufe; i += 1) {
+    const basis = zeile[i] * width;
+    flaeche.fill(nummer[i], basis + anfang[i], basis + ende[i]);
+  }
+  return { flaeche, groessen, anzahl: groessen.length };
+}
 
-  for (let start = 0; start < bitmap.length; start += 1) {
-    if (!bitmap[start] || flaeche[start] !== -1) continue;
+/**
+ * Die Zusammenhangsflächen als Zeilenläufe (Union-Find): Ein Lauf ist ein Stück fester Pixel einer Zeile, zwei Läufe
+ * benachbarter Zeilen gehören zusammen, wenn sie sich in der Spalte überlappen (4er-Nachbarschaft).
+ *
+ * Nummeriert wird nach dem ersten Pixel in Scan-Reihenfolge — dieselben Nummern und Größen wie bei der früheren
+ * Flutfüllung je Pixel (Matchstart: sie war der größte Einzelposten). Wer nur die Größen braucht
+ * (`terrainGen3.massenUeberWasser`), spart das Flächenfeld.
+ *
+ * @returns {{anzahlLaeufe:number, anfang:Int32Array, ende:Int32Array, zeile:Int32Array, nummer:Int32Array, groessen:number[]}}
+ */
+export function zerlegeLaeufe(bitmap, width, height) {
+  let platz = 1024;
+  let anfang = new Int32Array(platz);
+  let ende = new Int32Array(platz);
+  let zeile = new Int32Array(platz);
+  let eltern = new Int32Array(platz);
+  const groesser = (alt) => { const neu = new Int32Array(platz); neu.set(alt); return neu; };
+  const wurzel = (i) => {
+    while (eltern[i] !== i) { eltern[i] = eltern[eltern[i]]; i = eltern[i]; }
+    return i;
+  };
 
-    const nummer = naechste;
-    naechste += 1;
-    let groesse = 0;
-    let oben = 0;
-    stapel[oben++] = start;
-    flaeche[start] = nummer;
-
-    while (oben > 0) {
-      const p = stapel[--oben];
-      groesse += 1;
-      const x = p % width;
-      const y = (p - x) / width;
-
-      if (x + 1 < width) {
-        const q = p + 1;
-        if (bitmap[q] && flaeche[q] === -1) { flaeche[q] = nummer; stapel[oben++] = q; }
+  let n = 0;
+  let vorigeVon = 0;
+  let vorigeBis = 0;
+  for (let y = 0; y < height; y += 1) {
+    const basis = y * width;
+    const hier = n;
+    let oben = vorigeVon;
+    let x = 0;
+    while (x < width) {
+      if (!bitmap[basis + x]) { x += 1; continue; }
+      const x0 = x;
+      do { x += 1; } while (x < width && bitmap[basis + x]);
+      if (n === platz) {
+        platz *= 2;
+        anfang = groesser(anfang); ende = groesser(ende); zeile = groesser(zeile); eltern = groesser(eltern);
       }
-      if (x > 0) {
-        const q = p - 1;
-        if (bitmap[q] && flaeche[q] === -1) { flaeche[q] = nummer; stapel[oben++] = q; }
+      anfang[n] = x0; ende[n] = x; zeile[n] = y; eltern[n] = n;
+      // Alle überlappenden Läufe der Zeile darüber vereinen; die kleinere Lauf-Nummer bleibt Wurzel.
+      while (oben < vorigeBis && ende[oben] <= x0) oben += 1;
+      for (let k = oben; k < vorigeBis && anfang[k] < x; k += 1) {
+        const a = wurzel(k);
+        const b = wurzel(n);
+        if (a < b) eltern[b] = a; else if (b < a) eltern[a] = b;
       }
-      if (y < letzteZeile) {
-        const q = p + width;
-        if (bitmap[q] && flaeche[q] === -1) { flaeche[q] = nummer; stapel[oben++] = q; }
-      }
-      if (y > 0) {
-        const q = p - width;
-        if (bitmap[q] && flaeche[q] === -1) { flaeche[q] = nummer; stapel[oben++] = q; }
-      }
+      n += 1;
     }
-    groessen.push(groesse);
+    vorigeVon = hier;
+    vorigeBis = n;
   }
 
-  return { flaeche, groessen, anzahl: naechste };
+  const nummer = new Int32Array(n);
+  const groessen = [];
+  for (let i = 0; i < n; i += 1) {
+    const r = wurzel(i);
+    if (r === i) { nummer[i] = groessen.length; groessen.push(0); } else nummer[i] = nummer[r];
+    groessen[nummer[i]] += ende[i] - anfang[i];
+  }
+  return { anzahlLaeufe: n, anfang, ende, zeile, nummer, groessen };
 }
 
 /**

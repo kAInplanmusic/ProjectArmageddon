@@ -136,6 +136,40 @@ test.describe('Waffenmenü (Desktop)', () => {
   });
 });
 
+test.describe('Waffenmenü und Leiste (Lesbarkeit)', () => {
+  test.use({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true });
+
+  test('Die Detailzeile läuft nicht über und nennt die Reichweite ehrlich', async ({ page }) => {
+    await matchStarten(page, true);
+    await page.locator('#waffen-menue-knopf').tap();
+    const info = page.locator('#waffenmenue-info');
+    await expect(info).toContainText('bei neutralem Profil');
+    expect(await info.evaluate(e => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+  });
+
+  test('Letzter Schuss wird in Leiste und Name kenntlich', async ({ page }) => {
+    await matchStarten(page, true);
+    const id = await page.evaluate(() => {
+      const match = window.__PA__.getMatch();
+      const spieler = match.activePlayerId;
+      const waffe = match.inventory.getWeapons(spieler).find(w => Number.isFinite(match.inventory.getAmmo(spieler, w)));
+      while (match.inventory.getAmmo(spieler, waffe) > 1) match.inventory.consume(spieler, waffe);
+      return waffe;
+    });
+    const kachel = page.locator(`#weapon-list .weapon-item[data-weapon-id="${id}"]`);
+    await expect(kachel).toHaveAttribute('data-knapp', '1');
+    await expect(kachel).toHaveAttribute('aria-label', /letzter Schuss/);
+  });
+
+  test('Protokollzeilen blenden ein, bei „Bewegung reduzieren“ nicht', async ({ page }) => {
+    await matchStarten(page, true);
+    const zeile = page.locator('#log-list li').first();
+    await expect(zeile).toHaveCSS('animation-name', 'log-ein');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(zeile).toHaveCSS('animation-name', 'none');
+  });
+});
+
 test.describe('Waffenmenü (Touch, Querformat)', () => {
   test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
 
@@ -164,6 +198,21 @@ test.describe('Waffenmenü (Touch, Querformat)', () => {
     expect(zeile.height).toBeGreaterThanOrEqual(44);
     await knopf.tap();
     await expect(page.locator('#waffenmenue')).toBeHidden();
+  });
+
+  test('Auf dem Telefon sind alle Waffen ohne Blättern ganz zu sehen, die Namen unbeschnitten', async ({ page }) => {
+    await matchStarten(page, true);
+    await page.locator('#waffen-menue-knopf').tap();
+    const befund = await page.evaluate(() => {
+      const liste = document.querySelector('#waffenmenue-liste').getBoundingClientRect();
+      const kacheln = [...document.querySelectorAll('#waffenmenue .wm-opt')];
+      return {
+        verdeckt: kacheln.filter(k => { const r = k.getBoundingClientRect(); return r.top < liste.top - 1 || r.bottom > liste.bottom + 1; }).length,
+        abgeschnitten: kacheln.map(k => k.querySelector('.wm-name')).filter(n => n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1).map(n => n.textContent),
+        zuKlein: kacheln.filter(k => k.offsetWidth < 44 || k.offsetHeight < 44).length,
+      };
+    });
+    expect(befund).toEqual({ verdeckt: 0, abgeschnitten: [], zuKlein: 0 });
   });
 
   test('Antippen einer Waffe wählt sie', async ({ page }) => {

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { readdirSync, readFileSync } from 'node:fs';
 import { ermittleBauinfo } from './scripts/release/bauinfo.mjs';
 
 /*
@@ -9,13 +10,29 @@ import { ermittleBauinfo } from './scripts/release/bauinfo.mjs';
  */
 const BAUINFO = ermittleBauinfo();
 
+/*
+ * Waffen-Icons: `iconUrlFor` (shared/config/weapons.js) löst `../../client/assets/icons/<Datei>` erst zur Laufzeit
+ * gegen den eigenen Baustein auf; Vite kennt diese Dateien deshalb nicht. Im Bau fehlten sie, der Server antwortete
+ * mit index.html (200) und die Icons blieben leer. Sie werden unter genau diesem Pfad mit ausgeliefert.
+ */
+export const waffenIcons = {
+  name: 'pa-waffen-icons',
+  apply: 'build',
+  generateBundle() {
+    const ordner = new URL('./src/client/assets/icons/', import.meta.url);
+    for (const datei of readdirSync(ordner)) {
+      this.emitFile({ type: 'asset', fileName: `client/assets/icons/${datei}`, source: readFileSync(new URL(datei, ordner)) });
+    }
+  },
+};
+
 export default defineConfig({
   root: '.',
   base: './',
   define: {
     __PA_BAUINFO__: JSON.stringify(BAUINFO),
   },
-  plugins: [...(process.env.PA_WEB_BUILD === '1' ? [{
+  plugins: [waffenIcons, ...(process.env.PA_WEB_BUILD === '1' ? [{
     // Web-Zugang (docs/zugang-www.md): nur dieser Build lädt Login/Start-Seite und bekommt `pa-web.json`.
     name: 'pa-web-zugang',
     apply: 'build',

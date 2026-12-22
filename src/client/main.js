@@ -117,16 +117,7 @@ function zugpauseSekunden() {
   try { url = nutzbar(new URLSearchParams(globalThis.location?.search ?? '').get('zugpause')); } catch { /* kein Browser */ }
   return url ?? nutzbar(import.meta.env?.VITE_ZUGPAUSE_SEKUNDEN) ?? MATCH_RULES.turnPauseSeconds;
 }
-// Code-Splitting (A9/BUILD-1): ReplayPlayer wird dynamisch geladen, nur wenn eine
-// Aufzeichnung wiedergegeben wird. Vermeidet, dass MatchController im Startpfad liegt.
-let ReplayPlayer = null;
-async function getReplayPlayer() {
-  if (!ReplayPlayer) {
-    const mod = await import('../engine/replay.js');
-    ReplayPlayer = mod.ReplayPlayer;
-  }
-  return ReplayPlayer;
-}
+import { spielCodeOderMeldung, spielCodeVorladen } from './spielCode.js'; // Motor erst nach dem Menü
 import { ShotPredictor, predictTrajectory, launchSpeedMultiplier } from './shotPrediction.js';
 import { MatchStats, PlayerProfile } from '../shared/stats.js';
 import { fuettereOnlineKennzahl } from './onlineKennzahlen.js';
@@ -253,7 +244,7 @@ class Game {
       getFigur: () => this.#aktiveFigur(),
       // W02/W03: Kachel und Detailzeile lesen die Fassung der laufenden Partie,
       // nicht den Grundkatalog. Alte Replays behalten ihre Namen und Werte.
-      getFassung: () => this.match?.waffen ?? WAFFEN_STANDARD,
+      getFassung: () => this.match?.waffen ?? WAFFEN_STANDARD, getKartenbreite: () => this.match?.width,
       onSelect: weaponId => this.selectWeaponById(weaponId),
       seil: { verfuegbar: () => this.seilSteuerung.verfuegbar(), gewaehlt: () => this.seilSteuerung.gewaehlt, waehle: an => this.seilSteuerung.waehle(an) },
     });
@@ -1098,23 +1089,26 @@ class Game {
   /**
    * LADEZEIT: Bilder, die erst das Match braucht. Bis 2026-11-09 lud dieser Schritt im Leerlauf
    * nach dem Menü alle Stofftexturen (gemessen 7,3 MB) und die Effekt-Sheets (0,7 MB) — auch ohne
-   * Match. Jetzt beginnt er erst mit dem Matchstart: die Effekt-Sheets hier, die Texturen der
-   * Karte über die Wünsche des Geländeaufbaus. Reine Darstellung; das Versprechen trägt das
-   * Ladebild (A11).
+   * Match. Jetzt beginnt er erst mit dem Matchstart: zuerst die Texturen der Karte (Wünsche des
+   * Geländeaufbaus), danach die Effekt-Sheets — sie bremsten bei 1,6 Mbit/s die Texturen um
+   * Sekunden. Reine Darstellung; das Versprechen trägt das Ladebild (A11).
    *
    * @returns {Promise<void>} löst sich auf, wenn die Texturen der gerade gebauten Karte da sind
    */
   #ladeMatchBilder() {
-    this.renderer.sheets.vorladen();
     // Eine Mikroaufgabe später: Der Matchstart baut das Gelände synchron, erst dann stehen die Wünsche fest.
-    return Promise.resolve().then(() => stoffTexturenBereit());
+    return Promise.resolve().then(() => stoffTexturenBereit()).finally(() => this.renderer.sheets.vorladen());
   }
 
-  async startMatch({
-    teams = 2, playersPerTeam = 2, preset = 'hills', kartentyp = null,
-    seed = undefined, backdropKey = '',
-    sidegrades = null, loadouts = null, fraktionen = null, biom = null, kartenart = null, mapSize = 'mittel', mapFormat = '16:9',
-  } = {}) {
+  async startMatch(wunsch = {}) {
+    const {
+      teams = 2, playersPerTeam = 2, preset = 'hills', kartentyp = null,
+      seed = undefined, backdropKey = '',
+      sidegrades = null, loadouts = null, fraktionen = null, biom = null, kartenart = null, mapSize = 'mittel', mapFormat = '16:9',
+    } = wunsch;
+    // Zuerst der Motor (eigener Baustein, meist schon vorgeladen): Scheitert er, bleibt alles, wie es ist.
+    const code = await spielCodeOderMeldung('match', () => this.startMatch(wunsch));
+    if (!code) return null;
     /*
      * Die Konfiguration dieser Partie merken — die Revanche (UI-4) braucht sie.
      * Sie kommt aus DIESEM Aufruf, nicht aus den Menüfeldern (die können inzwischen
@@ -1132,10 +1126,7 @@ class Game {
     // Sidegrades gehören in die Match-Konfiguration — sie verändern das
     // Kampfprofil und müssen deshalb schon beim Aufbau bekannt sein, nicht erst
     // nach dem Start. Die explizite Formatwahl bestimmt die Ausrichtung.
-    // Code-Splitting (A9/BUILD-1): MatchController wird dynamisch geladen,
-    // damit der Startpfad (Menü) ohne Engine-Code auskommt.
-    const { MatchController: MatchControllerDyn } = await import('../engine/match.js');
-    this.match = new MatchControllerDyn({
+    this.match = new code.MatchController({
       seed, teams, playersPerTeam, preset, kartentyp, format: mapFormat, groesse: mapSize, sidegrades, loadouts, biom, kartenart,
       fraktionen: fraktionen ? fraktionen.slice(0, teams) : null, // Kit-Fassung 5: Figuren und Spezialwaffen
       ...MENUE_FASSUNGEN, // neue Partien: alle Regelfassungen auf Standard (`config/menueStart.js`)
@@ -3349,8 +3340,9 @@ class Game {
    */
   async loadReplayDocument(dokument) {
     try {
-      const ReplayPlayerClass = await getReplayPlayer();
-      this.replayPlayer = new ReplayPlayerClass(dokument);
+      const code = await spielCodeOderMeldung('replay', () => this.loadReplayDocument(dokument));
+      if (!code) return false;
+      this.replayPlayer = new code.ReplayPlayer(dokument);
     } catch (error) {
       this.replayPlayer = null;
       this.#setReplayStatus(`Ungültige Aufzeichnung: ${error.message}`);
@@ -3751,6 +3743,7 @@ class Game {
 }
 
 const game = new Game();
+spielCodeVorladen();
 /*
  * Kader- und Hilfeansicht per `import()`: beide hängen an zugeklappten
  * `details`-Elementen; ihr Code und Fraktions-CSS gehören nicht in den Start-Chunk.

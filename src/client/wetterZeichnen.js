@@ -10,6 +10,7 @@
  */
 import { hash2 } from './stil.js';
 import { waehleOberflaeche, schneeLaeufe } from './wetterOberflaeche.js';
+import { legeSchichtAuf } from './bildschirmSchichten.js';
 
 // Schnee und Hagel (Luft und Aufprall) leben in `wetterNiederschlag.js`; hier nur durchgereicht, damit die Aufrufer gleich bleiben.
 export { zeichneSchnee, zeichneHagelLuft, zeichneHagelAufprall } from './wetterNiederschlag.js';
@@ -119,17 +120,22 @@ export function zeichneNebelHinten(p, st) {
   ctx.restore();
 }
 
+/** Dunstschleier in fünffacher Stärke (volle Deckung = 0,2); unterhalb dieser Deckung rechnet `legeSchichtAuf`. */
+function maleDunst(c, b, h) {
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, 'rgba(196, 208, 218, 0.4)');
+  g.addColorStop(0.55, 'rgba(200, 211, 220, 1)');
+  g.addColorStop(1, 'rgba(190, 202, 212, 0.5)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, b, h);
+}
+
 /** Nebel VORN: Dunstschleier (Kontrast sinkt zur Ferne hin) und eine treibende Bank vor dem Geschehen. */
 export function zeichneNebelVorn(p, st) {
   if (!(st > 0.01)) return;
   const { ctx, b, h, t, still, richtung } = p;
   ctx.save();
-  const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, `rgba(196, 208, 218, ${0.08 * st})`);
-  g.addColorStop(0.55, `rgba(200, 211, 220, ${0.2 * st})`);
-  g.addColorStop(1, `rgba(190, 202, 212, ${0.1 * st})`);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, b, h);
+  legeSchichtAuf(ctx, 'dunst', b, h, maleDunst, 0.2 * st);
   const bild = texturBild('nebel', [214, 224, 232]);
   if (bild) ebene(ctx, bild, b, h * 0.74, h * 0.4, still ? 0 : 14 * richtung, t, 400, 0.26 * st);
   ctx.restore();
@@ -231,16 +237,21 @@ export function zeichneSonne(p, st, dichte = 1) {
   ctx.restore();
 }
 
+/** Abdunkelung des Sturms in doppelter Stärke (volle Deckung = 0,5); unter 75 % Höhe ist sie durchsichtig. */
+function maleSturmDunkel(c, b, h) {
+  const g = c.createLinearGradient(0, 0, 0, h * 0.75);
+  g.addColorStop(0, 'rgba(18, 24, 38, 1)');
+  g.addColorStop(1, 'rgba(18, 24, 38, 0)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, b, h * 0.75);
+}
+
 /** Sturmhimmel: Abdunkelung von oben, dunkle Wolkenbänder, die mit dem Wind ziehen. */
 export function zeichneSturmHimmel(p, st) {
   if (!(st > 0.01)) return;
   const { ctx, b, h, t, still, richtung, boe } = p;
   ctx.save();
-  const g = ctx.createLinearGradient(0, 0, 0, h * 0.75);
-  g.addColorStop(0, `rgba(18, 24, 38, ${0.5 * st})`);
-  g.addColorStop(1, 'rgba(18, 24, 38, 0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, b, h);
+  legeSchichtAuf(ctx, 'sturm', b, h, maleSturmDunkel, 0.5 * st);
   const bild = texturBild('sturm', [38, 44, 58]);
   if (bild) {
     ebene(ctx, bild, b, h * 0.1, h * 0.36, still ? 0 : 38 * richtung * boe, t, 0, 0.8 * st);

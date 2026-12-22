@@ -30,6 +30,14 @@ test('Der Sieg-Dialog zeigt Sieger, Zeichen und beide Knöpfe; „Zum Menü“ f
   await expect(page.locator('#menu-overlay')).toBeVisible();
 });
 
+test('Telefon quer: Revanche und „Zum Menü“ liegen ohne Scrollen im Bild', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await bisSieg(page);
+  for (const knopf of ['#rematch-button', '#end-menu-button']) {
+    await expect(page.locator(knopf)).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('„Revanche“ startet ein neues Match auf einer neuen Karte', async ({ page }) => {
   await bisSieg(page);
   await page.click('#rematch-button');
