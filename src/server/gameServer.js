@@ -38,6 +38,7 @@ import {
 import { INPUT_LIMITS } from '../shared/validation.js';
 import { SIMULATION_HZ } from '../shared/config/network.js';
 import { TokenBucket, RATE_TRENNEN_NACH } from './rateLimit.js';
+import { WS_KOMPRESSION } from './netzGrenzen.js';
 import { PersistenceStore, serializeLobby, restoreLobby } from './persistence.js';
 import { KontoDienst } from './konto.js';
 import { baueExternPruefer, baueMeldung, leseSpielGeheimnis, sendeMeldung } from './webAnbindung.js';
@@ -252,6 +253,8 @@ export class GameServer {
       connections: 0,
       disconnections: 0,
       snapshotsSent: 0,
+      // Wegen Rückstau ausgelassene Snapshots (server/netzGrenzen.js).
+      snapshotsSkipped: 0,
       commandsAccepted: 0,
       commandsRejected: 0,
       lobbiesCreated: 0,
@@ -344,7 +347,7 @@ export class GameServer {
      * darüber wird auf Protokollebene gekappt.
      */
         // Review 2026-11-04: Handshake selbst annehmen statt über das veraltete `verifyClient` (siehe `#nimmUpgrade`).
-        this.#wsServer = new WebSocketServer({ noServer: true, maxPayload: 65_536 });
+        this.#wsServer = new WebSocketServer({ noServer: true, maxPayload: 65_536, perMessageDeflate: WS_KOMPRESSION });
         this.#httpServer.on('upgrade', (anfrage, sock, kopf) => this.#nimmUpgrade(anfrage, sock, kopf));
         // Mit `server:` hing der WebSocket-Server selbst an den HTTP-Fehlern; das bleibt so (Zuhörer unten).
         this.#httpServer.on('error', fehler => this.#wsServer.emit('error', fehler));
