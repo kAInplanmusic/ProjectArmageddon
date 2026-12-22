@@ -19,6 +19,13 @@
 export const MAX_TEILCHEN = 90;
 /** Kleinster Abstand zwischen zwei Auftritten der Kamera in Sekunden (kein Dauerzucken). */
 const AUFTRITT_PAUSE = 4;
+/**
+ * Besucher kommen zu Rundenbeginn, also mitten in die Schusswiederholung. Solange die Kamera besetzt ist, steht ihr Auftritt
+ * (Figur, Blase, Kamerazeit) still, höchstens `BESUCH_WARTET` s. Wer schon `BESUCH_GEZEIGT` s zu sehen war, wartet nicht mehr:
+ * Sonst spränge die Kamera nach dem nächsten Schuss zurück.
+ */
+const BESUCH_WARTET = 5;
+const BESUCH_GEZEIGT = 0.5;
 
 /** Text der Sprechblase je Günther-Aktion. */
 const GUENTHER_BLASEN = Object.freeze({
@@ -37,6 +44,8 @@ const SCHWACH = 0.35;
  */
 /** Besucher, deren Wirkung den wartenden Besucher abräumt (Fassung 10 und 13). */
 const BESUCHER_ARTEN = Object.freeze(['blondine', 'heiler', 'strickoma', 'yeti', 'pilzschamanin', 'schrotthaendler']);
+/** Sprecher, deren Blase mit dem Auftritt wartet (Besucher und Dealer). */
+const BESUCHER_BLASEN = Object.freeze([...BESUCHER_ARTEN, 'dealer']);
 /** Ersatz, falls das Bild eines Besuchers fehlt oder nicht lädt (seit 2026-12-01 haben alle Besucher Bilder). */
 const ERSATZZEICHEN = Object.freeze({ yeti: '🦍', pilzschamanin: '🍄', schrotthaendler: '🧰', dealer: '🕴️' });
 
@@ -55,6 +64,8 @@ export class TierBuehne {
   #teilchen = [];
   #blasen = [];
   #auftritt = null;
+  /** Von `main.js` je Bild gesetzt: Die Kamera zeigt gerade einen Schuss (`kameraRegie.besetzt`). */
+  kameraBesetzt = false;
   #beben = { staerke: 0, rest: 0, dauer: 1 };
   #sperre = 0;
   /** Besucher der Ereignisse (TODO 2.13), die gerade auftreten: `{art, x, y, blick, alter, dauer, wirkung}`. */
@@ -126,11 +137,19 @@ export class TierBuehne {
     return this.karteBreite > 0 && x < this.karteBreite / 2 ? 1 : -1;
   }
 
+  /** Steht der Auftritt eines Besuchers in diesem Schritt still, weil die Kamera noch den Schuss zeigt? */
+  #besuchWartet(zeit) {
+    const a = this.#auftritt;
+    if (!a || a.name !== 'ereignis_blondine' || !this.kameraBesetzt || a.dauer - a.rest >= BESUCH_GEZEIGT || a.gewartet >= BESUCH_WARTET) return false;
+    a.gewartet += zeit;
+    return true;
+  }
+
   #starteAuftritt(name, x, y) {
     const a = AUFTRITTE[name];
     if (!a || this.#reduziert) return;
     if (this.#sperre > 0 && name !== 'cookie_schockwelle' && name !== 'cookie_tobt' && !name.startsWith('ereignis_')) return;
-    this.#auftritt = { name, x, y, zoom: a.zoom, rest: a.dauer, dauer: a.dauer };
+    this.#auftritt = { name, x, y, zoom: a.zoom, rest: a.dauer, dauer: a.dauer, gewartet: 0 };
     this.#sperre = AUFTRITT_PAUSE;
     if (a.beben > 0) this.#beben = { staerke: a.beben, rest: a.dauer, dauer: a.dauer };
   }
@@ -209,6 +228,7 @@ export class TierBuehne {
             const seite = this.#seite(x);
             this.#besucher.push({ art: 'dealer', x: x + seite * 40, y, blick: -seite, alter: 0, dauer: 4, wirkung: 'wirkung' });
             this.#blase('Ey … du … Deal?', 'dealer', x + seite * 40, y - 80 * (this.figurSkala || 1), { pegel: 0.4, rest: 2.6, farbe: '#d9a441' });
+            this.#starteAuftritt('ereignis_blondine', x, y); // sonst handelt er außerhalb des Bildes
           } else if (n.phase === 'handel') this.#teilchenDazu('stern', x, y - 30, 6, { streuX: 14, abnahme: 0.03, r: 6, farbe: '#d9a441' });
           break;
         }
@@ -324,7 +344,8 @@ export class TierBuehne {
     this.#reduziert = Boolean(reduziert);
     const zeit = Math.max(0, Math.min(0.1, Number.isFinite(dt) ? dt : 0));
     this.#zeit += zeit;
-    for (const b of this.#besucher) b.alter += zeit;
+    const wartet = this.#besuchWartet(zeit);
+    if (!wartet) for (const b of this.#besucher) b.alter += zeit;
     for (const f of this.#fahrzeuge) f.alter += zeit;
     this.#fahrzeuge = this.#fahrzeuge.filter(f => f.alter < f.dauer);
     if (this.#schwarm && (this.#schwarm.alter += zeit) > this.#schwarm.dauer) this.#schwarm = null;
@@ -351,12 +372,12 @@ export class TierBuehne {
 
     if (this.#sperre > 0) this.#sperre = Math.max(0, this.#sperre - zeit);
     this.#miauPegel = Math.max(0, this.#miauPegel - zeit * 0.6);
-    if (this.#auftritt) {
+    if (this.#auftritt && !wartet) {
       this.#auftritt.rest -= zeit;
       if (this.#auftritt.rest <= 0) this.#auftritt = null;
     }
     if (this.#beben.rest > 0) this.#beben.rest = Math.max(0, this.#beben.rest - zeit);
-    for (const b of this.#blasen) b.rest -= zeit;
+    for (const b of this.#blasen) if (!wartet || !BESUCHER_BLASEN.includes(b.wer)) b.rest -= zeit;
     this.#blasen = this.#blasen.filter(b => b.rest > 0);
     const schritte = zeit * 60;
     for (const t of this.#teilchen) {
