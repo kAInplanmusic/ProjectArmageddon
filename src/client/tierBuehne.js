@@ -14,6 +14,8 @@
  *
  * @module tierBuehne
  */
+import { FUSS_ABSTAND } from './figuren.js';
+import { besucherScheitel } from './tierBilder.js';
 
 /** Höchstzahl gleichzeitiger Teilchen (jeder Eintrag kostet im Bild einen kleinen Pfad). */
 export const MAX_TEILCHEN = 90;
@@ -27,6 +29,8 @@ const AUFTRITT_PAUSE = 4;
  */
 const BESUCH_ANLAUF = 0.25;
 const BESUCH_WARTET = 5;
+/** So weit (Kartenpixel) wird über und unter der Figur nach Boden für den Besucher gesucht. */
+const BODEN_SUCHE = 60;
 /** Name des Kameraauftritts aller Besucher. */
 const BESUCH = 'ereignis_blondine';
 
@@ -69,6 +73,8 @@ export class TierBuehne {
   kameraBesetzt = null;
   /** Besucherereignisse, die noch nicht gezeigt sind: `{n, alter}`. */
   #wartende = [];
+  /** Von `main.js` gesetzt: `(x, y) => fester Boden?` im aktuellen Gelände, für den Stand der Besucher; `null` = unbekannt. */
+  fest = null;
   #beben = { staerke: 0, rest: 0, dauer: 1 };
   #sperre = 0;
   /** Besucher der Ereignisse (TODO 2.13), die gerade auftreten: `{art, x, y, blick, alter, dauer, wirkung}`. */
@@ -126,19 +132,21 @@ export class TierBuehne {
     }
   }
 
-  /** `hoch` = Höhe über `y` in Figurenmaßen (Besucher): Sie wächst mit der Figur, wenn die Kamera zoomt. */
-  #blase(text, wer, x, y, { pegel = 0.5, rest = 2.2, farbe = null, hoch = 0 } = {}) {
+  /** `kopf` = Abstand der Blase über dem Scheitel des Besuchers (Füße bei `y`; 16 lässt Platz für den Lebensbalken). Ohne: am Ort. */
+  #blase(text, wer, x, y, { pegel = 0.5, rest = 2.2, farbe = null, kopf = null } = {}) {
     // Eine Blase je Sprecher: die neue ersetzt die alte.
     this.#blasen = this.#blasen.filter(b => b.wer !== wer);
-    this.#blasen.push({ text, wer, x, y, hoch, pegel, rest, dauer: rest, farbe });
+    this.#blasen.push({ text, wer, x, y, kopf, pegel, rest, dauer: rest, farbe });
   }
 
   /**
    * Seite neben der Figur am Kartenpunkt `x`: +1 (rechts), wenn die Figur in der linken Kartenhälfte steht, sonst -1.
    * So steht der Besucher zur Kartenmitte hin und nicht am Rand oder unter der Teamtafel. Ohne Kartenbreite links (wie bisher).
    */
-  #seite(x) {
-    return this.karteBreite > 0 && x < this.karteBreite / 2 ? 1 : -1;
+  #seite(x, y) {
+    const mitte = this.karteBreite > 0 && x < this.karteBreite / 2 ? 1 : -1;
+    // An einer Klippe steht er lieber auf der anderen Seite als in der Luft.
+    return this.#bodenBei(x + mitte * 46, y) === null && this.#bodenBei(x - mitte * 46, y) !== null ? -mitte : mitte;
   }
 
   /** Gehört das Ereignis in die Warteschlange der Besucher? Ohne Kamera und bei Bewegungsreduktion nie. */
@@ -155,6 +163,23 @@ export class TierBuehne {
     if (this.kameraBesetzt && w.alter < BESUCH_WARTET) return;
     this.#wartende.shift();
     this.#zeige('ereignis', w.n);
+  }
+
+  /**
+   * Bodenhöhe für einen Besucher bei `x` in der Nähe von `y`. Die Ereignisse melden die Körpermitte der Figur, und neben ihr
+   * liegt der Hang höher oder tiefer; ohne diese Suche schwebte der Besucher. Kein Boden in Reichweite: die Füße der Figur.
+   */
+  #boden(x, y) { return this.#bodenBei(x, y) ?? y + FUSS_ABSTAND; }
+
+  /** Boden bei `x` in Reichweite von `y`; `null`, wenn dort keiner ist, die Füße der Figur, wenn das Gelände unbekannt ist. */
+  #bodenBei(x, y) {
+    const sx = Math.round(x), fuss = Math.round(y) + FUSS_ABSTAND;
+    if ((this.fest?.(sx, fuss) ?? null) === null) return y + FUSS_ABSTAND;
+    if (sx < 0 || (this.karteBreite > 0 && sx >= this.karteBreite)) return null;
+    const fest = sy => Boolean(this.fest(sx, sy));
+    const richtung = fest(fuss) ? -1 : 1;
+    for (let d = 1; d <= BODEN_SUCHE; d++) if (fest(fuss + richtung * d) === (richtung > 0)) return richtung > 0 ? fuss + d : fuss - d + 1;
+    return null;
   }
 
   #starteAuftritt(name, x, y) {
@@ -236,12 +261,12 @@ export class TierBuehne {
         if (BESUCHER_ARTEN.includes(n.art)) this.#wartend = null;
         if (n.art === 'yeti' || n.art === 'pilzschamanin' || n.art === 'schrotthaendler') {
           // Fassung 13: Biom-Besucher wirken an ihrer Stelle (Auftritt wie Heiler und Strickoma).
-          const seite = this.#seite(x);
+          const seite = this.#seite(x, y), fussY = this.#boden(x + seite * 46, y);
           this.#besucher = this.#besucher.filter(b => b.art !== n.art);
-          this.#besucher.push({ art: n.art, x: x + seite * 46, y, blick: -seite, alter: 0, dauer: 3.4, wirkung: 'wirkung' });
+          this.#besucher.push({ art: n.art, x: x + seite * 46, y: fussY, blick: -seite, alter: 0, dauer: 3.4, wirkung: 'wirkung' });
           const spruch = { yeti: 'Kuscheln oder Schneeball?', pilzschamanin: 'Ein Schlückchen gefällig?', schrotthaendler: 'Zum Mitnehmen, gratis!' }[n.art];
           const farbe = { yeti: '#9fd8ff', pilzschamanin: '#b07cc6', schrotthaendler: '#d9a441' }[n.art];
-          this.#blase(spruch, n.art, x + seite * 46, y, { hoch: 92, pegel: 0.7, rest: 2.6, farbe });
+          this.#blase(spruch, n.art, x + seite * 46, fussY, { kopf: 4, pegel: 0.7, rest: 2.6, farbe });
           this.#teilchenDazu(n.art === 'yeti' ? 'stern' : n.art === 'pilzschamanin' ? 'herz' : 'kruemel', x, y - 24, 8, { streuX: 40, abnahme: 0.02, farbe });
           this.#starteAuftritt(BESUCH, x, y);
           break;
@@ -250,9 +275,9 @@ export class TierBuehne {
           // Fassung 16: Der Dealer taucht kurz neben dem Kunden auf und nuschelt (kann nicht richtig reden).
           if (n.phase === 'angebot') {
             this.#besucher = this.#besucher.filter(b => b.art !== 'dealer');
-            const seite = this.#seite(x);
-            this.#besucher.push({ art: 'dealer', x: x + seite * 40, y, blick: -seite, alter: 0, dauer: 4, wirkung: 'wirkung' });
-            this.#blase('Ey … du … Deal?', 'dealer', x + seite * 40, y, { hoch: 80, pegel: 0.4, rest: 2.6, farbe: '#d9a441' });
+            const seite = this.#seite(x, y), fussY = this.#boden(x + seite * 40, y);
+            this.#besucher.push({ art: 'dealer', x: x + seite * 40, y: fussY, blick: -seite, alter: 0, dauer: 4, wirkung: 'wirkung' });
+            this.#blase('Ey … du … Deal?', 'dealer', x + seite * 40, fussY, { kopf: 4, pegel: 0.4, rest: 2.6, farbe: '#d9a441' });
             this.#starteAuftritt(BESUCH, x, y); // sonst handelt er außerhalb des Bildes
           } else if (n.phase === 'handel') this.#teilchenDazu('stern', x, y - 30, 6, { streuX: 14, abnahme: 0.03, r: 6, farbe: '#d9a441' });
           break;
@@ -292,38 +317,38 @@ export class TierBuehne {
         if (n.art === 'besucher_kommt') {
           this.#wartend = { art: n.besucher, x, y, leben: n.lebenJetzt ?? n.leben, max: n.leben };
           const gruss = { blondine: 'Huhu! 💅', heiler: 'Wer braucht Medizin?', strickoma: 'Wo bin ich hier?', yeti: 'HUUAARGH!', pilzschamanin: 'Die Sporen flüstern …', schrotthaendler: 'Alles muss raus!' }[n.besucher] ?? 'Hallo!';
-          this.#blase(gruss, n.besucher, x, y, { hoch: 95, pegel: 0.6, rest: 2.4 });
+          this.#blase(gruss, n.besucher, x, y, { kopf: 16, pegel: 0.6, rest: 2.4 });
           this.#teilchenDazu('staub', x, y - 6, 6, { streuX: 18, abnahme: 0.03, r: 7 });
           this.#starteAuftritt(BESUCH, x, y);
           break;
         }
         if (n.art === 'besucher_tot') {
           this.#wartend = null;
-          this.#blase('Aaargh!', n.besucher, x, y, { hoch: 80, pegel: 1, rest: 1.8, farbe: '#e5484d' });
+          this.#blase('Aaargh!', n.besucher, x, y, { kopf: 16, pegel: 1, rest: 1.8, farbe: '#e5484d' });
           this.#teilchenDazu('staub', x, y - 10, 14, { streuX: 22, abnahme: 0.018, r: 10 });
           this.#teilchenDazu('stern', x, y - 30, 6, { streuX: 16, abnahme: 0.03, r: 6 });
           break;
         }
         if (n.art === 'blondine' || n.art === 'heiler' || n.art === 'strickoma') {
           // Die Blondine tritt neben die Figur, Heiler und Strickoma stehen am Bodenpunkt des Ereignisses.
-          const seite = this.#seite(x);
-          const fussY = n.art === 'blondine' ? y + 10 : y;
+          const seite = this.#seite(x, y);
+          const fussY = this.#boden(x + seite * 46, y);
           this.#besucher = this.#besucher.filter(b => b.art !== n.art);
           // neben die Figur (zur Kartenmitte hin), nicht auf sie; der Besucher schaut zur Figur
           this.#besucher.push({ art: n.art, x: x + seite * 46, y: fussY, blick: -seite, alter: 0, dauer: 3.4,
             wirkung: n.art === 'blondine' && n.ausgang !== 'kuss' ? 'auftritt' : 'wirkung' });
         }
         if (n.art === 'blondine' && n.ausgang === 'kuss') {
-          this.#blase('Mwah! 💋', 'blondine', x + this.#seite(x) * 46, y, { hoch: 105, pegel: 0.6, rest: 2.2, farbe: '#ff5fa2' });
+          this.#blase('Mwah! 💋', 'blondine', x + this.#seite(x, y) * 46, this.#boden(x + this.#seite(x, y) * 46, y), { kopf: 4, pegel: 0.6, rest: 2.2, farbe: '#ff5fa2' });
           this.#teilchenDazu('herz', x, y - 30, 8, { streuX: 16, abnahme: 0.011 });
           this.#starteAuftritt(BESUCH, x, y);
         } else if (n.art === 'blondine') {
-          this.#blase('HAHAHA! 😂', 'blondine', x + this.#seite(x) * 46, y, { hoch: 105, pegel: 1, rest: 2.4, farbe: '#e5484d' });
+          this.#blase('HAHAHA! 😂', 'blondine', x + this.#seite(x, y) * 46, this.#boden(x + this.#seite(x, y) * 46, y), { kopf: 4, pegel: 1, rest: 2.4, farbe: '#e5484d' });
           this.#teilchenDazu('stern', x, y - 24, 4, { streuX: 12, abnahme: 0.03, r: 5 });
           this.#starteAuftritt(BESUCH, x, y);
         } else if (n.art === 'strickoma') {
           const spruch = ['Gummibärchen, Schätzchen?', 'Zwei rechts, zwei links …', 'Wo ist mein Wollknäuel?', 'Früher war hier alles Wiese!'];
-          this.#blase(spruch[Math.abs(Math.round(x)) % spruch.length], 'strickoma', x + this.#seite(x) * 46, y, { hoch: 92, pegel: 0.6, rest: 3, farbe: '#b07cc6' });
+          this.#blase(spruch[Math.abs(Math.round(x)) % spruch.length], 'strickoma', x + this.#seite(x, y) * 46, this.#boden(x + this.#seite(x, y) * 46, y), { kopf: 4, pegel: 0.6, rest: 3, farbe: '#b07cc6' });
           this.#teilchenDazu('herz', x, y - 26, 4, { streuX: 30, abnahme: 0.015, farbe: '#ff9fd0' });
           this.#teilchenDazu('staub', x, y - 10, 6, { streuX: 36, abnahme: 0.02, r: 8, farbe: '#9aa86a' });
           this.#starteAuftritt(BESUCH, x, y);
@@ -340,7 +365,7 @@ export class TierBuehne {
         } else if (n.art === 'regen') {
           this.#beben = { staerke: Math.max(this.#beben.staerke, 0.1), rest: 0.3, dauer: 0.3 };
         } else if (n.art === 'heiler') {
-          this.#blase('Rumpel-di-pumpel, heil ist der Kumpel!', 'heiler', x + this.#seite(x) * 46, y, { hoch: 90, pegel: 0.7, rest: 3, farbe: '#3fbf6a' });
+          this.#blase('Rumpel-di-pumpel, heil ist der Kumpel!', 'heiler', x + this.#seite(x, y) * 46, this.#boden(x + this.#seite(x, y) * 46, y), { kopf: 4, pegel: 0.7, rest: 3, farbe: '#3fbf6a' });
           this.#teilchenDazu('herz', x, y - 30, 10, { streuX: 40, abnahme: 0.01, farbe: '#3fbf6a' });
           this.#starteAuftritt(BESUCH, x, y);
         } else if (n.art === 'erdbeben') {
@@ -422,7 +447,7 @@ export class TierBuehne {
     const p = 1 - a.rest / a.dauer;
     const glocke = Math.sin(Math.PI * Math.min(1, Math.max(0, p)));
     return { x: a.x, y: a.y, zoom: 1 + (a.zoom - 1) * Math.min(1, glocke * 2.2), rest: a.rest, dauer: a.dauer, name: a.name,
-      oben: a.name === BESUCH ? 110 * (this.figurSkala || 1) + 75 : 0 }; // Platz über den Füßen für Figur und Blase (Kartenpixel)
+      oben: a.name === BESUCH ? besucherScheitel('yeti') * (this.figurSkala || 1) + 60 : 0 }; // Platz über den Füßen für den größten Besucher und seine Blase
   }
 
   /** Rattenschwarm: jede Ratte läuft versetzt den Bodenpfad entlang, wechselt die Laufschritte, beißt in der Mitte. */
@@ -541,13 +566,19 @@ export class TierBuehne {
     }
     const anteil = Math.max(0, Math.min(1, b.leben / (b.max || 1)));
     const breite = 34;
-    const oben = b.y - 240 * s - 8;
+    const oben = b.y - besucherScheitel(b.art) * (this.figurSkala || 1) - 10;
     ctx.save();
     ctx.fillStyle = 'rgba(18,13,26,0.8)';
     ctx.fillRect(b.x - breite / 2 - 1, oben - 1, breite + 2, 6);
     ctx.fillStyle = anteil > 0.5 ? '#3fbf6a' : anteil > 0.25 ? '#e5a13a' : '#e5484d';
     ctx.fillRect(b.x - breite / 2, oben, breite * anteil, 4);
     ctx.restore();
+  }
+
+  /** Bezugslinie einer ortsfesten Blase für `zeichneBlase` (deren Zipfel endet 31 px darüber); sie folgt der Größe des Besuchers. */
+  #blasenBoden(b) {
+    if (b.kopf === null) return b.y + 56;
+    return b.y - besucherScheitel(b.wer) * (this.figurSkala || 1) - b.kopf + 31;
   }
 
   /** Solange ein Besucher kein Bild hat (Biom-Besucher der Fassung 13): ein großes Zeichen statt der Figur. */
@@ -583,7 +614,7 @@ export class TierBuehne {
     for (const b of this.#blasen) {
       const ort = b.wer === 'guenther' ? this.#guenther : b.wer === 'cookie' ? this.#cookie : null; // andere Sprecher (Ereignisse) bleiben am Ort
       // Die Blase folgt dem Tier (es läuft weiter), ohne Tier bleibt sie, wo sie entstand.
-      zeichneBlase(ctx, b, ort ? ort.x : b.x, ort ? ort.y : b.y - b.hoch * (this.figurSkala || 1) + 56);
+      zeichneBlase(ctx, b, ort ? ort.x : b.x, ort ? ort.y : this.#blasenBoden(b));
     }
     if (this.#cookie && this.#miauPegel > 0.05) zeichneMiauWellen(ctx, this.#cookie, this.#miauPegel, this.#zeit);
   }

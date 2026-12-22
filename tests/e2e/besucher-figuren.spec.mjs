@@ -135,3 +135,25 @@ for (const groesse of ['klein', 'gross']) test(`Besucher am oberen Kartenrand ($
   expect(lage.gezeichnet, 'der Renderer zeichnet dort auch').toBeGreaterThan(lage.versatz - 20);
   expect(fehler).toEqual([]);
 });
+
+test('Der Besucher steht im echten Spiel auf dem Boden neben der Figur (auch in einem frischen Krater)', async ({ page }) => {
+  await starte(page);
+  await page.waitForTimeout(1500);
+  const lage = await page.evaluate(() => {
+    const g = window.__PA__.game, b = g.renderer.tierBuehne;
+    const krater = window.__PA__.getState().entities.filter(e => e.alive)[0]; // ein Krater neben der ersten Figur, wie nach einem Einschlag
+    const vorher = g.match.terrain.isSolid(Math.round(krater.x + 46), Math.round(krater.y + 45));
+    g.match.terrain.punchCrater(krater.x + 46, krater.y + 30, 24);
+    const weg = vorher && !g.match.terrain.isSolid(Math.round(krater.x + 46), Math.round(krater.y + 45));
+    return window.__PA__.getState().entities.filter(e => e.alive).map(e => {
+      b.reset(); b.kameraBesetzt = null; // sofort zeigen
+      b.ereignis('ereignis', { art: 'heiler', x: e.x, y: e.y });
+      const { x, y } = b.blasen[0];
+      const fest = sy => g.match.terrain.isSolid(Math.round(x), Math.round(sy));
+      return { weg, id: e.id, seite: Math.round(x - e.x), aufBoden: fest(y) && !fest(y - 1), y: Math.round(y - e.y) };
+    });
+  });
+  expect(lage[0].weg, 'Testaufbau: Krater gesprengt').toBe(true);
+  expect(lage.length).toBeGreaterThan(3);
+  expect(lage.filter(l => !l.aufBoden)).toEqual([]);
+});

@@ -84,21 +84,23 @@ const TIER_ANSICHT = Object.freeze({
   cookie: Object.freeze({ ordner: 'cookie', kante: 104 }),
   // Feuerwesen (Waffenfassung 20): Posen lauf1, lauf2, sprung, zerbirst; deutlich kleiner als eine Figur.
   feuerwesen: Object.freeze({ ordner: 'feuerwesen', kante: 48 }),
-  // Besucher (TODO 2.13): etwa so groß wie eine Figur (Sprite-Kante 52 × Figurenmaßstab wird beim Zeichnen angewandt).
-  blondine: Object.freeze({ ordner: 'besucher/blondine', kante: 82 }),
-  heiler: Object.freeze({ ordner: 'besucher/heiler', kante: 72 }),
-  strickoma: Object.freeze({ ordner: 'besucher/strickoma', kante: 78 }),
+  // Besucher (TODO 2.13), Figurenmaßstab kommt beim Zeichnen dazu. Vom Auftraggeber festgelegt (2026-12-22): Körperhöhe im
+  // Stehen, gemessen an der Spielfigur (48 px): Heiler 0,9; Pilzschamanin und Strickoma 1,0; Blondine 1,05; Schrotthändler 1,1;
+  // Dealer 1,2; Yeti 1,5. Vorher waren sie 1,25- bis 1,85-mal so hoch. Test: `tests/besucher-groesse.test.js`.
+  blondine: Object.freeze({ ordner: 'besucher/blondine', kante: 56 }),
+  heiler: Object.freeze({ ordner: 'besucher/heiler', kante: 48 }),
+  strickoma: Object.freeze({ ordner: 'besucher/strickoma', kante: 53 }),
   // Rattenplage (Fassung 9): Posen stehen/auftritt = zwei Laufschritte, wirkung = Biss.
   ratte: Object.freeze({ ordner: 'besucher/ratte', kante: 58 }),
   // Unglücke (Fassung 11): Fahrzeuge deutlich größer als eine Figur.
   flugzeug: Object.freeze({ ordner: 'besucher/flugzeug', kante: 230 }),
   ufo: Object.freeze({ ordner: 'besucher/ufo', kante: 170 }),
   uboot: Object.freeze({ ordner: 'besucher/uboot', kante: 150 }),
-  yeti: Object.freeze({ ordner: 'besucher/yeti', kante: 110 }),
-  pilzschamanin: Object.freeze({ ordner: 'besucher/pilzschamanin', kante: 76 }),
-  schrotthaendler: Object.freeze({ ordner: 'besucher/schrotthaendler', kante: 82 }),
-  // Dealer (Ereignisfassung 16): lang und dürr, etwas größer als eine Figur.
-  dealer: Object.freeze({ ordner: 'besucher/dealer', kante: 92 }),
+  yeti: Object.freeze({ ordner: 'besucher/yeti', kante: 89, scheitel: 209 }),
+  pilzschamanin: Object.freeze({ ordner: 'besucher/pilzschamanin', kante: 61 }),
+  schrotthaendler: Object.freeze({ ordner: 'besucher/schrotthaendler', kante: 59 }),
+  // Dealer (Ereignisfassung 16): lang und dürr.
+  dealer: Object.freeze({ ordner: 'besucher/dealer', kante: 64 }),
 });
 
 // art -> pose -> Eintrag | 'laedt' | 'fehlt'
@@ -151,3 +153,9 @@ export function besucherBildquelle() {
   stoffTexturenBereit().finally(() => { for (const art of BESUCHER_BILDER) ladeTierPosenVor(art); });
   return holeTierPose;
 }
+
+/** Höhe des Scheitels über den Füßen (Kartenpixel vor dem Figurenmaßstab); die Körper sind meist 232 von 256 Bildpunkten hoch. */
+export function besucherScheitel(art) { return ((TIER_ANSICHT[art]?.kante ?? 60) * (TIER_ANSICHT[art]?.scheitel ?? 232)) / 256; }
+
+/** Sprite-Kante eines Tiers oder Besuchers in Kartenpixeln vor dem Figurenmaßstab. */
+export function tierKante(art) { return TIER_ANSICHT[art]?.kante ?? 0; }
