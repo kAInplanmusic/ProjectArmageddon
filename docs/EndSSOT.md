@@ -375,7 +375,7 @@ Wiederholung mit 48 Seeds, wenn sich Gewichte ändern.
 | ID | Arbeit | Wo / Wie |
 |---|---|---|
 | 3.1 BIOM-WERTE | Schwerkraft 0,6–0,85, surreal 0,7–1,3, Strömung 0,5/0,35/0,5, Gefahrenwasser sind erste Ansätze; Sturzflut nur in einer Rinne gemessen | `npm run balance:biome`, `node scripts/messung-wasserlauf.mjs`, `node scripts/balance-rollen.mjs --stufe=standard`; Werte in `src/shared/config/biomregeln.js` (neue Fassung) |
-| 3.2 ROLLEN (BAL-14) | Feinbalancing je Rolle statt globaler Faktoren; Okkultist-Vorsprung 69 % (36 Partien je Rolle) | 1. Kennzahlen je Rolle (`src/shared/config/waffen-rollen.js`), 2. identische Seeds vorher/nachher, 3. echte LP 130/100/70, 4. Anpassung je Rolle in neuer Waffenfassung (`waffen-f24.js`) |
+| 3.2 ROLLEN (BAL-14) | Feinbalancing je Rolle statt globaler Faktoren; Okkultist-Vorsprung 69 % (36 Partien je Rolle, drei Kartengrößen); am 2026-12-22 auf der großen Karte mit getauschten Plätzen nur 56 % (64 Partien, 44 bis 68 %), siehe `docs/balance-rollen-2026-12-22.md`. Vor jeder Wertänderung mittlere und kleine Karte ebenso messen | 1. Kennzahlen je Rolle (`src/shared/config/waffen-rollen.js`), 2. identische Seeds vorher/nachher, 3. echte LP 130/100/70, 4. Anpassung je Rolle in neuer Waffenfassung (`waffen-f24.js`) |
 | 3.3 NAHKAMPF | Nahkampf erreicht den Startabstand mit 0 von 100 Projektilwaffen | Wurfweiten angleichen (Waffenfassung) oder Startabstände je Klasse mischen (`startFairness.js`) |
 | 3.4 BAL-1 | (Anzeige „bei neutralem Profil“ steht seit 2026-12-22.) Scout-Bewertung (Beweglichkeit ohne Netto-Vorteil); 6 Klasse/Archetyp-Kombinationen messen (`npm run balance:classes`); `ARCHETYPE_LAUNCH_BASE = 1,2` normalisieren (verschiebt etwa 8 %); Wurfweiten-Deckel (465 Kombinationen) | Anzeige: `src/client/waffenMenue.js` mit `src/shared/reichweite.js`; Rest Balance-Skripte unter `scripts/` |
 | 3.5 BAL-15/17 | Abnahme der Waffen in Browser und Touch (Symbole 24/64/128 px, Kontrast, Zielen links/rechts, Bewegung); Abdeckung Karten × Fraktionen × Partien staffeln, nichts aus Stichproben behaupten | E2E unter `tests/e2e/waffen-*.spec.mjs`; Abdeckungsmatrix als Bericht unter `docs/` |
@@ -520,7 +520,7 @@ oben, sie sind keine zweite Aufgabenliste.
 
 | Spezifikation | Offener Rest / Status | Verknüpfte Aufgabe |
 |---|---|---|
-| [`auftraege/schwerkraft-rund.md`](auftraege/schwerkraft-rund.md) | Seil, Geschütze, geworfene Minen und Ereignis-Kisten radial nachführen; Schritt-D-Botmessung mit 48 Seeds; Sichtabnahme. | 2.12a |
+| [`auftraege/schwerkraft-rund.md`](auftraege/schwerkraft-rund.md) | Seil, Geschütze, geworfene Minen und Ereignis-Kisten radial nachführen; Sichtabnahme (die Botmessung mit 48 Seeds liegt seit 2026-12-19 vor). | 2.12a |
 | [`auftraege/portal.md`](auftraege/portal.md) | Stufe 2 (andere Figur beamen, zwei Portalenden, Portal an einer Kiste, eigener Klang) bleibt bis zur Rückmeldung/Abnahme von Stufe 1 zurückgestellt. | 2.7, 8, 9 |
 | [`auftraege/kamera.md`](auftraege/kamera.md) | Beben, Knapp-vorbei-Zoom, Wasser-Sturz, Kettenzähler und Menü am Gerät abnehmen. Zeitlupe C3 ist ausdrücklich nicht gebaut und bleibt ein eigener Vorschlag, kein zugesagter Auftrag. | 8 |
 | [`auftraege/seil.md`](auftraege/seil.md) | Optional die angenommenen Werte an einer echten Worms-Armageddon-Installation durch Einzelbildmessung belegen; Fassung 2/3 nicht nachträglich ändern. | 8 |
