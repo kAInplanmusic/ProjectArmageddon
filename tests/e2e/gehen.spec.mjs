@@ -45,6 +45,14 @@ async function stelleFrei(page) {
       if (!Number.isFinite(y) || y < 210) continue;
       if ([-80, 0, 80].some(dx => (m.waterLevelAt(x + dx, y) ?? 0) > 0)) continue;
       if ([-80, -40, 40, 80].some(dx => Math.abs(m.surfaceYAt(x + dx) - y) > 20)) continue; // eben
+      // Kein Abgrund und kein Wasser im Bereich von Sprung und Salto (gemessen +108 und −235 px): Bei x = 224 lag 160 px
+      // links eine Klippe, die Figur fiel im CI-Lauf 50945675220 in den Treibsand und galt 15 s lang nicht als gelandet.
+      let sicher = true;
+      for (let dx = -200; dx <= 200 && sicher; dx += 10) {
+        const b = m.surfaceYAt(x + dx);
+        if (!Number.isFinite(b) || Math.abs(b - y) > 40 || (m.waterLevelAt(x + dx, b) ?? 0) > 0) sicher = false;
+      }
+      if (!sicher) continue;
       let frei = true;
       for (let dy = 2; dy <= 200 && frei; dy += 4) for (const dx of [-80, -40, 0, 40, 80]) if (fest(x + dx, y - dy)) frei = false;
       if (!frei) continue;
