@@ -13,6 +13,7 @@
  */
 
 import { ladeBild } from './dom.js';
+import { stoffTexturenBereit } from './stoffTexturen.js';
 
 /*
  * A5/ENG-12: Globs erst beim ersten Zugriff. `node --test` kennt
@@ -141,10 +142,12 @@ export const BESUCHER_BILDER = Object.freeze(Object.keys(TIER_ANSICHT).filter(ar
 
 /**
  * Bildquelle der Tierbühne für Besucher: lädt beim Anlegen alle Posen aller Besucher vor, damit ein Besucher
- * schon im ersten Bild seines Auftritts zu sehen ist (sonst fehlt er, bis seine Pose geladen ist).
+ * schon im ersten Bild seines Auftritts zu sehen ist (sonst fehlt er, bis seine Pose geladen ist). Fordert das
+ * Spiel eine Pose früher an, lädt `holeTierPose` sie sofort.
  * @returns {(art: string, pose: string) => ({bild, anker, kante, spiegeln}|null)}
  */
 export function besucherBildquelle() {
-  for (const art of BESUCHER_BILDER) ladeTierPosenVor(art);
+  // LADEZEIT: erst nach den Texturen der Karte — die 39 Posen (0,4 MB) teilten sich sonst mit ihnen die Leitung.
+  stoffTexturenBereit().finally(() => { for (const art of BESUCHER_BILDER) ladeTierPosenVor(art); });
   return holeTierPose;
 }

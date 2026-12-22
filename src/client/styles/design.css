@@ -1578,3 +1578,7 @@ select option { background: #14181d; color: var(--ink); }
   /* Die kleinere Kachel sitzt tiefer in der Leiste: der Name der gewählten Waffe steht darüber, nicht in ihr. */
   #weapon-list .weapon-item.is-active .weapon-name { bottom: calc(100% + 14px); }
 }
+
+/* LADEZEIT: Meldung, wenn der Spielcode nicht nachgeladen werden kann (spielCode.js). */
+#ladefehler { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; }
+#ladefehler .overlay-card { width: min(420px, 92%); display: grid; gap: 12px; }
