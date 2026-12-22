@@ -130,6 +130,8 @@ export class KameraRegie {
   }
 
   get phase() { return this.#phase; }
+  /** Zeigt die Automatik gerade etwas mit Vorrang (Flug, Wiederholung, Einschlag, Sturz, Tod)? Besucher warten dann (`tierBuehne`). */
+  get besetzt() { return this.fuehrt && ['verfolgung', 'einschlag', 'knapp', 'sturz', 'tod'].includes(this.#phase); }
 
   get modus() { return this.#modus; }
 

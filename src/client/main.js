@@ -3230,6 +3230,7 @@ class Game {
       const tierJetzt = performance.now();
       const tierDt = this.tierZeit ? (tierJetzt - this.tierZeit) / 1000 : 0;
       this.tierZeit = tierJetzt;
+      this.renderer.tierBuehne.kameraBesetzt = this.kameraRegie?.besetzt ?? false; // Besucher warten, bis die Kamera frei ist
       for (const signal of this.renderer.tierBuehne.schritt(state, tierDt, this.renderer.reducedMotion)) {
         if (signal.typ === 'guenther_auftritt') {
           this.hud.log('Günther betritt die Karte', 'neutral');
