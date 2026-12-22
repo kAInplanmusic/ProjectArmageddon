@@ -2123,7 +2123,7 @@ export class Renderer {
       const ruckX = k.scrolltHorizontal
         ? Math.max(k.schirm.b - k.karte.b * t.skalierung, Math.min(0, t.versatzX + ruck.x)) - t.versatzX : ruck.x;
       const ruckY = k.scrolltVertikal
-        ? Math.max(k.schirm.h - k.karte.h * t.skalierung, Math.min(0, t.versatzY + ruck.y)) - t.versatzY : ruck.y;
+        ? Math.max(k.schirm.h - k.karte.h * t.skalierung, Math.min(k.himmel ?? 0, t.versatzY + ruck.y)) - t.versatzY : ruck.y;
       this.ctx.setTransform(
         t.skalierung, 0, 0, t.skalierung,
         t.versatzX + ruckX, t.versatzY + ruckY,
