@@ -81,7 +81,7 @@ import { baueStoffkarte, STOFF_FORK } from './stoffkarte.js';
 import { istPlanetBiom } from './config/biome-planet.js';
 import { baueGelaendePlanet } from './terrainPlanet.js';
 import { erzeugeKompositionsKarte, erzeugeZonenKarte, fuelleSchaechteKarte, zonenZahl, ZONEN_AB_BREITE } from './terrainKomposition.js';
-import { pruefeErreichbarkeit, findeFlaechen } from './erreichbarkeit.js';
+import { pruefeErreichbarkeit, findeFlaechen, zerlegeLaeufe } from './erreichbarkeit.js';
 import { grabeGeheimgaenge } from './geheimgang.js';
 import { GELAENDE_GEHEIM, GELAENDE_ABSTAND, GELAENDE_DURCHGANG, GELAENDE_FORM, RUND_AB_BREITE, GELAENDE_KOMPOSITION, GELAENDE_RUND, GELAENDE_WEIT, KARTENARTEN, KARTENARTEN_RUND } from './config/gelaende.js';
 import { pruefeDurchgaenge } from './kartenTor.js';
@@ -1766,17 +1766,34 @@ function baueKarte({ rng, width, height, charakter }) {
 
 /** Misst die Kennzahlen einer Karte. */
 function messe(bitmap, surface, width, height, wasserY) {
-  let land = 0;
-  for (let i = 0; i < bitmap.length; i += 1) if (bitmap[i]) land += 1;
-
-  // Hohlraum: nicht-solide Pixel unterhalb der Oberfläche.
+  /*
+   * Ein Durchlauf, zeilenweise: Land, Hohlraum, Überhänge und Land über Wasser. Früher vier Durchläufe, zwei davon
+   * spaltenweise (auf großen Karten quer zum Speicher).
+   */
+  const grenze = Math.max(0, Math.min(height, Math.floor(wasserY ?? height)));
+  const ab = new Int32Array(width); // ab dieser Zeile zählt die Spalte zum Hohlraum (ohne Oberfläche: nie)
   let unter = 0;
-  let leer = 0;
   for (let x = 0; x < width; x += 1) {
-    if (surface[x] < 0) continue;
-    for (let y = surface[x]; y < height; y += 1) {
-      unter += 1;
-      if (!bitmap[y * width + x]) leer += 1;
+    ab[x] = surface[x] < 0 ? height : surface[x];
+    unter += height - Math.min(height, ab[x]);
+  }
+  const abschnitte = new Int32Array(width);
+  const vorher = new Uint8Array(width);
+  let land = 0;
+  let leer = 0;
+  let landOben = 0;
+  for (let y = 0; y < height; y += 1) {
+    const basis = y * width;
+    const innen = y >= 1 && y < height - 1;
+    const ueber = y < grenze;
+    for (let x = 0; x < width; x += 1) {
+      const wert = bitmap[basis + x];
+      if (wert) { land += 1; if (ueber) landOben += 1; } else if (y >= ab[x]) leer += 1;
+      if (innen) {
+        const solide = wert === 1 ? 1 : 0;
+        if (solide && !vorher[x]) abschnitte[x] += 1;
+        vorher[x] = solide;
+      }
     }
   }
 
@@ -1797,16 +1814,7 @@ function messe(bitmap, surface, width, height, wasserY) {
 
   // Überhänge: Spalten mit mehr als einem soliden Abschnitt.
   let ueberhaenge = 0;
-  for (let x = 1; x < width - 1; x += 1) {
-    let abschnitte = 0;
-    let vorher = false;
-    for (let y = 1; y < height - 1; y += 1) {
-      const solide = bitmap[y * width + x] === 1;
-      if (solide && !vorher) abschnitte += 1;
-      vorher = solide;
-    }
-    if (abschnitte > 1) ueberhaenge += 1;
-  }
+  for (let x = 1; x < width - 1; x += 1) if (abschnitte[x] > 1) ueberhaenge += 1;
 
   // Der Anteil des Profils unter dem Wasserspiegel — nur die Kennzahl, nicht
   // der Spiegel selbst.
@@ -1848,13 +1856,7 @@ function messe(bitmap, surface, width, height, wasserY) {
    * Wasserspiegel. Genau so entscheidet auch der Motor, ob eine Figur
    * festsitzt (`src/shared/erreichbarkeit.js`).
    */
-  const grenze = Math.max(0, Math.min(height, Math.floor(wasserY ?? height)));
-  let landOben = 0;
-  for (let y = 0; y < grenze; y += 1) {
-    for (let x = 0; x < width; x += 1) if (bitmap[y * width + x]) landOben += 1;
-  }
-
-  const { groesstes, tragende } = massenUeberWasser(bitmap, width, height, grenze);
+  const { groesstes, tragende } = massenUeberWasser(bitmap, width, grenze);
 
   return {
     landAnteil: land / bitmap.length,
@@ -1883,100 +1885,25 @@ function messe(bitmap, surface, width, height, wasserY) {
 }
 
 /**
- * Wie viele Landmassen trägt das Land über dem Wasserspiegel, und wie groß ist
- * die größte?
+ * Wie viele Landmassen trägt das Land über dem Wasserspiegel, und wie groß ist die größte?
  *
- * ## Warum hier nicht `findeFlaechen` steht
+ * Gerechnet auf den Zeilen über dem Wasserspiegel mit `zerlegeLaeufe` (dieselbe 4er-Nachbarschaft wie `findeFlaechen`,
+ * ohne das Flächenfeld je Pixel); die Äquivalenz pinnt `tests/terrain-formen.test.js`.
  *
- * FUND (belegt, gemessen): `findeFlaechen` ist die autoritative Flutfüllung des
- * Projekts — aber sie ist für den Generator zu teuer. Gemessen auf einer
- * 1280×720-Maske: **191 ms je Aufruf**. Die Messung läuft im Generator bis zu
- * achtmal je Karte (ein Versuch je Ziehung); das wäre ein Vielfaches der
- * gesamten Bauzeit von 39 ms. Der Grund ist die Umsetzung: Die Nachbarschaft
- * wird je gefüllter Zelle als Array-Literal ausgewertet
- * (`for (const [dx, dy] of [[1,0], …])`), also eine Zuweisung pro Pixel.
- *
- * ## Warum die Intervalle dasselbe Ergebnis liefern
- *
- * Über dem Wasserspiegel besteht das Land einer Spalte aus **Blöcken**: von
- * einer Oberfläche nach unten, bis eine Lücke kommt (bei einer Lippe sind es
- * zwei). Zwei Blöcke benachbarter Spalten hängen genau dann zusammen, wenn sie
- * sich in der Höhe überlappen — das ist die 4er-Nachbarschaft, dieselbe Regel
- * wie in `findeFlaechen`, nur auf Intervalle angewendet statt auf Pixel.
- *
- * Damit sind es `O(Spalten × Blöcke)` statt `O(Pixel)`: gemessen rund 0,5 ms
- * statt 191 ms. Die **Äquivalenz** ist in `tests/terrain-formen.test.js` gegen
- * `findeFlaechen` gepinnt, damit die beiden Fassungen nicht auseinanderlaufen
- * (dasselbe Vorgehen wie bei den geteilten Ballistik-Konstanten).
- *
- * @returns {{groesstes:number, tragende:number}} größte Masse in Pixeln und
- *   die Zahl der Massen, die mindestens 1 % des Landes über Wasser tragen.
+ * @returns {{groesstes:number, tragende:number}} größte Masse in Pixeln und die Zahl der Massen, die mindestens 1 % des
+ *   Landes über Wasser tragen.
  */
-function massenUeberWasser(bitmap, width, height, grenze) {
-  /** Union-Find über die Blöcke. */
-  const eltern = [];
-  const groesse = [];
-  const wurzel = i => {
-    let r = i;
-    while (eltern[r] !== r) r = eltern[r];
-    // Pfadkompression — sonst wird die Kette bei vielen Blöcken lang.
-    while (eltern[i] !== r) { const naechste = eltern[i]; eltern[i] = r; i = naechste; }
-    return r;
-  };
-  const vereinen = (a, b) => {
-    let ra = wurzel(a);
-    let rb = wurzel(b);
-    if (ra === rb) return;
-    if (groesse[ra] < groesse[rb]) { const t = ra; ra = rb; rb = t; }
-    eltern[rb] = ra;
-    groesse[ra] += groesse[rb];
-  };
-
-  let vorher = [];
-  for (let x = 0; x < width; x += 1) {
-    const jetzt = [];
-    let y = 0;
-    while (y < grenze) {
-      if (!bitmap[y * width + x]) { y += 1; continue; }
-      const y0 = y;
-      while (y < grenze && bitmap[y * width + x]) y += 1;
-      const id = eltern.length;
-      eltern.push(id);
-      groesse.push(y - y0);
-      jetzt.push({ y0, y1: y - 1, id });
-    }
-    for (const a of jetzt) {
-      for (const b of vorher) {
-        if (a.y0 <= b.y1 && b.y0 <= a.y1) vereinen(a.id, b.id);
-      }
-    }
-    vorher = jetzt;
-  }
-
-  /*
-   * Die Gesamtfläche — über die WURZELN summiert.
-   *
-   * FUND (belegt, eigener Fehler): Hier stand eine Summe über ALLE Einträge von
-   * `groesse`. Nach einer Verschmelzung behält das Kind aber seinen alten Wert
-   * (nur die Wurzel trägt die Gesamtgröße), also zählte die Summe die Fläche
-   * mehrfach — die 1-%-Schwelle lag dadurch zu hoch und ein Stück Land von 115
-   * Pixeln fiel aus der Zählung. Gemessen an Seed 521151: Der Generator meldete
-   * **1** Landmasse, die Flutfüllung des Projekts (`findeFlaechen`) fand **2**
-   * (6557 und 115 Pixel). Aufgefallen ist es nur, weil
-   * `tests/terrain-formen.test.js` beide Fassungen vergleicht.
-   */
+function massenUeberWasser(bitmap, width, grenze) {
+  const { groessen } = zerlegeLaeufe(bitmap, width, grenze);
   let gesamt = 0;
-  for (let i = 0; i < eltern.length; i += 1) {
-    if (wurzel(i) === i) gesamt += groesse[i];
-  }
+  for (let i = 0; i < groessen.length; i += 1) gesamt += groessen[i];
   const tragend = Math.max(1, gesamt * 0.01);
 
   let groesstes = 0;
   let tragende = 0;
-  for (let i = 0; i < eltern.length; i += 1) {
-    if (wurzel(i) !== i) continue;
-    if (groesse[i] > groesstes) groesstes = groesse[i];
-    if (groesse[i] >= tragend) tragende += 1;
+  for (let i = 0; i < groessen.length; i += 1) {
+    if (groessen[i] > groesstes) groesstes = groessen[i];
+    if (groessen[i] >= tragend) tragende += 1;
   }
   return { groesstes, tragende };
 }

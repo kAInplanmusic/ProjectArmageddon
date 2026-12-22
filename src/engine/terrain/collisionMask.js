@@ -178,14 +178,15 @@ export class CollisionMask {
     const mask = new CollisionMask(width, height);
     const wordsPerRow = Math.ceil(width / 32);
 
+    const words = mask.#words;
     for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const bitIndex = (y * width + x);
-        if (bitmap[bitIndex]) {
-          const wordIndex = y * wordsPerRow + Math.floor(x / 32);
-          const bitOffset = x % 32;
-          mask.#words[wordIndex] |= (1 << bitOffset);
-        }
+      const basis = y * width;
+      const zeile = y * wordsPerRow;
+      for (let x0 = 0; x0 < width; x0 += 32) {
+        const bis = Math.min(32, width - x0);
+        let wort = 0;
+        for (let k = 0; k < bis; k++) if (bitmap[basis + x0 + k]) wort |= 1 << k;
+        words[zeile + (x0 >>> 5)] = wort;
       }
     }
 

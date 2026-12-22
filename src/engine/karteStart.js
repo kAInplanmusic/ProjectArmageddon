@@ -205,20 +205,21 @@ function hauptflaeche(m) {
   if (h) return h;
   const { width: B, height: H } = m;
   const f = findeFlaechen(bitmap, B, H);
-  const groesse = new Map();
-  for (const v of f.flaeche) if (v !== -1) groesse.set(v, (groesse.get(v) ?? 0) + 1);
-  const oben = new Map();
-  for (let x = 0; x < B; x += 1) {
-    for (let y = 0; y < H; y += 1) {
+  // Zeilenweise statt spaltenweise (Speicherzugriff): je Spalte zählt die oberste Fläche.
+  const oben = new Int32Array(f.anzahl);
+  const gefunden = new Uint8Array(B);
+  let offen = B;
+  for (let y = 0; y < H && offen > 0; y += 1) {
+    for (let x = 0; x < B; x += 1) {
       const v = f.flaeche[y * B + x];
-      if (v !== -1) { oben.set(v, (oben.get(v) ?? 0) + 1); break; }
+      if (v !== -1 && !gefunden[x]) { gefunden[x] = 1; offen -= 1; oben[v] += 1; }
     }
   }
   let groesste = -1;
   let beste = 0;
-  for (const [v, n] of groesse) if (n > beste) { beste = n; groesste = v; }
+  for (let v = 0; v < f.anzahl; v += 1) if (f.groessen[v] > beste) { beste = f.groessen[v]; groesste = v; }
   const gross = new Set([groesste]);
-  for (const [v, n] of oben) if (n >= B * OBERFLAECHEN_ANTEIL) gross.add(v);
+  for (let v = 0; v < f.anzahl; v += 1) if (oben[v] > 0 && oben[v] >= B * OBERFLAECHEN_ANTEIL) gross.add(v);
   h = { flaeche: f.flaeche, gross };
   HAUPT_CACHE.set(bitmap, h);
   return h;
