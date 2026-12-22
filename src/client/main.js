@@ -244,7 +244,7 @@ class Game {
       getFigur: () => this.#aktiveFigur(),
       // W02/W03: Kachel und Detailzeile lesen die Fassung der laufenden Partie,
       // nicht den Grundkatalog. Alte Replays behalten ihre Namen und Werte.
-      getFassung: () => this.match?.waffen ?? WAFFEN_STANDARD,
+      getFassung: () => this.match?.waffen ?? WAFFEN_STANDARD, getKartenbreite: () => this.match?.width,
       onSelect: weaponId => this.selectWeaponById(weaponId),
       seil: { verfuegbar: () => this.seilSteuerung.verfuegbar(), gewaehlt: () => this.seilSteuerung.gewaehlt, waehle: an => this.seilSteuerung.waehle(an) },
     });

@@ -27,6 +27,7 @@ import { getWaffe, WAFFEN_STANDARD } from '../shared/config/waffen-fassung.js';
 import { waffeFuerAnzeige, wirkungsKennzahl, SEMANTISCHE_ROLLEN } from './waffenSicht.js';
 import { munitionsKlasse } from '../shared/config/munition.js';
 import { holeWaffenIcon, atlasAusschnitt } from './waffenIcons.js';
+import { weitenFaktor } from '../shared/reichweite.js';
 
 const STUFEN_NAMEN = Object.freeze({
   common: 'gewöhnlich', uncommon: 'ungewöhnlich', rare: 'selten', epic: 'episch', legendary: 'legendär',
@@ -72,6 +73,26 @@ function bestandVon(figur, fassung = WAFFEN_STANDARD) {
 
 const zahl = wert => (wert === Infinity ? '∞' : String(wert));
 
+/** Kacheln je Zeile einer Gruppe auf niedrigen Bildschirmen (CSS `--spalten`). */
+const SPALTEN_MAX = 6;
+
+/**
+ * Reichweite ehrlich benannt (BAL-1). `maxRange` eines Geschosses gilt für das neutrale Klassenprofil; im Match
+ * dämpft die Klasse der Figur, deshalb steht das dabei. Ein Strahl hängt nur an der Karte (wie in `match.js`:
+ * `maxRange × weitenFaktor(Breite)`), seine Länge lässt sich also genau nennen.
+ *
+ * @param {object} waffe
+ * @param {number|null} [kartenbreite]
+ * @returns {string}
+ */
+export function reichweitenText(waffe, kartenbreite = null) {
+  const weite = waffe?.maxRange ?? 0;
+  if (waffe?.delivery !== 'hitscan') return `Reichweite ${weite} bei neutralem Profil`;
+  return kartenbreite > 0
+    ? `Strahlweite ${Math.round(weite * weitenFaktor(kartenbreite))}`
+    : `Strahlweite ${weite} auf 1920er Karte`;
+}
+
 /**
  * Das Seil (Seilfassung 2) als Zeile der Gruppe „Werkzeuge" — kein Katalogeintrag: Es ist ein Bewegungswerkzeug
  * ohne Munition und gehört nicht in Beute, Kisten und Start-Kits (ein Katalogeintrag hätte deren Zufallszüge und
@@ -106,6 +127,7 @@ export class WaffenMenue {
    * @param {function():object|null} opts.getFigur - Figur am Zug (State-Form)
    * @param {function(string):boolean} opts.onSelect - wählt die Waffe; true = angenommen
    * @param {function():number} [opts.getFassung] - Waffenfassung der laufenden Partie (fehlt sie: Standard)
+   * @param {function():number} [opts.getKartenbreite] - Breite der Karte (für die Strahlweite)
    * @param {{verfuegbar:function():boolean, gewaehlt:function():boolean, waehle:function(boolean):boolean}} [opts.seil] - Seil
    */
   constructor(doc, opts) {
@@ -231,6 +253,7 @@ export class WaffenMenue {
         kopf.setAttribute('aria-hidden', 'true');
         kopf.innerHTML = '<span class="wm-kopf-haupt"></span>';
         kopf.firstChild.textContent = gruppe === 'werkzeug' ? 'Werkzeuge' : displayGroupLabel(gruppe);
+        gruppeEl.style?.setProperty?.('--spalten', String(Math.min(SPALTEN_MAX, bestand.filter(x => x.gruppe === gruppe).length)));
         gruppeEl.append(kopf);
         kinder.push(gruppeEl);
       }
@@ -287,6 +310,7 @@ export class WaffenMenue {
     const munition = doc.createElement('span');
     munition.className = 'wm-munition';
     munition.textContent = b.unbegrenzt ? '∞' : `${zahl(b.ammo)}/${zahl(b.maxAmmo)}`;
+    if (!b.unbegrenzt && b.ammo <= 1) zeile.dataset.knapp = b.ammo === 0 ? 'leer' : '1';
     const nachladen = doc.createElement('span');
     nachladen.className = 'wm-nachladen';
     nachladen.textContent = b.cooldown > 0 ? `⏳ ${b.cooldown}` : '';
@@ -406,7 +430,7 @@ export class WaffenMenue {
       // Katalogwert positiver Selbstwirkungen ist nur ein abgeleiteter Parameter.
       selbstOderWelt && wirkung ? wirkung : `Schaden ${w.damage ?? 0}`,
       !selbstOderWelt && w.blastRadius > 0 ? `Radius ${Math.round(w.blastRadius)}` : '',
-      !selbstOderWelt ? `Reichweite ${w.maxRange ?? 0}` : '',
+      !selbstOderWelt ? reichweitenText(w, this.#opts.getKartenbreite?.()) : '',
       !selbstOderWelt && w.knockback > 0 ? `Rückstoß ${w.knockback}${Number.isFinite(w.stossRichtung) ? ` (${Math.round(w.stossRichtung)}°)` : ''}` : '',
       w.cooldown > 0 ? `Nachladen ${w.cooldown} ${w.cooldown === 1 ? 'Zug' : 'Züge'}` : 'kein Nachladen',
       `Munition ${b.unbegrenzt ? '∞' : `${zahl(b.ammo)}/${zahl(b.maxAmmo)}`}`,

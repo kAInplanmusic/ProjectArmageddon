@@ -21,6 +21,7 @@ import { WATER_STATE, waterStateFor, waterLabel, DROWN_LEVEL } from '../shared/c
 import { windSegmente } from '../shared/config/wind.js';
 import { ladungAnteil } from './weaponAnimation.js';
 import { statusTooltip } from '../shared/config/wirkungstexte.js';
+import { reichweitenText } from './waffenMenue.js';
 
 const LOG_LIMIT = 60;
 
@@ -553,6 +554,8 @@ export class Hud {
     {
       const bestand = active?.ammo?.[weaponId];
       item.dataset.munition = bestand === 'unbegrenzt' ? '∞' : String(bestand ?? 0);
+      // TODO 2.11: letzter Schuss bzw. leer hebt sich in der Leiste ab (Zeichen und Farbe, siehe design.css).
+      if (bestand !== 'unbegrenzt' && (bestand ?? 0) <= 1) item.dataset.knapp = (bestand ?? 0) <= 0 ? 'leer' : '1';
     }
     const istAktiv = weaponId === active?.activeWeaponId;
     if (istAktiv) item.classList.add('is-active');
@@ -576,7 +579,6 @@ export class Hud {
      * Accessibility-Baum — das frühere `<li role="button">` war beides in einem
      * und damit für axe ein Rollenkonflikt.
      */
-    item.setAttribute('aria-label', `${anzeigeNummer ?? index + 1}. ${weapon?.displayName ?? weaponId}`);
     if (istAktiv) item.setAttribute('aria-current', 'true');
 
     // Waffen-Icon: das Logo aus assets/weapons/icons, vom Generator als Pfad
@@ -616,6 +618,16 @@ export class Hud {
     meta.style.color = '#8ba0b4';
 
     item.append(label, meta);
+
+    // Die Kachel zeigt nur Symbol, Nummer und Munition: Der zugängliche Name trägt auch Wirkung, Munition und Nachladen.
+    const munitionsText = ammo === 'unbegrenzt' ? 'unbegrenzte Munition'
+      : (ammo ?? 0) <= 0 ? 'keine Munition' : ammo === 1 ? 'letzter Schuss' : `Munition ${ammo}`;
+    item.setAttribute('aria-label', [
+      `${anzeigeNummer ?? index + 1}. ${weapon?.displayName ?? weaponId}`,
+      kennzahl ?? `Schaden ${weapon?.damage ?? 0}`,
+      munitionsText,
+      restCooldown > 0 ? `lädt nach, noch ${restCooldown} ${restCooldown === 1 ? 'Zug' : 'Züge'}` : null,
+    ].filter(Boolean).join(', '));
 
     // Nachladezeit sichtbar machen: ohne sie wäre unklar, warum ein Schuss
     // abgelehnt wird. Die Zeile wird zusätzlich abgeblendet.
@@ -666,7 +678,7 @@ export class Hud {
       `Schaden ${weapon?.damage ?? 0}`,
       radius > 0 ? `Radius ${Math.round(radius)}` : 'kein Flächenschaden',
       `Stufe ${weapon?.powerTier ?? 'common'} (Wert ${weapon?.powerScore ?? 0})`,
-      `Reichweite ${weapon?.maxRange ?? 0} px`,
+      reichweitenText(weapon),
       (weapon?.cooldown ?? 0) > 0 ? `Nachladen ${weapon.cooldown} Zug/Züge` : 'kein Nachladen',
       weapon?.category ? `Kategorie ${weapon.category}` : null,
     ].filter(Boolean).join(' · ');
