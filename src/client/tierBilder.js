@@ -26,24 +26,26 @@ let manifeste = null;
 function bilderTabelle() {
   if (bilder === null) {
     try {
+      // `eager` holt nur die ADRESSEN in den Hauptbaustein (die Bilder lädt erst `holeTierPose`); ohne es wurde aus jeder Pose ein
+      // eigenes Mini-Modul, also je Bild eine zusätzliche Anfrage beim Spielstart.
       bilder = {
-        guenther: import.meta.glob('./assets/guenther/*.png', { query: '?url', import: 'default' }),
-        cookie: import.meta.glob('./assets/cookie/*.png', { query: '?url', import: 'default' }),
-        feuerwesen: import.meta.glob('./assets/feuerwesen/*.png', { query: '?url', import: 'default' }),
+        guenther: import.meta.glob('./assets/guenther/*.png', { eager: true, query: '?url', import: 'default' }),
+        cookie: import.meta.glob('./assets/cookie/*.png', { eager: true, query: '?url', import: 'default' }),
+        feuerwesen: import.meta.glob('./assets/feuerwesen/*.png', { eager: true, query: '?url', import: 'default' }),
         // Besucher der Ereignisse (TODO 2.13): Posen stehen, auftritt, wirkung.
-        blondine: import.meta.glob('./assets/besucher/blondine/*.png', { query: '?url', import: 'default' }),
-        heiler: import.meta.glob('./assets/besucher/heiler/*.png', { query: '?url', import: 'default' }),
-        strickoma: import.meta.glob('./assets/besucher/strickoma/*.png', { query: '?url', import: 'default' }),
-        ratte: import.meta.glob('./assets/besucher/ratte/*.png', { query: '?url', import: 'default' }),
+        blondine: import.meta.glob('./assets/besucher/blondine/*.png', { eager: true, query: '?url', import: 'default' }),
+        heiler: import.meta.glob('./assets/besucher/heiler/*.png', { eager: true, query: '?url', import: 'default' }),
+        strickoma: import.meta.glob('./assets/besucher/strickoma/*.png', { eager: true, query: '?url', import: 'default' }),
+        ratte: import.meta.glob('./assets/besucher/ratte/*.png', { eager: true, query: '?url', import: 'default' }),
         // Unglücke (Ereignisfassung 11): stehen = intakt, auftritt = Angriff/Sturz, wirkung = Wrack.
-        flugzeug: import.meta.glob('./assets/besucher/flugzeug/*.png', { query: '?url', import: 'default' }),
-        ufo: import.meta.glob('./assets/besucher/ufo/*.png', { query: '?url', import: 'default' }),
-        uboot: import.meta.glob('./assets/besucher/uboot/*.png', { query: '?url', import: 'default' }),
+        flugzeug: import.meta.glob('./assets/besucher/flugzeug/*.png', { eager: true, query: '?url', import: 'default' }),
+        ufo: import.meta.glob('./assets/besucher/ufo/*.png', { eager: true, query: '?url', import: 'default' }),
+        uboot: import.meta.glob('./assets/besucher/uboot/*.png', { eager: true, query: '?url', import: 'default' }),
         // Biom-Besucher (Fassung 13); ohne Bild zeichnet die Bühne ein Zeichen als Ersatz.
-        yeti: import.meta.glob('./assets/besucher/yeti/*.png', { query: '?url', import: 'default' }),
-        pilzschamanin: import.meta.glob('./assets/besucher/pilzschamanin/*.png', { query: '?url', import: 'default' }),
-        schrotthaendler: import.meta.glob('./assets/besucher/schrotthaendler/*.png', { query: '?url', import: 'default' }),
-        dealer: import.meta.glob('./assets/besucher/dealer/*.png', { query: '?url', import: 'default' }),
+        yeti: import.meta.glob('./assets/besucher/yeti/*.png', { eager: true, query: '?url', import: 'default' }),
+        pilzschamanin: import.meta.glob('./assets/besucher/pilzschamanin/*.png', { eager: true, query: '?url', import: 'default' }),
+        schrotthaendler: import.meta.glob('./assets/besucher/schrotthaendler/*.png', { eager: true, query: '?url', import: 'default' }),
+        dealer: import.meta.glob('./assets/besucher/dealer/*.png', { eager: true, query: '?url', import: 'default' }),
       };
     } catch {
       bilder = {};
@@ -124,10 +126,10 @@ export function holeTierPose(art, pose) {
   if (stand && typeof stand === 'object') return stand;
   if (stand) return null;
   const eintrag = poseEintrag(art, pose);
-  const lader = eintrag ? bilderTabelle()[art]?.[`./assets/${TIER_ANSICHT[art].ordner}/${eintrag.datei}`] : null;
-  if (!lader) { poses.set(pose, 'fehlt'); return null; }
+  const url = eintrag ? bilderTabelle()[art]?.[`./assets/${TIER_ANSICHT[art].ordner}/${eintrag.datei}`] : null;
+  if (!url) { poses.set(pose, 'fehlt'); return null; }
   poses.set(pose, 'laedt');
-  lader().then(ladeBild).then((bild) => {
+  ladeBild(url).then((bild) => {
     poses.set(pose, { bild, anker: eintrag.anker, kante: TIER_ANSICHT[art].kante, spiegeln: eintrag.spiegeln });
   }).catch(() => poses.set(pose, 'fehlt'));
   return null;
