@@ -127,7 +127,18 @@ export const BIOMREGELN_MOOR = 20;
  * Bot-Messung (Schritt D) und Sichtabnahme.
  */
 export const BIOMREGELN_RUNDUM_2 = 21;
-export const BIOMREGELN_STANDARD = BIOMREGELN_MOOR;
+/**
+ * Gilt der radiale Boden aus Fassung 21? Bewusst GLEICH statt „ab“: Fassung 22 wurde Standard, bevor 21 abgenommen war,
+ * und schaltet sie nicht mit ein. Wird 21 freigegeben, bekommt sie eine neue Nummer, die hier dazukommt.
+ */
+export function planetRundum2(fassung) { return fassung === BIOMREGELN_RUNDUM_2; }
+/**
+ * Fassung 22 (2026-12-22): **Aus Treibsand und Moor kann man herausspringen.** Der Hinweistext versprach es, aber der erste
+ * Sprung eines Zuges verlangte festen Boden; wer versank, saß fest. Jetzt trägt der zähe Boden den normalen Sprung wie fester
+ * Grund (volle Kraft, kein Luftsprung-Zuschlag); der Rückwärtssalto geht weiter nur vom Boden. Ohne Fassung 21 (oben).
+ */
+export const BIOMREGELN_STRAMPELN = 22;
+export const BIOMREGELN_STANDARD = BIOMREGELN_STRAMPELN;
 /** Fassung 19: Dicke, ab der Boden trägt (px), und Kraterradius des Nachgebens. */
 export const LAST = Object.freeze({
   duenn: 4, duennHolz: 6, radius: 7,
@@ -163,7 +174,7 @@ export const BIOM_SCHWERKRAFT_SCHWACH = Object.freeze({
 export function normalisiereBiomregeln(fassung) {
   return fassung === BIOMREGELN_ALT || fassung === BIOMREGELN_STROEMUNG || fassung === BIOMREGELN_SCHWERKRAFT
     || fassung === BIOMREGELN_WASSER || fassung === BIOMREGELN_WASSERLAUF || fassung === BIOMREGELN_TREIBEN
-    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM || fassung === BIOMREGELN_GLAETTE || fassung === BIOMREGELN_AUFPRALL || fassung === BIOMREGELN_WEHE || fassung === BIOMREGELN_LAST || fassung === BIOMREGELN_MOOR || fassung === BIOMREGELN_RUNDUM_2
+    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM || fassung === BIOMREGELN_GLAETTE || fassung === BIOMREGELN_AUFPRALL || fassung === BIOMREGELN_WEHE || fassung === BIOMREGELN_LAST || fassung === BIOMREGELN_MOOR || fassung === BIOMREGELN_RUNDUM_2 || fassung === BIOMREGELN_STRAMPELN
     ? fassung : BIOMREGELN_STANDARD;
 }
 
