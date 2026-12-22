@@ -39,6 +39,7 @@ import { INPUT_LIMITS } from '../shared/validation.js';
 import { SIMULATION_HZ } from '../shared/config/network.js';
 import { TokenBucket, RATE_TRENNEN_NACH } from './rateLimit.js';
 import { WS_KOMPRESSION } from './netzGrenzen.js';
+import { starteHerzschlag, HERZSCHLAG_MS } from './herzschlag.js';
 import { PersistenceStore, serializeLobby, restoreLobby } from './persistence.js';
 import { KontoDienst } from './konto.js';
 import { baueExternPruefer, baueMeldung, leseSpielGeheimnis, sendeMeldung } from './webAnbindung.js';
@@ -140,6 +141,8 @@ export class GameServer {
   static MAX_CREATE_ADRESSEN = 5000;
 
   #httpServer;
+  /** Hält den Herzschlag an (server/herzschlag.js). */
+  #stoppeHerzschlag = () => {};
   #wsServer;
   #sessions = new Map();
   #lobbies;
@@ -186,6 +189,7 @@ export class GameServer {
     persistenceIntervalMs = 10_000,
     pruneIntervalMs = PRUNE_INTERVAL_MS,
     sessionSweepIntervalMs = leseSweepIntervallMs(process.env.PA_SESSION_SWEEP_MIN),
+    herzschlagMs = HERZSCHLAG_MS,
     logger = null,
     /* Konten: `undefined` = beim ersten Aufruf öffnen, `null` = abgeschaltet, Objekt = fertiger Dienst (Tests). */
     konten = undefined,
@@ -403,6 +407,7 @@ export class GameServer {
       });
       this.#handleConnection(socket, anfrage?.paKonto ?? null);
     });
+    this.#stoppeHerzschlag = starteHerzschlag(this.#wsServer, { intervallMs: herzschlagMs, logger: this.logger });
   }
 
   /**
@@ -2109,6 +2114,7 @@ export class GameServer {
     // Zeitgeber nach `close()` wäre ein Leck in Tests.)
     this.stopPruning();
     this.stopSessionSweep();
+    this.#stoppeHerzschlag();
     // NET-1: Alle laufenden match_over-Wiederholungen stoppen
     for (const eintrag of this.#matchOverTimer.values()) clearInterval(eintrag.timer);
     this.#matchOverTimer.clear();
