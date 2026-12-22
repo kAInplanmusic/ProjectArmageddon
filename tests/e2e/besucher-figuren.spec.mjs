@@ -11,12 +11,13 @@ import { test, expect } from './helfer/test-basis.mjs';
 
 const POSEN = ['stehen', 'auftritt', 'wirkung'];
 
-async function starte(page) {
+async function starte(page, groesse = null) {
   const fehler = [];
   page.on('pageerror', e => fehler.push(String(e)));
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
   await page.locator('#cfg-seed').fill('20260910');
+  if (groesse) await page.selectOption('#cfg-kartengroesse', groesse, { force: true });
   await page.locator('#start-button').click();
   await expect(page.locator('#menu-overlay')).toBeHidden();
   return fehler;
@@ -109,3 +110,28 @@ for (const [art, nutzlast] of [
     expect(fehler).toEqual([]);
   });
 }
+
+for (const groesse of ['klein', 'gross']) test(`Besucher am oberen Kartenrand (${groesse}): Figur und Sprechblase liegen unter der Kopfleiste, das Bild folgt der Kamera`, async ({ page }) => {
+  const fehler = await starte(page, groesse);
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => {
+    const g = window.__PA__.game;
+    // Was wirklich gezeichnet wird: größter senkrechter Versatz der Kartenebene. Der Renderer klemmte ihn früher zusätzlich
+    // auf die Kartenoberkante, obwohl die Kamera schon höher stand.
+    const ctx = g.renderer.ctx, alt = ctx.setTransform.bind(ctx);
+    window.__f = 0;
+    ctx.setTransform = (...a) => { if (a.length === 6 && Math.abs(a[0] - g.kamera.zoom) < 1e-6) window.__f = Math.max(window.__f, a[5]); return alt(...a); };
+    window.__PA__.tierEreignis('ereignis', { art: 'dealer', phase: 'angebot', x: g.renderer.width * 0.6, y: 100 });
+  });
+  await page.waitForFunction(() => window.__PA__.game.renderer.tierBuehne.kameraAuftritt()?.rest < 0.7, null, { polling: 'raf', timeout: 15000 });
+  const lage = await page.evaluate(() => {
+    const g = window.__PA__.game, a = g.renderer.tierBuehne.kameraAuftritt();
+    const oben = window.__PA__.kartePunktImSchirm(a.x, a.y - a.oben).y;
+    return { oben, leiste: g.kamera.rand.oben, versatz: g.kamera.transformation({ ohneStoss: true }).versatzY, gezeichnet: window.__f };
+  });
+  await ablegen(`besucher-oberer-rand-${groesse}`, await page.screenshot());
+  expect(lage.oben, 'Oberkante der Sprechblase').toBeGreaterThan(lage.leiste - 25);
+  expect(lage.versatz, 'die Kamera ragt in den Himmel').toBeGreaterThan(50);
+  expect(lage.gezeichnet, 'der Renderer zeichnet dort auch').toBeGreaterThan(lage.versatz - 20);
+  expect(fehler).toEqual([]);
+});

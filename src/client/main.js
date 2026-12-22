@@ -3124,7 +3124,7 @@ class Game {
       wiederholung: wiederholung ? { kopf: wiederholung.kopf, ursprung: wiederholung.spur[0] } : null,
       krater: krater ? { id: krater, x: krater.x, y: krater.y, radius: krater.radius } : null,
       waffe: waffe ? { kategorie: waffe.category, radius: waffe.blastRadius ?? 0 } : null,
-      tier: this.renderer.tierBuehne.kameraAuftritt(),
+      tier: this.renderer.tierBuehne.kameraAuftritt(), himmel: kamera.himmel,
     };
   }
 
@@ -3230,7 +3230,7 @@ class Game {
       const tierJetzt = performance.now();
       const tierDt = this.tierZeit ? (tierJetzt - this.tierZeit) / 1000 : 0;
       this.tierZeit = tierJetzt;
-      this.renderer.tierBuehne.kameraBesetzt = this.kameraRegie?.besetzt ?? false; // Besucher warten, bis die Kamera frei ist
+      this.renderer.tierBuehne.kameraBesetzt = this.kameraRegie?.besetzt ?? false; // Besucher warten in der Schlange, bis die Kamera frei ist
       for (const signal of this.renderer.tierBuehne.schritt(state, tierDt, this.renderer.reducedMotion)) {
         if (signal.typ === 'guenther_auftritt') {
           this.hud.log('Günther betritt die Karte', 'neutral');
@@ -3253,6 +3253,7 @@ class Game {
       const kameraAus = this.kameraRegie.schritt(dtSek, this.#kameraEingabe(state, wiederholung, activeWeapon, myTurn));
       // Beben der Tiere (Cookie tobt, Schockwelle, wildes Bellen) kommt als Versatz obendrauf; 0 bei Bewegungsreduktion.
       const beben = this.renderer.tierBuehne.versatz();
+      this.kamera.setzeHimmelZiel(kameraAus?.himmel ?? 0); // Besucher auf hohen Gipfeln: Platz über der Karte
       if (kameraAus) {
         this.kamera.setzeAnsicht(kameraAus.x, kameraAus.y, kameraAus.zoom);
         this.kamera.setzeStoss(kameraAus.stoss.x + beben.x, kameraAus.stoss.y + beben.y);

@@ -44,6 +44,9 @@ import {
 } from './kameraZiel.js';
 import { kameraEffekte } from './kameraEffekte.js';
 
+/** Größtes Überstehen in den Himmel beim Besucherauftritt, Anteil der Schirmhöhe. */
+const HIMMEL_ANTEIL = 0.35;
+
 /** Sekunden, die die Kamera nach dem Einschlag auf ihm verweilt. */
 export const HALTEN = 0.55;
 
@@ -187,8 +190,8 @@ export class KameraRegie {
    *   `karte`, `schirm`, `rand`, `pad`, `zoomMax`, `aktivId`, `aktiv {x,y,winkel}`,
    *   `gegner`, `geschosse`, `wiederholung {kopf, ursprung}|null`,
    *   `krater {id,x,y,radius}|null`, `waffe {kategorie,radius}|null`, `ansicht`,
-   *   `tier {x,y,zoom}|null` (Tierauftritt)
-   * @returns {{x:number,y:number,zoom:number,stoss:{x:number,y:number}}|null}
+   *   `tier {x,y,zoom,oben}|null` (Tierauftritt), `himmel` (aktuelles Überstehen nach oben, `Camera.himmel`)
+   * @returns {{x:number,y:number,zoom:number,stoss:{x:number,y:number},himmel:number}|null}
    *   `null`, wenn die Automatik nichts setzt (Spieler führt oder nichts zu zeigen)
    */
   schritt(dt, e) {
@@ -341,6 +344,7 @@ export class KameraRegie {
     const optionen = { karte: e.karte, schirm: e.schirm, rand: e.rand, zoomMax: e.zoomMax, zoomMin: e.zoomMin ?? 0 };
     const ganze = Math.min(e.schirm.b / e.karte.b, e.schirm.h / e.karte.h);
     let ziel = null;
+    let himmel = 0;
     let glaettPos = ZEIT.zielen;
     let glaettZoomRein = ZEIT.zoomRein;
 
@@ -375,8 +379,10 @@ export class KameraRegie {
       glaettPos = ZEIT.einschlag;
     } else if (this.#phase === 'tier' && tier) {
       const z = zoomBevorzugt(e.schirm, e.karte, { zoomMax: e.zoomMax });
-      ziel = begrenzeAnsicht({ x: tier.x, y: tier.y - 24, zoom: Math.max(ganze, Math.min(e.zoomMax ?? 4, z * tier.zoom)) },
-        e.karte, e.schirm, e.rand);
+      const zoom = Math.max(ganze, Math.min(e.zoomMax ?? 4, z * tier.zoom));
+      // Dicht unter der Kartenoberkante läge der Besucher hinter der Kopfleiste: so weit in den Himmel wie nötig.
+      if (tier.oben > 0) himmel = Math.max(0, Math.min(HIMMEL_ANTEIL * e.schirm.h, e.rand.oben + (tier.oben - tier.y) * zoom));
+      ziel = begrenzeAnsicht({ x: tier.x, y: tier.y - 24, zoom }, e.karte, e.schirm, e.rand, 0, himmel);
       glaettPos = ZEIT.zielen;
     } else if (e.aktiv) {
       // Der Figurrand kommt in Bildschirmpixeln und hängt damit vom Zoom ab: Zoom und
@@ -440,7 +446,7 @@ export class KameraRegie {
       this.#vx = sx.tempo; this.#vy = sy.tempo; this.#vz = sz.tempo;
       aus = { x: sx.wert, y: sy.wert, zoom: Math.exp(sz.wert) };
     }
-    aus = begrenzeAnsicht(aus, e.karte, e.schirm, e.rand);
+    aus = begrenzeAnsicht(aus, e.karte, e.schirm, e.rand, 0, e.himmel ?? 0);
     // Liegt das Ziel jenseits der Klemmung, erreicht die Fahrt es nie; steht die Kamera
     // still, ist der Zugwechsel trotzdem vorbei (sonst bliebe die Totzone abgeschaltet).
     if (this.#zugwechsel && this.#phase === 'uebersicht' && zeit > 0
@@ -450,7 +456,7 @@ export class KameraRegie {
 
     let stoss = { x: 0, y: 0 };
     if (this.#stoss && !this.#reduziert) stoss = stossVersatz(this.#stoss, this.#stossZeit, this.#stossRichtung);
-    return { ...aus, stoss };
+    return { ...aus, stoss, himmel };
   }
 }
 

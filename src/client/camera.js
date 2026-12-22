@@ -89,10 +89,11 @@ export function fokusImSchirm(schirm, rand, zoom, karte, schub = 0) {
  * Hält eine Ansicht `{x, y, zoom}` innerhalb der Karte (Klemmung auf die
  * Kartenfläche): Es wird nie leere Welt neben der Karte gezeigt, auch nicht
  * bei Zoom. Passt die Karte auf einer Achse ganz hinein, wird sie mittig gehalten.
+ * `himmel` (Bildschirmpixel) erlaubt nur nach OBEN ein Überstehen: Dort ist Himmel (Besucher auf hohen Gipfeln).
  *
  * @returns {{x:number,y:number,zoom:number}} eine NEUE Ansicht
  */
-export function begrenzeAnsicht(ansicht, karte, schirm, rand, schub = 0) {
+export function begrenzeAnsicht(ansicht, karte, schirm, rand, schub = 0, himmel = 0) {
   const { zoom } = ansicht;
   const f = fokusImSchirm(schirm, rand, zoom, karte, schub);
   let { x, y } = ansicht;
@@ -106,7 +107,7 @@ export function begrenzeAnsicht(ansicht, karte, schirm, rand, schub = 0) {
   if (schirm.h / zoom >= karte.h) {
     y = karte.h / 2;
   } else {
-    const oben = f.y / zoom;
+    const oben = (f.y - himmel) / zoom;
     const unten = (schirm.h - f.y) / zoom;
     y = Math.max(oben, Math.min(karte.h - unten, y));
   }
@@ -166,6 +167,11 @@ export class Camera {
   #schub = 0;
 
   #schubZiel = 0;
+
+  /** Erlaubtes Überstehen in den Himmel (Bildschirmpixel), wenn die Karte senkrecht scrollt; weich angenähert (sonst `#schub`). */
+  #himmel = 0;
+
+  #himmelZiel = 0;
 
   /**
    * Kurzer Bildschub (Bildschirmpixel) nach einem Einschlag. Er liegt NUR in der
@@ -267,6 +273,12 @@ export class Camera {
     this.#schubZiel = Number.isFinite(pixel) && pixel > 0 ? pixel : 0;
   }
 
+  /** Zielwert für das Überstehen in den Himmel (siehe `#himmel`); 0 = an der Kartenoberkante enden. */
+  setzeHimmelZiel(pixel) { this.#himmelZiel = Number.isFinite(pixel) && pixel > 0 ? pixel : 0; }
+
+  /** Aktuelles Überstehen in den Himmel in Bildschirmpixeln. */
+  get himmel() { return this.#himmel; }
+
   /** Zurück zum Standardzoom (ganze Karte sichtbar). */
   setzeZoomZurueck() {
     this.#zoomFest = false;
@@ -300,8 +312,13 @@ export class Camera {
   schritt() {
     this.#x += (this.#zielX - this.#x) * FOLGE_FAKTOR;
     this.#y += (this.#zielY - this.#y) * FOLGE_FAKTOR;
-    this.#schub += (this.#schubZiel - this.#schub) * FOLGE_FAKTOR;
-    if (Math.abs(this.#schubZiel - this.#schub) < 0.05) this.#schub = this.#schubZiel;
+    // Passt die Karte senkrecht ganz hinein, leistet der Schub das Überstehen in den Himmel (abzüglich des freien Streifens über ihr).
+    const schubZiel = this.scrolltVertikal ? this.#schubZiel
+      : Math.max(this.#schubZiel, this.#himmelZiel - (this.#schirmHoehe - this.#mapHoehe * this.#zoom) / 2);
+    this.#schub += (schubZiel - this.#schub) * FOLGE_FAKTOR;
+    if (Math.abs(schubZiel - this.#schub) < 0.05) this.#schub = schubZiel;
+    this.#himmel += (this.#himmelZiel - this.#himmel) * FOLGE_FAKTOR;
+    if (Math.abs(this.#himmelZiel - this.#himmel) < 0.05) this.#himmel = this.#himmelZiel;
     this.#begrenze();
   }
 
@@ -344,6 +361,7 @@ export class Camera {
       { b: this.#schirmBreite, h: this.#schirmHoehe },
       this.#rand,
       this.#schub,
+      this.#himmel,
     );
     this.#x = a.x;
     this.#y = a.y;
@@ -368,7 +386,7 @@ export class Camera {
         versatzX = Math.max(this.#schirmBreite - this.#mapBreite * this.#zoom, Math.min(0, versatzX + this.#stossX));
       }
       if (this.scrolltVertikal) {
-        versatzY = Math.max(this.#schirmHoehe - this.#mapHoehe * this.#zoom, Math.min(0, versatzY + this.#stossY));
+        versatzY = Math.max(this.#schirmHoehe - this.#mapHoehe * this.#zoom, Math.min(this.#himmel, versatzY + this.#stossY));
       }
     }
     return { skalierung: this.#zoom, versatzX, versatzY };
