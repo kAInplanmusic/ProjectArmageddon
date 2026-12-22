@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { MatchController } from '../src/engine/match.js';
-import { BIOMREGELN_RUNDUM, BIOMREGELN_RUNDUM_2, BIOMREGELN_STANDARD, normalisiereBiomregeln } from '../src/shared/config/biomregeln.js';
+import { BIOMREGELN_RUNDUM, BIOMREGELN_RUNDUM_2, BIOMREGELN_STANDARD, normalisiereBiomregeln, planetRundum2 } from '../src/shared/config/biomregeln.js';
 import { KISTE_KANTE } from '../src/shared/config/kisten.js';
 import { SEIL } from '../src/shared/config/seil.js';
 import { pendelSchritt } from '../src/engine/seil.js';
@@ -33,11 +33,12 @@ const aufOberflaeche = (m, x, y) => {
   return m.terrain.isSolid(Math.round(x + (dx / d) * 18), Math.round(y + (dy / d) * 18));
 };
 
-test('Fassung 21: Marke, Normalisierung, STANDARD bleibt 20', () => {
+test('Fassung 21: Marke, Normalisierung, der Standard schaltet 21 nicht ein', () => {
   assert.equal(BIOMREGELN_RUNDUM_2, 21);
   assert.equal(normalisiereBiomregeln(BIOMREGELN_RUNDUM_2), BIOMREGELN_RUNDUM_2);
   assert.equal(normalisiereBiomregeln(999), BIOMREGELN_STANDARD);
-  assert.ok(BIOMREGELN_RUNDUM < BIOMREGELN_STANDARD && BIOMREGELN_STANDARD < BIOMREGELN_RUNDUM_2, '21 ist die erste Fassung jenseits des Standards');
+  assert.ok(planetRundum2(BIOMREGELN_RUNDUM_2), '21 schaltet den radialen Boden ein');
+  assert.ok(BIOMREGELN_RUNDUM < BIOMREGELN_STANDARD && !planetRundum2(BIOMREGELN_STANDARD), 'der Standard (22) schaltet 21 nicht mit ein');
   assert.equal(partie(BIOMREGELN_RUNDUM, 5).biomregeln, BIOMREGELN_RUNDUM);
   assert.equal(partie(BIOMREGELN_RUNDUM_2, 5).biomregeln, BIOMREGELN_RUNDUM_2);
 });

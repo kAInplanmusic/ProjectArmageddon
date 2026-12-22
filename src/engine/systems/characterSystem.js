@@ -39,6 +39,18 @@ import { untenAn } from '../planetFigur.js';
  * gepflegt. Ein Test hält das fest (`tests/system-priority.test.js`).
  */
 
+/**
+ * Steckt die Figur in Treibsand oder Moor? Dieselbe Nässeprüfung wie in `update` (Körpermitte, `WET_LEVEL`).
+ * Ab Biomregel-Fassung 22 trägt der zähe Boden dort den Sprung (`MatchController.jump`).
+ */
+export function stecktImZaehen(world, entityId) {
+  const { match, water } = world.services ?? {};
+  if (!match?.treibsand || !water) return false;
+  const x = world.getComponent(entityId, 'Position', 'x') || 0;
+  const y = world.getComponent(entityId, 'Position', 'y') || 0;
+  return (typeof water.levelAtWorld === 'function' ? water.levelAtWorld(x, y) : water.getLevel(Math.floor(x), Math.floor(y))) > WET_LEVEL;
+}
+
 export class CharacterSystem {
   #gravity;
   #groundFriction;

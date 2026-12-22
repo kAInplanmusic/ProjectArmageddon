@@ -10,8 +10,8 @@ import {
 } from '../src/shared/config/biomregeln.js';
 import { wasserregelText } from '../src/client/biomregelAnzeige.js';
 
-test('Fassung 20 ist der Standard; 19 bleibt gültig und kennt kein Moor', () => {
-  assert.equal(BIOMREGELN_STANDARD, BIOMREGELN_MOOR);
+test('Fassung 20 (Moor) gilt im Standard; 19 bleibt gültig und kennt kein Moor', () => {
+  assert.ok(BIOMREGELN_STANDARD >= BIOMREGELN_MOOR);
   assert.equal(normalisiereBiomregeln(BIOMREGELN_LAST), BIOMREGELN_LAST);
   assert.equal(wasserWirkungFuer('swamp_sludge', BIOMREGELN_LAST).schaden, 14);
   assert.equal(treibsandFuer('swamp_sludge', BIOMREGELN_LAST), null);

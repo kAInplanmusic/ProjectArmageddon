@@ -34,7 +34,7 @@ sind aber keine Listen.
 
 | Bereich | Stand |
 |---|---|
-| Fassungen (Standard neuer Partien, Stand 2026-12-02) | Gelände 23 (`GELAENDE_GEHEIM`), Ereignisse 16 (`EREIGNISSE_DEALER`), Waffen 24 (`WAFFEN_BOOT`), Kit 5 (`KIT_AUSRUESTUNG`), Klassen `KLASSEN_NEU`, Seil 3, Biomregeln 20 (`BIOMREGELN_MOOR`), Bodenobjekte 12 (`BODENOBJEKTE_PLATTEN_2`), Feuer 5 (`FEUER_HITZEWAFFE`), Zerstörung 8 (`ZERSTOERUNG_HOLZ`), Zugregeln 3 |
+| Fassungen (Standard neuer Partien, Stand 2026-12-02) | Gelände 23 (`GELAENDE_GEHEIM`), Ereignisse 16 (`EREIGNISSE_DEALER`), Waffen 24 (`WAFFEN_BOOT`), Kit 5 (`KIT_AUSRUESTUNG`), Klassen `KLASSEN_NEU`, Seil 3, Biomregeln 22 (`BIOMREGELN_STRAMPELN`; 21 bleibt aus), Bodenobjekte 12 (`BODENOBJEKTE_PLATTEN_2`), Feuer 5 (`FEUER_HITZEWAFFE`), Zerstörung 8 (`ZERSTOERUNG_HOLZ`), Zugregeln 3 |
 | Zeilenbudgets | `src/engine/match.js` ≤ 2790 Zeilen (`tests/zeilenbudget.test.js`) |
 | Tests | `npm test` 2026-12-20: 3488 bestanden, 0 fehlgeschlagen, 1 übersprungen; `npm run check:docs` grün |
 | Wunschbild | `docs/SSOT.md`, Teil D (verbindliche Fassung); die Lücken stehen hier unter 2.12 und 2.13 |
@@ -215,11 +215,12 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
   schwächer (seitlich ×0,5, Einsinken ×0,6), Springen trägt heraus, Schaden nur untergetaucht und 6 statt 14 Leben je Sekunde.
   Gemessen am `CharacterSystem` im Becken (4 s): Schaden unter der Hälfte, langsamer vorwärts und tiefer, Sprung trägt heraus
   (Test `tests/sumpf-moor.test.js`).
-- **Offen, FEHLER (gefunden 2026-12-22): Aus tiefem Treibsand und Moor kommt man nicht heraus.** Der Hinweistext sagt „Springen
-  hilft heraus“, aber `MatchController.jump` lehnt den ersten Sprung eines Zuges ohne Bodenkontakt ab („In der Luft ist kein erster
-  Sprung möglich“); wer versinkt, hat keinen. Nachgestellt im echten Match (Moor, 220 px tief): Sprung und Salto abgelehnt.
-  Die Tests oben setzen das Tempo direkt und umgehen `jump`, deshalb fiel es nicht auf. Lösung: Sprung auch im Treibsand/Moor
-  zulassen; braucht eine neue Biomregel-Fassung (Fassung 21 ist noch nicht Standard) und einen Test über `jump`. Entscheidung offen.
+- **Aus Treibsand und Moor herausspringen steht (Biomregel-Fassung 22, 2026-12-22, vom Auftraggeber freigegeben):** Vorher lehnte
+  `MatchController.jump` den ersten Sprung eines Zuges ohne Bodenkontakt ab; wer versank, saß fest, obwohl der Hinweis „Springen
+  hilft heraus“ sagt. Jetzt trägt der zähe Boden den normalen Sprung wie fester Grund (`stecktImZaehen` in `characterSystem.js`),
+  der Rückwärtssalto geht weiter nur vom Boden, gewöhnliches Wasser bleibt wie es war. Fassung 20 bitgleich. Fassung 21 (radialer
+  Boden auf dem Planeten) wird NICHT mit eingeschaltet (`planetRundum2` fragt genau 21 ab); wird sie freigegeben, bekommt sie eine
+  neue Nummer. Test über den echten Sprungweg: `tests/sprung-treibsand-moor.test.js`. Offen: Spielgefühl am Gerät.
 - **Offen:** Laufvorhersage online mit Glätte;
   Splitter wirken in Kristallarchipel und Kristallwald nicht (Oberfläche nicht spröde genug); eine Hinweiszeile.
 - **Wo:** Biomregeln `src/shared/config/biomregeln.js` (neue Fassung 11), Bewegung `src/engine/physics/`, Stoffe

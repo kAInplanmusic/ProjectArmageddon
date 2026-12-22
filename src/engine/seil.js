@@ -30,7 +30,7 @@
  */
 import { PLAYER_HALF_WIDTH, PLAYER_HALF_HEIGHT } from '../shared/config/player.js';
 import { SEIL, seilStufe, seilWerte } from '../shared/config/seil.js';
-import { BIOMREGELN_RUNDUM_2 } from '../shared/config/biomregeln.js';
+import { planetRundum2 } from '../shared/config/biomregeln.js';
 import { WET_LEVEL } from '../shared/config/water.js';
 import { getWeapon } from '../shared/config/weapons.js';
 
@@ -396,7 +396,7 @@ export class SeilSystem {
     const erg = pendelSchritt(m.terrain, {
       x, y, vx: welt.getComponent(h.id, 'Velocity', 'x') ?? 0, vy: welt.getComponent(h.id, 'Velocity', 'y') ?? 0,
       punkte: h.punkte, laenge: h.laenge, maxLaenge: h.maxLaenge, sx: absicht.sx, sy: absicht.sy,
-    }, this.#werte, m.biomregeln >= BIOMREGELN_RUNDUM_2 ? m.schwerkraftZentrum : null); // Biomregel 21: Seil zur Mitte
+    }, this.#werte, planetRundum2(m.biomregeln) ? m.schwerkraftZentrum : null); // Biomregel 21: Seil zur Mitte
     welt.setComponent(h.id, 'Position', 'x', erg.x);
     welt.setComponent(h.id, 'Position', 'y', erg.y);
     welt.setComponent(h.id, 'Velocity', 'x', erg.vx);

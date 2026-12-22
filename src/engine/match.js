@@ -21,7 +21,7 @@ import { EventBus } from './events.js';
 import { WaterField } from './waterField.js';
 import { ProjectileSystem } from './systems/projectileSystem.js';
 import { DEFAULT_PROJECTILE_DRAG } from './systems/projectileSystem.js';
-import { CharacterSystem } from './systems/characterSystem.js';
+import { CharacterSystem, stecktImZaehen } from './systems/characterSystem.js';
 import { MaelstromSystem } from './systems/maelstromSystem.js';
 import { LootSystem } from './systems/lootSystem.js';
 import { PlayerInventory } from './inventory.js';
@@ -63,7 +63,7 @@ import { trockenerStartX, pruefeKartenErreichbarkeit } from './karteStart.js';
 import { BewegungSystem } from './systems/bewegungSystem.js'; import { waehlePortal } from './portal.js';
 import { SEIL_ALT, SEIL_NINJA, normalisiereSeil } from '../shared/config/seil.js';
 import { WIND_ALT, WIND_JE_ZUG, MAX_WIND, normalisiereWind } from '../shared/config/wind.js';
-import { BIOMREGELN_ALT, BIOMREGELN_SCHWACH, BIOMREGELN_MITTE, BIOMREGELN_FIGUR, BIOMREGELN_ZIELEN, BIOMREGELN_RUNDUM, BIOMREGELN_RUNDUM_2, BIOMREGELN_WEHE, BIOMREGELN_LAST, normalisiereBiomregeln, stroemungFuer, verschiebeWind, schwerkraftFuer, wasserWirkungFuer, treibsandFuer, splitterRegelFuer, wasserTeilschritte, wasserSchubFuer, treibenAktiv } from '../shared/config/biomregeln.js'; // Biomregeln (QV-6)
+import { BIOMREGELN_ALT, BIOMREGELN_SCHWACH, BIOMREGELN_MITTE, BIOMREGELN_FIGUR, BIOMREGELN_ZIELEN, BIOMREGELN_RUNDUM, planetRundum2, BIOMREGELN_STRAMPELN, BIOMREGELN_WEHE, BIOMREGELN_LAST, normalisiereBiomregeln, stroemungFuer, verschiebeWind, schwerkraftFuer, wasserWirkungFuer, treibsandFuer, splitterRegelFuer, wasserTeilschritte, wasserSchubFuer, treibenAktiv } from '../shared/config/biomregeln.js'; // Biomregeln (QV-6)
 import { SeilSystem } from './seil.js';
 import { KLASSEN_ALT, normalisiereKlassen } from '../shared/config/klassen-fassung.js';
 import { ZUGREGELN_ALT, ZUGREGELN_RUECKZUG, normalisiereZugregeln } from '../shared/config/zugregeln.js';
@@ -938,7 +938,7 @@ export class MatchController {
       abwurf: this.bodenobjekte >= BODENOBJEKTE_ABWURF,
       breit: this.bodenobjekte >= BODENOBJEKTE_BREIT,
       biom: this.bodenobjekte >= BODENOBJEKTE_BIOM ? this.sonderbiom : null,
-      biomobjekte: biomobjekteFuer(this.bodenobjekte), platten: this.bodenobjekte >= BODENOBJEKTE_AUSLOESER, sacken: this.bodenobjekte >= BODENOBJEKTE_SACKEN, platten2: this.bodenobjekte >= BODENOBJEKTE_PLATTEN_2, biom4: this.bodenobjekte >= BODENOBJEKTE_BIOM_4, rundum2: this.biomregeln >= BIOMREGELN_RUNDUM_2, // Fassung 7: vier weitere Biome; Fassung 10: Druckplatten; Fassung 14: Objektvielfalt je Biom; Biomregel 21: geworfene Minen radial
+      biomobjekte: biomobjekteFuer(this.bodenobjekte), platten: this.bodenobjekte >= BODENOBJEKTE_AUSLOESER, sacken: this.bodenobjekte >= BODENOBJEKTE_SACKEN, platten2: this.bodenobjekte >= BODENOBJEKTE_PLATTEN_2, biom4: this.bodenobjekte >= BODENOBJEKTE_BIOM_4, rundum2: planetRundum2(this.biomregeln), // Fassung 7: vier weitere Biome; Fassung 10: Druckplatten; Fassung 14: Objektvielfalt je Biom; Biomregel 21: geworfene Minen radial
       q: {
         breite: this.width, hoehe: this.height, isSolid: (x, y) => this.#terrain.isSolid(x, y), planetPunkt: this.biomregeln >= BIOMREGELN_RUNDUM && this.#figurZentrum() ? t => planetBodenpunkt(this.#terrain, this.#figurZentrum(), this.width, this.height, t, 6) : null, // Biomregel 15: rundum
         surfaceYAt: x => this.surfaceYAt(x),
@@ -963,7 +963,7 @@ export class MatchController {
         rng: this.#seedManager.getSubRng('LOOT'),
         width: this.width,
         height: this.height,
-        surfaceYFor: x => this.surfaceYAt(x), planetPunkt: this.biomregeln >= BIOMREGELN_RUNDUM && this.#figurZentrum() ? t => planetBodenpunkt(this.#terrain, this.#figurZentrum(), this.width, this.height, t, KISTE_KANTE) : null, kistenPunkt: this.biomregeln >= BIOMREGELN_RUNDUM_2 && this.#figurZentrum() ? (x) => planetBodenpunkt(this.#terrain, this.#figurZentrum(), this.width, this.height, x / this.width, KISTE_KANTE) : null, kisten: this.kisten, weit: this.kartentyp === 'autonom' && this.gelaende >= GELAENDE_WEIT && this.width >= GELAENDE_WEIT_AB_BREITE,
+        surfaceYFor: x => this.surfaceYAt(x), planetPunkt: this.biomregeln >= BIOMREGELN_RUNDUM && this.#figurZentrum() ? t => planetBodenpunkt(this.#terrain, this.#figurZentrum(), this.width, this.height, t, KISTE_KANTE) : null, kistenPunkt: planetRundum2(this.biomregeln) && this.#figurZentrum() ? (x) => planetBodenpunkt(this.#terrain, this.#figurZentrum(), this.width, this.height, x / this.width, KISTE_KANTE) : null, kisten: this.kisten, weit: this.kartentyp === 'autonom' && this.gelaende >= GELAENDE_WEIT && this.width >= GELAENDE_WEIT_AB_BREITE,
       });
     } catch (error) {
       this.#events.emit('loot_error', { message: error.message });
@@ -1158,7 +1158,7 @@ export class MatchController {
     if (!this.isPlayerAlive(playerId)) errors.push('Spieler ist nicht mehr aktiv');
     if (errors.length > 0) return { ok: false, errors };
 
-    const grounded = this.isGrounded(playerId);
+    const grounded = this.isGrounded(playerId) || (!salto && this.biomregeln >= BIOMREGELN_STRAMPELN && stecktImZaehen(this.#world, playerId)); // Biomregel 22: zäher Boden trägt den Sprung
     const verbraucht = this.#jumpsUsed.get(playerId) ?? 0;
 
     /*
@@ -1724,7 +1724,7 @@ export class MatchController {
       breite: this.width,
       surfaceYAt: x => this.surfaceYAt(x),
       bodenNahe: (x, y) => this.bodenNahe(x, y),
-      waterLevelAt: (x, y) => this.waterLevelAt(x, y), planetPunkt: this.biomregeln >= BIOMREGELN_RUNDUM_2 && this.#figurZentrum() ? t => planetBodenpunkt(this.#terrain, this.#figurZentrum(), this.width, this.height, t, 6) : null, // Biomregel 21: Geschütz radial (TODO 2.12a)
+      waterLevelAt: (x, y) => this.waterLevelAt(x, y), planetPunkt: planetRundum2(this.biomregeln) && this.#figurZentrum() ? t => planetBodenpunkt(this.#terrain, this.#figurZentrum(), this.width, this.height, t, 6) : null, // Biomregel 21: Geschütz radial (TODO 2.12a)
     }, startX, this.#world.getComponent(playerId, 'Position', 'y') ?? null);
     if (!platz) return null;
 
