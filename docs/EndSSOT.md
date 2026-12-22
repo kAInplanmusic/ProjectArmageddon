@@ -428,7 +428,7 @@ Wiederholung mit 48 Seeds, wenn sich Gewichte ändern.
 |---|---|
 | 6.1 WWW-1 | Cloudflare (kein Netlify): Einstieg gebaut und getestet (`functions/`, D1, `_headers`, `_routes.json`). Offen beim Auftraggeber: Projekt anlegen, D1 und Bindung `DB`, `nodejs_compat`, Secrets, DNS und Zertifikat für www, alte Netlify-Seite `proarmgame` und Netlify-DNS abschalten. Hashes der Umgebung als `pbkdf2$20000$` neu erzeugen. Erste Abnahme: Rechenzeit der Passwortprüfung im kostenlosen Tarif, Dauer des Not-aus-Aufrufs (`docs/zugang-www.md`) |
 | 6.2 KONTO-2/3 | Profil (Foto, Biografie, angepinnte Einheit) und Scoreboard aus der Nutzerdatenbank (`src/server/konto.js`, `src/client/kontoMenue.js`); Kennzahlen Sprünge, Selbsttreffer, Schaden je Einheit und Waffe erfassen (`src/shared/stats.js`) |
-| 6.3 ABBILD | Hetzner-Abbild auffrischen (Spielserver mit Spieltoken-Prüfung), `deploy/` |
+| 6.3 ABBILD | Abbild am 2026-12-22 aufgefrischt (aefaba8, Smoke-Test 7 von 7, Selbstabschaltung nachgewiesen), Webseite auf demselben Stand. **Offen:** Start über die Webseite aus dem neuen Abbild einmal ausführen; GitHub-Secret `HCLOUD_TOKEN` fehlt, darum prüft der Zeitplan von `server-hochfahren.yml` nichts; Zugangsdaten bei Cloudflare von Klartext auf Secret umstellen |
 | 6.4 KNOTEN | Nur wenn der Auftraggeber mietet (`AGENTS.md` §5/§7): Firewall `deploy/firewall.nft`, Zertifikat, systemd-Units und Idle-Timer, Marker `ist-gemietet`, Belege in `docs/betrieb-INSTANZ.md`, `systemctl list-timers` als Nachweis |
 | 6.5 PERSIST-1 | Eine JSON-Datei ohne Sperre (`src/server/persistence.js`): bewusst so bis zur zweiten Serverinstanz |
 | 6.6 Z579 | Messung `messung.html` auf iPhone und Asus-Laptop (Auftraggeber), danach Grafikstufen-Grenzen festlegen |

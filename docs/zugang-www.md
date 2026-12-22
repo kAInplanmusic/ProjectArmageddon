@@ -140,6 +140,13 @@ Bekannte Stolpersteine (im Code berücksichtigt):
 
 Neuer Code: nach dem Push baut Cloudflare Pages die Seite selbst. Der Spielserver nutzt das Abbild: Server starten, `scripts/release/deploy.sh` wie in `deploy/README.md` ausführen, ruhen lassen (Selbstabbild) oder Not-aus. Bis dahin warnt die Statuszeile bei abweichender Version. **Wichtig für diese Änderung:** Das Abbild enthält noch den alten Spielservercode ohne Spieltoken-Prüfung. Bis das Abbild erneuert ist, spielen angemeldete Spieler auf dem Server als Gäste.
 
+Ohne SSH geht es auch über eine frische Einrichtung (so gemacht am 2026-12-22, rund 2,5 Minuten bis „bereit“):
+
+- **Abbild vorhanden:** `PA_HCLOUD_LABEL=projectarmageddon-snapshot=neubau PA_ABBILD_BEHALTEN=2 scripts/betrieb/server-hochfahren.sh hochfahren` übergeht das alte Abbild, richtet aus `main` ein und behält das alte als Rückweg.
+- **Kein Abbild vorhanden:** Der Start richtet den Server frisch aus `main` ein. Nach dem Leerlauf legt der Server wieder ein Abbild an.
+- Lokale Konten und Lobbys des alten Servers sind danach nicht dabei; die Konten der Webseite liegen in D1.
+- Eine leere Lobby verfällt nach 15 Minuten, erst dann beginnt die Leerlauffrist.
+
 ## Sicherheit und Grenzen (ehrlich)
 
 - Das Startpasswort schützt das Starten und damit die Kosten. Der Spielserver unter der sslip-Adresse ist öffentlich erreichbar; ohne gültiges Spieltoken spielt man als Gast.
