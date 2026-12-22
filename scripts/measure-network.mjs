@@ -26,9 +26,14 @@
  *
  *     node scripts/measure-network.mjs
  */
+import zlib, { deflateRawSync } from 'node:zlib';
+
 import { MatchController } from '../src/engine/match.js';
+import { LobbyManager } from '../src/server/lobby.js';
+import { LobbySession } from '../src/server/lobbySession.js';
+import { WS_KOMPRESSION } from '../src/server/netzGrenzen.js';
 import {
-  encodeSnapshot, toDeltaBase,
+  encodeSnapshot, toDeltaBase, EreignisSendefilter,
   HEADER_SIZE, PLAYER_STRIDE, PROJECTILE_STRIDE, CRATE_STRIDE, TURRET_STRIDE,
   GUENTHER_STRIDE, GUENTHER_POOP_STRIDE, MAX_WIRE_POOPS,
 } from '../src/shared/protocol.js';
@@ -227,3 +232,78 @@ console.log(`  ${Math.floor(12500 / Math.max(0.001, alleSpieler / 1024))} solche
 console.log('');
 console.log('  Die Netzlast ist damit KEIN Engpass. Die frühere Schätzung von 2 MB/s');
 console.log('  je Match war um Faktor 100 zu hoch; sie ist hier richtiggestellt.');
+
+/*
+ * DER GANZE KANAL EINES CLIENTS — Snapshots UND Steuernachrichten, aus der echten `LobbySession`.
+ *
+ * Die Zahlen oben sehen nur den Snapshot. Hier läuft die Sitzung mit künstlicher Uhr 120 s lang; „auf der
+ * Leitung" rechnet Nachrichten ab der Schwelle von `permessage-deflate` komprimiert (dieselben Einstellungen
+ * wie der Server). „ohne Drossel" schaltet den Sendefilter ab (EndSSOT 5.1, Wasser-Ereignisse).
+ */
+function komprimiert(daten) {
+  if (daten.length < WS_KOMPRESSION.threshold) return daten.length;
+  // Wie `ws`: Sync-Flush, die vier Schlussbytes entfallen.
+  return deflateRawSync(daten, { ...WS_KOMPRESSION.zlibDeflateOptions, finishFlush: zlib.Z_SYNC_FLUSH }).length - 4;
+}
+
+function messeKanal(konfig, { drossel = true, sekunden = 120 } = {}) {
+  const echteUhr = Date.now;
+  let jetzt = 1e12;
+  Date.now = () => jetzt;
+  try {
+    const manager = new LobbyManager();
+    const { lobby } = manager.create(konfig);
+    for (;;) { try { manager.join(lobby.id, { name: 'p' }); } catch { break; } }
+    const eintrag = manager.get(lobby.id);
+    const session = new LobbySession(eintrag);
+    if (!drossel) session.sendefilter = new EreignisSendefilter({ gedrosselt: [] });
+    const arten = new Map();
+    session.attach(eintrag.seats[0].token, {
+      readyState: 1,
+      bufferedAmount: 0,
+      send(nachricht) {
+        const art = typeof nachricht === 'string' ? JSON.parse(nachricht).t : 'snapshot';
+        const daten = Buffer.from(nachricht);
+        const zeile = arten.get(art) ?? { anzahl: 0, roh: 0, leitung: 0 };
+        zeile.anzahl += 1;
+        zeile.roh += daten.length;
+        zeile.leitung += komprimiert(daten);
+        arten.set(art, zeile);
+      },
+    });
+    const WINKEL = [0.6, 0.75, 0.9, 1.05, 1.2, 0.5, 0.8, 1.0];
+    let takte = 0;
+    let schuesse = 0;
+    for (; takte < sekunden * 60 && session.match.status === 'playing'; takte += 1) {
+      jetzt += 1000 / 60;
+      if (takte % 120 === 60) {
+        const sitz = eintrag.seats.find(s => s.entityId === session.match.activePlayerId);
+        if (sitz && session.handleInput(sitz.token, { angle: WINKEL[schuesse % 8], power: 70 }).ok) schuesse += 1;
+      }
+      session.tick();
+    }
+    return { arten, sekunden: takte / 60, schuesse };
+  } finally {
+    Date.now = echteUhr;
+  }
+}
+
+const KANAL = [
+  { name: 'hills 2x2', teams: 2, unitsPerPlayer: 2, seed: 1000, preset: 'hills' },
+  { name: 'flooded 2x6', teams: 2, unitsPerPlayer: 6, seed: 20260910, preset: 'flooded' },
+  { name: 'autonom 4x4', teams: 4, unitsPerPlayer: 4, seed: 7, kartentyp: 'autonom' },
+];
+
+console.log('');
+console.log('DER GANZE KANAL JE CLIENT (LobbySession, 120 s, KB/s)');
+console.log('');
+for (const { name, ...konfig } of KANAL) {
+  const summe = (messung, feld) => [...messung.arten.values()].reduce((a, z) => a + z[feld], 0) / 1024 / messung.sekunden;
+  const ohne = messeKanal(konfig, { drossel: false });
+  const mit = messeKanal(konfig);
+  console.log(`${name} (${mit.schuesse} Schüsse): ohne Drossel ${summe(ohne, 'roh').toFixed(2)} | `
+    + `roh ${summe(mit, 'roh').toFixed(2)} | auf der Leitung ${summe(mit, 'leitung').toFixed(2)}`);
+  for (const [art, z] of [...mit.arten].sort((a, b) => b[1].roh - a[1].roh).slice(0, 5)) {
+    console.log(`    ${art.padEnd(18)}${String(z.anzahl).padStart(5)}x ${(z.roh / 1024).toFixed(1).padStart(7)} KB → ${(z.leitung / 1024).toFixed(1).padStart(7)} KB`);
+  }
+}

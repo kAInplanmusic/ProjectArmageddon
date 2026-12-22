@@ -41,6 +41,7 @@ import { ReplayRecorder } from '../engine/replay.js';
 import { KIT_AUSRUESTUNG } from '../shared/config/loadouts.js';
 import { MatchStats } from '../shared/stats.js';
 import { TokenBucket } from './rateLimit.js';
+import { SNAPSHOT_STAU_BYTE, ABBRUCH_STAU_BYTE } from './netzGrenzen.js';
 import { serializeLobby } from './persistence.js';
 import { GUENTHER_FASSUNG_STANDARD } from '../shared/config/guenther.js';
 import { COOKIE_STANDARD } from '../shared/config/cookie.js';
@@ -786,6 +787,10 @@ export class LobbySession {
     // Ein neu verbundener Client braucht die Bestände sofort, nicht erst beim
     // nächsten Wechsel.
     this.syncLoadouts(true);
+    // Das Allsehende Auge wird nur bei Änderung gesendet: ein neuer Socket bekäme den laufenden Stand sonst nie.
+    const team = this.lobby.seats.find(seat => seat.token === token)?.teamId;
+    const kisten = this.kistenSichtStand?.get(team);
+    if (kisten) socket.send(controlMessage(CONTROL.KISTEN_SICHT, { kisten: JSON.parse(kisten) }));
     socket.send(controlMessage(CONTROL.LOBBY_STATE, {
       lobby: this.lobby.id,
       status: this.lobby.status,
@@ -1465,6 +1470,16 @@ export class LobbySession {
     for (const [token, socket] of this.clients.entries()) {
       if (socket.readyState !== 1) {
         this.previousByToken.delete(token);
+        continue;
+      }
+      // Rückstau: Wer nicht nachkommt, verliert Snapshot samt Delta-Basis; wer gar nicht mehr liest, die Verbindung.
+      if (socket.bufferedAmount > SNAPSHOT_STAU_BYTE) {
+        this.previousByToken.delete(token);
+        if (this.metrics) this.metrics.snapshotsSkipped += 1;
+        if (socket.bufferedAmount > ABBRUCH_STAU_BYTE) {
+          this.logger?.warn('rueckstau_getrennt', 'Verbindung liest nicht mehr — beendet', { bytes: socket.bufferedAmount });
+          socket.terminate?.();
+        }
         continue;
       }
       const previous = forceFull ? null : (this.previousByToken.get(token) ?? null);
