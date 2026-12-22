@@ -20,7 +20,7 @@ import { PLAYER_HALF_WIDTH, PLAYER_HALF_HEIGHT } from '../shared/config/player.j
 const WEHBAR = new Set(SANDWEHE.stoffe);
 
 /**
- * @param {object} q - `terrain` (Maske mit `isSolid`, `setPixel`, `logEintrag`, `width`, `height`), `stoffkarte`, `events`,
+ * @param {object} q - `terrain` (Maske mit `isSolid`, `setPixel`, `logEintrag`, `width`, `height`, wahlweise `topSolidY`), `stoffkarte`, `events`,
  *   `figuren()` → `[{x, y}]`
  * @param {number} wind - Windwert (±`maxWind`)
  * @param {number} maxWind
@@ -40,7 +40,11 @@ export function verweheSand(q, wind, maxWind, sturm = false) {
   const inFigur = (x, y) => figuren.some(f => Math.abs(f.x - x) <= PLAYER_HALF_WIDTH + 1 && Math.abs(f.y - y) <= PLAYER_HALF_HEIGHT + 1);
   const oben = new Int32Array(breite).fill(-2);
   const ganzOben = x => {
-    if (oben[x] === -2) { let y = 0; while (y < hoehe && !t.isSolid(x, y)) y += 1; oben[x] = y < hoehe ? y : -1; }
+    if (oben[x] === -2) {
+      // Die Maske sucht wortweise (Tick-Ausreißer beim Zugbeginn); der Weg über `isSolid` bleibt für Masken ohne die Methode.
+      if (typeof t.topSolidY === 'function') oben[x] = t.topSolidY(x);
+      else { let y = 0; while (y < hoehe && !t.isSolid(x, y)) y += 1; oben[x] = y < hoehe ? y : -1; }
+    }
     return oben[x];
   };
   const zuege = [];

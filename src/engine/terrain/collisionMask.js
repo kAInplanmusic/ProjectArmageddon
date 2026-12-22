@@ -233,8 +233,10 @@ export class CollisionMask {
     const wordsPerRow = Math.ceil(this.#width / 32);
     const wortSpalte = Math.floor(spalte / 32);
     const maske = 1 << (spalte % 32);
-    for (let y = 0; y < this.#height; y++) {
-      if (this.#words[y * wordsPerRow + wortSpalte] & maske) return y;
+    const words = this.#words;
+    const ende = words.length;
+    for (let i = wortSpalte; i < ende; i += wordsPerRow) {
+      if (words[i] & maske) return (i - wortSpalte) / wordsPerRow;
     }
     return -1;
   }
