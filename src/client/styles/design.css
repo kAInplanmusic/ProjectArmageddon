@@ -491,6 +491,15 @@ select option { background: #14181d; color: var(--ink); }
 }
 #end-overlay h1 .accent { color: var(--muted); }
 #end-overlay .sieg-schaedel { width: 84px; height: 84px; filter: drop-shadow(0 0 16px rgba(124, 252, 0, 0.55)); }
+/* Revanche und Menü bleiben sichtbar: Rangliste und Kennzahlen schoben sie auf dem Telefon rund 500 px unter den Rand. */
+#end-overlay .end-knoepfe {
+  position: sticky; bottom: 0; z-index: 2; padding: 8px 0; background: rgba(20, 23, 27, 0.97);
+}
+#end-overlay .end-knoepfe button { min-height: 44px; }
+@media (max-height: 520px) {
+  #end-overlay .end-knoepfe { padding: 4px 0; }
+  #end-overlay .end-knoepfe button { padding-top: 6px; padding-bottom: 6px; font-size: 18px; }
+}
 #winner-text {
   font-family: var(--font-display); font-size: 58px; line-height: 1; letter-spacing: 0.06em; text-align: center; margin: 2px 0 0;
   text-shadow: 0 0 22px currentColor, 0 3px 0 rgba(0, 0, 0, 0.6);
