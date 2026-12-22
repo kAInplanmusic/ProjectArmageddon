@@ -230,55 +230,59 @@ export class WaterField {
       next.fill(0);
     }
     const fluss = aktiv ? this.#fluss : null;
+    const flowRate = this.#flowRate;
+    const istFest = this.#isSolid;
 
     // Von UNTEN nach OBEN verarbeiten. Nur so ist die Kapazität der Zelle unter
     // uns bereits endgültig, wenn wir sie prüfen. Bei aufsteigender Reihenfolge
     // ist next[unten] noch leer, die Kapazitätsprüfung schlägt fehl und Wasser
     // stapelt sich unbegrenzt in der untersten Zelle.
+    //
+    // Reihenfolge der Prüfungen (Tick-Ausreißer): zuerst die Zahlen, dann der Geländetest. Er ist rein und der teuerste
+    // Teil; trockene Zellen (der Großteil des Fensters) und volle Nachbarn fragen ihn nicht.
     for (let y = fy1; y >= fy0; y--) {
+      const zeile = y * width;
+      const belowY = y + 1;
+      const hatUnten = belowY <= fy1 && belowY < height;
       for (let x = fx0; x <= fx1; x++) {
-        const index = y * width + x;
-        if (this.#isSolid(x, y)) continue;
+        const index = zeile + x;
 
         // Eigenes Wasser; next[index] enthält bereits seitliche Zuflüsse.
         let remaining = levels[index];
         if (remaining <= 0.001 && next[index] <= 0.001) continue;
+        if (istFest(x, y)) continue;
 
         // 1. Vertikal: maximaler Fall nach unten.
-        const belowY = y + 1;
-        if (belowY <= fy1 && belowY < height && !this.#isSolid(x, belowY)) {
-          const belowIndex = belowY * width + x;
+        if (hatUnten) {
+          const belowIndex = index + width;
           const capacity = Math.max(0, 1 - next[belowIndex]);
-          if (capacity > 0) {
+          if (capacity > 0 && !istFest(x, belowY)) {
             const flow = Math.min(remaining, capacity);
             next[belowIndex] += flow;
             remaining -= flow;
           }
         }
 
-        // 2. Seitlich: Druckausgleich mit den beiden Nachbarn.
-        if (remaining > 0.001) {
-          for (const dx of [-1, 1]) {
-            if (remaining <= 0.001) break;
-            const nx = x + dx;
-            if (nx < fx0 || nx > fx1 || nx < 0 || nx >= width) continue;
-            if (this.#isSolid(nx, y)) continue;
-            const neighbourIndex = y * width + nx;
-            // Eigenes Wasser des Nachbarn plus bereits erhaltene Zuflüsse.
-            const neighbourLevel = levels[neighbourIndex] + next[neighbourIndex];
-            const capacity = Math.max(0, 1 - neighbourLevel);
-            if (capacity <= 0.001) continue;
-            if (neighbourLevel >= remaining) continue;
-            const transfer = Math.min(
-              remaining,
-              capacity,
-              (remaining - neighbourLevel) * 0.5 * this.#flowRate,
-            );
-            if (transfer <= 0) continue;
-            next[neighbourIndex] += transfer;
-            remaining -= transfer;
-            if (fluss) { fluss[index] += dx * transfer; fluss[neighbourIndex] += dx * transfer; }
-          }
+        // 2. Seitlich: Druckausgleich mit den beiden Nachbarn (erst links, dann rechts).
+        for (let dx = -1; dx <= 1 && remaining > 0.001; dx += 2) {
+          const nx = x + dx;
+          if (nx < fx0 || nx > fx1 || nx < 0 || nx >= width) continue;
+          const neighbourIndex = zeile + nx;
+          // Eigenes Wasser des Nachbarn plus bereits erhaltene Zuflüsse.
+          const neighbourLevel = levels[neighbourIndex] + next[neighbourIndex];
+          const capacity = Math.max(0, 1 - neighbourLevel);
+          if (capacity <= 0.001) continue;
+          if (neighbourLevel >= remaining) continue;
+          if (istFest(nx, y)) continue;
+          const transfer = Math.min(
+            remaining,
+            capacity,
+            (remaining - neighbourLevel) * 0.5 * flowRate,
+          );
+          if (transfer <= 0) continue;
+          next[neighbourIndex] += transfer;
+          remaining -= transfer;
+          if (fluss) { fluss[index] += dx * transfer; fluss[neighbourIndex] += dx * transfer; }
         }
 
         // Physische Obergrenze: eine Zelle fasst höchstens 1.0 Wasser.
