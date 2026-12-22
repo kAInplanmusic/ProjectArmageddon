@@ -27,7 +27,8 @@ async function figurAmZug(page) {
   return page.evaluate(() => {
     const s = window.__PA__.getState();
     const e = s.entities.find(f => f.id === s.activePlayerId) ?? s.entities.find(f => f.alive !== false);
-    return { x: e.x, y: e.y };
+    const breite = window.__PA__.game.renderer.width;
+    return { x: e.x, y: e.y, seite: e.x < breite / 2 ? 1 : -1 }; // Besucher steht zur Kartenmitte hin
   });
 }
 
@@ -88,7 +89,7 @@ for (const [art, nutzlast] of [
     const fehler = await starte(page);
     await page.waitForTimeout(2500); // Kameraflug zum Start abwarten
     const f = await figurAmZug(page);
-    const besucherX = nutzlast.art === 'besucher_kommt' ? f.x + 90 : f.x - 46;
+    const besucherX = nutzlast.art === 'besucher_kommt' ? f.x + 90 : f.x + f.seite * 46;
     // Ausschnitt um den Besucher; die Kamera bleibt dabei an der Figur (Auftrittszoom ändert sie kurz).
     await page.evaluate(() => window.__PA__.tierEreignis('ereignis', { art: '__keins__' }));
     const clipVor = await ausschnitt(page, besucherX, f.y);

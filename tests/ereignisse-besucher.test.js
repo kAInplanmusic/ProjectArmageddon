@@ -114,3 +114,36 @@ test('Client: wartender Besucher steht mit Lebensbalken, Treffer kürzen ihn, To
   b.ereignis('ereignis', { art: 'strickoma', x: 500, y: 400, wirkung: [] });
   assert.ok(!zeichne().includes(36), 'nach der Wirkung kein wartender Besucher mehr');
 });
+
+test('Client: Besucher tritt auf die Seite der Figur, die zur Kartenmitte zeigt, und schaut zur Figur', async () => {
+  const { TierBuehne } = await import('../src/client/tierBuehne.js');
+  const bild = { width: 256, height: 256 };
+  const zuege = [];
+  let lauf = null;
+  const ctx = new Proxy({}, {
+    get: (_, name) => {
+      if (name === 'measureText') return () => ({ width: 40 });
+      if (name === 'save') return () => { lauf = { x: null, spiegel: false }; };
+      if (name === 'translate') return (x) => { if (lauf && lauf.x === null) lauf.x = x; };
+      if (name === 'scale') return (sx) => { if (lauf && sx < 0) lauf.spiegel = true; };
+      if (name === 'drawImage') return (b) => { if (b === bild && lauf) zuege.push({ ...lauf }); };
+      return () => {};
+    },
+    set: () => true,
+  });
+  const besucherAn = (karteBreite, art, x) => {
+    const b = new TierBuehne();
+    b.karteBreite = karteBreite;
+    b.besucherBild = () => ({ bild, anker: { x: 128, y: 240 }, kante: 72, spiegeln: false });
+    b.ereignis('ereignis', { art, x, y: 400, ausgang: 'kuss', wirkung: [] });
+    zuege.length = 0;
+    b.schritt({}, 1 / 60); b.zeichne(ctx);
+    assert.equal(zuege.length, 1, `${art} wird gezeichnet`);
+    return zuege[0];
+  };
+  for (const art of ['blondine', 'heiler', 'strickoma', 'yeti']) {
+    assert.deepEqual(besucherAn(2000, art, 300), { x: 346, spiegel: true }, `${art} links auf der Karte → rechts neben der Figur, Blick nach links`);
+    assert.deepEqual(besucherAn(2000, art, 1700), { x: 1654, spiegel: false }, `${art} rechts auf der Karte → links neben der Figur, Blick nach rechts`);
+  }
+  assert.deepEqual(besucherAn(0, 'heiler', 300), { x: 254, spiegel: false }, 'ohne Kartenbreite links wie bisher');
+});
