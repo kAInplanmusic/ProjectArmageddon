@@ -865,6 +865,9 @@ class Game {
     return this.renderer.faerbeNachTexturen();
   }
 
+  /** Fester Boden im AKTUELLEN Gelände mit allen Kratern (lokal Motor, online Client-Karte); `null`, solange keines da ist. */
+  #istFestJetzt(x, y) { const t = this.mode === 'online' ? this.remoteTerrain : this.match?.terrain; return !t ? null : t.bitmap && this.mode === 'online' ? x >= 0 && y >= 0 && x < t.width && y < t.height && Boolean(t.bitmap[y * t.width + x]) : Boolean(t.isSolid?.(x, y)); }
+
   #origin() {
     const state = this.currentViewState;
     if (!state?.activePlayerId) return null;
@@ -3230,6 +3233,7 @@ class Game {
       const tierJetzt = performance.now();
       const tierDt = this.tierZeit ? (tierJetzt - this.tierZeit) / 1000 : 0;
       this.tierZeit = tierJetzt;
+      this.renderer.tierBuehne.fest ??= (x, y) => this.#istFestJetzt(x, y); // Besucher stehen auf dem Boden, auch in Kratern
       this.renderer.tierBuehne.kameraBesetzt = this.kameraRegie?.besetzt ?? false; // Besucher warten in der Schlange, bis die Kamera frei ist
       for (const signal of this.renderer.tierBuehne.schritt(state, tierDt, this.renderer.reducedMotion)) {
         if (signal.typ === 'guenther_auftritt') {
