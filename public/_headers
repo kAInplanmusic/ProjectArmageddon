@@ -6,9 +6,10 @@
   Strict-Transport-Security: max-age=31536000
 
 # LADEZEIT: Alles unter /assets/ trägt den Inhalts-Hash im Namen (wie Spielserver und Caddy); ohne diese Regel fragt
-# der Browser bei jedem Besuch jede Datei einzeln nach.
+# der Browser bei jedem Besuch jede Datei einzeln nach. Nur ein Tag und nicht `immutable`: Cloudflare Pages beantwortet
+# eine fehlende Datei mit der Startseite (200, live geprüft 2026-12-22); die läge sonst ein Jahr als Skript im Cache.
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
 
 /api/*
   Cache-Control: no-store

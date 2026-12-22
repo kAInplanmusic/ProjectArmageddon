@@ -18,8 +18,8 @@ test('Jedes Waffen-Icon liegt im Bau unter dem Pfad, den iconUrlFor anfragt', ()
   assert.deepEqual(fehlen.map(w => w.id), []);
 });
 
-test('Web-Zugang: /assets/* darf unbegrenzt im Cache liegen, sonst nichts', () => {
+test('Web-Zugang: /assets/* liegt einen Tag im Cache, nie unbegrenzt (fehlende Dateien kommen als Startseite mit 200)', () => {
   const kopf = lies('public', '_headers');
-  assert.match(kopf, /^\/assets\/\*\n {2}Cache-Control: public, max-age=31536000, immutable$/m);
-  assert.equal(kopf.match(/immutable/g).length, 1);
+  assert.match(kopf, /^\/assets\/\*\n {2}Cache-Control: public, max-age=86400$/m);
+  assert.doesNotMatch(kopf, /^ {2}Cache-Control:.*immutable/m);
 });
