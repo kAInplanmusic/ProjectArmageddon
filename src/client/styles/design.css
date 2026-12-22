@@ -614,11 +614,20 @@ select option { background: #14181d; color: var(--ink); }
 .wm-opt.is-cooling { opacity: 0.7; }
 .wm-opt.is-leer { opacity: 0.38; filter: grayscale(0.8); cursor: not-allowed; }
 .wm-opt.is-wackeln { animation: wm-wackeln 0.25s; }
+/* Letzter Schuss bzw. leer (TODO 2.11): Zeichen plus Farbe, nicht nur Farbe. */
+.wm-opt[data-knapp] .wm-munition { color: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
+.wm-opt[data-knapp] .wm-munition::after { content: ' !'; }
+#weapon-list .weapon-item[data-knapp]::after { content: attr(data-munition) ' !'; color: var(--orange); }
+/* Neue Protokollzeilen (auch Abschüsse) blenden dezent ein; bei „Bewegung reduzieren“ sofort. */
+@media (prefers-reduced-motion: no-preference) { #log-list li { animation: log-ein 0.25s ease-out; } }
+@keyframes log-ein { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @keyframes wm-wackeln { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) { .wm-opt.is-wackeln { animation: none; outline: 2px solid var(--red); } }
 
 #waffenmenue .wm-info { margin: 6px 0 0; min-height: 20px; font-size: 14px; color: var(--ink); border-top: 1px solid var(--panel-edge); padding-top: 6px; }
 #waffenmenue .wm-hinweis { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+/* Detail- und Hinweiszeile schrumpfen nie: Sonst lief die zweite Textzeile über Hinweis und Waffenleiste. */
+#waffenmenue .wm-info, #waffenmenue .wm-hinweis { flex: 0 0 auto; }
 
 @media (pointer: coarse) {
   .wm-opt { min-height: 116px; }
@@ -630,13 +639,19 @@ select option { background: #14181d; color: var(--ink); }
   #waffen-menue-knopf .wm-knopf-symbol { font-size: 16px; }
   #waffen-menue-knopf .wm-knopf-text { font-size: 11px; }
   #hud-right.panel { gap: 5px; }
-  #waffenmenue { bottom: 56px; top: 6px; max-height: none; padding: 6px 8px; width: min(560px, calc(100% - 12px)); }
+  /* Schließen-Knopf als schmale Spalte rechts statt eigener Zeile; Gruppen nebeneinander, kompakte Kacheln. */
+  #waffenmenue { bottom: 56px; top: 6px; max-height: none; padding: 6px 8px; width: min(720px, calc(100% - 12px)); flex-direction: row-reverse; gap: 6px; }
+  #waffenmenue .wm-leiste { flex: 0 0 auto; align-items: flex-start; margin: 0; }
   #waffenmenue .wm-titel { display: none; }
   #waffenmenue .wm-info { display: none; }
   #waffenmenue .wm-hinweis { display: none; }
-  .wm-gruppe { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
-  .wm-opt { min-height: 96px; grid-template-rows: 60px auto; }
-  .wm-opt .wm-icon { width: 58px; height: 58px; }
+  #waffenmenue-liste { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px 14px; padding: 2px; }
+  .wm-gruppe { grid-template-columns: repeat(var(--spalten, 4), 98px); align-content: start; gap: 4px; margin: 0; }
+  .wm-kopf { min-width: 0; position: static; padding: 0 0 1px; }
+  .wm-kopf-haupt { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; letter-spacing: 0.02em; }
+  .wm-opt { min-height: 80px; grid-template-rows: 42px auto; row-gap: 2px; padding: 4px 1px; }
+  .wm-opt .wm-icon { width: 42px; height: 42px; }
+  .wm-opt .wm-name { font-size: 10.5px; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 }
 
 /* ================================================================ Lobby-Karten */
