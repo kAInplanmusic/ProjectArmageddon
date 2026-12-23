@@ -1396,7 +1396,7 @@ class Game {
           // Sidegrades gehen als Teil der Match-Konfiguration mit — der Server
           // validiert sie und rechnet autoritativ.
           body: JSON.stringify({
-            teams, preset, kartentyp, seed, mapSize, mapFormat, ...(biom ? { biom } : {}), ...(kartenart ? { kartenart } : {}),
+            teams, name, preset, kartentyp, seed, mapSize, mapFormat, ...(biom ? { biom } : {}), ...(kartenart ? { kartenart } : {}),
             /*
              * Genau EINE der beiden Angaben — sie widersprechen sich sonst.
              *

@@ -244,6 +244,29 @@ test('Abruf: idle-watch mit PA_ACTION=abbild-loeschen ruft selbst-abbild-loesche
   assert.ok(!existsSync(spur));
 });
 
+test('Abruf: idle-watch erkennt den Not-aus der Webseite am Etikett; ohne Etikett, Token oder API passiert nichts', async () => {
+  const mock = await starteMock();
+  try {
+    const u = serverUmgebung(mock); const dir = mkdtempSync(join(tmpdir(), 'pa-notaus-'));
+    const stub = join(dir, 'stub.sh'); const spur = join(dir, 'aufgerufen');
+    writeFileSync(stub, `#!/usr/bin/env bash\ntouch ${spur}\n`, { mode: 0o755 });
+    let n = 0;
+    const pruefe = async (extra = {}) => {
+      rmSync(spur, { force: true });
+      const r = await lauf(S('idle-watch.sh'), ['--once'], { ...u.env, PA_ACTION: 'abbild-loeschen', PA_ABBILD_LOESCHEN_SKRIPT: stub, PA_STATE_DIR: join(dir, `st${n++}`), PA_BREMSE_DATEI: join(dir, 'bremse'), PA_HEALTH_URL: 'http://127.0.0.1:9/healthz', ...extra });
+      assert.ok(!r.err.includes(TEST_TOKEN), 'Token nie in der Ausgabe');
+      return { ...r, geloescht: existsSync(spur) };
+    };
+    const server = mock.zustand.servers[0]; const vorher = { ...server.labels };
+    assert.equal((await pruefe()).geloescht, false, 'ohne Wunsch');
+    server.labels = { ...vorher, 'projectarmageddon-phase': 'web-not-aus' };
+    const ja = await pruefe(); assert.equal(ja.geloescht, true, ja.err); assert.match(ja.err, /BREMSE: Not-aus/);
+    assert.equal((await pruefe({ PA_HCLOUD_TOKEN_DATEI: join(dir, 'fehlt') })).geloescht, false, 'ohne Token');
+    assert.equal((await pruefe({ PA_HCLOUD_API: 'http://127.0.0.1:9' })).geloescht, false, 'API weg');
+    assert.equal((await pruefe({ PA_ARMED_FILE: join(dir, 'kein-marker') })).geloescht, false, 'nicht scharf');
+  } finally { await mock.schliessen(); }
+});
+
 /* ------------------------------------------------------------------ server-hochfahren */
 
 const hochfahrenEnv = (mock, extra = {}) => ({ HCLOUD_TOKEN: TEST_TOKEN, PA_HCLOUD_API: mock.api, PA_HCLOUD_PAUSE: '0', PA_WARTE_SEKUNDEN: '1', PA_POLL_SEKUNDEN: '0', PA_FEHLER_POLL_SEKUNDEN: '0', ...extra });

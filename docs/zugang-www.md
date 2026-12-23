@@ -44,7 +44,7 @@ Kosten: Cloudflare im Gratis-Tarif 0 EUR (Pages, Workers, D1) – Grenzen des Ta
 | `POST passwort-aendern` | Sitzung | `{altes, neues}`; macht alle alten Cookies ungültig |
 | `POST spieltoken` | Sitzung | `{token, laeuftAb, name}`, 2 Stunden gültig |
 | `GET status` | Sitzung | `aus / startet / bereit / sichert` aus Hetzner |
-| `POST start`, `POST not-aus` | Sitzung **und** `{startcode}` | Server hochfahren; Not-aus als Hintergrundauftrag |
+| `POST start`, `POST not-aus` | Sitzung **und** `{startcode}` | Server hochfahren; Not-aus über das Etikett am Server |
 | `POST statistik` | Signatur des Spielservers | Partieergebnis je Spieler (siehe unten) |
 | `GET bestenliste` | Sitzung | Elo-Rangliste und Bestwerte aus D1 (`wertung.mjs`, `docs/konto-und-bestenliste.md` 2.8) |
 
@@ -135,7 +135,9 @@ Bekannte Stolpersteine (im Code berücksichtigt):
 
 **Rechenzeit:** Der kostenlose Tarif begrenzt die Rechenzeit je Aufruf auf wenige Millisekunden. Darum rechnen Anmeldung und Registrierung PBKDF2 mit 20 000 Runden (gemessen 2,6 ms mit `node:crypto`, 4,6 ms mit WebCrypto, Entwicklungsrechner), nicht scrypt (Entscheidung 2026-11-23: schwächerer Hash, kein bezahlter Tarif). Ob das im echten Worker samt Datenbankzugriff in die Grenze passt, zeigt erst der erste echte Aufruf; alte `scrypt$`-Geheimnisse in der Umgebung sprengen sie sicher.
 
-**Not-aus** läuft als eigener Aufruf an `/api/web/not-aus-auftrag` (signierter, 60 Sekunden gültiger Auftrag), den die Antwort-Function mit `waitUntil` anstößt. Ob Cloudflare einen solchen Aufruf über mehrere Minuten (Abbild, Prüfung, Löschen) am Leben hält, ist nicht belegt; ein Not-aus-Versuch auf Cloudflare gehört zur ersten Abnahme. Bleibt er hängen, löscht `server-hochfahren.yml` (GitHub) bzw. die Idle-Bremse auf dem Knoten.
+**Not-aus** eines laufenden, fertigen Servers setzt nur das Hetzner-Etikett `projectarmageddon-phase=web-not-aus`. Der Server fragt es im Minutentakt ab (`idle-watch.sh`), sichert sich, prüft das Abbild und löscht sich selbst. Grund: Cloudflare bricht Hintergrundarbeit (`waitUntil`) 30 Sekunden nach der Antwort ab. Nur für ausgeschaltete oder in der Einrichtung hängende Server stößt die Function noch den signierten Hintergrundauftrag `/api/web/not-aus-auftrag` an; er kann dort abbrechen, dann hilft `scripts/betrieb/server-hochfahren.sh not-aus`.
+
+**Bereit** meldet die Seite erst, wenn der Server sein Etikett auf `bereit` setzt und `/version.json` antwortet. `/healthz` ist außen gesperrt, und beim Start aus dem Abbild antwortet der alte Dienst schon vor dem Standabgleich (beides gefunden im Testlauf 2026-12-23).
 
 ## Aktualisieren
 
@@ -158,12 +160,12 @@ Grenzen:
 - Der Spieltoken liegt im `sessionStorage` des Tabs (lesbar für Skripte der Seite; die Seite lädt kein Fremdskript). Das Sitzungscookie ist HttpOnly.
 - Die Hashes der Umgebung sind kein Klartext, aber mit genug Rechenzeit angreifbar: Ein langes Passwort und die Sperre bremsen, ersetzen aber keine Geheimhaltung. Das Cloudflare-Konto mit Zwei-Faktor absichern.
 - Das Token liegt in den Hoster-Umgebungsvariablen und für die Laufzeit im RAM des Spielservers (Beschreibung in betrieb-INSTANZ.md).
-- Not-aus läuft als Hintergrundauftrag (Minuten, signierter 60-Sekunden-Auftrag; auf Cloudflare über `ctx.waitUntil` oder einen Queue-/Cron-Aufruf) und löscht nur mit geprüftem Abbild; sonst bleibt der Server stehen und kostet weiter.
+- Der Not-aus löscht nur mit geprüftem Abbild; sonst bleibt der Server stehen und kostet weiter.
 - Datenschutz: Die Datenbank enthält E-Mail-Adressen und Statistiken. Ein Löschweg für Nutzer ist **nicht gebaut** (offen).
 
 ## Ungeprüft (nicht in dieser Umgebung nachweisbar)
 
-- Der echte Deploy auf Cloudflare (Pages, Function, D1-Bindung, Hintergrundauftrag, Rechenzeit der Passwortprüfung, Dauer des Not-aus-Aufrufs) wurde nicht ausgeführt.
+- Auf Cloudflare selbst noch nicht ausgeführt (braucht ein angemeldetes Konto): Serverstart und Not-aus per Knopf. Derselbe Code lief am 2026-12-23 lokal gegen das echte Hetzner.
 - **D1 gegen die echte Datenbank:** getestet ist `D1Speicher` gegen SQLite über dieselbe Aufrufform (`prepare().bind().first()/run()`, `meta.changes`); das Verhalten der Cloudflare-Bindung selbst ist nicht erprobt.
 - Reicht die Rechenzeit des kostenlosen Tarifs für PBKDF2 (20 000 Runden, `node:crypto` im Worker)? Siehe „Rechenzeit“; nicht erprobt.
 - DNS und Zertifikat für www bei Cloudflare: nicht erprobt.

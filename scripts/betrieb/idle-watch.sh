@@ -257,6 +257,22 @@ bremse() { # $1 Grund, $2 Beleg
 }
 
 # ------------------------------------------------------------- Ein Durchlauf --
+# Not-aus der Webseite: Sie setzt am Server das Etikett projectarmageddon-phase=web-not-aus (gateway-kern.mjs). Selbst kann
+# sie das Abbild nicht abwarten (Cloudflare bricht nach 30 s ab). Nur mit PA_ACTION=abbild-loeschen und Token; jeder Fehler
+# heißt „kein Wunsch", die übrigen Bremsen gelten unverändert.
+not_aus_gewuenscht() {
+  local token="${PA_HCLOUD_TOKEN_DATEI:-/run/projectarmageddon/hcloud-token}"
+  [ "$PA_ACTION" = "abbild-loeschen" ] && [ -r "$token" ] || return 1
+  (
+    # shellcheck source=scripts/betrieb/hcloud-api.sh
+    source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hcloud-api.sh"
+    hc_token_aus_datei "$token" || exit 1
+    id=$(curl -fsS -m 5 "${PA_METADATA_URL:-http://169.254.169.254/hetzner/v1/metadata/instance-id}" 2>/dev/null | tr -d '[:space:]')
+    hc_ganzzahl "$id" && hc_anfrage GET "/servers/$id" || exit 1
+    [ "$(hc_py 'print((d["server"].get("labels") or {}).get("projectarmageddon-phase",""))')" = "web-not-aus" ]
+  ) 2>/dev/null
+}
+
 einmal_pruefen() {
   local jetzt first_seen maschinen_sekunden json=""
   local sessions=-1 lobbies=-1 uptime_sekunden=0
@@ -283,6 +299,11 @@ einmal_pruefen() {
       bremse "Maschinenlaufzeit" "${maschinen_sekunden}s >= ${max_maschine}s (PA_MAX_MACHINE_MINUTES)"
       return 0
     fi
+  fi
+
+  if not_aus_gewuenscht; then
+    bremse "Not-aus" "Etikett projectarmageddon-phase=web-not-aus (Knopf auf der Webseite)"
+    return 0
   fi
 
   verbindungen=$(zaehle_verbindungen)

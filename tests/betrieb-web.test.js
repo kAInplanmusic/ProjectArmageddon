@@ -42,7 +42,8 @@ function falschesHetzner(zustand = {}) {
   const fn = async (url, opt = {}) => {
     const u = new URL(url); const m = opt.method ?? 'GET'; const pfad = u.pathname.replace('/v1', '');
     z.aufrufe.push(`${m} ${pfad}`);
-    if (u.hostname.endsWith('sslip.io')) return z.healthz ? json(200, { ok: true, version: '0.9.0', gitSha: 'abc' }) : json(503, {});
+    if (u.hostname.endsWith('sslip.io') && u.pathname !== '/version.json') return json(404, {}); // wie Caddy: /healthz ist außen gesperrt
+    if (u.hostname.endsWith('sslip.io')) return z.healthz ? json(200, { name: 'projectarmageddon', version: '0.9.0', gitSha: 'abc' }) : json(503, {});
     if (opt.headers?.authorization !== `Bearer ${TOKEN}`) return json(401, { error: { message: 'token' } });
     if (m === 'GET' && pfad === '/servers') return json(200, { servers: z.server ? [z.server] : [] });
     if (m === 'GET' && pfad === '/images') return json(200, { images: z.bilder });
@@ -318,6 +319,12 @@ test('Web: Start nur mit richtigem Startcode; aus -> Start (Abbild, IP, Spiel-Ge
   assert.match(f.z.angelegt.user_data, /PA_ERLAUBTE_ORIGINS=https:\/\/49-13-138-200\.sslip\.io,https:\/\/www\.projectarmageddon\.de/);
   assert.match(f.z.angelegt.user_data, /PA_STATISTIK_URL=https:\/\/www\.projectarmageddon\.de\/api\/web\/statistik/);
 
+  // Aus dem Abbild antwortet der ALTE Dienst schon vor dem Standabgleich: noch nicht „bereit" (Fund 2026-12-23).
+  const zustand = async (x = d) => (await (await behandle(anfrage('status', { cookie }), x)).json()).zustand;
+  assert.equal(await zustand(), 'startet', 'ohne Phase');
+  f.z.server.labels['projectarmageddon-phase'] = 'klonen'; assert.equal(await zustand(), 'startet');
+  f.z.server.created = new Date(1_800_000_000_000 - 21 * 60_000).toISOString(); assert.equal(await zustand(), 'bereit', 'nach 20 min auch ohne Etikett');
+  f.z.server.created = new Date(1_800_000_000_000).toISOString(); f.z.server.labels['projectarmageddon-phase'] = 'bereit';
   f.z.healthz = false;
   assert.equal((await (await behandle(anfrage('status', { cookie }), d)).json()).zustand, 'startet');
   f.z.healthz = true;
@@ -334,7 +341,7 @@ test('Web: Startcode-Fehlversuche sperren (je Nutzer), auch der richtige Code wi
 });
 
 test('Web: Läuft der Server schon, braucht der angemeldete Spieler keinen Startcode (Status und Spieltoken)', async () => {
-  const f = falschesHetzner({ server: { id: 77, status: 'running', labels: {}, public_net: { ipv4: { ip: '49.13.138.200' } } } });
+  const f = falschesHetzner({ server: { id: 77, status: 'running', labels: { 'projectarmageddon-phase': 'bereit' }, public_net: { ipv4: { ip: '49.13.138.200' } } } });
   const d = deps(f); const cookie = await anmelden(d);
   assert.equal((await (await behandle(anfrage('status', { cookie }), d)).json()).zustand, 'bereit');
   assert.equal((await behandle(anfrage('spieltoken', { methode: 'POST', body: {}, cookie }), d)).status, 200);
@@ -380,6 +387,19 @@ test('Web: Not-aus sichert, prüft das Abbild, löscht Altes und den Server; ohn
   assert.equal(e2[0].geloescht, false);
   assert.ok(!g.z.aufrufe.includes('DELETE /servers/77'), 'Fail-Safe: nie ohne geprüftes Abbild löschen');
   assert.deepEqual(g.z.bilder.map(b => b.id), [11, 99], 'alte Abbilder bleiben');
+});
+
+test('Web: Not-aus eines laufenden Servers setzt nur das Etikett — sichern und löschen macht der Server selbst', async () => {
+  const f = falschesHetzner({ server: { id: 77, status: 'running', labels: { 'projectarmageddon-server': 'ja', 'projectarmageddon-phase': 'bereit' }, public_net: { ipv4: { ip: '49.13.138.200' } } } });
+  const auftraege = []; const d = deps(f, { notAusStarten: async (_r, a) => { auftraege.push(a); } }); const cookie = await anmelden(d);
+  const r = await behandle(anfrage('not-aus', mitCode(cookie)), d);
+  assert.equal(r.status, 202); assert.equal((await r.json()).zustand, 'sichert');
+  assert.deepEqual(f.z.server.labels, { 'projectarmageddon-server': 'ja', 'projectarmageddon-phase': 'web-not-aus' }, 'andere Etiketten bleiben');
+  assert.equal(auftraege.length, 0); assert.ok(!f.z.aufrufe.some(a => a.includes('/actions/') || a.startsWith('DELETE')));
+  assert.equal((await (await behandle(anfrage('status', { cookie }), d)).json()).zustand, 'sichert');
+  // Hängt die Einrichtung noch, sieht niemand das Etikett: dann der alte Weg.
+  f.z.server.labels['projectarmageddon-phase'] = 'apt';
+  assert.equal((await behandle(anfrage('not-aus', mitCode(cookie)), d)).status, 202); assert.equal(auftraege.length, 1);
 });
 
 test('Web: Not-aus nur mit Sitzung UND Startcode; der Hintergrundauftrag prüft den signierten, kurzlebigen Auftrag', async () => {
