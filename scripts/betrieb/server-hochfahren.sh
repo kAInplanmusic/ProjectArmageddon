@@ -66,6 +66,8 @@ PA_MAX_MACHINE_MINUTES="${PA_MAX_MACHINE_MINUTES:-540}"
 PA_ABBILD_BEHALTEN="${PA_ABBILD_BEHALTEN:-1}"
 PA_GIT_URL="${PA_GIT_URL:-https://github.com/kAInplanmusic/projectarmageddon}"
 PA_GIT_REF="${PA_GIT_REF:-main}"
+# version.json der Webseite: Der Server spielt beim Start genau diesen Commit ein. Leer = Spitze von PA_GIT_REF.
+[ "$PA_GIT_REF" = main ] && PA_STAND_URL="${PA_STAND_URL-https://www.projectarmageddon.de/version.json}" || PA_STAND_URL="${PA_STAND_URL:-}"
 PA_SSH_PUBKEY="${PA_SSH_PUBKEY:-}"
 PA_EXTRA_ENV="${PA_EXTRA_ENV:-}"
 # Weitere erlaubte Herkünfte (kommagetrennt, https://…), z. B. eine Frontseite auf www (docs/zugang-www.md)
@@ -126,7 +128,8 @@ $PROGRAMM — Parameter (Trockenlauf: es wird NICHTS angefragt oder erzeugt)
   Serverlaufzeit max.  : ${PA_MAX_RUNTIME_MINUTES} min (Prozess), ${PA_MAX_MACHINE_MINUTES} min (Maschine)
   Aktion               : abbild-loeschen (Abbilder behalten: ${PA_ABBILD_BEHALTEN})
   SSH                  : $( [ -n "$PA_SSH_PUBKEY" ] && echo "mit Schlüssel (nie Passwort)" || echo "aus (kein Schlüssel hinterlegt)" )
-  Quelle (frisch)      : $PA_GIT_URL @ $PA_GIT_REF, Node $(node_major)
+  Quelle               : $PA_GIT_URL @ $PA_GIT_REF, Node $(node_major)
+  Stand beim Start     : ${PA_STAND_URL:-Spitze von $PA_GIT_REF}
   Hetzner-API          : $PA_HCLOUD_API
   Token                : $( [ -n "${HCLOUD_TOKEN:-}" ] && echo "in HCLOUD_TOKEN vorhanden" || echo "NICHT gesetzt (HCLOUD_TOKEN)" )
 TEXT
@@ -343,7 +346,7 @@ MODUS_BOOT="--frisch"; [ -n "$ABBILD_ID" ] && MODUS_BOOT="--aus-abbild"
 for z in $PA_EXTRA_ENV; do case "$z" in PA_[A-Z0-9_]*=[A-Za-z0-9_./:,@+-]*) ;; *) fehler "PA_EXTRA_ENV: '$z' ist kein PA_NAME=wert ohne Sonderzeichen" ;; esac; done
 USER_DATA=$(TOKEN="$HC_TOKEN" INSTALLER="$INSTALLER" MODUS_BOOT="$MODUS_BOOT" DOMAIN="$PA_DOMAIN" ACME="$PA_ACME_EMAIL" \
   IDLE="$PA_IDLE_MINUTES" GRACE="$PA_GRACE_MINUTES" MAXRT="$PA_MAX_RUNTIME_MINUTES" MAXM="$PA_MAX_MACHINE_MINUTES" \
-  KEEP="$PA_ABBILD_BEHALTEN" GITURL="$PA_GIT_URL" GITREF="$PA_GIT_REF" NODEMAJOR="$(node_major)" SSH="$( [ -n "$PA_SSH_PUBKEY" ] && echo ja || echo nein )" \
+  KEEP="$PA_ABBILD_BEHALTEN" GITURL="$PA_GIT_URL" GITREF="$PA_GIT_REF" STAND="$PA_STAND_URL" NODEMAJOR="$(node_major)" SSH="$( [ -n "$PA_SSH_PUBKEY" ] && echo ja || echo nein )" \
   BELEG="${PA_BELEG:-nein}" EXTRA="$PA_EXTRA_ENV" WEITERE="$PA_WEITERE_ORIGINS" API="$PA_HCLOUD_API" python3 -c '
 import json,os
 e=os.environ
@@ -362,7 +365,7 @@ env=["HOST=127.0.0.1","PORT=3000","LOG_LEVEL=info","LOG_FORMAT=json",
  "PA_INTERVAL_SECONDS=30"]
 if e["API"]!="https://api.hetzner.cloud/v1": env.append("PA_HCLOUD_API="+e["API"])
 env+=e["EXTRA"].split()
-boot=["PA_BELEG="+e["BELEG"],"PA_GIT_URL="+e["GITURL"],"PA_GIT_REF="+e["GITREF"],"PA_NODE_MAJOR="+e["NODEMAJOR"],"PA_DOMAIN="+d,"PA_ACME_EMAIL="+e["ACME"],"PA_SSH="+e["SSH"]]
+boot=["PA_BELEG="+e["BELEG"],"PA_GIT_URL="+e["GITURL"],"PA_GIT_REF="+e["GITREF"],"PA_NODE_MAJOR="+e["NODEMAJOR"],"PA_DOMAIN="+d,"PA_ACME_EMAIL="+e["ACME"],"PA_SSH="+e["SSH"],"PA_STAND_URL="+e["STAND"]]
 caddy="[Service]\nEnvironment=PA_DOMAIN="+d+"\nEnvironment=PA_ACME_EMAIL="+e["ACME"]+"\n"
 cfg={"ssh_pwauth":False,"disable_root":True,
  "write_files":[
@@ -391,7 +394,7 @@ SERVER_ID=$(hc_py 'print(d["server"]["id"])') || fehler "Serverantwort ohne id �
 protokoll "Server $SERVER_ID erzeugt ($TYP, $ORT, $IP_ADR)."
 
 # --- warten ---------------------------------------------------------------------------
-if [ -z "$PA_WARTE_SEKUNDEN" ]; then if [ -n "$ABBILD_ID" ]; then PA_WARTE_SEKUNDEN=900; else PA_WARTE_SEKUNDEN=1800; fi; fi
+if [ -z "$PA_WARTE_SEKUNDEN" ]; then if [ -n "$ABBILD_ID" ]; then PA_WARTE_SEKUNDEN=1500; else PA_WARTE_SEKUNDEN=1800; fi; fi
 ENDE=$(( $(date +%s) + PA_WARTE_SEKUNDEN ))
 LETZTE=""
 bereit=0

@@ -138,14 +138,17 @@ Bekannte Stolpersteine (im Code berücksichtigt):
 
 ## Aktualisieren
 
-Neuer Code: nach dem Push baut Cloudflare Pages die Seite selbst. Der Spielserver nutzt das Abbild: Server starten, `scripts/release/deploy.sh` wie in `deploy/README.md` ausführen, ruhen lassen (Selbstabbild) oder Not-aus. Bis dahin warnt die Statuszeile bei abweichender Version. **Wichtig für diese Änderung:** Das Abbild enthält noch den alten Spielservercode ohne Spieltoken-Prüfung. Bis das Abbild erneuert ist, spielen angemeldete Spieler auf dem Server als Gäste.
+Von selbst, ohne Handgriff:
 
-Ohne SSH geht es auch über eine frische Einrichtung (so gemacht am 2026-12-22, rund 2,5 Minuten bis „bereit“):
+1. **Webseite:** Nach jedem Merge auf `main` baut Cloudflare Pages die Seite neu.
+2. **Spielserver:** Bei jedem Start fragt der Server die Webseite (`/version.json`), welchen Commit sie ausliefert. Weicht sein Abbild ab, holt er genau diesen Commit, baut ihn und führt ihn mit `scripts/release/deploy.sh` ein, bevor jemand beitreten kann (`stand_abgleichen` in `scripts/betrieb/server-erstinstallation.sh`). Stimmt der Stand, entfällt das. Beim Abschalten landet der neue Stand im Abbild.
 
-- **Abbild vorhanden:** `PA_HCLOUD_LABEL=projectarmageddon-snapshot=neubau PA_ABBILD_BEHALTEN=2 scripts/betrieb/server-hochfahren.sh hochfahren` übergeht das alte Abbild, richtet aus `main` ein und behält das alte als Rückweg.
-- **Kein Abbild vorhanden:** Der Start richtet den Server frisch aus `main` ein. Nach dem Leerlauf legt der Server wieder ein Abbild an.
-- Lokale Konten und Lobbys des alten Servers sind danach nicht dabei; die Konten der Webseite liegen in D1.
+Grenzen:
+
+- Antwortet die Webseite nicht, zählt die Spitze von `main`. Scheitert der Bau, startet der Server mit dem alten Stand; das Etikett `projectarmageddon-stand` am Hetzner-Server nennt `aktuell`, `veraltet` oder `unbekannt`, und die Statuszeile der Seite warnt bei abweichender Version.
+- Ein **laufender** Server wird nicht umgestellt, damit keine Partie abbricht. Er bekommt den neuen Stand beim nächsten Start.
 - Eine leere Lobby verfällt nach 15 Minuten, erst dann beginnt die Leerlauffrist.
+- Einen bestimmten anderen Stand nur für Tests: `PA_GIT_REF=<branch> PA_STAND_URL= scripts/betrieb/server-hochfahren.sh hochfahren`.
 
 ## Sicherheit und Grenzen (ehrlich)
 
