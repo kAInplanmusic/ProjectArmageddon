@@ -133,13 +133,20 @@ export async function ermittleStatus(k, deps) {
   const basis = { server: server.status, phase, ip };
   if (server.status === 'off' || server.status === 'stopping' || server.labels?.['projectarmageddon-phase'] === 'web-not-aus') return { zustand: 'sichert', ...basis };
   if (server.status !== 'running' || !ip) return { zustand: 'startet', ...basis };
+  /*
+   * Erst wenn der Server selbst „bereit" meldet: Beim Start aus dem Abbild antwortet schon der ALTE Dienst, bevor der
+   * Standabgleich ihn ersetzt; wer dann beitritt, verliert die Partie (Fund 2026-12-23, echter Server). Nach 20 Minuten
+   * zählt auch ein antwortender Server ohne Etikett (falls das Etikett einmal nicht gesetzt werden konnte).
+   */
+  const alterMs = deps.jetzt() - Date.parse(server.created ?? '');
+  if (phase !== 'bereit' && !(alterMs > 20 * 60_000)) return { zustand: 'startet', ...basis };
   const host = k.domain || sslipHost(ip);
   try {
-    const r = await deps.fetch(`https://${host}/healthz`, { signal: AbortSignal.timeout(4000) });
-    if (r.ok) {
-      const h = await r.json().catch(() => ({}));
-      return { zustand: 'bereit', ...basis, spielUrl: `https://${host}`, version: h.version ?? null, gitSha: h.gitSha ?? h.build?.gitSha ?? null };
-    }
+    // Nicht /healthz: Das sperrt Caddy nach außen (404), die Seite bliebe für immer bei „startet" (Fund 2026-12-23).
+    // /version.json liefert der Spielserver selbst; antwortet es, läuft er, und Caddy startet erst nach dem Standabgleich.
+    const r = await deps.fetch(`https://${host}/version.json`, { signal: AbortSignal.timeout(4000) });
+    const h = r.ok ? await r.json().catch(() => null) : null;
+    if (h?.version) return { zustand: 'bereit', ...basis, spielUrl: `https://${host}`, version: h.version, gitSha: h.gitSha ?? null };
   } catch { /* noch nicht erreichbar */ }
   return { zustand: 'startet', ...basis };
 }
@@ -156,7 +163,7 @@ export async function starten(k, deps) {
   const ips = await hc('GET', `/primary_ips${etikett(L_IP, 'ja')}`);
   if (ips.status !== 200) throw new Error(fehlerText(ips));
   let ip = ips.json.primary_ips?.[0];
-  if (ip?.assignee_id) return { code: 409, text: 'Die reservierte IP ist schon einem Server zugewiesen.' };
+  if (ip?.assignee_id) return { code: 409, text: 'Der letzte Server wird gerade erst gelöscht. Bitte in einer Minute noch einmal starten.' };
   const ort = ip?.location?.name ?? k.ort;
   if (!ip) {
     const n = await hc('POST', '/primary_ips', { name: `${k.name}-ipv4`, type: 'ipv4', location: ort, auto_delete: false, labels: { [L_IP]: 'ja' } });
@@ -171,6 +178,22 @@ export async function starten(k, deps) {
   });
   if (r.status >= 300) return { code: 502, text: fehlerText(r) };
   return { code: 202, text: abb ? 'Server wird aus dem Abbild erzeugt.' : 'Server wird frisch eingerichtet (dauert länger).', ip: ip.ip };
+}
+
+/**
+ * Not-aus eines laufenden, fertigen Servers: nur der Wunsch als Etikett. Der Server sieht ihn binnen rund einer Minute
+ * (`idle-watch.sh`), sichert sich und löscht sich selbst. Grund: Cloudflare bricht Hintergrundarbeit 30 s nach der Antwort
+ * ab, Abbild und Prüfung dauern länger. `false`, wenn kein solcher Server da ist (dann bleibt nur `notAus`).
+ */
+export async function notAusWuenschen(k, deps) {
+  const hc = hcClient(k, deps);
+  const s = await hc('GET', `/servers${etikett(L_SERVER, 'ja')}`);
+  if (s.status !== 200) throw new Error(fehlerText(s));
+  const server = s.json.servers?.[0];
+  if (server?.status !== 'running' || !['bereit', 'web-not-aus'].includes(server.labels?.['projectarmageddon-phase'])) return false;
+  const r = await hc('PUT', `/servers/${server.id}`, { labels: { ...server.labels, 'projectarmageddon-phase': 'web-not-aus' } });
+  if (r.status >= 300) throw new Error(fehlerText(r));
+  return true;
 }
 
 /** Not-aus: herunterfahren, Abbild anlegen und PRÜFEN, erst dann löschen. Ohne geprüftes Abbild bleibt der Server stehen. */
@@ -302,7 +325,9 @@ export async function behandle(req, depsIn = {}) {
         const r = await starten(k, deps);
         return antwort(r.code, r.code < 300 ? { zustand: 'startet', hinweis: r.text } : { fehler: r.text });
       }
-      // Not-aus dauert Minuten: eine Hintergrundauftrag (Minuten) übernimmt; sie prüft den signierten Auftrag selbst.
+      if (await notAusWuenschen(k, deps)) return antwort(202, { zustand: 'sichert', hinweis: 'Not-aus angenommen: Der Server sichert und löscht sich selbst (etwa 2 bis 5 Minuten).' });
+      // Nur noch für ausgeschaltete oder hängende Server. Achtung: Cloudflare bricht das nach 30 s ab; dann erneut auslösen
+      // oder `server-hochfahren.sh not-aus` nehmen. Der Auftrag prüft seine Signatur selbst.
       if (deps.notAusStarten) { await deps.notAusStarten(req, auftragsKopf(k, t)); return antwort(202, { zustand: 'sichert', hinweis: 'Not-aus läuft im Hintergrund (Abbild, Prüfung, Löschen).' }); }
       return antwort(501, { fehler: 'Kein Hintergrundauftrag verdrahtet' });
     }

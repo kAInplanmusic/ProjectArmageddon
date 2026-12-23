@@ -264,7 +264,7 @@ test('Sitzungstoken im WebSocket-Handshake: Der Platz trägt den Kontonamen, nic
     const erstellt = await anfrage(url, '/api/lobby/create', {
       methode: 'POST',
       token: host.body.token,
-      body: { teams: 2, playersPerTeam: 1, name: 'Hostmann' },
+      body: { teams: 2, playersPerTeam: 1, name: 'Angemaßter Name' }, // auch hier gilt der Kontoname (Fund 2026-12-23)
     });
     assert.equal(erstellt.status, 201);
     const { lobby, player } = await erstellt.json();
@@ -287,7 +287,7 @@ test('Sitzungstoken im WebSocket-Handshake: Der Platz trägt den Kontonamen, nic
     const namen = stand.lobby.seats.map(seat => seat.name);
     assert.ok(namen.includes('Hostmann'));
     assert.ok(namen.includes('Gastfrau'), `vorher stand hier der Name aus der Nachricht — gesehen: ${namen.join(', ')}`);
-    assert.ok(!namen.includes('Fremder Name'));
+    assert.ok(!namen.includes('Fremder Name') && !namen.includes('Angemaßter Name') && !namen.includes('Host'));
 
     // Ein unbekannter Token ist kein Fehler: Der Client spielt als Gast.
     const ohneKonto = new TestClient(wsUrl(url, 'voellig-unbekannter-token'));

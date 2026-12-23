@@ -1071,14 +1071,14 @@ export class GameServer {
   }
 
   /**
-   * Kontokennung aus dem `Authorization`-Kopf — nur wenn wirklich ein Token
+   * Konto aus dem `Authorization`-Kopf — nur wenn wirklich ein Token
    * mitkam. Ohne diese Bedingung würde jeder Lobby-Aufruf den Kontospeicher
    * öffnen, auch wenn niemand angemeldet ist.
    */
-  #kontoIdAusAnfrage(request) {
+  #kontoAusAnfrage(request) {
     const token = KontoDienst.tokenAusKopfzeilen(request.headers);
     if (!token) return null;
-    return this.#holeKonten()?.kontoFuerToken(token)?.id ?? null;
+    return this.#holeKonten()?.kontoFuerToken(token) ?? null;
   }
 
   /** Öffentliche Sicht auf ein Konto (nie der Passworthash, nie der Token). */
@@ -1324,6 +1324,7 @@ export class GameServer {
         return this.#json(response, 429, this.#fehlerNutzlast('Zu viele neue Lobbys von dieser Adresse'));
       }
       try {
+        const hostKonto = this.#kontoAusAnfrage(request);
         const created = this.#lobbies.create({
           teams: Number(body.teams ?? 2),
           /*
@@ -1353,10 +1354,11 @@ export class GameServer {
           mapFormat: typeof body.mapFormat === 'string' ? body.mapFormat : null,
           mapSize: typeof body.mapSize === 'string' ? body.mapSize : 'mittel',
           seed: body.seed === undefined || body.seed === '' ? undefined : Number(body.seed),
-          hostName: body.name ?? 'Host',
+          // Angemeldet zählt der Name des KONTOS, wie beim Beitritt (sonst fremder Name in der Lobby).
+          hostName: hostKonto?.name ?? body.name ?? 'Host',
           // Ist der Ersteller angemeldet, trägt sein Platz die Kontokennung —
           // sonst zählte die Partie nicht, obwohl er eingeloggt ist.
-          hostKontoId: this.#kontoIdAusAnfrage(request),
+          hostKontoId: hostKonto?.id ?? null,
           // Der Manager prüft jede Kennung und setzt Unbekanntes auf null —
           // eine ungültige Angabe darf das Anlegen nicht verhindern.
           sidegrades: Array.isArray(body.sidegrades) ? body.sidegrades : null,
