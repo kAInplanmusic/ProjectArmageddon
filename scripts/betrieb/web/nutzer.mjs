@@ -20,6 +20,7 @@ import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { nameSchluessel, pruefeName, pruefePasswortform, PASSWORT_MAX } from '../../../src/server/konto.js';
 import { brauchtNeuenHash, hasheNutzerPasswort, LEER_HASH, pruefeGeheimnis } from './hash.mjs';
 import { schluesselHash } from './speicher.mjs';
+import { wertungVerbuchen } from './wertung.mjs';
 
 export const SITZUNG_SEKUNDEN = 7 * 24 * 3600;
 export const COOKIE = 'pa_web';
@@ -252,7 +253,9 @@ export class NutzerDienst {
       if (status !== 'verbucht') await this.s.loesche('meldungen', schluesselHash(`${m.meldungsId}|${id}`)); // erneut meldbar
       ergebnisse.push({ id, status });
     }
-    return { ok: true, ergebnisse };
+    const wertung = await wertungVerbuchen(this.s, m, this.jetzt());
+    if (!wertung.vollstaendig || ergebnisse.some(e => e.status === 'konflikt')) return fehler(503, 'unvollstaendig', 'Nicht vollständig verbucht, bitte erneut melden');
+    return { ok: true, ergebnisse, gewertet: wertung.gewertet };
   }
 }
 

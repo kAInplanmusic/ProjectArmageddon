@@ -42,7 +42,7 @@ import { WS_KOMPRESSION } from './netzGrenzen.js';
 import { starteHerzschlag, HERZSCHLAG_MS } from './herzschlag.js';
 import { PersistenceStore, serializeLobby, restoreLobby } from './persistence.js';
 import { KontoDienst } from './konto.js';
-import { baueExternPruefer, baueMeldung, leseSpielGeheimnis, sendeMeldung } from './webAnbindung.js';
+import { baueExternPruefer, baueMeldung, leseSpielGeheimnis, sendeMeldungSicher } from './webAnbindung.js';
 import { oeffneSpeicher } from './kontoSpeicher.js';
 import { verbuchePartie, rangliste, bestwerte, ranglistenStand, siegquote, kdVerhaeltnis } from './bestenliste.js';
 /*
@@ -1146,7 +1146,7 @@ export class GameServer {
     const jetztMs = Date.now();
     const nutzlast = baueMeldung({ lobby, stats, jetztMs });
     if (!nutzlast) return;
-    void sendeMeldung({ url, geheimnis, nutzlast, jetztMs }).then(r => {
+    void sendeMeldungSicher({ url, geheimnis, nutzlast }).then(r => {
       this.logger.info('web_statistik', r.ok ? 'Partie an die Webseite gemeldet' : 'Meldung an die Webseite fehlgeschlagen', { lobbyId: lobby.id, status: r.status });
     });
   }

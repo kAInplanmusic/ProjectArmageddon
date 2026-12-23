@@ -144,9 +144,13 @@ export async function kontoLoeschen(passwort) {
   loescheSitzung();
 }
 
+let bestenlisteQuelle = null;
+/** Andere Quelle der Rangliste (die Webseite führt sie dauerhaft, `webStart.js`); `null` = der Spielserver. */
+export function setzeBestenlisteQuelle(quelle) { bestenlisteQuelle = quelle; }
+
 /** Lädt Rangliste und Bestwerte. */
 export async function ladeBestenliste() {
-  return rufe('/api/bestenliste');
+  return bestenlisteQuelle ? bestenlisteQuelle() : rufe('/api/bestenliste');
 }
 
 /** Eigenes Konto (frische Zahlen) oder `null`. */

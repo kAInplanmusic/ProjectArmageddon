@@ -21,6 +21,9 @@ async function vorbereiten(page, { eingeloggt = false } = {}) {
     if (pfad === 'login') { angemeldet = true; return route.fulfill({ json: { ok: true, nutzer } }); }
     if (pfad === 'logout') { angemeldet = false; return route.fulfill({ json: { ok: true } }); }
     if (!angemeldet) return route.fulfill({ status: 401, json: { fehler: 'Bitte anmelden.' } });
+    if (pfad === 'bestenliste') return route.fulfill({ json: {
+      eintraege: [{ platz: 1, id: 'u1', name: 'Tester', elo: 1016, partien: 1, siege: 1, niederlagen: 0, siegquote: 1, kills: 2, schaden: 140 }],
+      bestwerte: { meisteSchuesse: { name: 'Tester', wert: 8 }, besteKd: null, schlechtesteKd: null, meisteSiege: null }, stand: '' } });
     if (pfad === 'spieltoken') return route.fulfill({ json: { token: `pa1.${'t'.repeat(40)}`, laeuftAb: Date.now() + 7_200_000, name: 'Tester' } });
     if (pfad === 'status') return route.fulfill({ json: zustand === 'bereit' ? { zustand, spielUrl: 'https://1-2-3-4.sslip.io', version: null } : { zustand, abbild: true } });
     if (pfad === 'start') {
@@ -93,4 +96,15 @@ test('Web-Zugang: bestehende Sitzung überspringt den Login; Läuft der Server, 
   await expect(page.locator('#pa-web-status')).toHaveText('Passwort geändert.');
   await page.getByRole('button', { name: 'Abmelden' }).click();
   await expect(page.getByRole('dialog', { name: 'Anmelden' })).toBeVisible();
+});
+
+test('Web-Zugang: Die Rangliste kommt von der Webseite, auch wenn der Spielserver aus ist', async ({ page }) => {
+  const log = await vorbereiten(page, { eingeloggt: true });
+  await expect(page.locator('#pa-web-status')).toHaveText('Spielserver: aus.');
+  // Der Block kann in einem zugeklappten Menüteil liegen; geprüft wird die Quelle, nicht der Weg dorthin.
+  await page.locator('#rangliste-browser').evaluate(e => { e.open = true; });
+  await expect(page.locator('#rangliste-status')).toHaveText('1 Einträge.');
+  await expect(page.locator('#rangliste')).toContainText('1. Tester');
+  await expect(page.locator('#rangliste')).toContainText('1.016 Elo');
+  expect(log.aufrufe).toContain('GET bestenliste');
 });

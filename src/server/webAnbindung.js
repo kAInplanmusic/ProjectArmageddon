@@ -119,7 +119,7 @@ export function baueMeldung({ lobby, stats, jetztMs }) {
     spieler.push({
       nutzerId: kontoId.slice(2),
       ergebnis,
-      werte: { schuesse, treffer, fehlschuesse: Math.max(0, schuesse - treffer), kills: Number(z?.kills) || 0, schaden: Number(z?.schaden) || 0 },
+      werte: { schuesse, treffer, fehlschuesse: Math.max(0, schuesse - treffer), kills: Number(z?.kills) || 0, schaden: Number(z?.schaden) || 0, tode: sitze.filter(s => stats.gestorben?.has(s.entityId)).length },
     });
   }
   return { v: 1, meldungsId: `${lobby.id}-${Math.floor(jetztMs / 1000)}`, beendetAm: jetztMs, modus: String(lobby.modus ?? 'unbekannt'), spieler };
@@ -137,4 +137,19 @@ export async function sendeMeldung({ url, geheimnis, nutzlast, jetztMs, fetchFn 
     });
     return { ok: r.ok, status: r.status };
   } catch { return { ok: false, status: 0 }; }
+}
+
+/**
+ * Wie `sendeMeldung`, versucht es aber bei Netzfehlern und Serverfehlern erneut (die Bestenliste hängt daran).
+ * Jeder Versuch wird frisch signiert, damit er im Zeitfenster liegt. Die Webseite verbucht je Partie nur einmal.
+ */
+export async function sendeMeldungSicher({ jetzt = Date.now, pausenMs = [2000, 10_000, 30_000, 60_000], warte, ...rest }) {
+  const schlafe = warte ?? (ms => new Promise(r => { setTimeout(r, ms).unref?.(); }));
+  let r = await sendeMeldung({ ...rest, jetztMs: jetzt() });
+  for (const pause of pausenMs) {
+    if (r.ok || (r.status > 0 && r.status < 500 && r.status !== 429)) break;
+    await schlafe(pause);
+    r = await sendeMeldung({ ...rest, jetztMs: jetzt() });
+  }
+  return r;
 }

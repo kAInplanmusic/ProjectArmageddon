@@ -12,7 +12,7 @@
  * Angemeldete ohne Code. 3. Bei „bereit" wird „Online: Server" gesetzt und ein kurzlebiges Spieltoken
  * (`/api/web/spieltoken`) als Sitzung des Spiels abgelegt (`konto.js`), das regelmäßig erneuert wird.
  */
-import { loescheSitzung, serverBasis, speichereSitzung } from './konto.js';
+import { loescheSitzung, serverBasis, setzeBestenlisteQuelle, speichereSitzung } from './konto.js';
 import { statusText, versionenPassen, ruf, fehlerText } from './webApi.js';
 import { stilEinfuegen, zeigeAnmeldung, zeigePasswortDialog } from './webAnmeldung.js';
 
@@ -48,6 +48,13 @@ export async function starteWebStart(doc = document) {
     const nutzer = await zeigeAnmeldung(doc);
     zeigeLeiste(nutzer);
   }
+
+  // Die Rangliste liegt bei der Webseite, nicht auf dem Spielserver: sichtbar auch, wenn der aus ist.
+  setzeBestenlisteQuelle(async () => {
+    const r = await ruf('bestenliste');
+    if (!r.ok) throw new Error(fehlerText(r, `Fehler ${r.status}`));
+    return r.daten;
+  });
 
   function zeigeLeiste(nutzer) {
     stilEinfuegen(doc);

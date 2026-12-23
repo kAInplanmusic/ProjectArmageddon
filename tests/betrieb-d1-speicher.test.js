@@ -33,6 +33,8 @@ for (const [name, bau] of Object.entries(faelle)) {
     await s.setze('nutzer', 'neu', { n: 7 });
     assert.deepEqual((await s.lies('nutzer', 'neu')).wert, { n: 7 });
     assert.equal(await s.lies('namen', 'a'), null, 'Bereiche sind getrennt');
+    assert.deepEqual((await s.liste('nutzer')).map(w => w.n).sort(), [5, 7], 'liste() liefert nur diesen Bereich');
+    assert.equal((await s.liste('nutzer', 1)).length, 1); assert.deepEqual(await s.liste('nutz'), []);
     await s.loesche('nutzer', 'a');
     assert.equal(await s.lies('nutzer', 'a'), null);
     assert.equal(await s.neu('nutzer', 'a', { n: 8 }), true, 'nach dem Löschen wieder neu');
