@@ -9,15 +9,19 @@
 #    --frisch       Ubuntu 24.04 ohne Spiel: Pakete, Node, Caddy, git clone, Bau, Paket,
 #                   deploy.sh, systemd-Einheiten, Firewall, Idle-Timer (docs/deploy-plan.md §5).
 #                   Ist schon ein Release da (Neustart), wirkt es wie --aus-abbild.
-#    --aus-abbild   Server aus dem Snapshot: Spiel ist da; nur die Parameter dieses Starts
-#                   übernehmen (betrieb.env, Domain), Leerlaufzustand zurücksetzen, starten.
+#    --aus-abbild   Server aus dem Snapshot: Spiel ist da; die Parameter dieses Starts
+#                   übernehmen (betrieb.env, Domain), Leerlaufzustand zurücksetzen, Stand abgleichen, starten.
+#
+#  STAND: Maßgeblich ist der Commit, den die Webseite ausliefert (PA_STAND_URL, version.json), sonst die
+#  Spitze von PA_GIT_REF. Weicht das Abbild ab, wird vor dem Start neu gebaut und eingespielt. Scheitert das,
+#  startet der Server mit dem alten Stand (Etikett projectarmageddon-stand=veraltet).
 #
 #  Vorher hat cloud-init (write_files) geschrieben:
 #    /run/projectarmageddon/hcloud-token   tmpfs, 0600 — das Token NIE auf die Platte
 #    /run/projectarmageddon/spiel-geheimnis tmpfs, 0600 (später root:pa 0640) — Geheimnis für Spieltoken/Statistik
 #    /etc/projectarmageddon/betrieb.env    Betriebsparameter (keine Geheimnisse)
 #    /etc/projectarmageddon/boot.env       PA_GIT_URL, PA_GIT_REF, PA_NODE_MAJOR, PA_DOMAIN,
-#                                          PA_ACME_EMAIL, PA_SSH (ja|nein)
+#                                          PA_ACME_EMAIL, PA_SSH (ja|nein), PA_STAND_URL
 #    /etc/systemd/system/caddy.service.d/pa.conf   PA_DOMAIN, PA_ACME_EMAIL für Caddy
 #
 #  BEOBACHTBARKEIT OHNE SSH: Jede Phase setzt das Server-Etikett projectarmageddon-phase
@@ -38,6 +42,7 @@ PA_GIT_URL="${PA_GIT_URL:-https://github.com/kAInplanmusic/projectarmageddon}"
 PA_GIT_REF="${PA_GIT_REF:-main}"
 PA_NODE_MAJOR="${PA_NODE_MAJOR:-22}"
 PA_SSH="${PA_SSH:-nein}"
+PA_STAND_URL="${PA_STAND_URL:-}"
 PA_BELEG="${PA_BELEG:-nein}"
 PA_ACME_EMAIL="${PA_ACME_EMAIL:-}"
 PA_DOMAIN="${PA_DOMAIN:?PA_DOMAIN fehlt in boot.env}"
@@ -180,11 +185,75 @@ spielgeheimnis_freigeben() {
   chown root:pa /run/projectarmageddon/spiel-geheimnis && chmod 0640 /run/projectarmageddon/spiel-geheimnis || true
 }
 
+# Zustand des Leerlauf-Zählers aus dem Abbild verwerfen: sonst gilt der neue Server sofort als lange unbenutzt.
+leerlauf_zuruecksetzen() {
+  rm -f /var/lib/projectarmageddon/first-seen /var/lib/projectarmageddon/last-active /var/lib/projectarmageddon/last-sample-* 2>/dev/null || true
+}
+
+# ------------------------------------------------------- Stand der Webseite -----
+sha_feld() { python3 -c 'import sys,json,re
+v=str(json.load(sys.stdin).get("gitSha",""))
+print(v if re.fullmatch(r"[0-9a-f]{7,40}",v) else "")' 2>/dev/null || true; }
+soll_stand() { # Commit der Webseite; ohne Antwort die Spitze von PA_GIT_REF; leer = unbekannt
+  local s=""
+  [ -z "$PA_STAND_URL" ] || s=$(curl -fsS -m 15 --retry 2 "$PA_STAND_URL" 2>/dev/null | sha_feld || true)
+  [ -n "$s" ] || s=$(timeout 60 git ls-remote "$PA_GIT_URL" "refs/heads/$PA_GIT_REF" 2>/dev/null | cut -f1 || true)
+  printf '%s' "$s"
+}
+ist_stand() { sha_feld < "$BASIS/current/RELEASE.json" 2>/dev/null || true; }
+gleicher_stand() { [ -n "$1" ] && [ -n "$2" ] && [ "${1:0:7}" = "${2:0:7}" ]; }
+
+# Quelle holen, bauen, Paket über deploy.sh einspielen. $1 = Commit (leer: Spitze von PA_GIT_REF).
+bauen_und_einspielen() {
+  local soll="$1" paket
+  phase klonen
+  rm -rf /var/tmp/pa-quelle
+  timeout 600 git clone --filter=blob:none --single-branch --branch "$PA_GIT_REF" "$PA_GIT_URL" /var/tmp/pa-quelle
+  cd /var/tmp/pa-quelle
+  if [ -n "$soll" ]; then
+    timeout 300 git checkout -q --detach "$soll" || { log "Commit $soll nicht auf $PA_GIT_REF: nehme die Spitze"; git checkout -q "$PA_GIT_REF"; }
+  fi
+  phase npm-ci
+  timeout 900 npm ci --ignore-scripts --no-audit --no-fund
+  phase bauen
+  timeout 900 npm run build
+  phase paket
+  node scripts/release/paket.mjs
+  paket=$(ls release/projectarmageddon-*.tar.gz | head -n1)
+  phase deploy
+  id pa >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin pa
+  spielgeheimnis_freigeben
+  install -d -m 755 "$BASIS"
+  install -d -m 700 /etc/projectarmageddon
+  cp deploy/systemd/projectarmageddon.service deploy/systemd/projectarmageddon-idle.service deploy/systemd/projectarmageddon-idle.timer /etc/systemd/system/
+  systemctl daemon-reload
+  timeout 900 scripts/release/deploy.sh --ohne-sicherung --erzwingen "$paket"
+}
+quelle_aufraeumen() { cd /; rm -rf /var/tmp/pa-quelle /root/.npm; }
+
+# Server aus dem Abbild auf den Stand der Webseite bringen. Nie fatal: ein alter Stand ist besser als kein Server.
+stand_abgleichen() {
+  phase stand
+  local soll ist rc
+  soll=$(soll_stand); ist=$(ist_stand)
+  if [ -z "$soll" ]; then log "Soll-Stand unbekannt (Webseite und Git antworten nicht): bleibe bei ${ist:-?}"; etikett projectarmageddon-stand unbekannt; return 0; fi
+  if gleicher_stand "$soll" "$ist"; then log "Stand ist aktuell: $ist"; etikett projectarmageddon-stand aktuell; return 0; fi
+  log "Abbild hat ${ist:-?}, die Webseite $soll: spiele den neuen Stand ein"
+  # Caddy bleibt so lange aus, damit niemand auf dem alten Stand beitritt und mitten im Spiel getrennt wird.
+  systemctl stop caddy 2>/dev/null || true
+  # Eigene Shell ohne ERR-Falle: Ein Fehler hier darf den Start nicht abbrechen. (Kein „|| …“: das schaltete set -e ab.)
+  trap - ERR; set +e
+  ( set -e; bauen_und_einspielen "$soll" ); rc=$?
+  set -e; trap bei_fehler ERR
+  quelle_aufraeumen
+  if [ "$rc" = 0 ] && gleicher_stand "$soll" "$(ist_stand)"; then log "Neuer Stand läuft: $soll"; etikett projectarmageddon-stand aktuell
+  else log "Einspielen misslungen (rc=$rc): starte mit $(ist_stand)"; etikett projectarmageddon-stand veraltet; fi
+}
+
 starten() {
   spielgeheimnis_freigeben
   phase start
-  # Zustand des Leerlauf-Zählers aus dem Abbild verwerfen: sonst gilt der neue Server sofort als lange unbenutzt.
-  rm -f /var/lib/projectarmageddon/first-seen /var/lib/projectarmageddon/last-active /var/lib/projectarmageddon/last-sample-* 2>/dev/null || true
+  leerlauf_zuruecksetzen
   if [ -f /var/lib/projectarmageddon/abbild-marke ]; then
     etikett projectarmageddon-vorgaenger "$(tr ' =' '--' < /var/lib/projectarmageddon/abbild-marke | tr -d '\n')"
   fi
@@ -239,29 +308,9 @@ frisch() {
   tar -xJf "/var/tmp/$datei" -C /usr/local --strip-components=1 --no-same-owner
   rm -f "/var/tmp/$datei"
   node -v; npm -v
-  phase klonen
-  rm -rf /var/tmp/pa-quelle
-  git clone --depth 1 --branch "$PA_GIT_REF" "$PA_GIT_URL" /var/tmp/pa-quelle
-  cd /var/tmp/pa-quelle
-  phase npm-ci
-  npm ci --ignore-scripts --no-audit --no-fund
-  phase bauen
-  npm run build
-  phase paket
-  node scripts/release/paket.mjs
-  local paket
-  paket=$(ls release/projectarmageddon-*.tar.gz | head -n1)
-  phase deploy
-  id pa >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin pa
-  spielgeheimnis_freigeben
-  install -d -m 755 "$BASIS"
-  install -d -m 700 /etc/projectarmageddon
-  cp deploy/systemd/projectarmageddon.service deploy/systemd/projectarmageddon-idle.service deploy/systemd/projectarmageddon-idle.timer /etc/systemd/system/
-  systemctl daemon-reload
-  timeout 900 scripts/release/deploy.sh --ohne-sicherung "$paket"
+  bauen_und_einspielen "$(soll_stand)"
   phase aufraeumen
-  cd /
-  rm -rf /var/tmp/pa-quelle /root/.npm
+  quelle_aufraeumen
   apt-get clean; rm -rf /var/lib/apt/lists/*
 }
 
@@ -269,9 +318,9 @@ zeilen_melder
 trap '[ -z "$ZEILE_PID" ] || kill "$ZEILE_PID" 2>/dev/null || true' EXIT
 case "$MODUS" in
   --frisch)
-    if [ -e "$BASIS/current/scripts/server.mjs" ]; then log "Release vorhanden: wie --aus-abbild"; else frisch; fi
+    if [ -e "$BASIS/current/scripts/server.mjs" ]; then log "Release vorhanden: wie --aus-abbild"; leerlauf_zuruecksetzen; stand_abgleichen; else frisch; fi
     starten ;;
-  --aus-abbild) starten ;;
+  --aus-abbild) leerlauf_zuruecksetzen; stand_abgleichen; starten ;;
   *) echo "Aufruf: $0 --frisch | --aus-abbild" >&2; exit 1 ;;
 esac
 log "fertig"

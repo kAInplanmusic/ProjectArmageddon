@@ -83,7 +83,9 @@ export function baueUserData(k, domain, installer, modus) {
     'PA_SNAPSHOT_DIR=/var/lib/projectarmageddon/snapshots', 'PA_SNAPSHOT_KEEP=3', 'PA_SNAPSHOT_CLOUD=no', 'PA_INTERVAL_SECONDS=30',
   ];
   if (k.api !== 'https://api.hetzner.cloud/v1') env.push(`PA_HCLOUD_API=${k.api}`);
-  const boot = ['PA_BELEG=nein', `PA_GIT_URL=${k.gitUrl}`, `PA_GIT_REF=${k.gitRef}`, `PA_NODE_MAJOR=${k.nodeMajor}`, `PA_DOMAIN=${domain}`, `PA_ACME_EMAIL=${k.acme}`, 'PA_SSH=nein'];
+  const boot = ['PA_BELEG=nein', `PA_GIT_URL=${k.gitUrl}`, `PA_GIT_REF=${k.gitRef}`, `PA_NODE_MAJOR=${k.nodeMajor}`, `PA_DOMAIN=${domain}`, `PA_ACME_EMAIL=${k.acme}`, 'PA_SSH=nein',
+    // Der Server gleicht beim Start seinen Stand mit dem der Webseite ab (server-erstinstallation.sh).
+    `PA_STAND_URL=${k.origins[0]}/version.json`];
   const caddy = `[Service]\nEnvironment=PA_DOMAIN=${domain}\nEnvironment=PA_ACME_EMAIL=${k.acme}\n`;
   const w = (path, permissions, content) => ({ path, owner: 'root:root', permissions, content });
   const cfg = {
