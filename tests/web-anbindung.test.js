@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { KontoDienst } from '../src/server/konto.js';
 import { oeffneSpeicher } from '../src/server/kontoSpeicher.js';
 import {
-  baueExternPruefer, baueMeldung, leseSpielGeheimnis, pruefeMeldung, sendeMeldung, signiereMeldung, stelleSpieltokenAus,
+  baueExternPruefer, baueMeldung, leseSpielGeheimnis, pruefeMeldung, sendeMeldung, sendeMeldungSicher, signiereMeldung, stelleSpieltokenAus,
 } from '../src/server/webAnbindung.js';
 import { fehlerText, pruefeRegistrierung, ruf, statusText, versionenPassen } from '../src/client/webApi.js';
 import { pruefeManifest, stueckeFuer } from '../src/client/musikListe.js';
@@ -78,7 +78,7 @@ test('Spielserver: Geheimnis aus Datei (tmpfs) oder Umgebung; fehlt beides, ist 
 
 test('Spielserver: Meldung enthält nur Spieler mit Web-Konto und nur echte Auswertungswerte', () => {
   const stats = {
-    entschieden: true, gewinnerTeamId: 1,
+    entschieden: true, gewinnerTeamId: 1, gestorben: new Set([20, 30]),
     fuerMehrere: ids => (ids.includes(10) ? { schuesse: 8, treffer: 5, kills: 2, schaden: 140 } : { schuesse: 3, treffer: 1, kills: 0, schaden: 20 }),
   };
   const lobby = { id: 'L1', modus: '2x1', seats: [
@@ -90,7 +90,8 @@ test('Spielserver: Meldung enthält nur Spieler mit Web-Konto und nur echte Ausw
   const m = baueMeldung({ lobby, stats, jetztMs: T });
   assert.equal(m.v, 1); assert.equal(m.spieler.length, 2);
   assert.deepEqual(m.spieler.map(s => [s.nutzerId, s.ergebnis]), [['aaaa1111-bbbb', 'sieg'], ['cccc2222-dddd', 'niederlage']]);
-  assert.deepEqual(m.spieler[0].werte, { schuesse: 8, treffer: 5, fehlschuesse: 3, kills: 2, schaden: 140 });
+  assert.deepEqual(m.spieler[0].werte, { schuesse: 8, treffer: 5, fehlschuesse: 3, kills: 2, schaden: 140, tode: 0 });
+  assert.equal(m.spieler[1].werte.tode, 1, 'eigene gestorbene Figuren');
   assert.equal(m.spieler[0].werte.spruenge, undefined, 'nichts erfunden');
   assert.equal(baueMeldung({ lobby: { id: 'L2', seats: [{ kontoId: 'lokal-1', entityId: 1 }] }, stats, jetztMs: T }), null);
 });
@@ -109,6 +110,24 @@ test('Spielserver: sendeMeldung signiert den Body; die Gegenseite prüft Zeit un
   assert.equal(signiereMeldung(GEH, T, 'x').length, 64);
   assert.deepEqual(await sendeMeldung({ url: 'u', geheimnis: GEH, nutzlast: nutz, jetztMs: T, fetchFn: async () => { throw new Error('netz'); } }), { ok: false, status: 0 }, 'wirft nie');
   assert.deepEqual(await sendeMeldung({ url: '', geheimnis: GEH, nutzlast: nutz, jetztMs: T, fetchFn }), { ok: false, status: 0 });
+});
+
+test('Spielserver: Meldung wird bei Netz- und Serverfehlern wiederholt (frisch signiert), bei Ablehnung nicht', async () => {
+  const lauf = async antworten => {
+    const zeiten = []; const pausen = []; let uhr = T;
+    const fetchFn = async (_url, opt) => {
+      zeiten.push(opt.headers['x-pa-zeit']);
+      assert.equal(pruefeMeldung(GEH, opt.headers['x-pa-zeit'], opt.headers['x-pa-signatur'], opt.body, uhr), true);
+      const a = antworten.shift(); if (a === 'netz') throw new Error('netz'); return { ok: a < 300, status: a };
+    };
+    const r = await sendeMeldungSicher({ url: 'u', geheimnis: GEH, nutzlast: { v: 1 }, fetchFn, jetzt: () => uhr, warte: async ms => { pausen.push(ms); uhr += ms; } });
+    return { r, zeiten, pausen };
+  };
+  const gut = await lauf(['netz', 503, 200]);
+  assert.equal(gut.r.ok, true); assert.deepEqual(gut.pausen, [2000, 10_000]); assert.equal(new Set(gut.zeiten).size, 3);
+  assert.deepEqual((await lauf([401])).pausen, []);
+  const nie = await lauf([500, 500, 500, 500, 500]);
+  assert.equal(nie.r.ok, false); assert.equal(nie.zeiten.length, 5, 'gibt nach fünf Versuchen auf');
 });
 
 test('Client: Netzzugang, Statuszeilen, Versionsvergleich und Formularprüfung', async () => {

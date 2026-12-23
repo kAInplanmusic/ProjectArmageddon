@@ -46,12 +46,13 @@ Kosten: Cloudflare im Gratis-Tarif 0 EUR (Pages, Workers, D1) – Grenzen des Ta
 | `GET status` | Sitzung | `aus / startet / bereit / sichert` aus Hetzner |
 | `POST start`, `POST not-aus` | Sitzung **und** `{startcode}` | Server hochfahren; Not-aus als Hintergrundauftrag |
 | `POST statistik` | Signatur des Spielservers | Partieergebnis je Spieler (siehe unten) |
+| `GET bestenliste` | Sitzung | Elo-Rangliste und Bestwerte aus D1 (`wertung.mjs`, `docs/konto-und-bestenliste.md` 2.8) |
 
 Alle `POST` außer `statistik` verlangen passende Herkunft und den Kopf `x-pa-web: 1`.
 
 ## Nutzerdatenbank
 
-Ablage: **Cloudflare D1** (SQLite, Gratis-Tarif; Tabelle `pa_kv`, Schema `D1_SCHEMA` in `speicher.mjs`, wird beim ersten Zugriff angelegt). Sie steckt hinter fünf Methoden (`lies`, `neu`, `ersetze`, `setze`, `loesche`); Atomarität bringt je Aufruf ein SQL-Befehl (`INSERT OR IGNORE`, `UPDATE ... WHERE etag = ?`). `tests/betrieb-d1-speicher.test.js` prüft D1 und Arbeitsspeicher gegen denselben Vertrag, D1 über eine echte SQLite-Datenbank. Bereiche: `nutzer` (ID zu Konto), `namen` und `emails` (SHA-256 des normalisierten Werts zu ID; erzwingen die Eindeutigkeit atomar per "nur wenn neu"), `sperre` (Fehlversuchszähler), `meldungen` (Idempotenz der Statistik).
+Ablage: **Cloudflare D1** (SQLite, Gratis-Tarif; Tabelle `pa_kv`, Schema `D1_SCHEMA` in `speicher.mjs`, wird beim ersten Zugriff angelegt). Sie steckt hinter sechs Methoden (`lies`, `neu`, `ersetze`, `setze`, `loesche`, `liste`); Atomarität bringt je Aufruf ein SQL-Befehl (`INSERT OR IGNORE`, `UPDATE ... WHERE etag = ?`). `tests/betrieb-d1-speicher.test.js` prüft D1 und Arbeitsspeicher gegen denselben Vertrag, D1 über eine echte SQLite-Datenbank. Bereiche: `nutzer` (ID zu Konto), `namen` und `emails` (SHA-256 des normalisierten Werts zu ID; erzwingen die Eindeutigkeit atomar per "nur wenn neu"), `sperre` (Fehlversuchszähler), `meldungen` (Idempotenz der Statistik).
 
 - Benutzername: 3 bis 20 Zeichen, Buchstaben/Ziffern/Leerzeichen/`_`/`-`, **eindeutig ohne Groß/Klein, Unicode-normalisiert (NFC)**; Regeln aus `konto.js`.
 - E-Mail: eindeutig (ohne Groß/Klein). Nicht erkannt werden Alias-Schreibweisen (z. B. `+tag`, Punkte bei Gmail).

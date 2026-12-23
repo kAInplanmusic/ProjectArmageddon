@@ -148,6 +148,17 @@ verlangt mindestens einen Kill, „schlechteste" mindestens einen Tod — sonst
 wäre der Rekord ein Konto, das nie gespielt hat. Ohne Träger ist der Rekord
 `null`, nicht 0.
 
+### 2.8 Wo die Bestenliste liegt (seit 2026-12-23)
+
+Auf der **Webseite** (www.projectarmageddon.de) liegt die maßgebliche Bestenliste in der Nutzerdatenbank (Cloudflare D1,
+Bereiche `wertung` und `partien`), nicht mehr auf dem Spielserver. Der Spielserver meldet das Partieergebnis signiert,
+die Webseite rechnet mit denselben Funktionen aus `bestenliste.js` (`scripts/betrieb/web/wertung.mjs`). Die Liste übersteht
+damit jede Neueinrichtung des Servers und ist auch sichtbar, wenn er aus ist (`GET /api/web/bestenliste`, nur für
+Angemeldete). Je Partie wird genau einmal gewertet; bei Netz- oder Serverfehlern wiederholt der Spielserver die Meldung
+bis zu viermal. Gewertet werden Partien mit mindestens zwei Web-Konten. Es stehen nur Spieler mit gewerteter Partie darin.
+
+Ein Spielserver ohne Webseite führt seine Liste weiter selbst (`GET /api/bestenliste`).
+
 ## 3. HTTP-Endpunkte
 
 Alle Antworten sind JSON. Fehler tragen `error` (Text), `errors` (Liste) und

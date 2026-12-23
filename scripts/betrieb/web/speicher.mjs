@@ -1,7 +1,7 @@
 /**
  * Speicher-Abstraktion der Nutzerdatenbank (docs/zugang-www.md). Die Logik (`nutzer.mjs`) kennt nur diese
  * Schnittstelle; heute steckt Cloudflare D1 dahinter (`D1Speicher`), eine andere Ablage kann
- * dieselben fünf Methoden bedienen, ohne dass sich die Logik ändert.
+ * dieselben Methoden bedienen, ohne dass sich die Logik ändert.
  *
  * Schnittstelle (alles asynchron; `bereich` und `schluessel` sind einfache Zeichenketten):
  *   lies(bereich, schluessel)                  -> { wert, etag } | null
@@ -9,9 +9,10 @@
  *   ersetze(bereich, schluessel, wert, etag)   -> true, wenn der Eintrag noch die Version `etag` hatte (atomar)
  *   setze(bereich, schluessel, wert)           -> schreibt ohne Bedingung
  *   loesche(bereich, schluessel)
+ *   liste(bereich, grenze)                     -> [wert, ...] (nur für kleine Bereiche wie `wertung`)
  *
  * Bereiche: nutzer (ID -> Konto), namen und emails (Hash des Schlüssels -> { id }, erzwingen Eindeutigkeit),
- * sperre (Fehlversuchszähler), meldungen (Idempotenz der Statistik). Schlüssel von außen kommen nie roh
+ * sperre (Fehlversuchszähler), meldungen (Idempotenz der Statistik), wertung und partien (Bestenliste, `wertung.mjs`). Schlüssel von außen kommen nie roh
  * hinein, sondern als SHA-256 (keine Namen oder Adressen in Schlüsseln).
  */
 import { createHash } from 'node:crypto';
@@ -48,6 +49,10 @@ export class SpeicherImSpeicher {
     this.#daten.set(`${bereich}/${schluessel}`, { wert: structuredClone(wert), etag: String(++this.#zaehler) });
   }
   async loesche(bereich, schluessel) { this.zugriffe++; this.#daten.delete(`${bereich}/${schluessel}`); }
+  async liste(bereich, grenze = 1000) {
+    this.zugriffe++;
+    return [...this.#daten].filter(([k]) => k.startsWith(`${bereich}/`)).slice(0, grenze).map(([, e]) => structuredClone(e.wert));
+  }
   /** Nur für Tests: Rohinhalt (um zu prüfen, dass keine Klartext-Passwörter liegen). */
   alsText() { return JSON.stringify([...this.#daten]); }
 }
@@ -85,6 +90,10 @@ export class D1Speicher {
   }
   async loesche(bereich, schluessel) {
     await this.db.prepare('DELETE FROM pa_kv WHERE bereich = ? AND schluessel = ?').bind(bereich, schluessel).run();
+  }
+  async liste(bereich, grenze = 1000) {
+    const r = await this.db.prepare('SELECT wert FROM pa_kv WHERE bereich = ? ORDER BY schluessel LIMIT ?').bind(bereich, grenze).all();
+    return (r.results ?? []).map(z => JSON.parse(z.wert));
   }
 }
 

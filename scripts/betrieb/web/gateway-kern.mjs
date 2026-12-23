@@ -25,6 +25,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GEHEIMNIS_MIN, pruefeMeldung, stelleSpieltokenAus } from '../../../src/server/webAnbindung.js';
 import { hashePasswort, pruefeGeheimnis, pruefePbkdf2 as pruefePasswort, RUNDEN } from './hash.mjs';
+import { bestenliste } from './wertung.mjs';
 import { NutzerDienst, cookieAusKopf, cookieLoeschen, cookieSetzen, neueSitzung, nutzerOeffentlich } from './nutzer.mjs';
 
 export { hashePasswort, pruefePasswort, RUNDEN };
@@ -245,7 +246,7 @@ export async function behandle(req, depsIn = {}) {
       if (body.length > 64_000 || !pruefeMeldung(k.spielGeheimnis, req.headers.get('x-pa-zeit'), req.headers.get('x-pa-signatur'), body, deps.jetzt())) return antwort(401, { fehler: 'Signatur ungültig' });
       let m = null; try { m = JSON.parse(body); } catch { /* ungültig */ }
       const r = await (await dienstFuer(k, deps)).statistikVerbuchen(m);
-      return r.ok ? antwort(200, { ok: true, ergebnisse: r.ergebnisse }) : ablehnung(r);
+      return r.ok ? antwort(200, { ok: true, ergebnisse: r.ergebnisse, gewertet: r.gewertet }) : ablehnung(r);
     }
 
     const origin = (req.headers.get('origin') ?? '').toLowerCase();
@@ -272,6 +273,7 @@ export async function behandle(req, depsIn = {}) {
     if (!nutzer) return antwort(401, { fehler: 'Bitte anmelden.' });
 
     if (aktion === 'ich' && req.method === 'GET') return antwort(200, { nutzer: nutzerOeffentlich(nutzer) });
+    if (aktion === 'bestenliste' && req.method === 'GET') return antwort(200, await bestenliste(deps.speicher));
     if (aktion === 'passwort-aendern' && req.method === 'POST') {
       const b = await koerper();
       const r = await dienst.passwortAendern({ nutzer, altes: b.altes, neues: b.neues });
