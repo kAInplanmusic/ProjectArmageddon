@@ -71,14 +71,16 @@ export class MatchStats {
    *   Lieblingsnation soll auch dann stimmen, wenn ein Team aus Figuren
    *   verschiedener Fraktionen besteht. Fehlt die Angabe, bleibt `fraktion`
    *   `null` — alte Aufrufer und Altreplays ändern sich nicht.
+   * @param {Map<number, string>|null} [optionen.einheiten] - entityId → Charakterkennung (Schaden je Einheit im Profil).
    */
-  constructor({ teams = new Map(), fraktionen = null } = {}) {
+  constructor({ teams = new Map(), fraktionen = null, einheiten = null } = {}) {
     /** entityId → teamId */
     this.teams = teams instanceof Map ? teams : new Map(Object.entries(teams).map(([k, v]) => [Number(k), v]));
     /** entityId → Fraktionskennung (oder nichts). */
     this.fraktionen = fraktionen instanceof Map
       ? fraktionen
       : new Map(Object.entries(fraktionen ?? {}).map(([k, v]) => [Number(k), v]));
+    this.einheiten = einheiten instanceof Map ? einheiten : new Map();
     /** playerId → Kennzahlen */
     this.spieler = new Map();
     this.tick = 0;
@@ -109,9 +111,23 @@ export class MatchStats {
         rundenUeberlebt: 0,
         /** Gegnerische Figuren, die dieser Spieler ausgeschaltet hat. */
         kills: 0,
+        spruenge: 0,
+        /** Schüsse, die eine eigene Figur (auch sich selbst) getroffen haben. */
+        selbsttreffer: 0,
+        /** Waffe → { schuesse, treffer, schaden }: Schaden zählt zur Waffe des letzten Schusses im Trefferfenster. */
+        waffenWerte: new Map(),
       });
     }
     return this.spieler.get(playerId);
+  }
+
+  /** Schaden an der eigenen Mannschaft: je Schuss höchstens ein Selbsttreffer. */
+  #zaehleSelbsttreffer(angreifer) {
+    const eintrag = this.#eintrag(angreifer);
+    const letzter = eintrag.letzterSchuss;
+    if (!letzter || letzter.selbst || this.tick - letzter.tick > TREFFER_FENSTER_TICKS) return;
+    letzter.selbst = true;
+    eintrag.selbsttreffer += 1;
   }
 
   /** Anzahl der Schüsse, die zu einem Spieler gehören. */
@@ -182,7 +198,17 @@ export class MatchStats {
           waffe: p.weaponId ?? null,
           getroffen: false,
         };
-        if (p.weaponId) eintrag.waffen.set(p.weaponId, (eintrag.waffen.get(p.weaponId) ?? 0) + 1);
+        if (p.weaponId) {
+          eintrag.waffen.set(p.weaponId, (eintrag.waffen.get(p.weaponId) ?? 0) + 1);
+          if (!eintrag.waffenWerte.has(p.weaponId)) eintrag.waffenWerte.set(p.weaponId, { schuesse: 0, treffer: 0, schaden: 0 });
+          eintrag.waffenWerte.get(p.weaponId).schuesse += 1;
+        }
+        return true;
+      }
+
+      case 'jumped': {
+        if (typeof p.playerId !== 'number') return false;
+        this.#eintrag(p.playerId).spruenge += 1;
         return true;
       }
 
@@ -194,10 +220,12 @@ export class MatchStats {
         const angreifer = p.attackerId;
         const ziel = p.entityId;
         if (typeof angreifer !== 'number' || typeof ziel !== 'number') return false;
-        if (angreifer === ziel) return false;
         const teamAngreifer = this.teams.get(angreifer);
         const teamZiel = this.teams.get(ziel);
-        if (teamAngreifer !== undefined && teamAngreifer === teamZiel) return false;
+        if (angreifer === ziel || (teamAngreifer !== undefined && teamAngreifer === teamZiel)) {
+          this.#zaehleSelbsttreffer(angreifer);
+          return false;
+        }
 
         const eintrag = this.#eintrag(angreifer);
         this.letzterGegner.set(ziel, angreifer);
@@ -210,6 +238,12 @@ export class MatchStats {
         if (letzter && !letzter.getroffen && this.tick - letzter.tick <= TREFFER_FENSTER_TICKS) {
           letzter.getroffen = true;
           eintrag.treffer += 1;
+          const waffe = eintrag.waffenWerte.get(letzter.waffe);
+          if (waffe) waffe.treffer += 1;
+        }
+        if (betrag > 0 && letzter && this.tick - letzter.tick <= TREFFER_FENSTER_TICKS) {
+          const waffe = eintrag.waffenWerte.get(letzter.waffe);
+          if (waffe) waffe.schaden += betrag;
         }
         return true;
       }
@@ -278,6 +312,8 @@ export class MatchStats {
       trefferquote: eintrag.schuesse > 0 ? eintrag.treffer / eintrag.schuesse : null,
       zuege: eintrag.zuege,
       kills: eintrag.kills,
+      spruenge: eintrag.spruenge,
+      selbsttreffer: eintrag.selbsttreffer,
       /** Häufigste Waffe (Gleichstand: die mit den meisten Schüssen, sonst erste). */
       lieblingswaffe: lieblingswaffe(eintrag.waffen),
       /** Sieg aus Sicht dieses Spielers — `null`, solange nicht entschieden. */
@@ -285,6 +321,33 @@ export class MatchStats {
         ? this.teams.get(playerId) === this.gewinnerTeamId
         : null,
     };
+  }
+
+  /**
+   * Werte je Einheit und je Waffe für mehrere Figuren — die Grundlage des Profils der Webseite.
+   * `einsaetze` zählt Partien mit dieser Einheit, auch wenn sie nie zum Zug kam.
+   */
+  aufschluesselung(ids) {
+    const einheiten = {};
+    const waffen = {};
+    for (const id of eigenerSpielerIdListe(ids)) {
+      const eintrag = this.spieler.get(id);
+      const kennung = this.einheiten.get(id);
+      if (kennung) {
+        const e = einheiten[kennung] ??= { schaden: 0, kills: 0, einsaetze: 0 };
+        e.schaden += Math.round(eintrag?.schaden ?? 0);
+        e.kills += eintrag?.kills ?? 0;
+        e.einsaetze += 1;
+      }
+      for (const [waffe, w] of eintrag?.waffenWerte ?? []) {
+        const z = waffen[waffe] ??= { schuesse: 0, treffer: 0, schaden: 0 };
+        z.schuesse += w.schuesse;
+        z.treffer += w.treffer;
+        z.schaden += w.schaden;
+      }
+    }
+    for (const w of Object.values(waffen)) w.schaden = Math.round(w.schaden);
+    return { einheiten, waffen };
   }
 
   /** Kennzahlen aller Spieler, nach Schaden sortiert. */
@@ -377,6 +440,8 @@ export class MatchStats {
       trefferquote: schuesse > 0 ? treffer / schuesse : null,
       zuege: summe('zuege'),
       kills: summe('kills'),
+      spruenge: summe('spruenge'),
+      selbsttreffer: summe('selbsttreffer'),
       lieblingswaffe: lieblingswaffe(einzelne
         .map(e => e.lieblingswaffe)
         .filter(Boolean)

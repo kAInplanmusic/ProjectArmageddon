@@ -36,6 +36,11 @@ const zahl = wert => (typeof wert === 'number' && Number.isFinite(wert)
 
 const prozent = wert => (typeof wert === 'number' ? `${Math.round(wert * 100)} %` : '—');
 
+/** Öffnet das Profil zu einer Ranglistenzeile (nur Web-Build, `webStart.js`); ohne sie bleiben die Namen reiner Text. */
+let profilOeffner = null;
+let eigeneId = null;
+export function setzeProfilOeffner(oeffnen, id = null) { profilOeffner = oeffnen; eigeneId = id; }
+
 function setzeStatus(text, art = '') {
   const feld = globalThis.document?.getElementById('konto-status');
   if (!feld) return;
@@ -72,9 +77,19 @@ function zeichneListe(daten) {
       const eintrag = document.createElement('li');
       eintrag.className = 'rangliste-zeile';
       eintrag.dataset.platz = String(zeile.platz);
+      if (eigeneId && zeile.id === eigeneId) eintrag.dataset.eigen = 'ja';
       const kopf = document.createElement('span');
       kopf.className = 'rangliste-name';
       kopf.textContent = `${zeile.platz}. ${zeile.name}`;
+      if (profilOeffner && zeile.id) {
+        const knopf = document.createElement('button');
+        knopf.type = 'button';
+        knopf.className = 'rangliste-profil';
+        knopf.title = `Profil von ${zeile.name} ansehen`;
+        knopf.textContent = kopf.textContent;
+        knopf.onclick = () => profilOeffner(zeile.id);
+        kopf.replaceChildren(knopf);
+      }
       const wert = document.createElement('span');
       wert.className = 'rangliste-elo';
       wert.textContent = `${zahl(zeile.elo)} Elo`;

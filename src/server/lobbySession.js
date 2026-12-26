@@ -221,7 +221,7 @@ export class LobbySession {
         }
       }
     }
-    this.stats = new MatchStats({ teams: this.#teamkarte(), fraktionen: fraktionenMap });
+    this.stats = new MatchStats({ teams: this.#teamkarte(), fraktionen: fraktionenMap, einheiten: new Map(this.match.players.filter(p => p.charakterId).map(p => [p.entityId, p.charakterId])) });
 
     /** Aufzeichnung für Persistenz und Replay. */
     this.recorder = new ReplayRecorder({

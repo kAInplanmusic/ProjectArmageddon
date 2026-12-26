@@ -4,9 +4,9 @@
  */
 import { test, expect } from './helfer/test-basis.mjs';
 
-async function vorbereiten(page, { eingeloggt = false } = {}) {
+async function vorbereiten(page, { eingeloggt = false, zweiter = false } = {}) {
   const log = { aufrufe: [], startBody: null };
-  let angemeldet = eingeloggt; let zustand = 'aus';
+  let angemeldet = eingeloggt; let zustand = 'aus'; let bio = '<b>Hallo</b>';
   await page.route('**/pa-web.json', r => r.fulfill({ json: { gateway: true } }));
   await page.route('**/api/web/**', async route => {
     const req = route.request(); const pfad = new URL(req.url()).pathname.split('/').pop();
@@ -22,8 +22,17 @@ async function vorbereiten(page, { eingeloggt = false } = {}) {
     if (pfad === 'logout') { angemeldet = false; return route.fulfill({ json: { ok: true } }); }
     if (!angemeldet) return route.fulfill({ status: 401, json: { fehler: 'Bitte anmelden.' } });
     if (pfad === 'bestenliste') return route.fulfill({ json: {
-      eintraege: [{ platz: 1, id: 'u1', name: 'Tester', elo: 1016, partien: 1, siege: 1, niederlagen: 0, siegquote: 1, kills: 2, schaden: 140 }],
+      eintraege: [{ platz: 1, id: 'u1', name: 'Tester', elo: 1016, partien: 1, siege: 1, niederlagen: 0, siegquote: 1, kills: 2, schaden: 140 }, ...(zweiter ? [{ platz: 2, id: 'u2', name: 'Frigg', elo: 984, partien: 1, siege: 0, niederlagen: 1, siegquote: 0, kills: 0, schaden: 20 }] : [])],
       bestwerte: { meisteSchuesse: { name: 'Tester', wert: 8 }, besteKd: null, schlechtesteKd: null, meisteSiege: null }, stand: '' } });
+    if (pfad === 'profil' && req.method() === 'POST') { log.profil = body; bio = body.bio; return route.fulfill({ json: { ok: true } }); }
+    if (pfad === 'foto' && req.method() === 'POST') { log.foto = body.bild; return route.fulfill({ json: { ok: true } }); }
+    if (pfad === 'profil') {
+      const fremd = new URL(req.url()).searchParams.get('id') === 'u2';
+      return route.fulfill({ json: { profil: {
+        id: fremd ? 'u2' : 'u1', name: fremd ? 'Frigg' : 'Tester', eigen: !fremd, seit: 1_790_000_000_000, bio, foto: null, angepinnteEinheit: null, einheit: 'nullpointer-exception', platz: fremd ? 2 : 1, elo: 1016,
+        stat: { partien: 4, siege: 3, niederlagen: 1, schaden: 1234, kills: 6, tode: 2, schuesse: 20, treffer: 10, selbsttreffer: 1, spruenge: 17,
+          einheiten: { 'nullpointer-exception': { schaden: 900, kills: 5, einsaetze: 4 } }, waffen: { pa_001: { schuesse: 9, treffer: 5, schaden: 700 } } } } } });
+    }
     if (pfad === 'spieltoken') return route.fulfill({ json: { token: `pa1.${'t'.repeat(40)}`, laeuftAb: Date.now() + 7_200_000, name: 'Tester' } });
     if (pfad === 'status') return route.fulfill({ json: zustand === 'bereit' ? { zustand, spielUrl: 'https://1-2-3-4.sslip.io', version: null } : { zustand, abbild: true } });
     if (pfad === 'start') {
@@ -127,6 +136,41 @@ test('Web-Zugang: Die Rangliste kommt von der Webseite, auch wenn der Spielserve
   await expect(page.locator('#rangliste')).toContainText('1. Tester');
   await expect(page.locator('#rangliste')).toContainText('1.016 Elo');
   expect(log.aufrufe).toContain('GET bestenliste');
+});
+
+test('Web-Zugang: Eigenes Profil zeigen und bearbeiten (Text, Einheit, Foto); fremder Text bleibt Text', async ({ page }) => {
+  const log = await vorbereiten(page, { eingeloggt: true });
+  await page.click('#reiter-knopf-online');
+  await page.getByRole('button', { name: 'Mein Profil' }).click();
+  const dlg = page.getByRole('dialog', { name: 'Tester' });
+  await expect(dlg).toContainText('Platz 1 · 1.016 Elo');
+  await expect(dlg.locator('.pa-web-bio')).toHaveText('<b>Hallo</b>');
+  await expect(dlg).toContainText('Hexfang');
+  await expect(dlg).toContainText('Baseballschläger: 700 Schaden');
+  await expect(dlg.locator('.pa-web-zahlen')).toContainText('Sprünge');
+  await dlg.getByText('Profil bearbeiten').click();
+  await dlg.getByLabel('Über mich (höchstens 280 Zeichen)').fill('Neu hier');
+  await dlg.getByLabel('Angepinnte Einheit').selectOption({ label: 'Hexfang' });
+  await dlg.getByLabel('Profilfoto').setInputFiles('src/client/assets/characters/pixel/01_pyrofox-a.png');
+  await dlg.getByRole('button', { name: 'Speichern' }).click();
+  await expect(dlg.locator('.pa-web-bio')).toHaveText('Neu hier');
+  expect(log.profil).toEqual({ bio: 'Neu hier', angepinnteEinheit: 'nullpointer-exception' });
+  expect(log.foto).toMatch(/^data:image\/jpeg;base64,/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.pa-web-deck')).toHaveCount(0);
+});
+
+test('Web-Zugang: Aus der Rangliste öffnet ein Name das fremde Profil, nur zum Lesen', async ({ page }) => {
+  await vorbereiten(page, { eingeloggt: true, zweiter: true });
+  await expect(page.locator('#pa-web-status')).toHaveText('Spielserver: aus.');
+  await page.locator('#rangliste-browser').evaluate(e => { for (let d = e; d; d = d.parentElement?.closest('details')) d.open = true; });
+  await expect(page.locator('#rangliste .rangliste-zeile[data-eigen]')).toContainText('Tester');
+  await page.locator('#rangliste').getByRole('button', { name: '2. Frigg', includeHidden: true }).evaluate(b => b.click());
+  const dlg = page.getByRole('dialog', { name: 'Frigg' });
+  await expect(dlg).toContainText('Platz 2');
+  await expect(dlg.getByText('Profil bearbeiten')).toHaveCount(0);
+  await dlg.getByRole('button', { name: 'Schließen' }).click();
+  await expect(page.locator('.pa-web-deck')).toHaveCount(0);
 });
 
 test('Web-Zugang: Registrieren ist im Handy-Querformat vollständig erreichbar (Audit 2026-12-25, F3)', async ({ page }) => {

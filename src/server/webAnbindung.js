@@ -94,8 +94,8 @@ export function pruefeMeldung(geheimnis, zeitText, signatur, body, jetztMs) {
 /**
  * Baut die Meldung einer beendeten Partie aus den Sitzplätzen und den Auswertungswerten des Servers.
  * Nur Spieler mit Web-Konto (lokale Konto-ID `w-<Nutzer-ID>`) kommen hinein. Es werden nur Zahlen gemeldet,
- * die der Server tatsächlich erfasst (`MatchStats.fuerMehrere`); alles Weitere (Sprünge, Selbsttreffer, je
- * Einheit/Waffe) bleibt leer, bis die Erfassung im Spiel gebaut ist — es wird nichts erfunden.
+ * die der Server tatsächlich erfasst (`MatchStats.fuerMehrere`, je Einheit und Waffe `aufschluesselung`); fehlt ein
+ * Wert, bleibt er weg — es wird nichts erfunden.
  *
  * @returns {object|null} Nutzlast oder `null`, wenn kein Web-Konto mitgespielt hat
  */
@@ -109,7 +109,9 @@ export function baueMeldung({ lobby, stats, jetztMs }) {
   if (nachKonto.size === 0) return null;
   const spieler = [];
   for (const [kontoId, sitze] of nachKonto) {
-    const z = stats.fuerMehrere(sitze.map(s => s.entityId).filter(w => w !== null && w !== undefined));
+    const ids = sitze.map(s => s.entityId).filter(w => w !== null && w !== undefined);
+    const z = stats.fuerMehrere(ids);
+    const teile = stats.aufschluesselung?.(ids);
     let ergebnis = 'unentschieden';
     if (stats.entschieden && stats.gewinnerTeamId !== null && stats.gewinnerTeamId !== undefined) {
       ergebnis = sitze.some(s => s.teamId === stats.gewinnerTeamId) ? 'sieg' : 'niederlage';
@@ -119,7 +121,9 @@ export function baueMeldung({ lobby, stats, jetztMs }) {
     spieler.push({
       nutzerId: kontoId.slice(2),
       ergebnis,
-      werte: { schuesse, treffer, fehlschuesse: Math.max(0, schuesse - treffer), kills: Number(z?.kills) || 0, schaden: Number(z?.schaden) || 0, tode: sitze.filter(s => stats.gestorben?.has(s.entityId)).length },
+      werte: { schuesse, treffer, fehlschuesse: Math.max(0, schuesse - treffer), kills: Number(z?.kills) || 0, schaden: Number(z?.schaden) || 0, tode: sitze.filter(s => stats.gestorben?.has(s.entityId)).length,
+        ...(Number.isFinite(z?.spruenge) ? { spruenge: z.spruenge } : {}), ...(Number.isFinite(z?.selbsttreffer) ? { selbsttreffer: z.selbsttreffer } : {}) },
+      ...(teile ? { einheiten: teile.einheiten, waffen: teile.waffen } : {}),
     });
   }
   return { v: 1, meldungsId: `${lobby.id}-${Math.floor(jetztMs / 1000)}`, beendetAm: jetztMs, modus: String(lobby.modus ?? 'unbekannt'), spieler };
