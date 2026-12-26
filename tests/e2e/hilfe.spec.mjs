@@ -26,6 +26,8 @@ async function oeffneHilfe(page) {
   await expect(behaelter).toBeVisible();
   await behaelter.locator('summary').click();
   await expect(behaelter).toHaveAttribute('open', '');
+  // Der Inhalt wird beim ersten Aufklappen nachgeladen; ohne Warten lasen zwei Tests ihn leer.
+  await expect(page.locator('#hilfe-inhalt')).not.toBeEmpty();
   return behaelter;
 }
 
