@@ -15,7 +15,9 @@
 import { loescheSitzung, serverBasis, setzeBestenlisteQuelle, speichereSitzung } from './konto.js';
 import { statusText, versionenPassen, ruf, fehlerText } from './webApi.js';
 import { setzeServerstand } from './onlineEinstieg.js';
+import { setzeProfilOeffner } from './kontoMenue.js';
 import { stilEinfuegen, zeigeAnmeldung, zeigeKontoLoeschen, zeigePasswortDialog } from './webAnmeldung.js';
+import { zeigeProfil } from './webProfil.js';
 
 export { versionenPassen };
 const TAKT_MS = 5000;
@@ -64,13 +66,17 @@ export async function starteWebStart(doc = document) {
     const marke = doc.getElementById('pa-web-platz') ?? doc.body;
     leiste = el('div', { className: 'pa-web-leiste', id: 'pa-web-leiste' });
     const kopf = el('div', { className: 'pa-web-zeile' }, 'Angemeldet als ', el('b', { textContent: nutzer.name }));
+    const profilOeffnen = async id => { if ((await zeigeProfil(doc, { id })).abgemeldet) await abgelaufen(); };
+    setzeProfilOeffner(profilOeffnen, nutzer.id);
+    const profil = el('button', { type: 'button', textContent: 'Mein Profil' });
+    profil.onclick = () => { void profilOeffnen(null); };
     const pw = el('button', { type: 'button', textContent: 'Passwort ändern' });
     pw.onclick = async () => { if (await zeigePasswortDialog(doc)) meldung('Passwort geändert.'); };
     const aus = el('button', { type: 'button', textContent: 'Abmelden' });
     aus.onclick = async () => { await ruf('logout', 'POST', {}); await abgelaufen(); };
     const weg = el('button', { type: 'button', textContent: 'Konto löschen' });
     weg.onclick = async () => { if (await zeigeKontoLoeschen(doc)) await abgelaufen(); };
-    kopf.append(pw, aus, weg);
+    kopf.append(profil, pw, aus, weg);
 
     const code = el('input', { type: 'text', id: 'pa-startcode', name: 'startcode', autocomplete: 'off', autocapitalize: 'none', spellcheck: false, maxLength: 200 });
     const beschriftung = el('label', { htmlFor: 'pa-startcode', textContent: 'Startcode' });

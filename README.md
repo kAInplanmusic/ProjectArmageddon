@@ -83,7 +83,7 @@ nicht von der ISC-Lizenz erfasst.
 ## Stand der Prüfungen
 
 <!-- testzahlen:start (erzeugt von scripts/check-docs.mjs --schreiben, nicht von Hand ändern) -->
-- Unit/Integration (`npm test`): **3574 Tests**, 3573 grün, 1 übersprungen, 0 rot; 435 Testdateien beim Lauf (2026-12-26, Stand `c165cb3`).
+- Unit/Integration (`npm test`): **3579 Tests**, 3578 grün, 1 übersprungen, 0 rot; 436 Testdateien beim Lauf (2026-12-26, Stand `8c1f385`).
 - Browser-E2E (`npx playwright test --list`): **454 Tests in 89 Spezifikationen** (Zählung 2026-12-26, Stand `74a0b25`; das ist eine Zählung, kein Lauf).
 - Aktuelle Dateizahlen: `npm run check:docs` (zählt die getrackten Dateien). Erfassen: `npm run testlauf:erfassen`. Verlauf: `git log -p -- docs/testlauf.json`.
 <!-- testzahlen:ende -->

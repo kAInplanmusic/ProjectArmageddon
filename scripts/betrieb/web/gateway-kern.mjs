@@ -297,6 +297,26 @@ export async function behandle(req, depsIn = {}) {
 
     if (aktion === 'ich' && req.method === 'GET') return antwort(200, { nutzer: nutzerOeffentlich(nutzer) });
     if (aktion === 'bestenliste' && req.method === 'GET') return antwort(200, await bestenliste(deps.speicher));
+    if (aktion === 'profil' && req.method === 'GET') {
+      const p = await dienst.profil(url.searchParams.get('id') ?? nutzer.id);
+      return p ? antwort(200, { profil: { ...p, eigen: p.id === nutzer.id } }) : antwort(404, { fehler: 'Dieses Profil gibt es nicht.' });
+    }
+    if (aktion === 'profil' && req.method === 'POST') {
+      const b = await koerper();
+      const r = await dienst.profilAendern({ nutzer, bio: b.bio, angepinnteEinheit: b.angepinnteEinheit });
+      return r.ok ? antwort(200, { ok: true }) : ablehnung(r);
+    }
+    if (aktion === 'foto' && req.method === 'POST') {
+      if (Number(req.headers.get('content-length') ?? 0) > 100_000) return antwort(413, { fehler: 'Das Bild ist zu groß.' });
+      const b = await koerper();
+      const r = await dienst.fotoAendern({ nutzer, bild: b.bild });
+      return r.ok ? antwort(200, { ok: true }) : ablehnung(r);
+    }
+    if (aktion === 'foto' && req.method === 'GET') {
+      const bild = await dienst.foto(url.searchParams.get('id') ?? nutzer.id);
+      if (!bild) return antwort(404, { fehler: 'Kein Bild' });
+      return new Response(bild, { status: 200, headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=86400', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'" } });
+    }
     if (aktion === 'passwort-aendern' && req.method === 'POST') {
       const b = await koerper();
       const r = await dienst.passwortAendern({ nutzer, altes: b.altes, neues: b.neues });

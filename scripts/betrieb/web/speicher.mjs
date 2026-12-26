@@ -11,7 +11,7 @@
  *   loesche(bereich, schluessel)
  *   liste(bereich, grenze)                     -> [wert, ...] (nur für kleine Bereiche wie `wertung`)
  *
- * Bereiche: nutzer (ID -> Konto), namen und emails (Hash des Schlüssels -> { id }, erzwingen Eindeutigkeit),
+ * Bereiche: nutzer (ID -> Konto), fotos (ID -> Profilbild), namen und emails (Hash des Schlüssels -> { id }, erzwingen Eindeutigkeit),
  * sperre (Fehlversuchszähler), meldungen (Idempotenz der Statistik), wertung und partien (Bestenliste, `wertung.mjs`). Schlüssel von außen kommen nie roh
  * hinein, sondern als SHA-256 (keine Namen oder Adressen in Schlüsseln).
  */

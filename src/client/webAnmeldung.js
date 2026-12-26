@@ -28,6 +28,23 @@ const CSS = `
 .pa-web-leiste input{font:inherit;width:11rem;max-width:100%;box-sizing:border-box;padding:.35rem .6rem;min-height:44px;border-radius:var(--radius-s);border:1px solid var(--panel-hi);background:#14181c;color:var(--ink-strong);-webkit-text-security:disc}
 .pa-web-status{font-size:17px;color:var(--ink-strong)}
 .pa-web-zeile{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.pa-web-profil{max-width:32rem}
+.pa-web-profil h3{margin:1rem 0 .4rem;font:400 1.3rem/1.1 var(--font-display);letter-spacing:.04em;color:var(--lime)}
+.pa-web-profil p{margin:.2rem 0}
+.pa-web-profil h2,.pa-web-bio{overflow-wrap:anywhere}
+.pa-web-bio{white-space:pre-line}
+.pa-web-foto{width:96px;height:96px;flex:none;box-sizing:border-box;border:2px solid var(--lime-dim);border-radius:var(--radius-m);background:#14181c;object-fit:cover;display:grid;place-items:center;font:400 3rem/1 var(--font-display);color:var(--lime)}
+.pa-web-rang{font-size:1.15rem;color:var(--ink-strong)}
+.pa-web-zahlen{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.4rem;margin:0}
+.pa-web-zahlen>div{border:1px solid var(--panel-edge);border-radius:var(--radius-s);padding:.35rem .6rem}
+.pa-web-zahlen dt{font-size:.85rem;color:var(--muted)}
+.pa-web-zahlen dd{margin:0;color:var(--ink-strong);font-variant-numeric:tabular-nums}
+.pa-web-besten{margin:0;padding-left:1.4rem}
+.pa-web-profil details{margin-top:1rem}
+.pa-web-profil summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--lime)}
+.pa-web-profil textarea,.pa-web-profil select{display:block;width:100%;box-sizing:border-box;font:inherit;padding:.6rem;min-height:44px;border-radius:var(--radius-s);border:1px solid var(--panel-hi);background:#14181c;color:var(--ink-strong)}
+.rangliste-profil{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;text-align:left;text-decoration:underline;cursor:pointer}
+.rangliste-zeile[data-eigen]{outline:2px solid var(--gelb);outline-offset:1px}
 @media (max-height:520px){.pa-web-logo{display:none}}
 `;
 
@@ -52,7 +69,8 @@ export function sperreHintergrund(doc, ausser) {
   return () => { for (const e of liste) e.inert = false; };
 }
 
-function fenster(doc, titel) {
+/** Fenster über der Seite (Rahmen, Titel, Fehlerzeile); auch für das Profil (`webProfil.js`). */
+export function fenster(doc, titel) {
   stilEinfuegen(doc);
   const deck = doc.createElement('div'); deck.className = 'pa-web-deck';
   const karte = doc.createElement('div'); karte.className = 'pa-web-karte';

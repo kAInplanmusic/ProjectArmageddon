@@ -5,11 +5,11 @@
  *
  * Wiederverwendet aus dem Spiel (`src/server/konto.js`): Namensregeln, Normalisierung, Passwortform. Hashes: ./hash.mjs (PBKDF2).
  *
- * ## Datensatz `nutzer/<id>` (Schema v1; Profil und Statistik sind vorbereitet, die Oberfläche folgt später)
+ * ## Datensatz `nutzer/<id>` (Schema v1; Oberfläche: `src/client/webProfil.js`)
  * ```
  * { v: 1, id, name, nameKlein, email, emailKlein, passwortHash, sv,   // sv = Sitzungsversion (Passwortwechsel macht alte Cookies ungültig)
  *   angelegt, geaendert,
- *   profil: { foto: null, bio: '', angepinnteEinheit: null },          // null = automatisch: Einheit mit dem meisten Schaden
+ *   profil: { foto: null, bio: '', angepinnteEinheit: null },          // foto = Zeitmarke des Bildes in `fotos/<id>`; Einheit null = die mit dem meisten Schaden
  *   stat: { partien, siege, niederlagen, unentschieden, spruenge, schuesse, treffer, fehlschuesse, schaden, kills, tode, selbsttreffer,
  *           einheiten: { <einheitId>: { schaden, kills, einsaetze } },
  *           waffen:    { <waffenId>:  { schuesse, treffer, schaden } }, zuletzt } }
@@ -19,6 +19,8 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { nameSchluessel, pruefeName, pruefePasswortform, PASSWORT_MAX } from '../../../src/server/konto.js';
 import { brauchtNeuenHash, hasheNutzerPasswort, LEER_HASH, pruefeGeheimnis } from './hash.mjs';
+import { getCharacter } from '../../../src/shared/config/factions.js';
+import { ELO_START, rangliste } from '../../../src/server/bestenliste.js';
 import { schluesselHash } from './speicher.mjs';
 import { wertungVerbuchen } from './wertung.mjs';
 
@@ -44,6 +46,24 @@ export function meisterSchadenEinheit(stat) {
   let beste = null; let max = 0;
   for (const [id, e] of Object.entries(stat?.einheiten ?? {})) if ((e?.schaden ?? 0) > max) { max = e.schaden; beste = id; }
   return beste;
+}
+
+/** Grenzen des Profils. Das Foto ist ein kleines JPEG, das der Browser neu berechnet hat (ohne Aufnahmedaten). */
+export const PROFIL = Object.freeze({ bioMax: 280, fotoBytes: 60_000 });
+
+/** Biografie säubern: keine Steuer- und Richtungszeichen, höchstens eine Leerzeile am Stück. `null` = ungültig. */
+export function saubereBio(roh) {
+  if (typeof roh !== 'string' || roh.length > PROFIL.bioMax * 4) return null;
+  const bio = roh.normalize('NFC').replace(/\r\n?/g, '\n').replace(/[^\P{C}\n\u200D]/gu, '').replace(/\n{3,}/g, '\n\n').trim();
+  return [...bio].length > PROFIL.bioMax ? null : bio;
+}
+
+/** Prüft ein Foto (`data:image/jpeg;base64,…`): Größe und Dateikopf. Gibt die Base64-Daten oder `null` zurück. */
+export function pruefeFoto(roh) {
+  const t = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/.exec(typeof roh === 'string' && roh.length <= PROFIL.fotoBytes * 1.4 ? roh : '');
+  if (!t) return null;
+  const b = Buffer.from(t[1], 'base64');
+  return b.length <= PROFIL.fotoBytes && b.length > 100 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? t[1] : null;
 }
 
 // ---------------------------------------------------------------- Sitzungs-Cookie --
@@ -206,9 +226,66 @@ export class NutzerDienst {
     return fehler(409, 'konflikt', 'Gleichzeitige Änderung, bitte erneut versuchen');
   }
 
+  // ---- Profil ----
+  /** Ändert einen Nutzerdatensatz mit Wiederholung bei gleichzeitigem Schreiben. `null`, wenn das nicht gelang. */
+  async #aendere(id, fn) {
+    for (let i = 0; i < 5; i++) {
+      const r = await this.s.lies('nutzer', id);
+      if (!r) return null;
+      const neu = { ...fn(r.wert), geaendert: this.jetzt() };
+      if (await this.s.ersetze('nutzer', id, neu, r.etag)) return neu;
+    }
+    return null;
+  }
+
+  /** Setzt Biografie und/oder angepinnte Einheit (nur angegebene Felder). */
+  async profilAendern({ nutzer, bio, angepinnteEinheit }) {
+    const felder = {};
+    if (bio !== undefined) {
+      felder.bio = saubereBio(bio);
+      if (felder.bio === null) return fehler(400, 'bio_ungueltig', `Die Biografie darf höchstens ${PROFIL.bioMax} Zeichen haben`);
+    }
+    if (angepinnteEinheit !== undefined) {
+      if (angepinnteEinheit !== null && !(typeof angepinnteEinheit === 'string' && getCharacter(angepinnteEinheit))) return fehler(400, 'einheit_ungueltig', 'Diese Einheit gibt es nicht');
+      felder.angepinnteEinheit = angepinnteEinheit;
+    }
+    const neu = await this.#aendere(nutzer.id, n => ({ ...n, profil: { ...n.profil, ...felder } }));
+    return neu ? { ok: true, nutzer: neu } : fehler(409, 'konflikt', 'Gleichzeitige Änderung, bitte erneut versuchen');
+  }
+
+  /** Setzt das Foto (`data:image/jpeg;base64,…`) oder entfernt es (`null`). */
+  async fotoAendern({ nutzer, bild }) {
+    const daten = bild === null ? null : pruefeFoto(bild);
+    if (bild !== null && !daten) return fehler(400, 'foto_ungueltig', 'Das Bild ist ungültig oder zu groß');
+    if (daten) await this.s.setze('fotos', nutzer.id, { daten });
+    const neu = await this.#aendere(nutzer.id, n => ({ ...n, profil: { ...n.profil, foto: daten ? this.jetzt() : null } }));
+    if (!daten || !neu) await this.s.loesche('fotos', nutzer.id);
+    return neu ? { ok: true, nutzer: neu } : fehler(409, 'konflikt', 'Gleichzeitige Änderung, bitte erneut versuchen');
+  }
+
+  /** JPEG-Bytes eines Profilfotos oder `null`. */
+  async foto(id) {
+    const r = KENNUNG_NUTZER.test(String(id)) ? await this.s.lies('fotos', id) : null;
+    return r ? Buffer.from(r.wert.daten, 'base64') : null;
+  }
+
+  /** Öffentliches Profil für andere Angemeldete: nie E-Mail, Hash oder Sitzungsversion. `null` ohne Konto. */
+  async profil(id) {
+    const n = KENNUNG_NUTZER.test(String(id)) ? await this.nutzerNachId(id) : null;
+    if (!n) return null;
+    const konten = await this.s.liste('wertung');
+    const zeile = rangliste({ kontenAlle: () => konten }, { grenze: Number.MAX_SAFE_INTEGER }).find(z => z.id === n.id);
+    const stat = { ...leereStatistik(), ...n.stat };
+    return {
+      id: n.id, name: n.name, seit: n.angelegt, bio: n.profil?.bio ?? '', foto: n.profil?.foto ?? null,
+      angepinnteEinheit: n.profil?.angepinnteEinheit ?? null, einheit: n.profil?.angepinnteEinheit ?? meisterSchadenEinheit(stat),
+      platz: zeile?.platz ?? null, elo: zeile?.elo ?? ELO_START, stat,
+    };
+  }
+
   // ---- Löschen ----
   /**
-   * Löscht das eigene Konto endgültig: Datensatz (Name, E-Mail, Passworthash, Profil, Statistik), Rangliste und die Belegung von
+   * Löscht das eigene Konto endgültig: Datensatz (Name, E-Mail, Passworthash, Profil, Statistik), Rangliste, Foto und die Belegung von
    * Name und Adresse. Passwort nötig. Der Datensatz geht zuerst: Ohne ihn gilt keine Sitzung mehr, spätere Meldungen des
    * Spielservers legen nichts neu an, und ein verwaister Name wäre wieder frei (`#reserviere`). Bricht der Aufruf danach ab,
    * bleibt nur ein Ranglisteneintrag; deshalb wird die Rangliste noch vor Name und Adresse geräumt.
@@ -221,6 +298,7 @@ export class NutzerDienst {
     }
     await this.s.loesche('nutzer', nutzer.id);
     await this.s.loesche('wertung', nutzer.id);
+    await this.s.loesche('fotos', nutzer.id);
     for (const [bereich, klein] of [['namen', nutzer.nameKlein], ['emails', nutzer.emailKlein]]) {
       const key = schluesselHash(klein);
       if ((await this.s.lies(bereich, key))?.wert.id === nutzer.id) await this.s.loesche(bereich, key);
@@ -283,6 +361,7 @@ export class NutzerDienst {
   }
 }
 
+const KENNUNG_NUTZER = /^[A-Za-z0-9-]{8,64}$/;
 const OBERGRENZE = 10_000_000;
 const zahl = w => { const n = Math.floor(Number(w)); return Number.isFinite(n) && n > 0 ? Math.min(n, OBERGRENZE) : 0; };
 const objekt = w => (w && typeof w === 'object' && !Array.isArray(w) ? w : {});
