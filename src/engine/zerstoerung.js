@@ -54,6 +54,9 @@ import {
 } from '../shared/config/zerstoerung.js';
 import { stoffWirkung, wirkgruppe, bebenWirkt, stoffById, MIN_KRATER_RADIUS } from '../shared/config/stoffe.js';
 import { stoffAmEinschlag, stoffAm } from '../shared/stoffkarte.js';
+import { untenAn } from './planetFigur.js';
+import { InselWeg, hebeRadial, liegtRadial, sinkeRadial } from './planetBoden.js';
+import { KISTE_KANTE } from '../shared/config/kisten.js';
 
 /** Krater unter diesem Radius lösen nichts ab. */
 const MIN_RADIUS_NACHRUTSCH = 6;
@@ -168,6 +171,8 @@ export class Zerstoerung {
   /** Fassung 6: lose Stoffe (Sand, Schnee, Asche) rutschen nach einem Einschlag nach. */
   #hang;
   #fein;
+  /** Biomregel 24: Kartenmitte des Planeten; alles fällt dorthin. `null` = nach unten. */
+  #zentrum = null;
 
   /** Zerstörungsfassung 8: `HOLZ_BRUCH` oder `null`. */
   #holz = null;
@@ -185,9 +190,11 @@ export class Zerstoerung {
    * @param {object} quelle.world - ECS-Welt
    * @param {object} quelle.events - Ereigniswarteschlange
    * @param {Map<number, object>} quelle.turrets - Geschütze des Matches (`x`, `y` werden bewegt)
+   * @param {{x:number,y:number}|null} [quelle.zentrum] - Planet (Biomregel 24): Ziel der Schwerkraft
    * @param {number} [quelle.fassung] - Zerstörungsfassung (`config.zerstoerung`), bestimmt die Suchgrenzen
    */
-  constructor({ terrain, world, events, turrets, fassung = ZERSTOERUNG_GELAENDE, stoffe = null, splitterRegel = null }) {
+  constructor({ terrain, world, events, turrets, fassung = ZERSTOERUNG_GELAENDE, stoffe = null, splitterRegel = null, zentrum = null }) {
+    this.#zentrum = zentrum;
     this.#splitterRegel = splitterRegel; // Biomregel 10 (`config/biomregeln.SPLITTER_REGEL`) oder null
     this.#stoff = fassung >= ZERSTOERUNG_STOFF && stoffe ? stoffe : null;
     if (this.#stoff) terrain.setzeSchutz(stoffe);
@@ -271,9 +278,9 @@ export class Zerstoerung {
     this.#suchkosten = 0;
     this.#tick += 1;
     if (this.#auftraege.length > 0 || this.#job) this.#suche();
-    if (this.#inseln.length > 0) this.#bewegeInseln();
+    if (this.#inseln.length > 0) { if (this.#zentrum) this.#bewegeInselnRadial(); else this.#bewegeInseln(); }
     if (this.#bruch) this.#bruchSchritt();
-    this.#objekteFallen();
+    if (this.#zentrum) this.#objekteFallenRadial(); else this.#objekteFallen();
   }
 
   // ------------------------------------------------------------- Inselsuche
@@ -474,6 +481,8 @@ export class Zerstoerung {
 
   #starte(roh, gebrochen = false) {
     const hoehe = this.#hoehe;
+    // Planet: Was die Kartenmitte enthält (Kern, kleiner Planet), ist der Anker und fällt nirgendwohin.
+    if (this.#zentrum && enthaelt(roh, schluessel(Math.floor(this.#zentrum.x), Math.floor(this.#zentrum.y), hoehe))) return;
     const terrain = this.#terrain;
     const feste = roh.filter(k => {
       const x = Math.floor(k / hoehe);
@@ -481,7 +490,7 @@ export class Zerstoerung {
     });
     if (feste.length === 0) return;
     const unten = [];
-    for (let i = 0; i < feste.length; i++) {
+    if (!this.#zentrum) for (let i = 0; i < feste.length; i++) {
       if (i === feste.length - 1 || feste[i + 1] !== feste[i] + 1) unten.push(feste[i]);
     }
     const traeger = this.#findeTraeger(feste);
@@ -493,10 +502,12 @@ export class Zerstoerung {
       id: this.#naechsteId, zellen: feste, unten: Int32Array.from(unten),
       runs: spaltenlaeufe(feste, hoehe), versatz: 0, hoehe: 0, tempo: 0, traeger, gebrochen,
     };
+    if (this.#zentrum) this.#planeWeg(insel);
     this.#naechsteId += 1;
     for (const t of traeger) this.#getragen.add(t.name);
     this.#inseln.push(insel);
-    this.#events.emit('terrain_detached', { id: insel.id, runs: insel.runs });
+    const richtung = insel.weg?.richtung;
+    this.#events.emit('terrain_detached', { id: insel.id, runs: insel.runs, ...(richtung ? { ux: richtung.ux, uy: richtung.uy } : {}) });
   }
 
   /** Wer steht auf der Insel? Figuren, liegende Kisten, Geschütze. */
@@ -514,17 +525,17 @@ export class Zerstoerung {
       if (!world.isActive(id) || (world.getComponent(id, 'Health', 'current') ?? 0) <= 0) continue;
       const x = world.getComponent(id, 'Position', 'x') ?? 0;
       const y = world.getComponent(id, 'Position', 'y') ?? 0;
-      if (steht(Math.floor(x), Math.round(y + PLAYER_HALF_HEIGHT), 2)) liste.push({ art: 'f', id, name: `f${id}`, basis: y });
+      if (this.#zentrum ? this.#stehtRadial(zellen, x, y, PLAYER_HALF_HEIGHT) : steht(Math.floor(x), Math.round(y + PLAYER_HALF_HEIGHT), 2)) liste.push({ art: 'f', id, name: `f${id}`, basis: y, basisX: x });
     }
     for (const id of world.getEntitiesBySignature(COMPONENT_SIGNATURES.CRATE | COMPONENT_SIGNATURES.POSITION)) {
       if (!this.#kisteLiegt(id)) continue;
       const x = world.getComponent(id, 'Position', 'x') ?? 0;
       const y = world.getComponent(id, 'Position', 'y') ?? 0;
-      if (steht(Math.round(x), Math.round(y) + 1, KISTE_STUETZ - 1)) liste.push({ art: 'k', id, name: `k${id}`, basis: y });
+      if (this.#zentrum ? this.#stehtRadial(zellen, x, y, KISTE_KANTE) : steht(Math.round(x), Math.round(y) + 1, KISTE_STUETZ - 1)) liste.push({ art: 'k', id, name: `k${id}`, basis: y, basisX: x });
     }
     for (const turret of this.#turrets.values()) {
-      if (steht(Math.round(turret.x), Math.round(turret.y) + GESCHUETZ_FUSS, 1)) {
-        liste.push({ art: 'g', id: turret.entityId, name: `g${turret.entityId}`, basis: turret.y });
+      if (this.#zentrum ? this.#stehtRadial(zellen, turret.x, turret.y, GESCHUETZ_FUSS) : steht(Math.round(turret.x), Math.round(turret.y) + GESCHUETZ_FUSS, 1)) {
+        liste.push({ art: 'g', id: turret.entityId, name: `g${turret.entityId}`, basis: turret.y, basisX: turret.x });
       }
     }
     return liste;
@@ -549,6 +560,149 @@ export class Zerstoerung {
       if (turret) turret.y = y;
     }
   }
+
+  // ------------------------------------------------ Planet (Biomregel 24)
+
+  /** Trägt das Geländestück jemanden, dessen Fuß `fuss` px zur Mitte hin liegt? */
+  #stehtRadial(zellen, x, y, fuss) {
+    const { ux, uy } = untenAn(x, y, this.#zentrum);
+    for (let r = fuss - 1; r <= fuss + 3; r++) {
+      if (enthaelt(zellen, schluessel(Math.floor(x + ux * r), Math.floor(y + uy * r), this.#hoehe))) return true;
+    }
+    return false;
+  }
+
+  /** Bahn eines Geländestücks zur Mitte und seine vorderen Zellen je Schrittrichtung. */
+  #planeWeg(insel) {
+    const hoehe = this.#hoehe;
+    let sx = 0;
+    let sy = 0;
+    for (const k of insel.zellen) {
+      const x = Math.floor(k / hoehe);
+      sx += x;
+      sy += k - x * hoehe;
+    }
+    const n = insel.zellen.length;
+    insel.weg = new InselWeg(sx / n, sy / n, this.#zentrum);
+    insel.dx = 0;
+    const { ux, uy } = insel.weg.richtung;
+    const waagrecht = ux < 0 ? -1 : 1;
+    const senkrecht = uy < 0 ? -1 : 1;
+    insel.vornX = insel.zellen.filter(k => !enthaelt(insel.zellen, k + waagrecht * hoehe));
+    insel.vornY = insel.zellen.filter(k => !enthaelt(insel.zellen, k + senkrecht));
+  }
+
+  #bewegeInselnRadial() {
+    const hoehe = this.#hoehe;
+    const terrain = this.#terrain;
+    for (const insel of [...this.#inseln]) {
+      insel.tempo = Math.min(INSEL_TEMPO_MAX, insel.tempo + INSEL_GRAVITATION);
+      insel.hoehe += insel.tempo;
+      let schritte = Math.floor(insel.hoehe);
+      insel.hoehe -= schritte;
+      let liegt = false;
+      for (; schritte > 0 && !liegt; schritte -= 1) {
+        const s = insel.weg.naechster();
+        if (!s) { liegt = true; break; }
+        for (const k of s.dx !== 0 ? insel.vornX : insel.vornY) {
+          const x = Math.floor(k / hoehe);
+          if (terrain.isSolid(x + insel.dx + s.dx, k - x * hoehe + insel.versatz + s.dy)) { liegt = true; break; }
+        }
+        if (!liegt) { insel.dx += s.dx; insel.versatz += s.dy; }
+      }
+      for (const t of insel.traeger) this.#setzeXY(t, t.basisX + insel.dx, t.basis + insel.versatz);
+      if (liegt) this.#landeRadial(insel);
+    }
+  }
+
+  #setzeXY(t, x, y) {
+    const world = this.#world;
+    if (t.art === 'g') {
+      const turret = this.#turrets.get(t.id);
+      if (turret) { turret.x = x; turret.y = y; }
+      return;
+    }
+    if (!world.isActive(t.id)) return;
+    world.setComponent(t.id, 'Position', 'x', x);
+    world.setComponent(t.id, 'Position', 'y', y);
+    if (t.art === 'f') {
+      world.setComponent(t.id, 'Velocity', 'x', 0);
+      world.setComponent(t.id, 'Velocity', 'y', 0);
+    } else {
+      world.setComponent(t.id, 'Crate', 'crateX', x);
+      world.setComponent(t.id, 'Crate', 'crateY', y);
+    }
+  }
+
+  /** Das Stück liegt: Zellen setzen, Eintrag `['v', dx, dy, ...Spaltenläufe]`, Verschüttete nach außen heben. */
+  #landeRadial(insel) {
+    const hoehe = this.#hoehe;
+    const { dx, versatz: dy } = insel;
+    for (const k of insel.zellen) {
+      const x = Math.floor(k / hoehe);
+      this.#terrain.setPixel(x + dx, k - x * hoehe + dy, true);
+    }
+    this.#inseln.splice(this.#inseln.indexOf(insel), 1);
+    for (const t of insel.traeger) this.#getragen.delete(t.name);
+    this.#begrabeRadial(insel);
+    if (dx !== 0 || dy !== 0) this.#terrain.logEintrag(['v', dx, dy, ...insel.runs]);
+    this.#events.emit('terrain_settled', { id: insel.id, dx, dy, runs: insel.runs });
+  }
+
+  #begrabeRadial(insel) {
+    const world = this.#world;
+    const mitgefahren = new Set(insel.traeger.map(t => t.name));
+    const neu = insel.zellen.map(k => k + insel.dx * this.#hoehe + insel.versatz);
+    /** Neue Lage, wenn Mitte oder Fuß verschüttet ist, sonst `null`. */
+    const frei = (x, y, fuss) => {
+      const { ux, uy } = untenAn(x, y, this.#zentrum);
+      const drin = r => enthaelt(neu, schluessel(Math.floor(x + ux * r), Math.floor(y + uy * r), this.#hoehe));
+      if (!drin(0) && !drin(fuss - 1)) return null;
+      const boden = hebeRadial(this.#terrain, this.#zentrum, x + ux * (fuss - 1), y + uy * (fuss - 1));
+      return { x: boden.x - ux * fuss, y: boden.y - uy * fuss };
+    };
+    for (const b of this.#figurBoxen()) {
+      const p = mitgefahren.has(`f${b.id}`) ? null : frei(b.x, b.y, PLAYER_HALF_HEIGHT);
+      if (!p) continue;
+      this.#setzeXY({ art: 'f', id: b.id }, p.x, p.y);
+      world.getSystem('damage')?.applyDamage(world, b.id, INSEL_QUETSCH_SCHADEN, null);
+    }
+    for (const id of world.getEntitiesBySignature(COMPONENT_SIGNATURES.CRATE | COMPONENT_SIGNATURES.POSITION)) {
+      if (mitgefahren.has(`k${id}`) || !this.#kisteLiegt(id)) continue;
+      const p = frei(world.getComponent(id, 'Position', 'x') ?? 0, world.getComponent(id, 'Position', 'y') ?? 0, KISTE_KANTE);
+      if (p) this.#setzeXY({ art: 'k', id }, p.x, p.y);
+    }
+    for (const turret of this.#turrets.values()) {
+      const p = mitgefahren.has(`g${turret.entityId}`) ? null : frei(turret.x, turret.y, GESCHUETZ_FUSS);
+      if (p) { turret.x = p.x; turret.y = p.y; }
+    }
+  }
+
+  /** Wie `#objekteFallen`, aber Kisten und Geschütze sinken zur Mitte. */
+  #objekteFallenRadial() {
+    if (this.#terrain.version === this.#maskenStand && this.#objektTempo.size === 0) return;
+    this.#maskenStand = this.#terrain.version;
+    const world = this.#world;
+    const gesehen = new Set();
+    const sinke = (t, name, x, y, abstand) => {
+      if (this.#getragen.has(name)) return;
+      gesehen.add(name);
+      const tempo = this.#objektTempo.get(name) ?? 0;
+      if (tempo === 0 && liegtRadial(this.#terrain, this.#zentrum, x, y, abstand + 3)) return;
+      const p = sinkeRadial(this.#terrain, this.#zentrum, x, y, abstand, Math.max(1, Math.floor(tempo + OBJEKT_GRAVITATION)));
+      if (p.liegt) this.#objektTempo.delete(name); else this.#objektTempo.set(name, tempo + OBJEKT_GRAVITATION);
+      this.#setzeXY(t, p.x, p.y);
+    };
+    for (const id of world.getEntitiesBySignature(COMPONENT_SIGNATURES.CRATE | COMPONENT_SIGNATURES.POSITION)) {
+      if (!this.#kisteLiegt(id)) continue;
+      sinke({ art: 'k', id }, `k${id}`, world.getComponent(id, 'Position', 'x') ?? 0, world.getComponent(id, 'Position', 'y') ?? 0, KISTE_KANTE);
+    }
+    for (const turret of this.#turrets.values()) sinke({ art: 'g', id: turret.entityId }, `g${turret.entityId}`, turret.x, turret.y, GESCHUETZ_FUSS);
+    for (const name of [...this.#objektTempo.keys()]) if (!gesehen.has(name)) this.#objektTempo.delete(name);
+  }
+
+  /** Rutschen und Setzen rechnen spaltenweise nach unten: auf dem Planeten nur dort, wo „unten“ auch unten ist. */
+  #rutschbar(x, y) { return !this.#zentrum || untenAn(x, y, this.#zentrum).uy > 0.7; }
 
   #bewegeInseln() {
     const hoehe = this.#hoehe;
@@ -698,9 +852,10 @@ export class Zerstoerung {
     const ab = this.#splitterRegel ? SPLITTER_AB_RADIUS : 12;
     if (art === 'splitter' && radius >= ab) this.#splitter(x, y, radius, nebenbrueche || null);
     else if (nebenbrueche > 0 && art === 'sprengung' && radius >= ab) this.#splitter(x, y, radius, nebenbrueche);
-    if (art === 'beben' && (!this.#stoff || bebenWirkt(this.#stoffAmKrater))) this.#startBeben(x, y, radius);
-    if (radius >= RUTSCH_MIN_RADIUS) this.#rutschNach(x, y, radius);
-    if (this.#hang && art !== 'beben' && radius >= HANG_MIN_RADIUS) this.#startHang(x, y, radius);
+    const rutschbar = this.#rutschbar(x, y);
+    if (rutschbar && art === 'beben' && (!this.#stoff || bebenWirkt(this.#stoffAmKrater))) this.#startBeben(x, y, radius);
+    if (rutschbar && radius >= RUTSCH_MIN_RADIUS) this.#rutschNach(x, y, radius);
+    if (rutschbar && this.#hang && art !== 'beben' && radius >= HANG_MIN_RADIUS) this.#startHang(x, y, radius);
   }
 
   /** Nebenlöcher rund um den Hauptkrater: kleine Dellen an Stellen, die wirklich Boden sind. */

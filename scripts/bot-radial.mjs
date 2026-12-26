@@ -10,6 +10,7 @@
  * Aufruf (ein Modus je Lauf, zwei Läufe parallel):
  *   node scripts/bot-radial.mjs --modus=20 [--seeds=48] [--kit=4] [--ziel=artifacts/radial-20.json]
  *   node scripts/bot-radial.mjs --modus=21 [--seeds=48] [--kit=4] [--ziel=artifacts/radial-21.json]
+ * Seit 2026-12-26 auch Fassung 23 gegen 24 (alles am Boden zur Mitte); `--ab=N` verschiebt die Seeds für parallele Teile.
  *
  * Die Seeds sind dieselben je Modus (7000 + i·131 wie `bot-partien.mjs`), damit
  * sich die Modi paarweise gegenüberstellen lassen.
@@ -22,17 +23,18 @@ const args = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith('
 const MODUS = Number(args.modus ?? 21);
 const SEEDS = Number(args.seeds ?? 48);
 const KIT = Number(args.kit ?? 4);
+const AB = Number(args.ab ?? 0);
 const ZIEL = args.ziel ?? null;
 
-if (MODUS !== 20 && MODUS !== 21) {
-  console.error('--modus=20 oder --modus=21');
+if (![20, 21, 23, 24].includes(MODUS)) {
+  console.error('--modus=20, 21, 23 oder 24');
   process.exit(1);
 }
 
 const zaehler = { kartenrand: 0, fall_damage: 0, fallSchaden: 0, seilAngeheftet: 0, seilGeloest: 0, seilKnick: 0 };
 const spieleListe = [];
 for (let i = 0; i < SEEDS; i += 1) {
-  const seed = 7000 + i * 131;
+  const seed = 7000 + (i + AB) * 131;
   const b = spiele(seed, KIT, {
     extra: { kartenart: 'rundPlanet', gelaende: 20, biomregeln: MODUS },
     ereignis: liste => {

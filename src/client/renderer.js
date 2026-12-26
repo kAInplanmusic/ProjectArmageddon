@@ -930,8 +930,8 @@ export class Renderer {
   }
 
   /** `terrain_detached`: Eine Geländeinsel löst sich und beginnt zu fallen. */
-  starteInsel(id, runs) {
-    const befund = this.inselfall.start(this.terrainLayer, id, runs, this.pflanzen);
+  starteInsel(id, runs, richtung = null) {
+    const befund = this.inselfall.start(this.terrainLayer, id, runs, this.pflanzen, richtung);
     if (!befund) return;
     if (befund.pflanzenGeaendert) this.#zeichnePflanzenNeu();
     this.#zerstoerungsOptik(inselTruemmer(runs), inselStaub(runs, this.#erdfarbe(), 4));
@@ -941,14 +941,14 @@ export class Renderer {
    * `terrain_settled` bzw. Log-Eintrag `['s', dy, ...]`: Die Insel liegt `dy` tiefer.
    * Mit `stumm` (Nachtrag aus dem Log) entfallen Staub und Ruck.
    */
-  landeInsel(id, runs, dy, { stumm = false } = {}) {
-    if (!this.terrainLayer || !(dy >= 0)) return;
-    if (this.inselfall.lande(this.terrainLayer, id, runs, dy, this.pflanzen)) this.#zeichnePflanzenNeu();
+  landeInsel(id, runs, dy, { stumm = false, dx = 0 } = {}) {
+    if (!this.terrainLayer || !Number.isFinite(dy)) return;
+    if (this.inselfall.lande(this.terrainLayer, id, runs, dy, this.pflanzen, dx)) this.#zeichnePflanzenNeu();
     const g = inselGrenzen(runs);
-    if (stumm || !g || dy === 0) return;
-    const unten = runs.map((wert, i) => (i % 3 === 0 ? wert : wert + dy));
+    if (stumm || !g || (dy === 0 && dx === 0)) return;
+    const unten = runs.map((wert, i) => (i % 3 === 0 ? wert + dx : wert + dy));
     // Aufprall nach Masse und Fallhöhe: Staub, Druckwellen, Brocken, Bildzittern (alles nur Darstellung).
-    const aufprall = aufprallEffekt(unten, dy, this.#erdfarbe());
+    const aufprall = aufprallEffekt(unten, Math.max(Math.abs(dx), Math.abs(dy)), this.#erdfarbe());
     this.#zerstoerungsOptik(aufprall.truemmer, aufprall.staub);
     this.ruck = ruckAufprall(aufprall.staerke, { reducedMotion: this.reducedMotion }) ?? this.ruck;
   }

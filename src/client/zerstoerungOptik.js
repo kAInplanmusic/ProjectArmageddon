@@ -235,12 +235,12 @@ export function nimmPflanzenDerInsel(pflanzen, runs) {
  * (die Anzeige hat sie nicht abgenommen), ziehen mit um `dy` nach unten.
  * @returns {boolean} true, wenn sich etwas bewegt hat
  */
-export function verschiebePflanzenMitInsel(pflanzen, runs, dy) {
+export function verschiebePflanzenMitInsel(pflanzen, runs, dy, dx = 0) {
   if (!Array.isArray(pflanzen) || pflanzen.length === 0) return false;
   const spalten = spaltenBereiche(runs);
   let bewegt = false;
   for (const p of pflanzen) {
-    if (wurzeltAuf(spalten, p)) { p.y += dy; bewegt = true; }
+    if (wurzeltAuf(spalten, p)) { p.x += dx; p.y += dy; bewegt = true; }
   }
   return bewegt;
 }

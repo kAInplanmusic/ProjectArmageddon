@@ -365,12 +365,12 @@ export const EREIGNIS_WIRKUNGEN = {
    * `terrain_settled` und trägt den Zustand (Bitmap und Maske der Zielvorschau).
    */
   terrain_detached: beide((k, n) => {
-    k.renderer?.starteInsel(n.id, n.runs);
+    k.renderer?.starteInsel(n.id, n.runs, n.uy === undefined ? null : { ux: n.ux, uy: n.uy });
     k.sound?.verarbeite({ type: 'truemmer', ...inselMitte(n.runs) });
   }),
   terrain_settled: beide((k, n) => {
-    k.karte?.insel(n.dy, n.runs);
-    k.renderer?.landeInsel(n.id, n.runs, n.dy);
+    k.karte?.insel(n.dy, n.runs, n.dx);
+    k.renderer?.landeInsel(n.id, n.runs, n.dy, { dx: n.dx ?? 0 });
     k.sound?.verarbeite({ type: 'insel_gelandet', ...inselMitte(n.runs, n.dy) });
   }),
 
@@ -863,7 +863,7 @@ export const EREIGNIS_WIRKUNGEN = {
     const liste = k.fernzustand?.minen?.();
     if (n.weg) { liste?.delete(n.id); return; }
     const o = liste?.get(n.id);
-    if (o) o.y = n.y;
+    if (o) { o.x = n.x ?? o.x; o.y = n.y; }
   }),
   // Waffenfassung 24: das Schlauchboot setzt über das Wasser zum anderen Ufer.
   boot_fahrt: beide((k, n) => {

@@ -35,6 +35,8 @@
  *
  * @module kistenWurf
  */
+import { ersterFesterPunkt, sprungRadial, untenAn } from './planetFigur.js';
+import { planetBodenNahe } from './planetBoden.js';
 import { COMPONENT_SIGNATURES } from './ecs/componentStore.js';
 import { DEFAULT_PROJECTILE_DRAG } from './systems/projectileSystem.js';
 import { CRATE_TYPES, RARITY_IDS, PICKUP_RADIUS } from './systems/lootSystem.js';
@@ -43,6 +45,8 @@ import { KISTE_KANTE, KISTE_RANDABSTAND } from '../shared/config/kisten.js';
 
 /** Fallbeschleunigung abgeworfener Kisten (px pro Tick²). */
 const CRATE_GRAVITY = 0.30;
+/** Biomregel 24: Landestellen neben der Aufschlagstelle, falls dort Wasser steht (px entlang der Oberfläche). */
+const LANDE_VERSATZ = Object.freeze([0, 30, -30, 60, -60, 120, -120, 240, -240]);
 /**
  * Mindest-Flugzeit eines Wurfs in Ticks (0,75 s bei 60 Hz).
  * Die Kiste landet erst danach — auch wenn sie vorher aufsetzen würde.
@@ -98,14 +102,25 @@ export function wirfWaffe(q, playerId, weaponId) {
   const startX = world.getComponent(playerId, 'Position', 'x') ?? 0;
   const startY = world.getComponent(playerId, 'Position', 'y') ?? 0;
   const wurf = rolleWurf(q);
+  let abX = startX;
+  let abY = startY - KISTE_KANTE;
+  if (q.zentrum) {
+    // Biomregel 24: „oben“ ist weg von der Mitte, „seitlich“ entlang der Oberfläche.
+    const { ux, uy } = untenAn(startX, startY, q.zentrum);
+    abX = startX - ux * KISTE_KANTE;
+    abY = startY - uy * KISTE_KANTE;
+    const { vx, vy } = sprungRadial(startX, startY, -wurf.vy, wurf.vx, q.zentrum);
+    wurf.vx = vx;
+    wurf.vy = vy;
+  }
 
   const crateId = world.createEntity();
-  world.addComponent(crateId, 'Position', { x: startX, y: startY - KISTE_KANTE });
+  world.addComponent(crateId, 'Position', { x: abX, y: abY });
   world.addComponent(crateId, 'Velocity', { x: wurf.vx, y: wurf.vy });
   world.addComponent(crateId, 'Crate', {
     crateType: CRATE_TYPES.weapon,
-    crateX: startX,
-    crateY: startY - KISTE_KANTE,
+    crateX: abX,
+    crateY: abY,
     // BEWUSSTER ZUSTAND: Index liegt bei allen 150 Waffen auf 0 (Namensräume
     // powerTier/rarity) — Begründung an der Ziehung in `systems/lootSystem.js`.
     rarity: Math.max(0, RARITY_IDS.indexOf(weapon.rarity)),
@@ -122,7 +137,7 @@ export function wirfWaffe(q, playerId, weaponId) {
 
   q.events.emit('weapon_dropped', {
     playerId, weaponId, crateId,
-    x: startX, y: startY - KISTE_KANTE,
+    x: abX, y: abY,
     vx: wurf.vx, vy: wurf.vy,
     ammo: entfernt.ammo,
   });
@@ -130,7 +145,7 @@ export function wirfWaffe(q, playerId, weaponId) {
   // x/y sind hier der ABWURFPUNKT. Die Landestelle steht erst nach dem Flug
   // fest und ist danach über die Kiste im Zustand abfragbar.
   return {
-    ok: true, crateId, x: startX, y: startY - KISTE_KANTE,
+    ok: true, crateId, x: abX, y: abY,
     vx: wurf.vx, vy: wurf.vy, ammo: entfernt.ammo,
   };
 }
@@ -224,6 +239,8 @@ export function schrittKiste(q, crateId) {
   world.setComponent(crateId, 'Crate', 'flightTicks', restFlug);
   const flugVorbei = restFlug <= 0;
 
+  if (q.zentrum) return schrittKisteRadial(q, crateId, { x, y, vx, vy, wind, flugVorbei });
+
   // Eigene Fallbeschleunigung für Kisten: schwächer als bei Geschossen, damit
   // der Wurf sichtbar dauert. Ein Geschoss soll schnell ans Ziel, eine
   // abgeworfene Waffe soll fliegen.
@@ -272,6 +289,37 @@ export function schrittKiste(q, crateId) {
   world.setComponent(crateId, 'Crate', 'crateX', begrenztX);
   world.setComponent(crateId, 'Crate', 'crateY', Math.max(0, nextY));
   return false;
+}
+
+/** Biomregel 24: Flug und Landung zur Kartenmitte; über Wasser sucht die Kiste daneben trockenen Boden. */
+function schrittKisteRadial(q, crateId, { x, y, vx, vy, wind, flugVorbei }) {
+  const { world, zentrum, terrain } = q;
+  const { ux, uy } = untenAn(x, y, zentrum);
+  vx = (vx + ux * CRATE_GRAVITY + wind * 0.8) * DEFAULT_PROJECTILE_DRAG;
+  vy = (vy + uy * CRATE_GRAVITY) * DEFAULT_PROJECTILE_DRAG;
+  let nx = Math.min(terrain.width - KISTE_RANDABSTAND, Math.max(KISTE_RANDABSTAND, x + vx));
+  let ny = Math.min(terrain.height - KISTE_RANDABSTAND, Math.max(KISTE_RANDABSTAND, y + vy));
+  let gelandet = false;
+  if (flugVorbei && ersterFesterPunkt(terrain, x, y, nx, ny)) {
+    let platz = null;
+    for (const versatz of LANDE_VERSATZ) {
+      const p = planetBodenNahe(terrain, zentrum, nx, ny, versatz, KISTE_KANTE);
+      if (!p) continue;
+      platz ??= p;
+      if (q.waterLevelAt(p.x, p.y) <= WET_LEVEL) { platz = p; break; }
+    }
+    if (platz) { nx = platz.x; ny = platz.y; vx = 0; vy = 0; gelandet = true; }
+  }
+  world.setComponent(crateId, 'Position', 'x', nx);
+  world.setComponent(crateId, 'Position', 'y', ny);
+  world.setComponent(crateId, 'Velocity', 'x', vx);
+  world.setComponent(crateId, 'Velocity', 'y', vy);
+  world.setComponent(crateId, 'Crate', 'crateX', nx);
+  world.setComponent(crateId, 'Crate', 'crateY', ny);
+  if (!gelandet) return false;
+  world.setComponent(crateId, 'Crate', 'inFlight', 0);
+  q.events.emit('crate_landed', { crateId, x: nx, y: ny, flightTicks: CRATE_FLIGHT_TICKS });
+  return true;
 }
 
 /** Bewegt alle fliegenden Kisten. Läuft vor dem Physikschritt. */

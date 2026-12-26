@@ -1651,7 +1651,7 @@ class Game {
       applyLogEntryToTerrain(this.remoteTerrain, eintrag);
       if (eintrag[0] === 's') {
         this.renderer.landeInsel(null, eintrag.slice(2), eintrag[1], { stumm: true });
-      } else if (eintrag[0] === 'x') {
+      } else if (eintrag[0] === 'v') { this.renderer.landeInsel(null, eintrag.slice(3), eintrag[2], { stumm: true, dx: eintrag[1] }); } else if (eintrag[0] === 'x') {
         this.renderer.entferneZellen(eintrag.slice(1));
       } else if (eintrag[0] === 'p') {
         this.renderer.setzeSchutt(eintrag.slice(1));
@@ -2338,7 +2338,7 @@ class Game {
       karte: this.mode !== 'online' ? null : {
         krater: (x, y, radius, tiefe = null) => applyCraterToTerrain(this.remoteTerrain, x, y, radius, tiefe),
         // Eine gelandete Geländeinsel wandert in Bitmap und Maske nach unten.
-        insel: (dy, runs) => applySettleToTerrain(this.remoteTerrain, dy, runs),
+        insel: (dy, runs, dx) => applySettleToTerrain(this.remoteTerrain, dy, runs, dx ?? null),
         // Zerstörung Fassung 4: Zellen weg, Schutt abgesetzt, Setzrutsch (Bitmap und Maske).
         entfernt: runs => applyRemoveToTerrain(this.remoteTerrain, runs),
         hinzu: zellen => applyAddToTerrain(this.remoteTerrain, zellen),

@@ -143,6 +143,9 @@ export function applyLogEntryToTerrain(terrain, eintrag) {
   if (eintrag[0] === 's') {
     const [, dy, ...runs] = eintrag;
     applySettleToTerrain(terrain, dy, runs);
+  } else if (eintrag[0] === 'v') {
+    const [, dx, dy, ...runs] = eintrag; // Planet (Biomregel 24): Verschiebung zur Mitte
+    applySettleToTerrain(terrain, dy, runs, dx);
   } else if (eintrag[0] === 'x') {
     applyRemoveToTerrain(terrain, eintrag.slice(1));
   } else if (eintrag[0] === 'p') {
@@ -159,11 +162,11 @@ export function applyLogEntryToTerrain(terrain, eintrag) {
  * Trägt eine gelandete Geländeinsel in die Client-Karte ein (Bitmap UND Maske):
  * die Zellen der Spaltenläufe `runs = [x, y0, y1, ...]` wandern `dy` Zeilen nach
  * unten. Erst alles löschen, dann alles setzen — sonst löschte ein Lauf die
- * frisch gesetzten Zellen des Nachbarn. Der Eintrag geht wie auf dem Server ins
+ * frisch gesetzten Zellen des Nachbarn. Auf dem Planeten kommt `dx` dazu (Eintrag `['v', dx, dy, ...]`). Der Eintrag geht wie auf dem Server ins
  * Log der Maske, damit die Zählung beider Seiten übereinstimmt.
  */
-export function applySettleToTerrain(terrain, dy, runs) {
-  if (!terrain?.bitmap || !(dy > 0)) return;
+export function applySettleToTerrain(terrain, dy, runs, dx = null) {
+  if (!terrain?.bitmap || (dx === null ? !(dy > 0) : dx === 0 && dy === 0)) return;
   const { width, height } = terrain;
   const setze = (x, y, fest) => {
     if (x < 0 || y < 0 || x >= width || y >= height) return;
@@ -171,8 +174,8 @@ export function applySettleToTerrain(terrain, dy, runs) {
     terrain.mask?.setPixel(x, y, fest);
   };
   for (let i = 0; i + 2 < runs.length; i += 3) for (let y = runs[i + 1]; y <= runs[i + 2]; y++) setze(runs[i], y, false);
-  for (let i = 0; i + 2 < runs.length; i += 3) for (let y = runs[i + 1]; y <= runs[i + 2]; y++) setze(runs[i], y + dy, true);
-  terrain.mask?.logEintrag(['s', dy, ...runs]);
+  for (let i = 0; i + 2 < runs.length; i += 3) for (let y = runs[i + 1]; y <= runs[i + 2]; y++) setze(runs[i] + (dx ?? 0), y + dy, true);
+  terrain.mask?.logEintrag(dx === null ? ['s', dy, ...runs] : ['v', dx, dy, ...runs]);
 }
 
 /** Setzt eine Zelle in Bitmap und Maske (außerhalb der Karte: nichts). */
