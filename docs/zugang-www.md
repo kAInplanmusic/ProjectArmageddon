@@ -9,7 +9,7 @@ Kosten: Cloudflare im Gratis-Tarif 0 EUR (Pages, Workers, D1) – Grenzen des Ta
 1. www.projectarmageddon.de öffnen: zuerst das Anmeldefenster (Benutzername **oder** E-Mail plus Passwort). Darunter der Wechsel zu "Registrieren".
 2. Registrieren: E-Mail, frei gewählter Benutzername, Passwort und das **Anmeldepasswort für die Registrierung** (bekommt, wer registrieren darf). Danach ist man direkt angemeldet.
 3. Der Startscreen des Spiels (Logo mit Animation) erscheint, das **Titellied** läuft ab dem ersten Klick (Browser erlauben vorher keinen Ton) und weiter im Menü. Musik-Schalter, Lautstärke und Taste M gelten wie immer.
-4. Auf dem Startscreen steht unter dem Logo die Konto-Zeile ("Angemeldet als ...", Passwort ändern, Abmelden), ein **unbeschriftetes Feld** (für Hilfstechnik: "Startcode") und eine Statuszeile ("Spielserver: aus / startet / bereit").
+4. Auf dem Startscreen steht im Reiter "Online" die Konto-Zeile ("Angemeldet als ...", Passwort ändern, Abmelden), das Feld **Startcode** mit dem Knopf "Server starten" und eine Statuszeile ("Spielserver: aus / startet / bereit").
 5. Ist der Server aus: Wer den Startcode hat, gibt ihn in das Feld ein und drückt Enter; der Server fährt hoch (2 bis 4 Minuten), die Statuszeile zeigt die Phase.
 6. **Arbeitsannahme (vom Auftraggeber nicht ausdrücklich bestätigt):** Läuft der Server schon, kommen angemeldete Spieler ohne Startcode ins Spiel; der Startcode ist nur zum Hochfahren nötig. Der **Not-aus** (Knopf erscheint, solange der Server läuft oder startet) braucht immer den Startcode im Feld.
 7. Bei "bereit" setzt die Seite "Online: Server" auf die sslip-Adresse und legt ein kurzlebiges Spieltoken als Sitzung ab; das Spiel erkennt den Spieler damit als Konto.

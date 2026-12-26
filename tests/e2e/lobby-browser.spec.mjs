@@ -79,6 +79,8 @@ test('Lobby-Browser listet offene Lobbys und übernimmt die Auswahl', async ({ p
 
   // Server-URL eintragen und den Browser aufklappen — das Laden passiert
   // automatisch beim Öffnen.
+  await page.click('#reiter-knopf-online');
+  await page.locator('#server-auswahl').evaluate(e => { e.open = true; });
   await page.fill('#cfg-server', SERVER_URL);
   await page.click('#lobby-browser > summary');
 
@@ -118,6 +120,8 @@ test('Lobby-Browser behandelt einen nicht erreichbaren Server sauber', async ({ 
   await page.waitForFunction(() => Boolean(window.__PA__));
 
   // Port ohne Listener: die Anzeige muss eine Meldung zeigen, nicht abstürzen.
+  await page.click('#reiter-knopf-online');
+  await page.locator('#server-auswahl').evaluate(e => { e.open = true; });
   await page.fill('#cfg-server', 'http://127.0.0.1:9');
   const result = await page.evaluate(() => window.__PA__.refreshLobbies());
 
@@ -136,6 +140,8 @@ test('Lobby-Browser meldet fehlende Server-URL statt zu laden', async ({ page })
 
   // Ohne Server-URL wird lokal gespielt; der Browser darf nicht versuchen,
   // eine relative Adresse abzufragen.
+  await page.click('#reiter-knopf-online');
+  await page.locator('#server-auswahl').evaluate(e => { e.open = true; });
   await page.fill('#cfg-server', '');
   const result = await page.evaluate(() => window.__PA__.refreshLobbies());
 
@@ -148,6 +154,8 @@ test('Lobby-Browser zeigt keine Tokens oder Sitzdaten an', async ({ page }) => {
 
   await page.goto('/');
   await page.waitForFunction(() => Boolean(window.__PA__));
+  await page.click('#reiter-knopf-online');
+  await page.locator('#server-auswahl').evaluate(e => { e.open = true; });
   await page.fill('#cfg-server', SERVER_URL);
   await page.evaluate(() => window.__PA__.refreshLobbies());
   await expect(page.locator('#lobby-list li')).not.toHaveCount(0);

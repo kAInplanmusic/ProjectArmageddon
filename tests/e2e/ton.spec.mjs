@@ -139,6 +139,7 @@ test.describe('Effekt-Ton', () => {
   test('Der Hilfe-Reiter „Ton und Musik“ nennt die Effekte', async ({ page }) => {
     await page.goto('/');
     const behaelter = page.locator('#hilfe-browser');
+    await page.click('#reiter-knopf-hilfe');
     await behaelter.locator('summary').click();
     await page.locator('#hilfe-tabs button').nth(5).click();
     const text = await behaelter.innerText();

@@ -33,6 +33,10 @@ import { KameraSteuerung } from './kameraSteuerung.js';
 import { InputController, kraftAusLadung, MIN_KRAFT, MAX_KRAFT } from './input.js';
 import { Hud } from './hud.js';
 import { zeigeToast } from './toasts.js'; import { EinstiegAnzeige, einstiegFaellig } from './einstieg.js';
+import { meldeFehlt, nimmLobbyId, schuetzeVorNeuladen, startZiel, uebernimmEinladung } from './onlineEinstieg.js';
+import { fokusfalle, verdrahteReiter } from './menueReiter.js';
+import { Warteraum, warteText } from './warteraum.js';
+import { zeigeBeitragstabelle } from './endrangliste.js';
 import { leseSitzung, websocketUrlFuer } from './konto.js';
 import { kontoEinrichten } from './kontoMenue.js';
 import { bindeReplayBedienung } from './replayBedienung.js';
@@ -194,7 +198,7 @@ class Game {
      * Beide arbeiten nur auf dem DOM, ohne Engine-Eingriff.
      */
     starteIntroSplash();
-    starteHome({ spielen: () => { this.ueberraschMich(); this.startFromMenu(); } }); // TODO 2.7: „Spielen“ = Ein-Klick-Start
+    starteHome({ spielen: () => { this.ueberraschMich(); this.startFromMenu({ beitreten: true }); } }); // TODO 2.7: „Spielen“ = Ein-Klick-Start
 
     planetenBilder.setzeUrls(PLANETEN_KULISSE_URLEN);
     this.canvas = document.getElementById('game-canvas');
@@ -551,32 +555,9 @@ class Game {
     new MutationObserver(menuHinweis).observe(this.menuOverlay, { attributes: true, attributeFilter: ['hidden'] });
     menuHinweis();
 
-    // Zyklische Fokusfalle im Hauptmenü: Tab/Shift+Tab wandern nur innerhalb des Menüs,
-    // nie hinüber zum Spiel (geschützt durch `inert` oben). Nach dem letzten Element
-    // wrap-around zum ersten und umgekehrt.
-    const focuselemente = [
-      ...this.menuOverlay.querySelectorAll('button, [role="button"], [role="tab"], a[href], select, input, details summary'),
-    ].filter(el => {
-      try { return el.offsetParent !== null; } catch { return false; }
-    });
-
-    let fokusIndex = 0;
-    const warteAufMenueOffen = () => !this.menuOverlay.hidden;
-
-    const tabHandler = async (e) => {
-      // Nur auf Tab reagieren (Shift+Tab erkennt man an e.shiftKey).
-      if (e.key !== 'Tab') return;
-      if (!warteAufMenueOffen()) return;
-      //Nur eingreifen, wenn der Fokus bereits im Menü ist
-      if (!this.menuOverlay.contains(document.activeElement)) return;
-      e.stopPropagation();
-      e.preventDefault();
-      fokusIndex = (fokusIndex + (e.shiftKey ? -1 : 1) + focuselemente.length) % focuselemente.length;
-      const ziel = focuselemente[fokusIndex];
-      if (ziel) ziel.focus({ preventScroll: true });
-    };
-
-    document.addEventListener('keydown', tabHandler, { passive: false });
+    fokusfalle(this.menuOverlay); verdrahteReiter(document);
+    this.warteraum = new Warteraum({ doc: document, farben: TEAM_COLORS, verlassen: () => this.#verlasseMatch() });
+    schuetzeVorNeuladen(() => this.mode === 'online' && Boolean(this.network) && !this.warteraum.offen && this.endOverlay.hidden);
     this.endOverlay = document.getElementById('end-overlay');
     /*
      * Der Abbruchknopf im HUD — sichtbar nur während eines Matches.
@@ -780,7 +761,7 @@ class Game {
       // Der Text nennt die Folge beim Namen: Das Match geht verloren.
       const sicher = await this.bestaetigung.frage({
         titel: 'Match verlassen?',
-        text: 'Der Spielstand geht verloren.',
+        text: 'Der Spielstand geht verloren. Die Zugzeit läuft weiter, solange du überlegst.',
         ja: 'Verlassen',
         nein: 'Weiterspielen',
       });
@@ -804,6 +785,9 @@ class Game {
     // Menü stehen, wo es nichts abzubrechen gibt.
     this.network?.disconnect();
     this.network = null;
+    this.warteraum.verberge();
+    this.hud.setConnection?.('idle');
+    this.#beendeEinstieg();
     this.match = null;
     // Keine Partie mehr: Der Renderer fällt auf den Standard zurück, damit
     // eine spätere Online-Partie nicht die Fassung des alten Replays erbt.
@@ -881,7 +865,7 @@ class Game {
   }
 
   /** Liest die Menükonfiguration und startet das passende Match. */
-  async startFromMenu() {
+  async startFromMenu({ beitreten = false } = {}) {
     const teams = Number(document.getElementById('cfg-teams')?.value ?? 2);
     /*
      * „Einheiten je Spieler" — die Zahl der Matcharten (3/4/5).
@@ -926,8 +910,10 @@ class Game {
     };
     const rawSeed = document.getElementById('cfg-seed')?.value?.trim();
     const seed = rawSeed === '' || rawSeed === undefined ? undefined : Number(rawSeed);
-    const serverUrl = document.getElementById('cfg-server')?.value?.trim() ?? '';
-    const lobbyId = document.getElementById('cfg-lobby')?.value?.trim() ?? '';
+    // Kein lokales Spiel (Auftraggeber 2026-12-26): ohne Server startet nichts, die Seite sagt, was fehlt.
+    const { serverUrl, fehlt } = startZiel(document);
+    if (fehlt) return meldeFehlt(fehlt);
+    const lobbyId = beitreten ? nimmLobbyId(document) : '';
     const plaetze = teams * playersPerTeam;
     const sidegrades = this.#sidegradesAusMenue(plaetze);
     const loadouts = this.#loadoutsAusMenue(plaetze);
@@ -1176,7 +1162,7 @@ class Game {
     this.endOverlay.hidden = true;
     this.#zeigeAbbruch(true);
     this.running = true;
-    this.einstieg = einstiegFaellig() ? new EinstiegAnzeige() : null; this.einstiegSchuss = false; this.einstiegZ0 = this.zuendzeit.geschaltet; // TODO 2.11: Führung nur in der ersten Partie
+    this.#starteEinstieg();
     this.hud.log(`Lokales Match — Seed ${this.match.seedManager.baseSeed}`, 'accent'); meldeBiomregel(this.hud, { biom: this.match.sonderbiom, biomregeln: this.match.biomregeln, seed: this.match.seedManager.baseSeed, bodenBremstAnteil: bremsAnteilDerKarte(this.match), glattAnteil: glattAnteilDerKarte(this.match), sandAnteil: sandAnteilDerKarte(this.match) }); meldeWasserregel(this.hud, this.match.scenery?.waterId); if (this.match.getState().portal) this.hud.log('Portal: Auf der Karte liegt ein Portal. Portal-, Hologramm- und Dimensionswaffen beamen dich hin.', 'accent');
     if (!this.animationHandle) this.#loop(performance.now());
     return { ok: true, mode: 'local' };
@@ -1341,6 +1327,19 @@ class Game {
     return ergebnis;
   }
 
+  /** TODO 2.11: Führung nur in der ersten Partie; online erscheint sie erst im eigenen Zug. */
+  #starteEinstieg(wartend = false) {
+    this.einstieg = einstiegFaellig() ? new EinstiegAnzeige({ wartend }) : null;
+    this.einstiegSchuss = false;
+    this.einstiegZ0 = this.zuendzeit.geschaltet;
+  }
+
+  /** Mit der Partie endet auch die Führung; sonst läge sie über dem Ergebnis. */
+  #beendeEinstieg() {
+    if (this.einstieg) document.getElementById('einstieg').hidden = true;
+    this.einstieg = null;
+  }
+
   async startOnline({
     serverUrl, lobbyId = '', teams = 2, playersPerTeam = 2, unitsPerPlayer = null,
     preset = 'hills', kartentyp = null, seed = undefined, name = 'Spieler', backdropKey = '',
@@ -1353,6 +1352,7 @@ class Game {
     this.endOverlay.hidden = true;
     this.hud.clearLog();
     this.hud.log('Verbinde mit Server …', 'accent');
+    this.#starteEinstieg(true);
     this.mode = 'online';
     this.stats = null; // TODO 2.16: Online-Kennzahlen beginnen je Partie neu (`#onlineStatistik`)
     this.onlineWasser = null; this.onlineBoote = null; // TODO 2.13b Wasserfeld, TODO 2.12f Bootslage: neue Partie, Werte kommen vom Server
@@ -1492,6 +1492,7 @@ class Game {
         ? [...payload.entityIds]
         : (payload.entityId === null || payload.entityId === undefined ? [] : [payload.entityId]);
       this.eigenerSpielerId = this.eigeneSpielerIds[0] ?? null;
+      this.warteraum.setzePlatz(payload.seatIndex);
       this.hud.log(
         `${payload.resumed ? 'Sitzung fortgesetzt — ' : ''}Lobby ${client.lobbyId} — Platz ${payload.seatIndex + 1}`
         + (this.eigeneSpielerIds.length > 1 ? ` (${this.eigeneSpielerIds.length} Einheiten)` : ''),
@@ -1542,15 +1543,8 @@ class Game {
        * Ohne diesen Hinweis sähe der Spieler ein Standbild ohne Erklärung —
        * der Server sendet in dieser Zeit keine Snapshots.
        */
-      if (payload.laeuft === false) {
-        const besetzt = payload.besetzteTeams ?? 0;
-        const teams = payload.teams ?? teams;
-        this.hud.log(
-          `Warte auf Mitspieler: ${besetzt}/${teams} Teams besetzt — `
-          + 'es gibt keine Bot-KI, jedes Team braucht einen Menschen.',
-          'accent',
-        );
-      }
+      if (payload.laeuft === false) this.hud.log(warteText(payload), 'accent');
+      this.warteraum.zustand(payload, targetLobby);
       // Wer mitten in der Zugpause (neu) verbindet, sieht sie trotzdem: Der Beitritts-Zustand trägt die Restzeit.
       const pauseRestMs = Number(payload.snapshot?.turnPauseMs) || 0;
       if (pauseRestMs > 0) {
@@ -1609,6 +1603,7 @@ class Game {
         this.#verlasseMatch();
       }
     });
+    client.on('snapshot', stand => { if (stand.tick > 0) this.warteraum.verberge(); });
     client.on('game_event', message => this.#handleRemoteEvent(message));
     /*
      * Ein VERWORFENER Zustandstakt wird gemeldet, nicht verschwiegen.
@@ -2216,7 +2211,7 @@ class Game {
     if (frage) {
       const sicher = await this.bestaetigung.frage({
         titel: 'Aufgeben?',
-        text: 'Deine Figuren zählen als besiegt.',
+        text: 'Deine Figuren zählen als besiegt. Die Zugzeit läuft weiter, solange du überlegst.',
         ja: 'Aufgeben',
         nein: 'Weiterspielen',
       });
@@ -2652,6 +2647,7 @@ class Game {
       isSolid,
     });
 
+    this.einstiegSchuss = true;
     this.shotPredictor.begin({
       playerId,
       angle,
@@ -2929,8 +2925,9 @@ class Game {
       : TEAM_COLORS[winnerTeamId % TEAM_COLORS.length];
     zeigeSiegerFraktion(document, this.renderer?.fraktionJeTeam, winnerTeamId);
     this.endSummary.textContent = this.mode === 'online'
-      ? `Online-Match — Lobby ${this.network?.lobbyId ?? '-'}, ${this.network?.latencyMs ?? 0} ms`
+      ? `Online-Partie · Lobby ${this.network?.lobbyId ?? '-'}`
       : `Karte mit Seed ${this.match.seedManager.baseSeed}`;
+    this.#beendeEinstieg();
     this.endOverlay.hidden = false;
     this.winnerText.focus({ preventScroll: true });
 
@@ -2962,7 +2959,6 @@ class Game {
     const ziel = document.getElementById('match-kennzahlen');
     if (!ziel || !this.stats) return;
     const zusammenfassung = this.stats.zusammenfassung(this.eigeneSpielerIds);
-    const figuren = zusammenfassung.figuren;
     const eigener = zusammenfassung.eigener;
 
     const zeilen = [];
@@ -2994,38 +2990,7 @@ class Game {
     }));
 
     // Die Tabelle aller Spieler steht daneben — sie zeigt, wer was beigetragen hat.
-    const tabelle = document.getElementById('match-tabelle');
-    if (tabelle) {
-      const kopf = ['Spieler', 'Schaden', 'Schüsse', 'Trefferquote', 'Kills'];
-      // Jede EIGENE Figur ist „du" — im Modus der Matcharten sind das mehrere.
-      const zeilenAlle = figuren.map(f => [
-        `P${f.playerId}${this.eigeneSpielerIds.includes(f.playerId) ? ' (du)' : ''}`,
-        String(f.schaden),
-        String(f.schuesse),
-        f.trefferquote === null ? '—' : `${Math.round(f.trefferquote * 100)} %`,
-        String(f.kills),
-      ]);
-      const thead = document.createElement('thead');
-      const kopfZeile = document.createElement('tr');
-      kopfZeile.append(...kopf.map(t => {
-        const th = document.createElement('th');
-        th.textContent = t;
-        th.scope = 'col';
-        return th;
-      }));
-      thead.append(kopfZeile);
-      const tbody = document.createElement('tbody');
-      tbody.append(...zeilenAlle.map(werte => {
-        const tr = document.createElement('tr');
-        tr.append(...werte.map(w => {
-          const td = document.createElement('td');
-          td.textContent = w;
-          return td;
-        }));
-        return tr;
-      }));
-      tabelle.replaceChildren(thead, tbody);
-    }
+    zeigeBeitragstabelle(document, this.stats, this.eigeneSpielerIds);
   }
 
   #loop(timestamp) {
@@ -3213,7 +3178,7 @@ class Game {
     // Flächenwirkung der gewählten Waffe für die Radius-Vorschau.
     const activeEntity = state.entities.find(entity => entity.entityId === playerId);
     const activeWeapon = activeEntity?.activeWeaponId ? getWaffe(activeEntity.activeWeaponId, this.match?.waffen ?? WAFFEN_STANDARD) : null;
-    if (this.einstieg && this.mode === 'local') this.einstieg.schritt({ jetzt: performance.now(), winkel: this.aim.angle, waffe: activeEntity?.activeWeaponId ?? null, geschossen: this.einstiegSchuss, zuenderwaffe: this.zuendzeit.gilt(activeWeapon, this.match?.waffen ?? WAFFEN_STANDARD), zuendzeitGestellt: this.zuendzeit.geschaltet > this.einstiegZ0 }); // TODO 2.11
+    if (this.einstieg && this.mode !== 'replay') this.einstieg.schritt({ amZug: this.mode === 'local' || this.eigeneSpielerIds.includes(playerId), jetzt: performance.now(), winkel: this.aim.angle, waffe: activeEntity?.activeWeaponId ?? null, geschossen: this.einstiegSchuss, zuenderwaffe: this.zuendzeit.gilt(activeWeapon, this.match?.waffen ?? WAFFEN_STANDARD), zuendzeitGestellt: this.zuendzeit.geschaltet > this.einstiegZ0 }); // TODO 2.11
     this.zuendzeit.aktualisiere(activeWeapon, this.match?.waffen ?? WAFFEN_STANDARD, [document.getElementById('hud-zuendzeit'), document.getElementById('touch-zuendzeit')]);
 
     /*
@@ -3776,6 +3741,10 @@ if (typeof document !== 'undefined') {
     kontoEinrichten();
     document.getElementById('cfg-backdrop-suche')?.addEventListener('input', e => game.filterBackdropOptions(e.target.value));
     document.getElementById('ueberrasch-button')?.addEventListener('click', () => { game.ueberraschMich(); game.startFromMenu(); });
+    document.getElementById('lobby-beitreten')?.addEventListener('click', () => {
+      if (document.getElementById('cfg-lobby').value.trim()) game.startFromMenu({ beitreten: true }); else meldeFehlt('Bitte eine Lobby-ID eintragen oder unten eine offene Lobby auswählen.');
+    });
+    uebernimmEinladung(document);
 
     /*
      * Die Loadout-Felder richten sich nach „Teams" und „Spieler pro Team" —

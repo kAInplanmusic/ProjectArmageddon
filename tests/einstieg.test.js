@@ -64,3 +64,28 @@ test('Anzeige: zeigt Schritt und Zähler, merkt sich das Ende im Speicher', () =
   assert.equal(speicher.get(SCHLUESSEL), '1');
   assert.equal(einstiegFaellig(lager), false, 'danach nie wieder');
 });
+
+test('Ein Schuss ohne Winkeländerung schließt „Zielen“ und danach „Feuern“ ab (Audit F18)', () => {
+  const e = new Einstieg();
+  const b = { winkel: 1, waffe: 'a' };
+  e.beobachte({ ...b, jetzt: 0 });
+  e.beobachte({ ...b, jetzt: 10, geschossen: true });
+  assert.equal(e.schritt.id, 'feuern');
+  e.beobachte({ ...b, jetzt: 20, geschossen: true });
+  assert.equal(e.schritt.id, 'waffe');
+});
+
+test('Online: Die Führung erscheint nur im eigenen Zug; fremde Züge zählen nicht zur Höchstdauer', () => {
+  const feld = { hidden: true, dataset: {}, style: {} };
+  const doc = { getElementById: id => (id === 'einstieg' ? feld : null) };
+  const a = new EinstiegAnzeige({ doc, speicher: { setItem() {}, getItem: () => null }, wartend: true });
+  const b = { winkel: 1, waffe: 'a' };
+  a.schritt({ ...b, amZug: false, jetzt: 0 });
+  assert.equal(feld.hidden, true, 'wartet auf den eigenen Zug');
+  a.schritt({ ...b, amZug: true, jetzt: 1000 });
+  assert.equal(feld.hidden, false);
+  a.schritt({ ...b, amZug: false, jetzt: 2000 });
+  assert.equal(feld.hidden, true);
+  a.schritt({ ...b, amZug: true, jetzt: 2000 + HOECHSTDAUER_MS });
+  assert.equal(feld.hidden, false, 'die Pause des Gegners frisst die Zeit nicht auf');
+});

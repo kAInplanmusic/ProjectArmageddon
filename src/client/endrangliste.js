@@ -41,6 +41,47 @@ function entferneKills(overlay) {
   }
 }
 
+/**
+ * Alle Figuren der Partie nach Teams, auch die ohne eigenen Beitrag: `MatchStats#alle` kennt nur, wer in einem
+ * Ereignis vorkam. Vorher stand nach einem kurzen Match nur „P1 (du)“ da, selbst wenn Team 2 gewann (Audit F11).
+ */
+export function beitraege(stats, eigeneIds = []) {
+  const bekannt = new Map(stats.alle().map(f => [f.playerId, f]));
+  for (const [playerId, teamId] of stats.teams) {
+    if (!bekannt.has(playerId)) bekannt.set(playerId, { playerId, teamId, schaden: 0, schuesse: 0, trefferquote: null, kills: 0 });
+  }
+  return [...bekannt.values()]
+    .sort((a, b) => (a.teamId ?? 99) - (b.teamId ?? 99) || b.schaden - a.schaden || a.playerId - b.playerId)
+    .map(f => ({
+      ...f,
+      name: `${f.teamId === null || f.teamId === undefined ? '' : `Team ${f.teamId + 1} · `}P${f.playerId}${eigeneIds.includes(f.playerId) ? ' (du)' : ''}`,
+    }));
+}
+
+/** Füllt die Beitragstabelle des Endbildschirms. */
+export function zeigeBeitragstabelle(doc, stats, eigeneIds = []) {
+  const tabelle = doc.getElementById('match-tabelle');
+  if (!tabelle) return;
+  const reihe = (werte, tag) => {
+    const tr = doc.createElement('tr');
+    tr.append(...werte.map(wert => {
+      const zelle = doc.createElement(tag);
+      zelle.textContent = wert;
+      if (tag === 'th') zelle.scope = 'col';
+      return zelle;
+    }));
+    return tr;
+  };
+  const kopf = doc.createElement('thead');
+  kopf.append(reihe(['Spieler', 'Schaden', 'Schüsse', 'Trefferquote', 'Kills'], 'th'));
+  const rumpf = doc.createElement('tbody');
+  rumpf.append(...beitraege(stats, eigeneIds).map(f => reihe([
+    f.name, String(f.schaden), String(f.schuesse),
+    f.trefferquote === null ? '—' : `${Math.round(f.trefferquote * 100)} %`, String(f.kills),
+  ], 'td')));
+  tabelle.replaceChildren(kopf, rumpf);
+}
+
 /** Liest die Beitragstabelle als Rangliste. Nur vorhandene Spalten, keine Annahmen. */
 function leseRangliste(overlay) {
   const tabelle = overlay.querySelector('#match-tabelle');

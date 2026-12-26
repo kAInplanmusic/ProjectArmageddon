@@ -137,6 +137,7 @@ test.describe('Menue-Bereiche', () => {
     const fehler = fehlerSammeln(page);
     await oeffne(page);
 
+    await page.click('#reiter-knopf-hilfe');
     await page.locator('#roster-browser summary').click();
     await expect(page.locator('#roster-list li').first()).toBeVisible({ timeout: 10_000 });
     // Zweite Fraktion waehlen, damit nicht nur die Vorgabe im Bild steht.
@@ -150,6 +151,7 @@ test.describe('Menue-Bereiche', () => {
     const fehler = fehlerSammeln(page);
     await oeffne(page);
 
+    await page.click('#reiter-knopf-hilfe');
     await page.locator('#hilfe-browser summary').click();
     await expect(page.locator('#hilfe-tabs button').first()).toBeVisible({ timeout: 10_000 });
     await page.locator('#hilfe-tabs button').nth(1).click();
@@ -184,6 +186,7 @@ test.describe('Menue-Bereiche', () => {
     const fehler = fehlerSammeln(page);
     await oeffne(page);
 
+    await page.click('#reiter-knopf-profil');
     await page.locator('#erfolge-browser summary').click();
     await expect(page.locator('#erfolge-liste').locator('div').first()).toBeVisible({ timeout: 10_000 });
     await aufnahme(page, '06-menue-erfolge');
@@ -195,6 +198,7 @@ test.describe('Menue-Bereiche', () => {
     const fehler = fehlerSammeln(page);
     await oeffne(page);
 
+    await page.click('#reiter-knopf-profil');
     await page.locator('#profil-browser summary').click();
     await expect(page.locator('#profil-werte')).toContainText('Partien');
     await aufnahme(page, '07-menue-profil');
@@ -206,6 +210,7 @@ test.describe('Menue-Bereiche', () => {
     const fehler = fehlerSammeln(page);
     await oeffne(page);
 
+    await page.click('#reiter-knopf-profil');
     await page.locator('#replay-browser summary').click();
     await expect(page.locator('#replay-status')).toContainText('Keine Aufzeichnung');
     await aufnahme(page, '08-menue-replay');
@@ -217,6 +222,7 @@ test.describe('Menue-Bereiche', () => {
     const fehler = fehlerSammeln(page);
     await oeffne(page);
 
+    await page.click('#reiter-knopf-online');
     await page.locator('#lobby-browser summary').click();
     await page.locator('#lobby-refresh').click();
     await expect(page.locator('#lobby-status')).not.toBeEmpty({ timeout: 10_000 });

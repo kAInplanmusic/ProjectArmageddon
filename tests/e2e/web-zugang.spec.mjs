@@ -39,7 +39,7 @@ async function vorbereiten(page, { eingeloggt = false } = {}) {
   return log;
 }
 
-test('Web-Zugang: Login zuerst, Wechsel zu Registrieren, danach Startscreen mit unbeschriftetem Startcode-Feld', async ({ page }) => {
+test('Web-Zugang: Login zuerst, Wechsel zu Registrieren, danach Serverstand und beschriftetes Startcode-Feld', async ({ page }) => {
   const log = await vorbereiten(page);
   const dialog = page.getByRole('dialog', { name: 'Anmelden' });
   await expect(dialog).toBeVisible();
@@ -62,28 +62,30 @@ test('Web-Zugang: Login zuerst, Wechsel zu Registrieren, danach Startscreen mit 
   await expect(page.locator('#menu-overlay .menu-logo')).toBeVisible();
   const leiste = page.locator('#pa-web-leiste');
   await expect(leiste).toContainText('Angemeldet als Tester');
+  await page.click('#reiter-knopf-online');
   const feld = leiste.getByRole('textbox', { name: 'Startcode' });
   await expect(feld).toBeVisible();
-  await expect(leiste.locator('label')).toHaveCount(0); // unbeschriftet
-  await expect(feld).toHaveAttribute('aria-label', 'Startcode');
+  await expect(leiste.locator('label')).toHaveText('Startcode'); // sichtbar beschriftet (Audit F5)
   await expect(page.locator('#pa-web-status')).toHaveText('Spielserver: aus.');
 
   await feld.fill('falsch'); await feld.press('Enter');
   await expect(page.locator('#pa-web-status')).toHaveText('Startcode falsch.');
   await expect(feld).toHaveValue('');
-  await feld.fill('code'); await feld.press('Enter');
+  await feld.fill('code'); await leiste.getByRole('button', { name: 'Server starten' }).click();
   await expect.poll(() => log.startBody).toEqual({ startcode: 'code' });
   await expect(page.locator('#pa-web-status')).toHaveText('Spielserver: bereit.');
   await expect(page.locator('#cfg-server')).toHaveValue('https://1-2-3-4.sslip.io');
   const sitzung = await page.evaluate(() => JSON.parse(sessionStorage.getItem('pa.konto.v1')));
   expect(sitzung.name).toBe('Tester'); expect(sitzung.token.startsWith('pa1.')).toBe(true);
   await expect(page.getByRole('button', { name: 'Not-aus' })).toBeVisible();
+  await expect(leiste.getByRole('button', { name: 'Server starten' })).toBeHidden();
 });
 
 test('Web-Zugang: bestehende Sitzung überspringt den Login; Läuft der Server, braucht niemand einen Startcode; Passwort ändern', async ({ page }) => {
   await vorbereiten(page, { eingeloggt: true });
   await expect(page.locator('#pa-web-leiste')).toContainText('Angemeldet als Tester');
   await expect(page.locator('.pa-web-deck')).toHaveCount(0);
+  await page.click('#reiter-knopf-online');
   await page.getByRole('button', { name: 'Passwort ändern' }).click();
   const dlg = page.getByRole('dialog', { name: 'Passwort ändern' });
   await dlg.getByLabel('Altes Passwort').fill('falschpw');
@@ -120,4 +122,23 @@ test('Web-Zugang: Registrieren ist im Handy-Querformat vollständig erreichbar (
   });
   expect(lage.oben, 'der Kartenkopf muss erreichbar sein').toBeGreaterThanOrEqual(0);
   expect(lage.unten, 'das Kartenende muss erreichbar sein').toBeLessThanOrEqual(lage.hoehe);
+});
+
+test('Web-Zugang: Ohne Server startet nichts; die Seite sagt, was fehlt (Audit F4, F6: kein lokales Spiel)', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.removeItem('pa.home.v1'));
+  await vorbereiten(page, { eingeloggt: true });
+  await expect(page.locator('#intro-splash')).toBeHidden({ timeout: 10_000 });
+  await expect(page.locator('#home-status')).toHaveText('Spielserver: aus. Zum Spielen erst starten.');
+  await page.getByRole('button', { name: 'Server starten' }).click();
+  await expect(page.locator('#start-hinweis')).toContainText('Der Spielserver ist aus');
+  await expect(page.locator('#pa-startcode')).toBeFocused();
+  for (const knopf of ['#start-button', '#ueberrasch-button']) {
+    await page.click('#reiter-knopf-spiel');
+    await page.click(knopf);
+    await expect(page.locator('#reiter-online')).toBeVisible();
+    await expect(page.locator('#start-hinweis')).toContainText('Der Spielserver ist aus');
+  }
+  await page.waitForTimeout(1000); // ein lokaler Start hätte jetzt eine Partie
+  expect(await page.evaluate(() => Boolean(window.__PA__.game.match))).toBe(false);
+  await expect(page.locator('#menu-overlay')).toBeVisible();
 });

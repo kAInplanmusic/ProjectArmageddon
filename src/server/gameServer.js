@@ -1801,6 +1801,8 @@ export class GameServer {
             });
           }
           session.attach(seat.token, socket);
+          // Wer schon wartet, sieht den neuen Mitspieler sofort; mit dem letzten schließt sich der Warteraum.
+          if (gestartet || !session.laeuft) session.broadcastLobbyState({ ausser: seat.token });
           if (!session.laeuft) {
             this.logger.info('lobby_waiting', 'Warte auf weitere Spieler', {
               lobbyId,

@@ -96,6 +96,7 @@ test('Das Profil ist zu Beginn leer', async ({ page }) => {
   expect(profil.serie).toBe(0);
 
   // Und die Anzeige steht schon da — mit Strichen statt leerer Zeilen.
+  await page.click('#reiter-knopf-profil');
   await page.locator('#profil-browser summary').click();
   const werte = await page.locator('#profil-werte').textContent();
   expect(werte).toContain('Partien');
@@ -239,6 +240,7 @@ test('Zurücksetzen leert die Zahlen — und sie bleiben leer', async ({ page })
   await page.locator('#end-menu-button').click(); // „Zum Menü“: „Revanche“ startet seit UI-4 sofort ein neues Match
   await expect(page.locator('#menu-overlay')).toBeVisible();
 
+  await page.click('#reiter-knopf-profil');
   await page.locator('#profil-browser summary').click();
   await page.getByRole('button', { name: 'Zahlen zurücksetzen' }).click();
 
@@ -283,6 +285,7 @@ test('Der Fortschritt lässt sich sichern und anderswo wieder laden', async ({ p
    */
   await page.goto('/');
   await page.waitForFunction(() => Boolean(window.__PA__));
+  await page.click('#reiter-knopf-profil');
   await page.locator('#profil-browser summary').click();
   await expect(page.locator('#profil-export')).toBeVisible();
   await expect(page.locator('#profil-import')).toBeVisible();

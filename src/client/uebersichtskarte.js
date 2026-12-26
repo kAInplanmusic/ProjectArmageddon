@@ -119,7 +119,9 @@ export class Uebersichtskarte {
     taste.textContent = ' (M)';
     knopf.append(taste);
     knopf.setAttribute('aria-pressed', 'true');
-    knopf.style.cssText = 'pointer-events:auto;font:600 12px system-ui,sans-serif;min-height:28px;padding:2px 8px;color:#e8eef4;background:#1d242b;border:1px solid #8aa0b2;border-radius:4px;cursor:pointer;';
+    // Mindestens 44 px auf Touch-Geräten (Audit F17).
+    const hoehe = globalThis.matchMedia?.('(pointer: coarse)')?.matches ? 44 : 28;
+    knopf.style.cssText = `min-height:${hoehe}px;` + 'pointer-events:auto;font:600 12px system-ui,sans-serif;padding:2px 8px;color:#e8eef4;background:#1d242b;border:1px solid #8aa0b2;border-radius:4px;cursor:pointer;';
     knopf.addEventListener('click', () => this.umschalten());
     canvas.addEventListener('pointerdown', ev => { this.#springe(ev.clientX, ev.clientY); canvas.setPointerCapture?.(ev.pointerId); this.zieht = ev.pointerId; });
     canvas.addEventListener('pointermove', ev => { if (this.zieht === ev.pointerId) this.#springe(ev.clientX, ev.clientY); });

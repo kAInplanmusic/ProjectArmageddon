@@ -21,6 +21,7 @@ import { test, expect } from './helfer/test-basis.mjs';
  */
 async function oeffneHilfe(page) {
   await page.goto('/');
+  await page.click('#reiter-knopf-hilfe');
   const behaelter = page.locator('#hilfe-browser');
   await expect(behaelter).toBeVisible();
   await behaelter.locator('summary').click();

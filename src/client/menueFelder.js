@@ -273,7 +273,7 @@ export async function aktualisiereLobbyListe(doc = document) {
   if (!list) return { ok: false, reason: 'keine Liste im DOM' };
 
   if (!serverUrl) {
-    if (status) status.textContent = 'Dafür bitte eine Server-URL eintragen.';
+    if (status) status.textContent = 'Kein Spielserver verbunden (keine Server-URL).';
     list.replaceChildren();
     return { ok: false, reason: 'kein Server konfiguriert' };
   }
@@ -360,7 +360,7 @@ export async function aktualisiereLobbyListe(doc = document) {
     join.addEventListener('click', () => {
       const lobbyInput = doc.getElementById('cfg-lobby');
       if (lobbyInput) lobbyInput.value = lobby.id;
-      if (status) status.textContent = `Lobby ${lobby.id} ausgewählt — auf "Match starten" klicken.`;
+      if (status) status.textContent = `Lobby ${lobby.id} ausgewählt — jetzt oben auf „Beitreten“ klicken.`;
       zeigeToast(`Lobby ${lobby.id} ausgewählt`, 'good');
     });
 

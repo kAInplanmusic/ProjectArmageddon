@@ -58,6 +58,8 @@ export async function oeffneMenue(page) {
 
 /** Öffnet den Lobby-Browser im Menü und wartet auf die festen Einträge. */
 export async function oeffneLobby(page) {
+  await page.click('#reiter-knopf-online');
+  await page.locator('#server-auswahl').evaluate(e => { e.open = true; });
   await page.fill('#cfg-server', 'http://ux.test');
   await page.locator('#lobby-browser > summary').click();
   await expect(page.locator('#lobby-list li')).toHaveCount(LOBBY_ANTWORT.lobbies.length);

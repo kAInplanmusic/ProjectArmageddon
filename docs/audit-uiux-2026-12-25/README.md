@@ -48,4 +48,12 @@ Rückfrage vor Verlassen und Aufgeben; klarer Hinweis zum Drehen im Hochformat; 
 
 ## Reihenfolge
 
-1. F1, F2, F3 (erledigt 2026-12-26). 2. F4–F6 und F10 als ein Paket „Online-Einstieg“. 3. F7–F9, F11–F13. 4. P3.
+F1 bis F3 erledigt 2026-12-26 (PR 79), F4 bis F20 erledigt 2026-12-26. Umgesetzt wie vorgeschlagen, mit diesen Festlegungen:
+
+- **F6:** Die ausgelieferte Seite startet nie lokal (`src/client/onlineEinstieg.js`, `startZiel`). Der lokale Weg bleibt nur im
+  Entwicklungsserver für Tests und Werkzeuge; Replays laufen über einen eigenen Weg.
+- **F9:** Gefragt wird nur im laufenden Online-Match, nicht im Warteraum (dort setzt ein Neuladen die Sitzung fort). Safari auf
+  iPhone und iPad zeigt solche Rückfragen nicht zuverlässig.
+- **F10:** Der Spielserver nennt im Lobbystand die Plätze und meldet jeden Beitritt den Wartenden. Einladung: `?lobby=<ID>`.
+- **F18:** Die Einführung gab es nur im lokalen Spiel; sie läuft jetzt auch online, nur im eigenen Zug.
+- **F19:** Farbe, Größe und Grund des Protokolls; neue Kurzmeldungen sind nicht dazugekommen.

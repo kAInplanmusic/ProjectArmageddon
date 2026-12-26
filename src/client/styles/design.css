@@ -98,9 +98,10 @@ label { font-size: 15px; letter-spacing: 0.08em; color: var(--muted); }
   width: min(1040px, 94%);
   grid-template-columns: minmax(250px, 330px) minmax(0, 1fr);
   grid-template-areas:
-    'marke  konfig'
-    'keymap konfig'
-    'weitere konfig';
+    'marke reiter'
+    'marke konfig'
+    'ton   konfig';
+  grid-template-rows: auto auto 1fr;
   align-content: start;
   gap: 18px 28px;
   padding: 26px 30px 24px;
@@ -139,17 +140,26 @@ label { font-size: 15px; letter-spacing: 0.08em; color: var(--muted); }
   border-bottom: 1px solid var(--panel-edge);
   padding-bottom: 8px;
 }
-#menu-overlay .touch-kurzhilfe { display: none; }
-@media (pointer: coarse) {
-  #menu-overlay .touch-kurzhilfe {
-    display: block;
-    margin: 0;
-    color: var(--ink);
-    font-size: var(--fs-s);
-    line-height: 1.4;
-  }
+#menu-overlay .menu-konfig[hidden] { display: none; }
+/* „Match starten“ haftet am unteren Rand: Bei 720 px Höhe lag er sonst halb darunter. */
+#menu-overlay .start-zeile { position: sticky; bottom: -24px; z-index: 2; padding: 8px 0 20px; background: #15191c; }
+#menu-overlay .kurzhilfe { margin: 0; color: var(--ink); font-size: var(--fs-m); line-height: 1.45; }
+#menu-overlay .kurzhilfe b { color: var(--lime); }
+#menu-overlay .mensch-hinweis { margin: 0; color: var(--orange); font-size: var(--fs-m); line-height: 1.4; }
+#menu-overlay .start-hinweis { margin: 0; color: var(--orange); font-size: var(--fs-m); line-height: 1.4; }
+#menu-overlay .start-hinweis:empty { display: none; }
+/* Reiter (menueReiter.js): ein Bereich zur Zeit statt einer langen Seite. */
+#menu-overlay .menu-reiter { grid-area: reiter; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#menu-overlay .menu-reiter button {
+  min-height: 44px; padding: 6px 4px; border: 1px solid var(--panel-edge); border-bottom-width: 3px; border-radius: var(--radius-m);
+  background: var(--panel); color: var(--ink); font-family: var(--font-display); font-size: 21px; letter-spacing: 0.06em; cursor: pointer;
 }
-#menu-overlay .menu-weitere { grid-area: weitere; display: grid; gap: 6px; align-content: start; }
+#menu-overlay .menu-reiter button:hover { border-color: var(--lime-dim); }
+#menu-overlay .menu-reiter button[aria-selected='true'] { border-color: var(--lime); color: var(--lime); background: var(--panel-2); }
+#menu-overlay .menu-reiter button:focus-visible { outline: var(--fokus-breite) solid var(--fokus-farbe); outline-offset: 2px; }
+#menu-overlay .menu-ton { grid-area: ton; display: grid; gap: 6px; align-content: start; min-width: 0; }
+#menu-overlay .lobby-zeile { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+#menu-overlay .lobby-zeile button { min-height: 44px; font-size: 20px; padding: 6px 18px; }
 /* Versionskennung im Menü-Fuß (DEP-1, src/client/bauinfo.js): klein, gedämpft, nicht bedienbar. */
 #menu-overlay .menu-bauinfo { margin: 4px 0 0; font-size: 12px; letter-spacing: 0.04em; color: var(--muted); font-variant-numeric: tabular-nums; }
 
@@ -185,14 +195,13 @@ label { font-size: 15px; letter-spacing: 0.08em; color: var(--muted); }
 #menu-overlay details > :not(summary) { padding-left: 14px; padding-right: 14px; }
 #menu-overlay details > :last-child { padding-bottom: 12px; }
 
-/* Tastenliste: nur die linke Spalte. Vorher `grid-column: 1 / -1` (drei Spalten): Die Liste lief unter die Formularspalte
-   und überdeckte „Match starten“ (sichtbar auf 1280x720, Befund 2026-11-11). Schmale Fenster: eine Spalte. */
-#menu-overlay .keymap { grid-area: keymap; opacity: 0.85; border-top: 1px solid var(--panel-edge); padding-top: 12px; grid-template-columns: 1fr; }
+/* Tastenliste im Reiter „Hilfe“. */
+#menu-overlay .keymap { font-size: 14px; line-height: 1.4; gap: 8px 22px; color: var(--ink); }
 #menu-overlay .keymap b { color: var(--lime); font-weight: 700; }
 
 /* Schmale Fenster: einspaltig. */
 @media (max-width: 860px) {
-  #menu-overlay .overlay-card { grid-template-columns: 1fr; grid-template-areas: 'marke' 'keymap' 'konfig' 'weitere'; }
+  #menu-overlay .overlay-card { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: 'marke' 'reiter' 'konfig' 'ton'; }
   #menu-overlay .menu-logo { width: min(100%, 170px); }
 }
 
@@ -220,7 +229,7 @@ label { font-size: 15px; letter-spacing: 0.08em; color: var(--muted); }
 .roster-item.is-active { border-left-color: var(--lime); background: linear-gradient(90deg, rgba(124, 252, 0, 0.16), transparent); }
 .hp-track { border-radius: 4px; background: #0b0d10; border: 1px solid #343a42; }
 .hp-fill { border-radius: 3px; }
-#log-list { font-family: var(--font); color: #aab3c0; }
+#log-list { font-family: var(--font); color: var(--ink); }
 
 /* ---------------------------------------------------------------- HUD: Waffenleiste und Zielanzeige */
 #hud-aim.panel { border-radius: 6px; font-family: var(--font-display); font-size: 18px; letter-spacing: 0.05em; }
@@ -454,14 +463,12 @@ select option { background: #14181d; color: var(--ink); }
 #skip-to-board:focus { background: var(--lime); color: var(--ink-on-accent); font-family: var(--font-display); }
 
 /* Menü: Inhalte der Unterbereiche dürfen die rechte Spalte nicht überdecken (lange Felder/Tabellen scrollen). */
-#menu-overlay .menu-weitere { min-width: 0; }
 #menu-overlay details > :not(summary) { max-width: 100%; overflow-x: auto; }
 #menu-overlay .menu-konfig { min-width: 0; }
 /* Protokoll: genug Zeilen auch bei großen Fenstern (E2E: mindestens 8 bei 1440×900). */
 #hud-log { max-height: clamp(70px, 24vh, 260px); bottom: 112px; }
 #menu-overlay .overlay-card { grid-template-columns: 330px minmax(0, 1fr); }
-#menu-overlay .menu-weitere { grid-template-columns: minmax(0, 1fr); }
-#menu-overlay .menu-weitere > details { min-width: 0; }
+#menu-overlay .menu-konfig > details { min-width: 0; }
 @media (max-width: 860px) {
   #menu-overlay .overlay-card { grid-template-columns: minmax(0, 1fr); }
 }
@@ -470,12 +477,12 @@ select option { background: #14181d; color: var(--ink); }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
   #menu-overlay .overlay-card {
     width: calc(100% - 16px); max-height: calc(100% - 12px); gap: 10px; padding: 10px 12px;
-    grid-template-columns: minmax(0, 1fr); grid-template-areas: 'konfig' 'weitere' 'keymap' 'marke';
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: 'reiter' 'konfig' 'ton' 'marke';
   }
   #menu-overlay .menu-konfig { gap: 8px; padding: 8px 12px 0; }
   #menu-overlay .konfig-titel { font-size: 20px; padding-bottom: 2px; }
   #menu-overlay .menu-logo { width: min(100%, 110px); }
-  #menu-overlay .start-zeile { position: sticky; bottom: -10px; z-index: 2; padding: 8px 0 12px; background: #15191c; }
+  #menu-overlay .start-zeile { bottom: -10px; padding: 8px 0 12px; }
   #menu-overlay .start-zeile button { min-height: 44px; padding-block: 6px; }
 }
 
@@ -509,9 +516,18 @@ select option { background: #14181d; color: var(--ink); }
   /* −24 px: bis an den Kartenrand (Innenabstand der Karte), sonst schaut darunter Text hervor. */
   position: sticky; bottom: -24px; z-index: 2; padding: 10px 0 22px; background: #15191c;
 }
+/* Verlauf über den Knöpfen: zeigt, dass darüber noch Statistik liegt (Audit F12). */
+#end-overlay .end-knoepfe::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 32px; pointer-events: none;
+  background: linear-gradient(180deg, transparent, #15191c);
+}
 #end-overlay .end-knoepfe button { min-height: 44px; }
 @media (max-height: 520px) {
   #end-overlay .end-knoepfe { padding: 8px 0 12px; }
+  /* Telefon quer: Sieger in einer Zeile, damit die Rangliste schon ohne Scrollen zu sehen ist (Audit F12). */
+  #end-overlay .overlay-card { width: min(700px, 96%); gap: 6px; padding-top: 12px; }
+  #end-overlay h1, #end-overlay .sieg-schaedel, #end-overlay .end-fraktion, #end-overlay #end-summary, #end-overlay .end-rangliste__hinweis { display: none; }
+  #end-overlay #winner-text { font-size: 34px; }
   #end-overlay .end-knoepfe button { padding-top: 6px; padding-bottom: 6px; font-size: 18px; }
 }
 #winner-text {
@@ -521,7 +537,7 @@ select option { background: #14181d; color: var(--ink); }
 #end-summary { font-size: 13px; color: #8f98a5; margin: 0 0 4px; text-align: center; }
 #end-overlay #match-kennzahlen { width: 100%; max-width: 420px; padding: 8px 12px; background: rgba(13, 15, 18, 0.6); border: 1px solid var(--panel-edge); border-radius: 5px; }
 #end-overlay .match-tabelle { width: 100%; }
-#end-overlay .end-knoepfe { display: grid; grid-template-columns: 1fr auto; gap: 10px; width: 100%; max-width: 420px; margin-top: 6px; }
+#end-overlay .end-knoepfe { display: grid; grid-template-columns: 1fr auto; gap: 10px; width: 100%; margin-top: 6px; }
 #end-overlay #rematch-button { font-size: 30px; }
 #end-overlay #end-menu-button { font-size: 22px; padding: 10px 18px; }
 #end-overlay .profil-werte, #end-overlay .match-tabelle { text-align: left; }
@@ -1009,6 +1025,7 @@ select option { background: #14181d; color: var(--ink); }
 @media (max-height: 520px) {
   /* Telefon quer: Kachel so niedrig wie die Nachbarn, Berührfläche bleibt 44 px breit; Dropdown scrollt bei Bedarf. */
   #hud-menue-knopf { min-height: 32px; padding: 3px 8px; }
+  @media (pointer: coarse) { #hud-menue-knopf { min-height: 44px; } }
   #hud-menue-knopf .label { display: none; }
   #hud-menue { top: calc(100% + 4px); max-height: calc(100vh - 56px); padding: 8px; gap: 6px; }
   #hud-menue > button, #hud-menue .musik-schalter { min-height: 44px; }
@@ -1060,7 +1077,7 @@ select option { background: #14181d; color: var(--ink); }
     max-width: calc(100% - 280px); min-width: 0; overflow: hidden; white-space: nowrap;
   }
   #hud-aim.panel > * { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  #hud-aim.panel #hud-kamera { flex: none; padding: 1px 6px; }
+  #hud-aim.panel #hud-kamera { flex: none; padding: 1px 10px; }
   #hud-log {
     top: 48px !important; bottom: auto !important; left: 182px !important; right: 6px !important;
     max-height: 34px; font-size: 11px;
@@ -1603,7 +1620,7 @@ select option { background: #14181d; color: var(--ink); }
   #hud-log { position: absolute !important; width: 1px; height: 1px; max-height: 1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); }
   #einstieg { top: 50px; max-width: min(460px, 62vw); gap: 8px; padding: 4px 4px 4px 10px; font-size: 12px; line-height: 1.25; }
   #einstieg .einstieg-schritt { display: none; }
-  #einstieg button { min-height: 36px; padding: 0 10px; font-size: 12px; }
+  #einstieg button { padding: 0 10px; font-size: 12px; }
 }
 
 /*
@@ -1620,3 +1637,47 @@ select option { background: #14181d; color: var(--ink); }
 /* LADEZEIT: Meldung, wenn der Spielcode nicht nachgeladen werden kann (spielCode.js). */
 #ladefehler { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; }
 #ladefehler .overlay-card { width: min(420px, 92%); display: grid; gap: 12px; }
+
+/* Tippziele auf Touch-Geräten mindestens 44 px (Audit 2026-12-25, F17). */
+@media (pointer: coarse) {
+  #hud-kamera { min-height: 44px; min-width: 44px; justify-content: center; }
+  #menu-overlay details button, #menu-overlay select, #menu-overlay input:not([type='range']), #menu-overlay summary { min-height: 44px; }
+}
+.stat[hidden] { display: none; }
+
+/* Ereignisprotokoll: dunkler Grund und größere Schrift, lesbar vor hellem Himmel (Audit F19). */
+@media not (pointer: coarse) { #hud-log { font-size: 14px; background: rgba(13, 15, 18, 0.86); } }
+
+/* Startbildschirm: Stand des Spielservers (onlineEinstieg.js). */
+.home-status { margin: 0; font-size: var(--fs-m); color: var(--ink); text-align: center; }
+.home-status[hidden] { display: none; }
+.home-status[data-zustand='bereit'] { color: var(--lime); }
+.home-status[data-zustand='aus'] { color: var(--orange); }
+@media (max-height: 520px) { .home-status { grid-column: 2; } .home-marke { grid-row: 1 / span 3; } }
+
+/* Warteraum (warteraum.js). */
+.warteraum-karte { width: min(520px, 94%); gap: 12px; padding: 24px 28px; }
+.warteraum-karte h1 { font-size: 32px; margin: 0; }
+.warteraum-karte h1:focus { outline: none; }
+.warteraum-stand { margin: 0; color: var(--ink-strong); font-size: 17px; }
+.warteraum-plaetze { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.warteraum-plaetze li {
+  display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; font-size: 16px; color: var(--ink);
+  background: var(--panel-2); border: 1px solid var(--panel-edge); border-left: 5px solid var(--team); border-radius: var(--radius-s);
+}
+.warteraum-plaetze li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.warteraum-plaetze li[data-zustand='frei'] { background: transparent; border-style: dashed; border-left-style: solid; }
+.warteraum-plaetze li[data-zustand='getrennt'] span { color: var(--orange); }
+.warteraum-link { display: grid; gap: 4px; font-size: var(--fs-s); color: var(--muted); }
+.warteraum-link input { min-height: 44px; }
+.warteraum-id { margin: 0; font-size: var(--fs-s); color: var(--muted); }
+.warteraum-id b { color: var(--ink); user-select: all; }
+.warteraum-karte .end-knoepfe { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.warteraum-karte .end-knoepfe button { min-height: 44px; font-size: 22px; padding: 8px 18px; }
+@media (max-height: 520px) {
+  .warteraum-karte { width: min(700px, 96%); max-height: calc(100% - 12px); overflow-y: auto; gap: 8px; padding: 12px 18px; }
+  .warteraum-karte h1 { font-size: 24px; }
+  .warteraum-karte .subtitle { display: none; }
+  .warteraum-plaetze { grid-template-columns: 1fr 1fr; }
+  .warteraum-karte .end-knoepfe { position: sticky; bottom: -12px; padding: 6px 0 10px; background: #15191c; }
+}

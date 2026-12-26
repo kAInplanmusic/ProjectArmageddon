@@ -46,13 +46,14 @@ test.describe('Home-Bildschirm', () => {
     expect(await page.evaluate(() => Boolean(window.__PA__?.game?.match))).toBe(false);
   });
 
-  test('Taste verlässt den Home-Bildschirm', async ({ page }) => {
+  test('Eine Taste oder ein Tipp daneben verlässt den Home-Bildschirm nicht (Audit F13)', async ({ page }) => {
     await wartePastSplash(page);
 
     await page.keyboard.press('Space');
+    await page.mouse.click(5, 5);
 
-    await expect(page.locator('#home-screen')).toBeHidden();
-    await expect(page.locator('#menu-overlay')).toBeVisible();
+    await expect(page.locator('#home-screen')).toBeVisible();
+    await expect(page.locator('#menu-overlay')).toBeHidden();
   });
 
   test('Der Splash blendet einen verlassenen Home-Bildschirm nicht wieder ein', async ({ page }) => {
