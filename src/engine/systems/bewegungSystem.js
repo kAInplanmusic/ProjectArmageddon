@@ -24,6 +24,18 @@ import { stoffAm } from '../../shared/stoffkarte.js';
 import { stoffById } from '../../shared/config/stoffe.js';
 
 /**
+ * Schwung auf Eis nach einem Takt (Biomregel 16) — reine Funktion, dieselbe für Motor und Vorhersage im Client.
+ *
+ * @param {number} v - Schwung vorher (px je Takt, mit Vorzeichen)
+ * @param {number|null} wunsch - gewolltes Tempo (Richtung × Tempo) oder `null` ohne Gehabsicht
+ * @param {number} reibung - Reibung des Stoffs unter den Füßen
+ */
+export function glaetteSchwung(v, wunsch, reibung) {
+  if (wunsch !== null) return v + (wunsch - v) * GLAETTE.anlauf;
+  return v * (1 - (GLAETTE.verlust + GLAETTE.verlustJeReibung * reibung));
+}
+
+/**
  * Ein Schritt am Boden — reine Funktion (auch für die Vorhersage im Client).
  *
  * `y` ist die Fußposition der Figur (Mitte − Halbhöhe = Oberfläche der Standzeile). Die Figur steht auf der
@@ -135,9 +147,7 @@ export class BewegungSystem {
     if (absicht && (match.turnPauseMs > 0 || match.activeProjectileCount > 0)) return false;
     const reibung = this.#stoffUnter(id)?.reibung;
     if (!(reibung < GLAETTE.schwelle)) { this.#rutsch = null; return false; }
-    let v = this.#rutsch?.id === id ? this.#rutsch.v : 0;
-    if (absicht) v += (absicht.richtung * this.tempoFuer(id) - v) * GLAETTE.anlauf;
-    else v *= 1 - (GLAETTE.verlust + GLAETTE.verlustJeReibung * reibung);
+    const v = glaetteSchwung(this.#rutsch?.id === id ? this.#rutsch.v : 0, absicht ? absicht.richtung * this.tempoFuer(id) : null, reibung);
     if (Math.abs(v) < GLAETTE.stopp && !absicht) { this.#rutsch = null; return true; }
     const welt = match.world;
     const x = welt.getComponent(id, 'Position', 'x') ?? 0;

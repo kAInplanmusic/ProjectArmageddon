@@ -43,6 +43,7 @@ import { damageTypeName } from '../engine/damageTypes.js';
 import { familieVonArt, FAMILIEN_FARBEN } from './waffenOptik.js';
 import { meldeGefahr } from './figurReaktion.js';
 import { starteEpilog, weltZuFenster } from './todEpilog.js';
+import { zeigeToast } from './toasts.js';
 
 /** Farben des Explosionsblitzes nach der Schadensart (N-08); `null` heißt: der bisherige orange Ton. */
 function blitzFarben(art) {
@@ -218,13 +219,22 @@ function meldeLuecke(schluessel, text) {
   console.warn(text);
 }
 
+/**
+ * Meldung, die niemand übersehen darf: Protokollzeile UND Kurzmeldung (Audit F19). Nur für seltene Wendepunkte
+ * (Ausschalten, Aufgabe, Aussetzen, Mahlstrom, voller Vorrat) — Treffer und Schaden stehen am Spielfeld selbst.
+ */
+const meldeWichtig = (k, text, ton = 'danger') => {
+  k.hud?.log(text, ton);
+  zeigeToast(text, 'notice');
+};
+
 /** „Schild fängt … Schaden ab" — der Text ist in beiden Betriebsarten derselbe. */
 const schildMeldung = (k, n) => k.hud?.log(`Schild fängt ${Math.round(n.absorbed)} Schaden ab`, 'good');
 
 /** Der Mahlstrom zieht sich zusammen — Kontraktion und Meldung. */
 const mahlstromZiehtSich = (k, n) => {
   k.renderer?.applyContraction(n.inset);
-  k.hud?.log('Mahlstrom zieht sich zusammen', 'danger');
+  meldeWichtig(k, 'Mahlstrom zieht sich zusammen');
 };
 
 /**
@@ -234,7 +244,7 @@ const mahlstromZiehtSich = (k, n) => {
 const valhallaVorzeichen = (k, n) => {
   k.renderer?.startValhallaOmen(n.bildSeed);
   k.sound?.verarbeite({ type: 'valhalla_omen' });
-  k.hud?.log('Zwei Raben erscheinen im Blitz am Himmel … Valhalla naht', 'danger');
+  meldeWichtig(k, 'Zwei Raben erscheinen im Blitz am Himmel … Valhalla naht');
 };
 
 /** Weltposition einer Figur für den Klang (leer, wenn unbekannt). */
@@ -939,9 +949,8 @@ export const EREIGNIS_WIRKUNGEN = {
   }),
 
   turn_skipped: beide((k, n) => {
-    k.hud?.log(n.reason === 'passt'
-      ? `${k.nameOf?.(n.playerId)} überspringt den Zug`
-      : `${k.nameOf?.(n.playerId)} setzt aus — eingefroren`, n.reason === 'passt' ? 'accent' : 'danger');
+    if (n.reason === 'passt') k.hud?.log(`${k.nameOf?.(n.playerId)} überspringt den Zug`, 'accent');
+    else meldeWichtig(k, `${k.nameOf?.(n.playerId)} setzt aus — eingefroren`);
   }),
 
   /* Rückzugsfrist nach dem Schuss (Zugregeln 2): nur Anzeige, die Sperre des zweiten Schusses liegt in der Engine. */
@@ -951,7 +960,7 @@ export const EREIGNIS_WIRKUNGEN = {
   }),
 
   aufgegeben: beide((k, n) => {
-    k.hud?.log(`${k.nameOf?.(n.playerId)} gibt auf`, 'danger');
+    meldeWichtig(k, `${k.nameOf?.(n.playerId)} gibt auf`);
   }),
 
   dot_tick: beide((k, n) => {
@@ -1216,7 +1225,7 @@ export const EREIGNIS_WIRKUNGEN = {
   }),
 
   cookie_tobt: mitBuehne('cookie_tobt', (k, n) => {
-    k.hud?.log('Cookie tobt vor Hunger und zerstört alles!', 'danger');
+    meldeWichtig(k, 'Cookie tobt vor Hunger und zerstört alles!');
     k.sound?.verarbeite({ type: 'miau_wut', x: n.x, y: n.y, pegel: 1 });
   }),
 
@@ -1324,7 +1333,7 @@ export const EREIGNIS_WIRKUNGEN = {
    */
   crate_pickup_blocked: beide((k, n) => {
     // Der Vorrat ist voll: das ist der Moment, in dem Abwerfen nötig wird.
-    k.hud?.log('Vorrat voll — erst eine Waffe abwerfen (Q)', 'danger');
+    meldeWichtig(k, 'Vorrat voll — erst eine Waffe abwerfen (Q)');
     k.sound?.verarbeite({ type: 'kiste_voll', ...ortVon(k, n.playerId) });
   }),
 
@@ -1438,10 +1447,8 @@ export const EREIGNIS_WIRKUNGEN = {
   },
 
   /*
-   * Ausschalten — der Text unterscheidet sich: lokal mit dem Namen aus der
-   * Spielerliste, online nüchtern mit „Eine Einheit". (Der Name steht online
-   * in der Spielerliste, die aus dem Snapshot kommt; die Meldung nennt ihn
-   * dort nicht, und daran ändert die Tabelle nichts.)
+   * Ausschalten — der Name kommt lokal aus der Spielerliste des Matches,
+   * online aus dem letzten Snapshot (`nameOf`).
    * 
    * Zeitlupe (C3): Jede Figur, die ausgeschaltet wird, zählt als „tot".
    */
@@ -1451,7 +1458,7 @@ export const EREIGNIS_WIRKUNGEN = {
       // Zeitlupe Zähler: Tote dieses Schusses zählen
       kameraEffekte.zeitlupeTot(1);
       const victim = k.match?.players?.find(player => player.entityId === n.entityId);
-      k.hud?.log(`${victim?.label ?? `Entity ${n.entityId}`} ausgeschaltet`, 'danger');
+      meldeWichtig(k, `${victim?.label ?? `Entity ${n.entityId}`} ausgeschaltet`);
       k.sound?.verarbeite({ type: 'tod', ...ortVon(k, n.entityId) });
       kameraEffekte.todGemeldet({ entityId: n.entityId, ...ortVon(k, n.entityId) }); // TODO 2.9: Kill-Kamera
       { const o = ortVon(k, n.entityId); k.renderer?.merkeGrab?.(n.entityId, o.x, o.y); } // TODO 2.14: dauerhafter Grabstein
@@ -1461,7 +1468,7 @@ export const EREIGNIS_WIRKUNGEN = {
       kameraEffekte.ketteGlied('Figur');
       // Zeitlupe Zähler: Tote dieses Schusses zählen
       kameraEffekte.zeitlupeTot(1);
-      k.hud?.log('Eine Einheit wurde ausgeschaltet', 'danger');
+      meldeWichtig(k, `${k.nameOf?.(n?.entityId) ?? 'Eine Einheit'} ausgeschaltet`);
       k.sound?.verarbeite({ type: 'tod', ...ortVon(k, n?.entityId) });
       kameraEffekte.todGemeldet({ entityId: n?.entityId, ...ortVon(k, n?.entityId) }); // TODO 2.9: Kill-Kamera
       { const o = ortVon(k, n?.entityId); k.renderer?.merkeGrab?.(n?.entityId, o.x, o.y); } // TODO 2.14: dauerhafter Grabstein

@@ -801,4 +801,7 @@ export function zeichneNamensschild(ctx, x, anker, label, anteil, teamFarbe, akt
     ctx.fill();
   }
   ctx.restore();
+  // Belegte Fläche in Kartenkoordinaten (mit Pfeil): Sprechblasen weichen ihr aus.
+  const oben = lage.anker - 22 * s - (aktivPfeil ? 10 * s : 0);
+  return { x: lage.x - (breite * s) / 2, y: oben, breite: breite * s, hoehe: lage.anker - 22 * s + 20 * s - oben };
 }

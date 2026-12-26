@@ -18,3 +18,5 @@ integration/splitter
 integration/menue-einfach
 paket/startfairness
 integration/figur-umriss
+claude/opt-motor
+copilot/endssot-kartengroesse-default
