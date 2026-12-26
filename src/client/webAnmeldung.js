@@ -8,8 +8,8 @@
 import { fehlerText, pruefeRegistrierung, ruf } from './webApi.js';
 
 const CSS = `
-.pa-web-deck{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(10,12,16,.94);color:#e8e8e8;font:16px system-ui,sans-serif;padding:1rem;overflow:auto}
-.pa-web-karte{width:100%;max-width:26rem;background:#171b21;border:1px solid #3a4250;border-radius:.6rem;padding:1.2rem 1.2rem 1rem}
+.pa-web-deck{position:fixed;inset:0;z-index:99999;display:flex;background:rgba(10,12,16,.94);color:#e8e8e8;font:16px system-ui,sans-serif;padding:1rem;overflow:auto}
+.pa-web-karte{margin:auto;width:100%;max-width:26rem;box-sizing:border-box;background:#171b21;border:1px solid #3a4250;border-radius:.6rem;padding:1.2rem 1.2rem 1rem}
 .pa-web-karte h2{margin:0 0 .8rem;font-size:1.3rem}
 .pa-web-karte label{display:block;margin:.6rem 0 .2rem;font-size:.9rem}
 .pa-web-karte input{display:block;width:100%;box-sizing:border-box;font:inherit;padding:.7rem;min-height:44px;border-radius:.4rem;border:1px solid #5a6475;background:#232830;color:#fff}

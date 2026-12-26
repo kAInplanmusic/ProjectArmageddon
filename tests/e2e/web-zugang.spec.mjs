@@ -108,3 +108,16 @@ test('Web-Zugang: Die Rangliste kommt von der Webseite, auch wenn der Spielserve
   await expect(page.locator('#rangliste')).toContainText('1.016 Elo');
   expect(log.aufrufe).toContain('GET bestenliste');
 });
+
+test('Web-Zugang: Registrieren ist im Handy-Querformat vollständig erreichbar (Audit 2026-12-25, F3)', async ({ page }) => {
+  await page.setViewportSize({ width: 750, height: 342 });
+  await vorbereiten(page);
+  await page.getByRole('button', { name: 'Noch kein Konto? Registrieren' }).click();
+  const lage = await page.locator('.pa-web-deck').evaluate(deck => {
+    const oben = () => { deck.scrollTop = 0; return deck.querySelector('.pa-web-karte').getBoundingClientRect().top; };
+    const unten = () => { deck.scrollTop = deck.scrollHeight; return deck.querySelector('.pa-web-karte').getBoundingClientRect().bottom; };
+    return { oben: oben(), unten: unten(), hoehe: innerHeight };
+  });
+  expect(lage.oben, 'der Kartenkopf muss erreichbar sein').toBeGreaterThanOrEqual(0);
+  expect(lage.unten, 'das Kartenende muss erreichbar sein').toBeLessThanOrEqual(lage.hoehe);
+});

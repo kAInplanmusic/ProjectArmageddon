@@ -61,8 +61,8 @@ test('Rückfrage: Tab bleibt im Dialog, Spieltasten erreichen das Spiel nicht', 
   await page.keyboard.press('r');
   await expect(page.locator('#bestaetigung')).toBeVisible();
 
-  // Startpunkt der Fokusfalle: „Ja“, wie beim nativen Dialog dessen OK-Knopf.
-  expect(await aktivesElement(page)).toMatchObject({ id: 'bestaetigung-ja', imDialog: true });
+  // Startpunkt der Fokusfalle: „Nein“ — ein versehentliches Enter (Sprungtaste) verwirft keine Partie (Audit 2026-12-25, F2).
+  expect(await aktivesElement(page)).toMatchObject({ id: 'bestaetigung-nein', imDialog: true });
 
   // Das Spiel dahinter ist nicht bedienbar — nicht nur optisch verdeckt.
   await expect.poll(() => page.evaluate(() => ({
@@ -79,14 +79,14 @@ test('Rückfrage: Tab bleibt im Dialog, Spieltasten erreichen das Spiel nicht', 
     expect(aktiv.imDialog, `Tab ${i + 1} verließ den Dialog (${aktiv.tag}#${aktiv.id})`).toBe(true);
   }
   expect(reihenfolge).toEqual([
-    'bestaetigung-nein', 'bestaetigung-ja',
-    'bestaetigung-nein', 'bestaetigung-ja',
-    'bestaetigung-nein', 'bestaetigung-ja',
-    'bestaetigung-nein', 'bestaetigung-ja',
+    'bestaetigung-ja', 'bestaetigung-nein',
+    'bestaetigung-ja', 'bestaetigung-nein',
+    'bestaetigung-ja', 'bestaetigung-nein',
+    'bestaetigung-ja', 'bestaetigung-nein',
   ]);
 
   await page.keyboard.press('Shift+Tab');
-  expect(await aktivesElement(page)).toMatchObject({ id: 'bestaetigung-nein', imDialog: true });
+  expect(await aktivesElement(page)).toMatchObject({ id: 'bestaetigung-ja', imDialog: true });
 
   /*
    * Spieltasten dürfen den Dialog nicht erreichen: „e“ öffnet sonst das

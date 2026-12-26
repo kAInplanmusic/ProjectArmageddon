@@ -56,6 +56,31 @@ test('Kopfzeile: Spielinfos sichtbar, Musik/Verlassen/Aufgeben erst im geöffnet
   expect(fehler).toEqual([]);
 });
 
+test('Nach dem Schließen per Klick schießt die Leertaste und öffnet das Menü nicht wieder (Audit 2026-12-25, F1)', async ({ page }) => {
+  const fehler = await starte(page);
+  const knopf = page.locator('#hud-menue-knopf');
+  await knopf.click();
+  await expect(page.locator('#hud-menue')).toBeVisible();
+  await knopf.click();
+  await expect(page.locator('#hud-menue')).toBeHidden();
+  await expect(knopf).not.toBeFocused();
+  await page.keyboard.down(' ');
+  await expect.poll(async () => (await zustand(page)).laedt, { message: 'die Leertaste lädt den Schuss' }).toBe(true);
+  await page.keyboard.up(' ');
+  await expect(page.locator('#hud-menue')).toBeHidden();
+  expect(fehler).toEqual([]);
+});
+
+test('„Match verlassen?“: R und dann Enter behält die Partie (Audit 2026-12-25, F2)', async ({ page }) => {
+  const fehler = await starte(page);
+  await page.keyboard.press('r');
+  await expect(page.locator('#bestaetigung')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#bestaetigung')).toBeHidden();
+  expect(await page.evaluate(() => window.__PA__.game.match?.status)).toBe('playing');
+  expect(fehler).toEqual([]);
+});
+
 test('Esc schließt und gibt den Fokus an den Knopf zurück; Tipp daneben schließt und schießt nicht', async ({ page }) => {
   const fehler = await starte(page);
   const knopf = page.locator('#hud-menue-knopf');

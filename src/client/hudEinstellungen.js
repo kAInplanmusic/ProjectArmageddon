@@ -50,7 +50,14 @@ export class HudEinstellungen {
     this.#menue = doc.getElementById('hud-menue');
     if (!this.#wurzel || !this.#knopf || !this.#menue) return;
 
-    this.#knopf.addEventListener('click', () => this.umschalten());
+    this.#knopf.addEventListener('click', e => {
+      if (!this.#offen) { this.oeffne(); return; }
+      // Mit Maus oder Finger geschlossen (`detail > 0`): Die Leertaste gehört wieder dem Schuss (Audit 2026-12-25, F1).
+      // Per Taste geschlossen bleibt der Fokus für die Tab-Navigation am Knopf.
+      const zeiger = e.detail > 0;
+      this.schliesse({ fokus: !zeiger });
+      if (zeiger && this.#doc.activeElement === this.#knopf) this.#knopf.blur();
+    });
     this.#menue.addEventListener('keydown', e => this.#taste(e));
     this.#wurzel.addEventListener('focusout', e => {
       // Fokus wandert per Tab aus Knopf und Dropdown hinaus: schließen, ohne ihn zurückzuholen.
