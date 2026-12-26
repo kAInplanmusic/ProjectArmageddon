@@ -138,7 +138,14 @@ export function planetRundum2(fassung) { return fassung === BIOMREGELN_RUNDUM_2;
  * Grund (volle Kraft, kein Luftsprung-Zuschlag); der Rückwärtssalto geht weiter nur vom Boden. Ohne Fassung 21 (oben).
  */
 export const BIOMREGELN_STRAMPELN = 22;
-export const BIOMREGELN_STANDARD = BIOMREGELN_STRAMPELN;
+/**
+ * Fassung 23 (2026-12-26, EndSSOT 2.5): **Kristall unter der Deckschicht splittert mit.** Bisher zählte nur der häufigste Stoff am
+ * Einschlag; in Kristallwald, -höhle und -archipel liegt Kristall als Ader unter Moos, Schnee oder Fels, deshalb splitterte dort
+ * fast nichts (0 bis 2 Splitter je Partie). Jetzt genügt spröder Stoff (`bruechig` ab `ketteAb`) an mindestens `adernAb` von neun
+ * Messpunkten im Krater. Nur in den Biomen `ADER_BIOME`. Fassung 22 bleibt bitgleich.
+ */
+export const BIOMREGELN_ADERN = 23;
+export const BIOMREGELN_STANDARD = BIOMREGELN_ADERN;
 /** Fassung 19: Dicke, ab der Boden trägt (px), und Kraterradius des Nachgebens. */
 export const LAST = Object.freeze({
   duenn: 4, duennHolz: 6, radius: 7,
@@ -174,7 +181,7 @@ export const BIOM_SCHWERKRAFT_SCHWACH = Object.freeze({
 export function normalisiereBiomregeln(fassung) {
   return fassung === BIOMREGELN_ALT || fassung === BIOMREGELN_STROEMUNG || fassung === BIOMREGELN_SCHWERKRAFT
     || fassung === BIOMREGELN_WASSER || fassung === BIOMREGELN_WASSERLAUF || fassung === BIOMREGELN_TREIBEN
-    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM || fassung === BIOMREGELN_GLAETTE || fassung === BIOMREGELN_AUFPRALL || fassung === BIOMREGELN_WEHE || fassung === BIOMREGELN_LAST || fassung === BIOMREGELN_MOOR || fassung === BIOMREGELN_RUNDUM_2 || fassung === BIOMREGELN_STRAMPELN
+    || fassung === BIOMREGELN_STURZFLUT || fassung === BIOMREGELN_TREIBSAND || fassung === BIOMREGELN_BODEN || fassung === BIOMREGELN_SPLITTER || fassung === BIOMREGELN_SCHWACH || fassung === BIOMREGELN_MITTE || fassung === BIOMREGELN_FIGUR || fassung === BIOMREGELN_ZIELEN || fassung === BIOMREGELN_RUNDUM || fassung === BIOMREGELN_GLAETTE || fassung === BIOMREGELN_AUFPRALL || fassung === BIOMREGELN_WEHE || fassung === BIOMREGELN_LAST || fassung === BIOMREGELN_MOOR || fassung === BIOMREGELN_RUNDUM_2 || fassung === BIOMREGELN_STRAMPELN || fassung === BIOMREGELN_ADERN
     ? fassung : BIOMREGELN_STANDARD;
 }
 
@@ -457,7 +464,13 @@ export const SPLITTER_REGEL = Object.freeze({
   name: 'Splitter', text: 'Spröder Stein und Kristall splittern: Splitter verletzen, wer daneben steht.',
 });
 
+/** Biome, in denen Kristalladern unter der Oberfläche mitsplittern (Fassung 23). */
+const ADER_BIOME = Object.freeze(['kristallhoehle', 'kristallarchipel', 'kristallwald', 'dimensionsriss']);
+/** Fassung 23: dazu `adernAb` = nötige Messpunkte mit sprödem Stoff im Krater. */
+export const SPLITTER_REGEL_ADERN = Object.freeze({ ...SPLITTER_REGEL, adernAb: 1 });
+
 /** Die Splitterregel der Fassung oder `null` (vor 10: Splitter nur als Krater im Gelände). */
-export function splitterRegelFuer(fassung) {
+export function splitterRegelFuer(fassung, biom = null) {
+  if (fassung >= BIOMREGELN_ADERN && ADER_BIOME.includes(biom)) return SPLITTER_REGEL_ADERN;
   return fassung >= BIOMREGELN_SPLITTER ? SPLITTER_REGEL : null;
 }

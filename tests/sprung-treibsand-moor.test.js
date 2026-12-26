@@ -40,7 +40,7 @@ function versunken(biomregeln, art) {
 
 test('Fassung 22 ist Standard, ältere bleiben gültig, Fassung 21 wird nicht mit eingeschaltet', () => {
   assert.equal(BIOMREGELN_STRAMPELN, 22);
-  assert.equal(BIOMREGELN_STANDARD, BIOMREGELN_STRAMPELN);
+  assert.ok(BIOMREGELN_STANDARD >= BIOMREGELN_STRAMPELN);
   for (const f of [20, 21, 22]) assert.equal(normalisiereBiomregeln(f), f);
   assert.equal(planetRundum2(22), false);
 });

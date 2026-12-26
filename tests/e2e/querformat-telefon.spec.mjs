@@ -67,6 +67,11 @@ for (const [breite, hoehe] of [[844, 390], [915, 412]]) {
         '#hud-aim': kraft,
       };
 
+      // Vier Figuren samt Figurenkarte passen ohne Scrollen (EndSSOT 5.18).
+      const liste = await page.locator('#hud-left').evaluate(e => ({ inhalt: e.scrollHeight, platz: e.clientHeight, figuren: e.querySelectorAll('.roster-item').length }));
+      expect(liste.figuren).toBe(4);
+      expect(liste.inhalt).toBeLessThanOrEqual(liste.platz);
+
       for (const k of [...laufKnoepfe, ...aktionsKnoepfe]) {
         for (const [sel, b] of Object.entries(flaechen)) expect(schneidet(k, b), `Touch-Knopf „${k.name}" über ${sel}`).toBe(false);
         expect(k.height, `Touch-Knopf „${k.name}" Berührfläche`).toBeGreaterThanOrEqual(44);

@@ -1582,7 +1582,7 @@ export class Renderer {
     const anker = spriteSkala
       ? entity.y + versatz.dy + FUSS_ABSTAND - SPRITE_HOEHE * spriteSkala * 0.93 - 2 * s
       : entity.y + versatz.dy - 26;
-    zeichneNamensschild(
+    const flaeche = zeichneNamensschild(
       this.ctx, entity.x + versatz.dx, anker, entity.label, ratio,
       TEAM_COLORS[entity.teamId % TEAM_COLORS.length], aktiv, s,
       {
@@ -1598,7 +1598,7 @@ export class Renderer {
         boost: entity.boostMultiplier ?? 1,
         zeit: performance.now() / 1000,
       },
-    );
+    ); if (aktiv) this.tierBuehne.freihalten = flaeche; // Sprechblasen der Tiere decken das Schild der Figur am Zug nicht zu
   }
 
   /**
@@ -2202,6 +2202,7 @@ export class Renderer {
      */
     this.#drawSpuren();
     zeichneSeil(this.ctx, state.seil, state.entities ?? []); // Seil unter der Figur (`seilZeichnen.js`)
+    this.tierBuehne.freihalten = null;
     this.#drawEntities(state.entities ?? [], state.activePlayerId, aim, state.klassen, state.statuses ?? null);
     this.#drawFaelle();
     this.#drawFigurEffekte();

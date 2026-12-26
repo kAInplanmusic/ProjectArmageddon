@@ -86,7 +86,7 @@ import { TierHud } from './tierHud.js';
 import { SeilSteuerung } from './seilSteuerung.js';
 import { KLASSEN_STANDARD } from '../shared/config/klassen-fassung.js';
 import { WIND_JE_ZUG } from '../shared/config/wind.js'; import { meldeBiomregel, meldeWasserregel, schwerkraftFaktor, bremsAnteilDerKarte, glattAnteilDerKarte, sandAnteilDerKarte } from './biomregelAnzeige.js'; import { HagelAnzeige } from './hagelAnzeige.js'; // Hagel (HAGEL-1)
-import { LaufVorhersage } from './laufVorhersage.js'; import { GeheimGaenge, fuelleFuerAnzeige } from './geheimgang.js';
+import { LaufVorhersage, reibungAus } from './laufVorhersage.js'; import { GeheimGaenge, fuelleFuerAnzeige } from './geheimgang.js';
 import { exposeDebugApi } from './debugApi.js';
 import { verarbeiteLokal, verarbeiteOnline, EreignisDedup } from './ereignisse.js';
 import { klassifiziereEinschlag, wasserAusLinie, wasserAusFeld } from '../shared/einschlag.js';
@@ -1501,7 +1501,7 @@ class Game {
       // Neue Sitzung beim Server: die Takte zählen von vorn, alte Dedup-Schlüssel gelten nicht mehr.
       if (!payload.resumed) this.ereignisDedup.zuruecksetzen();
       // AERO: Windfassung der Partie für die Bahnvorschau (fehlt sie: alte Partie, Faktor 1).
-      this.remoteWindFassung = payload.windFassung ?? null; this.remoteZentrum = gueltigesZentrum(payload.schwerkraftZentrum); this.remoteFigurZentrum = (payload.biomregeln ?? 0) >= 13 ? this.remoteZentrum : null; this.renderer.planetZentrum = this.remoteFigurZentrum; this.zielZentrum = (payload.biomregeln ?? 0) >= 14 ? this.remoteFigurZentrum : null; meldeBiomregel(this.hud, { biom: payload.biom, biomregeln: payload.biomregeln, seed: payload.seed });
+      this.remoteWindFassung = payload.windFassung ?? null; this.remoteBiomregeln = payload.biomregeln ?? 0; this.remoteZentrum = gueltigesZentrum(payload.schwerkraftZentrum); this.remoteFigurZentrum = (payload.biomregeln ?? 0) >= 13 ? this.remoteZentrum : null; this.renderer.planetZentrum = this.remoteFigurZentrum; this.zielZentrum = (payload.biomregeln ?? 0) >= 14 ? this.remoteFigurZentrum : null; meldeBiomregel(this.hud, { biom: payload.biom, biomregeln: payload.biomregeln, seed: payload.seed });
       if (payload.seed !== null && payload.seed !== undefined) {
         // Die Ausrichtung kommt vom Server (neue Lobbys: immer Querformat; eine wiederhergestellte alte ggf. Hochformat).
         this.#buildRemoteTerrain(terrainQuelleFuer(payload, { preset, kartentyp }));
@@ -1884,7 +1884,7 @@ class Game {
       const pos = this.laufVorhersage.anzeige(amZug, {
         isSolid: (x, y) => (x < 0 || x >= terrain.width || y >= terrain.height ? true : y < 0 ? false : Boolean(terrain.bitmap[y * terrain.width + x])),
         breite: terrain.width, jetzt: performance.now(), snapshotAt: this.network.letzterSnapshotMs,
-        klassen: KLASSEN_STANDARD, zentrum: this.remoteFigurZentrum ?? null, // Biomregel 13: Gehen auf dem Planeten
+        klassen: KLASSEN_STANDARD, zentrum: this.remoteFigurZentrum ?? null, tick: snapshot.tick, reibungAn: this.remoteBiomregeln >= 16 ? reibungAus(this.renderer.stoffkarte) : null, // Biomregel 13: Gehen auf dem Planeten, 16: Rutschen auf Eis
       });
       amZug.x = pos.x;
       amZug.y = pos.y;

@@ -68,6 +68,8 @@ export const AUFTRITTE = Object.freeze({
 export class TierBuehne {
   #teilchen = [];
   #blasen = [];
+  /** Fläche `{x, y, breite, hoehe}` des Namensschilds der Figur am Zug: Blasen steigen darüber (setzt der Renderer). */
+  freihalten = null;
   #auftritt = null;
   /** Von `main.js` je Bild gesetzt: Die Kamera zeigt gerade einen Schuss (`kameraRegie.besetzt`). `null` = keine Kamera. */
   kameraBesetzt = null;
@@ -614,7 +616,7 @@ export class TierBuehne {
     for (const b of this.#blasen) {
       const ort = b.wer === 'guenther' ? this.#guenther : b.wer === 'cookie' ? this.#cookie : null; // andere Sprecher (Ereignisse) bleiben am Ort
       // Die Blase folgt dem Tier (es läuft weiter), ohne Tier bleibt sie, wo sie entstand.
-      zeichneBlase(ctx, b, ort ? ort.x : b.x, ort ? ort.y : this.#blasenBoden(b));
+      zeichneBlase(ctx, b, ort ? ort.x : b.x, ort ? ort.y : this.#blasenBoden(b), this.freihalten);
     }
     if (this.#cookie && this.#miauPegel > 0.05) zeichneMiauWellen(ctx, this.#cookie, this.#miauPegel, this.#zeit);
   }
@@ -691,17 +693,26 @@ function zeichneTeilchen(ctx, t) {
   ctx.restore();
 }
 
-function zeichneBlase(ctx, b, x, bodenY) {
+/** Unterkante einer Blase, die `frei` nicht überdeckt: bei Überschneidung steigt sie über die Fläche (mit Zipfel). */
+export function blaseAusweichen({ x, y, breite, hoehe }, frei) {
+  if (!frei) return y;
+  const quer = x - breite / 2 < frei.x + frei.breite && frei.x < x + breite / 2;
+  const hoch = y - hoehe < frei.y + frei.hoehe && frei.y < y + 7;
+  return quer && hoch ? frei.y - 9 : y;
+}
+
+function zeichneBlase(ctx, b, x, bodenY, frei = null) {
   const alpha = Math.max(0, Math.min(1, Math.min(b.rest, 0.4) / 0.4));
   const gross = 10 + b.pegel * 7;
   // Über dem Namensbalken von Cookie (−92) bzw. über Günthers Rücken; lautere Blasen steigen höher.
-  const y = bodenY - (b.wer === 'cookie' ? 104 : 38) - b.pegel * 6 - (1 - alpha) * 6;
+  const wunschY = bodenY - (b.wer === 'cookie' ? 104 : 38) - b.pegel * 6 - (1 - alpha) * 6;
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.font = `bold ${gross}px sans-serif`;
   ctx.textAlign = 'center';
   const breite = ctx.measureText(b.text).width + 14;
   const hoehe = gross + 9;
+  const y = blaseAusweichen({ x, y: wunschY, breite, hoehe }, frei);
   ctx.fillStyle = 'rgba(255,255,255,0.94)';
   ctx.strokeStyle = b.farbe ?? '#222';
   ctx.lineWidth = 1.5 + b.pegel;

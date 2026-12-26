@@ -99,6 +99,11 @@ export function reichweitenText(waffe, kartenbreite = null) {
  * damit alte Aufzeichnungen verändert). Steht am Ende, damit die Zifferntasten gleich bleiben.
  */
 export const SEIL_ID = 'seil';
+/** Symbol der Seil-Kachel: aufgerolltes Seil mit Haken. */
+const SEIL_SYMBOL = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">'
+  + '<g stroke="#14181d" stroke-width="7"><ellipse cx="17" cy="32" rx="11" ry="9"/><path d="M27 28C31 21 29 17 35 13"/><path d="M35 13V6M35 13c-7-1-9 5-6 9M35 13c7-1 9 5 6 9"/></g>'
+  + '<g stroke="#d9a866" stroke-width="3.6"><ellipse cx="17" cy="32" rx="11" ry="9"/><ellipse cx="17" cy="32" rx="5.5" ry="4"/><path d="M27 28C31 21 29 17 35 13"/></g>'
+  + '<g stroke="#dfe6ee" stroke-width="3.4"><path d="M35 13V6M35 13c-7-1-9 5-6 9M35 13c7-1 9 5 6 9"/></g></svg>';
 function seilEintrag(gewaehlt) {
   return {
     weaponId: SEIL_ID,
@@ -302,6 +307,13 @@ export class WaffenMenue {
       bild.height = 40;
       bild.src = url;
       bild.addEventListener('error', () => bild.remove());
+      zeile.append(bild);
+    } else if (b.weaponId === SEIL_ID) {
+      // Das Seil hat kein Katalogbild: gezeichneter Haken am Seil (nur Zierde, der Name steht daneben).
+      const bild = doc.createElement('span');
+      bild.className = 'wm-icon wm-icon-seil';
+      bild.setAttribute('role', 'presentation');
+      bild.innerHTML = SEIL_SYMBOL;
       zeile.append(bild);
     }
     const name = doc.createElement('span');

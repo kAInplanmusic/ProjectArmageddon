@@ -132,6 +132,8 @@ export function charakterFuerIndex(index) {
 /** Richtungen der Splitterstreuung (Bildschirmkoordinaten, y nach unten): vorberechnet, keine Winkelfunktion. */
 /** Biomregel 10: Mindestradius eines Kraters, der splittert (sonst 12). */
 const SPLITTER_AB_RADIUS = 6;
+/** Biomregel 23: Messpunkte für spröde Adern (Anteile des Kraterradius; keine Winkelfunktion). */
+const ADER_PUNKTE = [[0, 0], [0.9, 0], [-0.9, 0], [0, 0.9], [0, -0.9], [0.6, 0.6], [-0.6, 0.6], [0.6, -0.6], [-0.6, -0.6]];
 const SPLITTER_RICHTUNGEN = [
   [1, 0], [0.906, 0.423], [0.643, 0.766], [0.259, 0.966], [-0.259, 0.966],
   [-0.643, 0.766], [-0.906, 0.423], [-1, 0], [0.94, -0.342], [-0.94, -0.342],
@@ -244,7 +246,7 @@ export class Zerstoerung {
       }
       radius = Math.round(radius * w.radius);
       tiefe = radius > 5 ? Math.max(40, Math.round(tiefe * w.tiefe)) : 100;
-      nebenbrueche = w.nebenbrueche;
+      nebenbrueche = w.nebenbrueche || this.#adernbrueche(x, y, radius);
       zusatz = w.reaktion ? { stoff: key, reaktion: w.reaktion } : { stoff: key };
     }
     this.#terrain.punchCrater(x, y, radius, tiefe);
@@ -670,6 +672,24 @@ export class Zerstoerung {
         world.setComponent(b.id, 'Velocity', 'y', 0);
       }
     }
+  }
+
+  /** Biomregel 23: Nebenbrüche durch spröde Adern (Kristall unter Moos, Schnee, Fels) im Krater; 0 ohne Regel. Vor dem Stanzen gelesen. */
+  #adernbrueche(x, y, radius) {
+    const regel = this.#splitterRegel;
+    if (!regel?.adernAb) return 0;
+    let punkte = 0;
+    let brueche = 0;
+    for (const [dx, dy] of ADER_PUNKTE) {
+      const px = Math.round(x + dx * radius);
+      const py = Math.round(y + dy * radius);
+      if (px < 0 || py < 0 || px >= this.#breite || py >= this.#hoehe || !this.#terrain.isSolid(px, py)) continue;
+      const { bruechig } = stoffById(stoffAm(this.#stoff, px, py));
+      if (bruechig < regel.ketteAb) continue;
+      punkte += 1;
+      brueche = Math.max(brueche, bruechig);
+    }
+    return punkte >= regel.adernAb ? brueche : 0;
   }
 
   /** Zerstörungscharakter am Einschlag: Splitterstreuung, Erdbeben, Rutschen der Figuren am Rand. */

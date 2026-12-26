@@ -1,6 +1,6 @@
 # ProjectArmageddon — EndSSOT und einzige Aufgabenliste
 
-Stand: 2026-12-20. **Dies ist die einzige Arbeits- und Planliste.** Alle früheren Listen sind hier eingeflossen
+Stand: 2026-12-26. **Dies ist die einzige Arbeits- und Planliste.** Alle früheren Listen sind hier eingeflossen
 (`MASTERDOTO.md`, `docs/p0-balance-offen.md`, `docs/plan-produktion.md`, `docs/letzter-halt-plan.md`, die Übergaben
 `docs/UEBERGABE-*.md`, `docs/TODO-report.json`, `bgworker-todo.json`, die Arbeitsliste des Agenten). Ihr alter Inhalt
 steht in Git (`git log --all -- <Datei>`). Was welche Datei enthält: `README.md`; welche Quelle verbindlich ist:
@@ -34,7 +34,7 @@ sind aber keine Listen.
 
 | Bereich | Stand |
 |---|---|
-| Fassungen (Standard neuer Partien, Stand 2026-12-02) | Gelände 23 (`GELAENDE_GEHEIM`), Ereignisse 16 (`EREIGNISSE_DEALER`), Waffen 24 (`WAFFEN_BOOT`), Kit 5 (`KIT_AUSRUESTUNG`), Klassen `KLASSEN_NEU`, Seil 3, Biomregeln 22 (`BIOMREGELN_STRAMPELN`; 21 bleibt aus), Bodenobjekte 12 (`BODENOBJEKTE_PLATTEN_2`), Feuer 5 (`FEUER_HITZEWAFFE`), Zerstörung 8 (`ZERSTOERUNG_HOLZ`), Zugregeln 3 |
+| Fassungen (Standard neuer Partien, Stand 2026-12-02) | Gelände 23 (`GELAENDE_GEHEIM`), Ereignisse 16 (`EREIGNISSE_DEALER`), Waffen 24 (`WAFFEN_BOOT`), Kit 5 (`KIT_AUSRUESTUNG`), Klassen `KLASSEN_NEU`, Seil 3, Biomregeln 23 (`BIOMREGELN_ADERN`; 21 bleibt aus), Bodenobjekte 12 (`BODENOBJEKTE_PLATTEN_2`), Feuer 5 (`FEUER_HITZEWAFFE`), Zerstörung 8 (`ZERSTOERUNG_HOLZ`), Zugregeln 3 |
 | Zeilenbudgets | `src/engine/match.js` ≤ 2790 Zeilen (`tests/zeilenbudget.test.js`) |
 | Tests | `npm test` 2026-12-20: 3488 bestanden, 0 fehlgeschlagen, 1 übersprungen; `npm run check:docs` grün |
 | Wunschbild | `docs/SSOT.md`, Teil D (verbindliche Fassung); die Lücken stehen hier unter 2.12 und 2.13 |
@@ -70,20 +70,8 @@ Online entsteht `MatchStats` erst, wenn Figuren im Zustand stehen; ein Zugbeginn
 Jetzt übernimmt `fuettereOnlineKennzahl` (`src/client/onlineKennzahlen.js`) die Runde zusätzlich aus dem Snapshot (nur nach
 oben). Test in `tests/online-kennzahlen.test.js`; die Spec lief danach 6 von 6 grün.
 
-**CI-P0 abgeschlossen bis auf die Owner-Settings (2026-12-18):** Haupt-Lauf grün
-[49988656185](https://github.com/kAInplanmusic/ProjectArmageddon/actions/runs/49988656185)
-(Stand `2809e98e`); Suite in CI geteilt (Entscheidung „Ja aufteilen“): Required-Job
-**„Lint, Tests & Build“** = Lint + Gates + `npm run test:unit` + Build, **7m15s**; Lauf
-[50392115620](https://github.com/kAInplanmusic/ProjectArmageddon/actions/runs/50392115620)
-komplett grün (dazu nicht blockierender Job „Langzeit-Tests (tests/langsam/)“, 4m54s, und
-die vier E2E-Teile). **Offen (Owner, Admin-Rechte — `gh api` dazu liefert 403):**
-(1) [Settings → Actions → General](https://github.com/kAInplanmusic/ProjectArmageddon/settings/actions):
-Approval-Policy ohne Einschränkung (kein „Require approval for …“), „Allow all actions and
-reusable workflows“; (2) [Settings → Branches](https://github.com/kAInplanmusic/ProjectArmageddon/settings/branches)
-→ Schutzregel für `main`: Required Status Check **`Lint, Tests & Build`** (optional zusätzlich
-die vier `Browser-Tests (Teil n/4)`), „Require branches to be up to date“; bewusst **nicht**
-required: `Langzeit-Tests (tests/langsam/)` und `Balance-Bericht`; (3) Beleg „Protection aktiv“
-hier nachtragen.
+**CI-P0 abgeschlossen (geprüft 2026-12-26):** Schutz für `main` ist aktiv, Pflichtprüfung „Lint, Tests & Build“; die
+Langzeit-Tests und die vier Browser-Teile laufen daneben mit.
 
 ## 2. Spiel: nächste Bauschritte (in dieser Reihenfolge)
 
@@ -143,8 +131,7 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
   2 Teich, 1 Klippe). Die Bild-Erkennung zählt jetzt Pakete, die sich bewegen und unter denen kein Wasser steht (die Ufermaske
   zählt in Höhlen den gemalten Höhlenhintergrund als Fels und übersah die Fälle dort); der Fuß ergibt sich aus dem tiefsten Paket.
   Fassung 24 bitgleich. Tests `tests/mehr-wasserfaelle.test.js` (Höhle, Klippe, Strand ohne Fall, Höchstzahl/Abstand, Menükarten).
-  **Offen:** Klippen-Fälle sind selten (1 auf 12 Karten: offene Meeresspalten neben hohen Wänden gibt es kaum); Laufvorhersage
-  online mit Glätte.
+  **Offen:** Klippen-Fälle sind selten (1 auf 12 Karten: offene Meeresspalten neben hohen Wänden gibt es kaum).
 - **Wo:** `src/shared/terrainKomposition.js` (Zonen bauen; dort entstehen Höhlen und Inseln),
   Wasser-Startfeld in `src/engine/waterField.js`, Fassung in `src/shared/config/gelaende.js`.
 - **Wie:** Neue Geländefassung. In Höhlenzonen (Funktion für Höhlen in `terrainKomposition.js`) den tiefsten Hohlraum
@@ -210,7 +197,8 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
   (flache Strecke): 60 Takte Gehen 59 statt 79 px, danach 31 px Rutschen. In der Eiswüste liegt das Eis unter 14 px
   Schnee: es wird frei, wo Explosionen den Schnee abtragen oder Wasser gefriert. Hinweiszeile „Glatteis“, wenn auf
   mindestens 10 % der Oberfläche Eis bis 24 px tief liegt (Eiswüste: 27 %). Test `tests/eis-glaette.test.js`.
-  Online sagt die Laufvorhersage das Rutschen nicht voraus (der Server korrigiert).
+  Online rechnet die Laufvorhersage Anlauf und Rutschen seit 2026-12-26 mit derselben Formel vor (`glaetteSchwung`; Schwung
+  aus zwei Snapshots gemessen, `src/client/laufVorhersage.js`, Test `tests/lauf-vorhersage-eis.test.js`).
 - **Sumpf steht (Biomregel-Fassung 20, 2026-12-02):** Sumpfschlamm (`swamp_sludge`) wird Moor (`MOOR`): hält fest wie Treibsand,
   schwächer (seitlich ×0,5, Einsinken ×0,6), Springen trägt heraus, Schaden nur untergetaucht und 6 statt 14 Leben je Sekunde.
   Gemessen am `CharacterSystem` im Becken (4 s): Schaden unter der Hälfte, langsamer vorwärts und tiefer, Sprung trägt heraus
@@ -221,8 +209,11 @@ Daneben gilt 2.1 (Sichtabnahme am Gerät) weiter mit Vorrang, sobald der Auftrag
   der Rückwärtssalto geht weiter nur vom Boden, gewöhnliches Wasser bleibt wie es war. Fassung 20 bitgleich. Fassung 21 (radialer
   Boden auf dem Planeten) wird NICHT mit eingeschaltet (`planetRundum2` fragt genau 21 ab); wird sie freigegeben, bekommt sie eine
   neue Nummer. Test über den echten Sprungweg: `tests/sprung-treibsand-moor.test.js`. Offen: Spielgefühl am Gerät.
-- **Offen:** Laufvorhersage online mit Glätte;
-  Splitter wirken in Kristallarchipel und Kristallwald nicht (Oberfläche nicht spröde genug); eine Hinweiszeile.
+- **Kristalladern splittern mit (Biomregel-Fassung 23, 2026-12-26):** In Kristallhöhle, -archipel, -wald und Dimensionsriss genügt
+  Kristall irgendwo im Krater (vorher zählte nur der häufigste Stoff, meist Moos, Schnee oder Fels). Gemessen (Bot-Partien, je
+  Biom Seeds 1–3): Archipel 27–63 Splitterkrater je Partie (vorher 0–2), Höhle 27–72 (0–3), Wald 5–22 (2), Dimensionsriss 5–23
+  (1–2). Splitterschaden 0–48 je Partie. Fassung 22 bitgleich. Test `tests/langsam/biomregeln-adern.test.js`.
+- **Offen:** eine Hinweiszeile zu den Splittern; Spielgefühl der Kristallkarten.
 - **Wo:** Biomregeln `src/shared/config/biomregeln.js` (neue Fassung 11), Bewegung `src/engine/physics/`, Stoffe
   `src/shared/config/stoffe.js` (Sprödigkeit), Hinweis `src/client/biomregelAnzeige.js`.
 - **Abnahme:** Fassung mit Marke, Goldwerte, `npm run balance:regelkontrolle -- --von=10 --bis=11`.
@@ -405,7 +396,6 @@ Wiederholung mit 48 Seeds, wenn sich Gewichte ändern.
 | ID | Arbeit | Wo |
 |---|---|---|
 | 5.2 OPT-1/2/7 | Match-Code wird seit 2026-12-22 im Leerlauf vorgeladen, Kartentexturen kommen vor Effekt-Sheets (Match läuft ab Klick 2,97 → 1,18 s bei 1,6 Mbit/s). **Offen:** „Menü bedienbar“ unverändert 3,41 s; dafür müsste der Renderer-Stapel (rund 854 von 2015 kB unminifiziert) erst nach dem Menü geladen werden, großer Umbau an `main.js` und der Debug-API der E2E-Specs. Die Bilder der Tiere und Besucher sind seit 2026-12-22 keine einzelnen Module mehr (`tierBilder.js`: 85 → 20 Skriptdateien im Bau, Hauptbaustein 387 → 384 kB gepackt) | `src/client/main.js`, `src/client/spielCode.js` |
-| 5.3 OPT-3 | `npm test` dauert 13–25 min: langsame Dateien in einen eigenen Lauf trennen | `package.json` (`test:unit`), `scripts/` |
 | 5.4 ENG-12 | `renderer.js` in `node --test` nicht ladbar (`import.meta.glob`): Logik in eigene Module | `src/client/rendererLogik.js` als Muster |
 | 5.5 QA-5 | Geprüft 2026-12-22 (Profil ohne GPU): Speicherbereinigung nur rund 0,1 ms je Bild, Wasser-ImageData wird schon wiederverwendet, Partikel sind gedeckelt. Vignette, Sturm und Dunst werden jetzt einmal gemalt statt je Bild. **Offen:** Auflegen der Geländeschicht (6–8 ms) und skalierte Nebeltexturen am Telefon (rund 10 ms) sind die größten Posten; Gewinn auf echten Geräten messen (`PA_URL=… node scripts/browser-perf.mjs --telefon`). Zwischenbild der generativen Kulisse verworfen: p95 teils schlechter | `renderer.js`, `wetterZeichnen.js` |
 | 5.6 KLEIN | N-46, ENG-6 und ENG-7 sind im Code schon umgesetzt (geprüft 2026-12-22). **Offen:** eigene Integrationsschleife der Zielsuche in `shooting.js` neben `integrateStep`; TER-2 `pruefeSpielbarkeit` „zu nadelig“; TER-3 Doku-/Ordnungspunkte I–L | `src/engine/` |
@@ -419,14 +409,13 @@ Wiederholung mit 48 Seeds, wenn sich Gewichte ändern.
 | 5.14 DEEP-REVIEW / CODE | Erledigt/triagiert 2026-12-17: `scripts/check-syntax.mjs` verwendet `fileURLToPath`; `messseite.js` ist direkt in `messung.html` eingebunden, `webStart.js` wird vom Web-Build bzw. Web-Zugangstest dynamisch geladen. `MUNITION_STUFEN` hat keine aktuelle Verwendung, bleibt aber als vorbereitete AAB-11-Regel im internen Modul und ist nicht Teil des Engine-Barrels. Die übrigen statischen Zählungen (109 Exporte, 15 Namensdopplungen, Ausnahme `TOENE`, 191 TODO/FIXME) sind Heuristiken/Bestandsaufnahmen, keine bestätigten Laufzeitfehler. | `scripts/check-syntax.mjs`, `src/client/`, `src/engine/aab.js` |
 | 5.15 DEEP-REVIEW / MESSUNG | Ausreißer 2026-12-22 profiliert und gesenkt (bitgleich): Sandverwehung beim Zugbeginn und Geländetests trockener Wasserzellen. Große Karten, 21 660 Ticks: Maximum 73,8 → 27,6 ms, p99 10,2 → 5,1 ms, Ticks über 16,7 ms 27 → 2. **Offen:** Restspitze rund 27 ms (Speicherbereinigung und Wasser) auf stabilem Rechner nachmessen | `src/engine/waterField.js`, `src/engine/sandWehe.js` |
 | 5.17 NETZ | Seit 2026-12-22: Herzschlag (30 s), Rückstau-Grenzen, Kompression ab 1 KiB. **Offen:** CPU-Last der Kompression bei vielen Clients messen (`npm run measure:load`), Betrieb hinter Caddy und auf dem iPhone prüfen; `createDistHandler` liefert ohne Proxy unkomprimiert aus | `src/server/netzGrenzen.js`, `src/server/herzschlag.js` |
-| 5.18 TELEFON-HUD | Gefunden 2026-12-22 (844 × 390): Figurenliste mit vier Figuren und Statusmarke höher als ihr Platz (187 gegen 154 px); Seil-Kachel im Waffenmenü ohne Symbol; Günthers Sprechblase kann das Namensschild der aktiven Figur verdecken | `src/client/hud.js`, `waffenMenue.js` |
 | 5.16 DEEP-REVIEW / TESTS | Erledigt 2026-12-17: Rate-Limit-Test vertraut einem expliziten Proxy; Paketstand-Test umgeht nicht die Signaturpflicht; Kartenwahl prüft den Lite-Sperrhinweis getrennt. `npm test`: 3.396 bestanden, 0 fehlgeschlagen, 1 übersprungen. E2E-Vollauf: 397 bestanden, 0 fehlgeschlagen, 28 vorgesehene Überspringungen. Vite-Persistenz für Testserver deaktiviert (`PA_PERSISTENCE=off`); Reconnect wartet auf erneute Verbindung und Vollsnapshot. Figuren-E2E wartet auf gerenderte Pose, HUD-Test auf Ende der Tier-Kamerafahrt, Terrain-Preset isoliert Seeds in Browserkontexten. Messseiten-E2E nutzt für den nicht aussagekräftigen Testlauf eine kleinere Ansichtsfläche, behält aber alle sieben Szenen und Prüfungen bei (der bisherige Lauf endete im größten Szenario mit einem speicherbedingten Browserabsturz). Keine Tests gelöscht oder abgeschwächt. | `tests/`, `tests/e2e/`, Playwright/Vite-Testaufbau |
 
 ## 6. Konten, Web-Zugang, Betrieb
 
 | ID | Arbeit |
 |---|---|
-| 6.1 WWW-1 | Cloudflare (kein Netlify): Einstieg gebaut und getestet (`functions/`, D1, `_headers`, `_routes.json`). Offen beim Auftraggeber: Projekt anlegen, D1 und Bindung `DB`, `nodejs_compat`, Secrets, DNS und Zertifikat für www, alte Netlify-Seite `proarmgame` und Netlify-DNS abschalten. Hashes der Umgebung als `pbkdf2$20000$` neu erzeugen. Erste Abnahme: Rechenzeit der Passwortprüfung im kostenlosen Tarif, Dauer des Not-aus-Aufrufs (`docs/zugang-www.md`) |
+| 6.1 WWW-1 | Cloudflare (kein Netlify): Einstieg gebaut und getestet (`functions/`, D1, `_headers`, `_routes.json`). Projekt, D1-Bindung `DB`, `nodejs_compat` und beide Domains stehen (geprüft 2026-12-26). Offen beim Auftraggeber: `PA_KONTEN_SAAT`, `PA_REGISTRIER_HASH` und `PA_WEB_PASSWORT_HASH` von Klartext auf Secret umstellen; alte Netlify-Seite `proarmgame` abschalten, falls noch vorhanden. Erste Abnahme: Rechenzeit der Passwortprüfung im kostenlosen Tarif, Dauer des Not-aus-Aufrufs (`docs/zugang-www.md`) |
 | 6.2 KONTO-2/3 | Profil (Foto, Biografie, angepinnte Einheit) und Scoreboard aus der Nutzerdatenbank (`src/server/konto.js`, `src/client/kontoMenue.js`); Kennzahlen Sprünge, Selbsttreffer, Schaden je Einheit und Waffe erfassen (`src/shared/stats.js`) |
 | 6.3 ABBILD | Abbild am 2026-12-22 aufgefrischt (aefaba8, Smoke-Test 7 von 7, Selbstabschaltung nachgewiesen), Webseite auf demselben Stand. Seit 2026-12-23 gleicht der Server seinen Stand bei jedem Start selbst mit der Webseite ab (`tests/server-stand-abgleich.test.js`). Testlauf 2026-12-23 auf echtem Hetzner: Abgleich aus altem Abbild bestätigt (4d19b4f → 138220c, rund 2 min), Kette mit zwei Konten als E2E (`web-kette.spec.mjs`). **Offen:** Start und Not-aus einmal per Knopf auf der Live-Seite; GitHub-Secret `HCLOUD_TOKEN` fehlt, darum prüft der Zeitplan von `server-hochfahren.yml` nichts; Zugangsdaten bei Cloudflare von Klartext auf Secret umstellen |
 | 6.4 KNOTEN | Nur wenn der Auftraggeber mietet (`AGENTS.md` §5/§7): Firewall `deploy/firewall.nft`, Zertifikat, systemd-Units und Idle-Timer, Marker `ist-gemietet`, Belege in `docs/betrieb-INSTANZ.md`, `systemctl list-timers` als Nachweis |
@@ -505,6 +494,7 @@ Agentenumgebung abbricht.
 | `claude/repo-aufraeumen-reddit` | Übernommen: `docs/werbung/reddit-post.md`; Probe-Workflow `bildvergleich-probe.yml` entfernt |
 | `experiment/boden-hell` | Verworfen: Auftraggeber wählte am 2026-11-27 den Mittelweg (in `main`) |
 | `claude/qv6-*`, `claude/wasserlauf-ausbau`, `claude/balance-rollen-2026-11-18`, `integration/splitter`, `integration/menue-einfach`, `paket/startfairness` | Inhalt gleichwertig in `main` (rebasiert gemergt) |
+| `claude/opt-motor` (2ab2890), `copilot/endssot-kartengroesse-default` (35cabb9, PR 41) | Geprüft 2026-12-26: Inhalt in `main` (PR 62 bzw. PR 54); steht in `branch-verworfen.txt`. **Offen (Auftraggeber):** Workflow „Branches aufräumen“ mit `verworfene: true`, `dry_run: false` starten |
 | `origin/pr/33`, `origin/pr/34` | Veraltete PR-Refs; die Inhalte sind laut vorherigem Branch-Review bereits in `main`, kein erneuter Merge |
 
 Falls nach dem Lauf noch ein Branch übrig ist: `git fetch --prune`, dann für ihn `git cherry origin/main origin/<branch>`;
