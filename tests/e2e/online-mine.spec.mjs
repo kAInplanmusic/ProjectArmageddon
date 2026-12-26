@@ -45,7 +45,8 @@ test.afterAll(async () => { await stoppeTestserver(server?.process); });
 
 // Geländefassung 15 zieht für Seed 3 eine andere Karte (Durchgangstor); der Fall ist mit der Engine neu gesucht.
 // Geländefassung 18 (Inselumrisse) ändert die Karte von Seed 3 erneut; wieder mit der Engine gesucht (Seed 6, Winkel 0,8, Kraft 60). Die Vorprüfung setzt jetzt alle Fassungen wie der Server (auch Seil, Wind, Hagel, Biomregeln, Zugpause 0).
-const FALL = { seed: 6, winkel: 0.8, kraft: 60 };
+// Klassenfassung 4 gibt dem Nahkampf Tempo 1,00 statt 0,75: Kraft 45 ergibt dieselbe Flugbahn wie vorher 60.
+const FALL = { seed: 6, winkel: 0.8, kraft: 45 };
 const LOBBY = { teams: 2, playersPerTeam: 1, preset: 'hills', kartentyp: 'autonom', biom: 'klassisch' };
 const MELDUNG = /^(Eine Mine explodiert|Superexplosion!|Blindgänger!)/;
 const MATCH_BEREIT_MS = 60_000;

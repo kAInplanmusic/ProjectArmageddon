@@ -302,6 +302,11 @@ export async function behandle(req, depsIn = {}) {
       const r = await dienst.passwortAendern({ nutzer, altes: b.altes, neues: b.neues });
       return r.ok ? antwort(200, { ok: true }, setzeCookie(r.nutzer)) : ablehnung(r);
     }
+    if (aktion === 'konto-loeschen' && req.method === 'POST') {
+      const b = await koerper();
+      const r = await dienst.kontoLoeschen({ nutzer, passwort: b.passwort });
+      return r.ok ? antwort(200, { ok: true }, { 'set-cookie': cookieLoeschen }) : ablehnung(r);
+    }
     if (aktion === 'spieltoken' && req.method === 'POST') {
       const x = stelleSpieltokenAus(k.spielGeheimnis, { nutzerId: nutzer.id, name: nutzer.name }, t);
       return antwort(200, { token: x.token, laeuftAb: x.laeuftAb, name: nutzer.name });

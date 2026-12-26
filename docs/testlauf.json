@@ -1,17 +1,17 @@
 {
   "unit": {
-    "tests": 3488,
-    "bestanden": 3487,
+    "tests": 3558,
+    "bestanden": 3557,
     "rot": 0,
     "uebersprungen": 1,
-    "dateien": 418,
-    "datum": "2026-12-21",
-    "commit": "d14860d80f0eeaeed8d5dad1e0665913b125c3e6"
+    "dateien": 434,
+    "datum": "2026-12-26",
+    "commit": "74a0b25"
   },
   "e2e": {
-    "tests": 425,
-    "spezifikationen": 83,
-    "datum": "2026-12-17",
-    "commit": "d9bfe1ff"
+    "tests": 454,
+    "spezifikationen": 89,
+    "datum": "2026-12-26",
+    "commit": "74a0b25"
   }
 }

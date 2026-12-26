@@ -83,11 +83,16 @@ test('class-balance nennt Fassung 3 mit drei Klassen und Fassung 1 mit neun Komb
    * Fassung 3 hat drei Klassen ohne Archetypen; für Altreplays listet
    * `--klassen=1` weiterhin 3 Klassen × 3 Archetypen = 9 Kombinationen.
    */
-  const neu = fahreAus('class-balance.mjs');
+  const neu = fahreAus('class-balance.mjs', ['--klassen=3']);
   const neuZeilen = neu.split('\n').filter(z => /^\S+\s+([\d.]+\s+){4}[\d.]+$/.test(z));
   assert.equal(neuZeilen.length, 3, `Fassung 3: ${neuZeilen.length} Klassen genannt, erwartet 3`);
   assert.match(neu, /Fassung 3 \(keine Archetypen\)/);
   assert.match(neu, /gleiche Summe der wirksamen Faktoren/);
+
+  // Ohne Angabe: der heutige Standard (Fassung 4, Nahkampf mit Tempo 1,00) — die Beschriftung muss dazu passen.
+  const standard = fahreAus('class-balance.mjs');
+  assert.match(standard, /Fassung 4 \(keine Archetypen\)/);
+  assert.match(standard, /nahkampf +1\.30 +0\.75 +1\.00 +1\.20/);
 
   const alt = fahreAus('class-balance.mjs', ['--klassen=1']);
   const altZeilen = alt.split('\n').filter(z => /^\S+\/\S+\s+\d/.test(z));

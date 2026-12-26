@@ -206,6 +206,30 @@ export class NutzerDienst {
     return fehler(409, 'konflikt', 'Gleichzeitige Änderung, bitte erneut versuchen');
   }
 
+  // ---- Löschen ----
+  /**
+   * Löscht das eigene Konto endgültig: Datensatz (Name, E-Mail, Passworthash, Profil, Statistik), Rangliste und die Belegung von
+   * Name und Adresse. Passwort nötig. Der Datensatz geht zuerst: Ohne ihn gilt keine Sitzung mehr, spätere Meldungen des
+   * Spielservers legen nichts neu an, und ein verwaister Name wäre wieder frei (`#reserviere`). Bricht der Aufruf danach ab,
+   * bleibt nur ein Ranglisteneintrag; deshalb wird die Rangliste noch vor Name und Adresse geräumt.
+   */
+  async kontoLoeschen({ nutzer, passwort }) {
+    if (await this.gesperrt(`p:${nutzer.id}`, SPERRE.name)) return fehler(429, 'gesperrt', 'Zu viele Versuche. Bitte in 15 Minuten erneut.');
+    if (typeof passwort !== 'string' || !(await pruefeGeheimnis(passwort.slice(0, PASSWORT_MAX), nutzer.passwortHash))) {
+      await this.fehlversuch(`p:${nutzer.id}`); await this.sleep(400);
+      return fehler(403, 'passwort_falsch', 'Das Passwort ist falsch');
+    }
+    await this.s.loesche('nutzer', nutzer.id);
+    await this.s.loesche('wertung', nutzer.id);
+    for (const [bereich, klein] of [['namen', nutzer.nameKlein], ['emails', nutzer.emailKlein]]) {
+      const key = schluesselHash(klein);
+      if ((await this.s.lies(bereich, key))?.wert.id === nutzer.id) await this.s.loesche(bereich, key);
+    }
+    await this.entlaste(`p:${nutzer.id}`);
+    this.log('nutzer_geloescht', { id: nutzer.id });
+    return { ok: true };
+  }
+
   // ---- Saat ----
   /**
    * Legt die festen Konten aus `PA_KONTEN_SAAT` an (JSON-Liste `[{name, email, hash}]`, nur Hashes). Idempotent:

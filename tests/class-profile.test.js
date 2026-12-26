@@ -16,7 +16,7 @@ import {
   combatProfile,
   allCombatProfiles,
 } from '../src/shared/config/classes.js';
-import { KLASSEN_ALT, KLASSEN_STANDARD } from '../src/shared/config/klassen-fassung.js';
+import { KLASSEN_ALT, KLASSEN_NEU, KLASSEN_STANDARD } from '../src/shared/config/klassen-fassung.js';
 
 /**
  * Kampfprofil: eine Regel, eine Stelle.
@@ -38,7 +38,7 @@ const BASE_HEALTH = 100;
 
 // ------------------------------------------------------- Wirksame Faktoren
 
-test('Fassung 3: Die wirksamen Faktoren der drei Klassen sind festgehalten', () => {
+test('Fassungen 3 und 4: Die wirksamen Faktoren der drei Klassen sind festgehalten', () => {
   // Absichtlich als Tabelle: Ändert jemand die Balance, muss er hier
   // vorbeikommen und die Zahl bewusst anpassen — statt sie zu übersehen.
   const erwartet = {
@@ -47,8 +47,10 @@ test('Fassung 3: Die wirksamen Faktoren der drei Klassen sind festgehalten', () 
     okkultist: { health: 0.7, damage: 1.25, speed: 1.25, mobility: 0.8 },
   };
 
-  for (const profil of allCombatProfiles(KLASSEN_STANDARD)) {
-    const soll = erwartet[profil.classId];
+  // Fassung 4 (Standard) ändert nur die Abschussgeschwindigkeit des Nahkampfs.
+  const erwartet4 = { ...erwartet, nahkampf: { ...erwartet.nahkampf, speed: 1.0 } };
+  const paare = [[KLASSEN_NEU, erwartet], [KLASSEN_STANDARD, erwartet4]].flatMap(([f, t]) => allCombatProfiles(f).map(p => [p, t[p.classId]]));
+  for (const [profil, soll] of paare) {
     assert.ok(soll, `Unerwartete Klasse im Profil: ${profil.classId}`);
     assert.equal(profil.archetypeId, null, `${profil.classId}: Archetyp muss neutral sein`);
     assert.equal(profil.healthMultiplier.toFixed(9), soll.health.toFixed(9), `${profil.classId}: Leben`);
@@ -99,7 +101,7 @@ test('Fassungen 1 und 2: Die alten neun Kombinationen bleiben bitgleich', () => 
 test('Das Profil entsteht aus den Rohdaten, nicht aus einer zweiten Formel', () => {
   // Fassung 3: Klasse pur, Archetyp neutral (Faktor 1,0).
   for (const classId of CLASS_IDS) {
-    const profil = combatProfile(classId, 'occultist', null, KLASSEN_STANDARD);
+    const profil = combatProfile(classId, 'occultist', null, KLASSEN_NEU);
     const klasse = CLASS_DEFINITIONS[classId];
 
     assert.equal(profil.healthMultiplier, klasse.health);

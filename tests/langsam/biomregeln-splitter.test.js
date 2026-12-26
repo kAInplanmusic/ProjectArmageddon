@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import {
   BIOMREGELN_BODEN, BIOMREGELN_SPLITTER, BIOMREGELN_STANDARD, SPLITTER_REGEL, normalisiereBiomregeln, splitterRegelFuer,
 } from '../../src/shared/config/biomregeln.js';
+import { KLASSEN_NEU, KLASSEN_STANDARD } from '../../src/shared/config/klassen-fassung.js';
 import { spiele } from '../../scripts/bot-partien.mjs';
 
 test('Marke: 10 ist der Standard, 9 bleibt gültig', () => {
@@ -22,9 +23,9 @@ test('Marke: 10 ist der Standard, 9 bleibt gültig', () => {
 });
 
 /** Bot-Partie in der Burg; zählt Splittertreffer und liefert ihre Folge. */
-function burg(seed, biomregeln) {
+function burg(seed, biomregeln, klassen = KLASSEN_NEU) {
   const folge = [];
-  const r = spiele(seed, 4, { extra: { biom: 'burg', biomregeln }, ereignis: liste => {
+  const r = spiele(seed, 4, { extra: { biom: 'burg', biomregeln, klassen }, ereignis: liste => {
     for (const e of liste) if (e.type === 'splitter_treffer') folge.push(`${e.payload.entityId}@${e.payload.x},${e.payload.y}`);
   } });
   return { folge, schaden: r.schaden };
@@ -40,4 +41,6 @@ test('Burg: Splitter treffen erst ab Fassung 10, deterministisch', () => {
     treffer += a.folge.length;
   }
   assert.ok(treffer > 0, 'in drei Burg-Partien trifft mindestens ein Splitter');
+  // Seeds 1–3 sind mit Klassenfassung 3 gemessen; mit dem heutigen Standard wirft der Nahkampf weiter und die Partien laufen anders.
+  assert.ok(burg(4, BIOMREGELN_SPLITTER, KLASSEN_STANDARD).folge.length > 0, 'auch mit der heutigen Klassenfassung trifft ein Splitter');
 });

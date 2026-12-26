@@ -32,6 +32,10 @@ async function vorbereiten(page, { eingeloggt = false } = {}) {
       zustand = 'bereit'; return route.fulfill({ status: 202, json: { zustand: 'startet' } });
     }
     if (pfad === 'passwort-aendern') return route.fulfill(body.altes === 'altespw' ? { json: { ok: true } } : { status: 403, json: { fehler: 'Das alte Passwort ist falsch' } });
+    if (pfad === 'konto-loeschen') {
+      if (body.passwort !== 'altespw') return route.fulfill({ status: 403, json: { fehler: 'Das Passwort ist falsch' } });
+      angemeldet = false; return route.fulfill({ json: { ok: true } });
+    }
     return route.fulfill({ status: 404, json: {} });
   });
   await page.goto('/');
@@ -97,6 +101,20 @@ test('Web-Zugang: bestehende Sitzung überspringt den Login; Läuft der Server, 
   await expect(page.locator('.pa-web-deck')).toHaveCount(0);
   await expect(page.locator('#pa-web-status')).toHaveText('Passwort geändert.');
   await page.getByRole('button', { name: 'Abmelden' }).click();
+  await expect(page.getByRole('dialog', { name: 'Anmelden' })).toBeVisible();
+});
+
+test('Web-Zugang: Konto löschen fragt nach dem Passwort und führt zurück zur Anmeldung', async ({ page }) => {
+  await vorbereiten(page, { eingeloggt: true });
+  await page.click('#reiter-knopf-online');
+  await page.getByRole('button', { name: 'Konto löschen' }).click();
+  const dlg = page.getByRole('dialog', { name: 'Konto löschen' });
+  await expect(dlg).toContainText('endgültig gelöscht');
+  await dlg.getByLabel('Passwort zur Bestätigung').fill('falsch');
+  await dlg.getByRole('button', { name: 'Endgültig löschen' }).click();
+  await expect(dlg.getByRole('alert')).toHaveText('Das Passwort ist falsch');
+  await dlg.getByLabel('Passwort zur Bestätigung').fill('altespw');
+  await dlg.getByRole('button', { name: 'Endgültig löschen' }).click();
   await expect(page.getByRole('dialog', { name: 'Anmelden' })).toBeVisible();
 });
 

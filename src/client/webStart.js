@@ -15,7 +15,7 @@
 import { loescheSitzung, serverBasis, setzeBestenlisteQuelle, speichereSitzung } from './konto.js';
 import { statusText, versionenPassen, ruf, fehlerText } from './webApi.js';
 import { setzeServerstand } from './onlineEinstieg.js';
-import { stilEinfuegen, zeigeAnmeldung, zeigePasswortDialog } from './webAnmeldung.js';
+import { stilEinfuegen, zeigeAnmeldung, zeigeKontoLoeschen, zeigePasswortDialog } from './webAnmeldung.js';
 
 export { versionenPassen };
 const TAKT_MS = 5000;
@@ -68,7 +68,9 @@ export async function starteWebStart(doc = document) {
     pw.onclick = async () => { if (await zeigePasswortDialog(doc)) meldung('Passwort geändert.'); };
     const aus = el('button', { type: 'button', textContent: 'Abmelden' });
     aus.onclick = async () => { await ruf('logout', 'POST', {}); await abgelaufen(); };
-    kopf.append(pw, aus);
+    const weg = el('button', { type: 'button', textContent: 'Konto löschen' });
+    weg.onclick = async () => { if (await zeigeKontoLoeschen(doc)) await abgelaufen(); };
+    kopf.append(pw, aus, weg);
 
     const code = el('input', { type: 'text', id: 'pa-startcode', name: 'startcode', autocomplete: 'off', autocapitalize: 'none', spellcheck: false, maxLength: 200 });
     const beschriftung = el('label', { htmlFor: 'pa-startcode', textContent: 'Startcode' });

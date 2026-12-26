@@ -3,7 +3,9 @@
 Ein rundenbasiertes Artillerie-Spiel für den Browser. Zwei oder mehr Teams stehen auf einer zerstörbaren Karte und
 schießen abwechselnd aufeinander. Jeder Schuss reißt Gelände weg, und was weg ist, bleibt weg. Wind, Wasser,
 Kisten, Minen und Fässer sorgen dafür, dass keine Runde wie die andere läuft. Gespielt wird am Handy, am Tablet oder
-am Rechner, allein am Gerät oder online gegeneinander.
+am Rechner, online gegeneinander.
+
+**Im Browser:** <https://www.projectarmageddon.de> (Anmeldung nötig; ein Spielserver muss laufen).
 
 ## Auf einen Blick
 
@@ -11,25 +13,33 @@ am Rechner, allein am Gerät oder online gegeneinander.
 |---|---|
 | **Spielart** | Rundenbasiert, 2D, ein Zug je Team, Zugzeit begrenzt |
 | **Geräte** | Handy und iPad zuerst (Touch-Bedienung), Tastatur und Maus ebenso; nur Querformat |
-| **Mehrspieler** | Am selben Gerät oder online über einen Server (Lobby-ID teilen, beitreten). Es gibt keine Computergegner: jedes Team spielt ein Mensch |
+| **Mehrspieler** | Nur online über einen Server (Lobby-ID teilen, beitreten). Es gibt keine Computergegner und kein Spiel ohne Server: Jedes Team spielt ein Mensch |
 | **Welten** | 20 Biome, darunter Vulkan, Kristallhöhlen, Dschungel, Eiswüste, Korallenriff, Asteroidenfeld, Planet und Tiefsee. Manche ändern die Regeln: Strömung, geringe Schwerkraft, fließendes oder giftiges Wasser |
 | **Karten** | Jede Karte entsteht aus einer Zahl (Seed): Inseln, Höhlen, Schluchten, Ruinen, runde Planeten. Größen von „klein“ bis „kolossal“, mehrere Formate (quer, 1:1, breit) |
 | **Fraktionen** | 9 Fraktionen mit je 9 Figuren (81 Figuren) |
 | **Waffen** | 150 Waffen. Jede Figur startet mit 5 festen Waffen ohne Munitionsgrenze, Seil und Gleitschirm und einer eigenen Spezialwaffe. 11 Waffen sind legendär, jede Fraktion hat eine. Weitere Waffen kommen aus Kisten |
 | **Besonderes** | Elemente wirken aufeinander (Feuer, Eis, Gift, Lava, Wasser), aufstellbare Geschütze, ein Kartenportal, Günther und Cookie als Störenfriede, Mahlstrom zum Partieende |
 
-## Spielen
+## Klassen
+
+| Klasse | Stärken | Schwächen |
+|---|---|---|
+| **Nahkampf** | Hält am meisten aus, springt am höchsten | Trifft schwächer |
+| **Fernkampf** | Überall in der Mitte | Keine besondere Stärke |
+| **Okkultist** | Trifft am härtesten, schießt am weitesten | Wenig Leben, springt am niedrigsten |
+
+In den Testpartien gewinnen alle drei etwa gleich oft (`docs/balance-nahkampf-2026-12-26.md`).
+
+## Auf dem eigenen Rechner starten
 
 ```bash
 npm install
-npm run dev        # öffnet das Spiel unter http://127.0.0.1:5173
+npm run server     # Spielserver auf Port 3000
+npm run dev        # Spiel unter http://127.0.0.1:5173
 ```
 
-Auf dem Startbildschirm startet **Spielen** sofort eine Partie mit zufälliger Welt. **Anpassen** öffnet das Menü
-(Teams, Karte, Biom, Fraktionen).
-
-Online spielen: `npm run server` starten, im Menü unter **Server** `http://127.0.0.1:3000` eintragen. Der erste
-Spieler erstellt die Lobby, die anderen treten mit der angezeigten Lobby-ID bei. Ohne Origin-Liste
+Im Menü unter **Server** `http://127.0.0.1:3000` eintragen. Der erste Spieler erstellt die Lobby, die anderen treten mit
+der angezeigten Lobby-ID bei. Ohne Serveradresse startet nur der Entwicklungsmodus eine Partie; er dient zum Ausprobieren. Ohne Origin-Liste
 (`PA_ERLAUBTE_ORIGINS`) nimmt der Server jeden Origin an — beim öffentlichen Binden warnt er beim Start
 (`origin_policy_offen`), mit `PA_ORIGIN_STRENG=1` startet er ohne Liste gar nicht; Details `docs/betrieb.md`.
 
@@ -55,6 +65,7 @@ Spieler erstellt die Lobby, die anderen treten mit der angezeigten Lobby-ID bei.
 
 - **Es ist ein Entwicklungsstand**, kein fertiges Spiel. Die Balance ist gemessen, aber noch nicht mit Menschen
   getestet (siehe `docs/EndSSOT.md`, Abschnitt 8).
+- **Konto:** Wer auf der Webseite angemeldet ist, kann sein Konto im Reiter „Online“ selbst löschen.
 - **Fortschritt liegt im Browser.** Profil, Erfolge und Statistik werden lokal gespeichert; im Profil gibt es
   „Fortschritt sichern“ und „Sicherung laden“.
 - **Alte Aufzeichnungen bleiben abspielbar.** Jede Regeländerung bekommt eine Fassungsnummer; eine Partie spielt immer
@@ -72,7 +83,7 @@ nicht von der ISC-Lizenz erfasst.
 ## Stand der Prüfungen
 
 <!-- testzahlen:start (erzeugt von scripts/check-docs.mjs --schreiben, nicht von Hand ändern) -->
-- Unit/Integration (`npm test`): **3488 Tests**, 3487 grün, 1 übersprungen, 0 rot; 418 Testdateien beim Lauf (2026-12-21, Stand `d14860d80f0eeaeed8d5dad1e0665913b125c3e6`).
-- Browser-E2E (`npx playwright test --list`): **425 Tests in 83 Spezifikationen** (Zählung 2026-12-17, Stand `d9bfe1ff`; das ist eine Zählung, kein Lauf).
+- Unit/Integration (`npm test`): **3558 Tests**, 3557 grün, 1 übersprungen, 0 rot; 434 Testdateien beim Lauf (2026-12-26, Stand `74a0b25`).
+- Browser-E2E (`npx playwright test --list`): **454 Tests in 89 Spezifikationen** (Zählung 2026-12-26, Stand `74a0b25`; das ist eine Zählung, kein Lauf).
 - Aktuelle Dateizahlen: `npm run check:docs` (zählt die getrackten Dateien). Erfassen: `npm run testlauf:erfassen`. Verlauf: `git log -p -- docs/testlauf.json`.
 <!-- testzahlen:ende -->

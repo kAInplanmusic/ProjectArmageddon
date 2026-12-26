@@ -22,7 +22,7 @@ import {
 } from '../src/shared/config/classes.js';
 import { launchSpeedMultiplier } from '../src/shared/launchSpeed.js';
 import {
-  KLASSEN_ALT, KLASSEN_SCOUT, KLASSEN_NEU, KLASSEN_STANDARD, normalisiereKlassen, klassenWerte,
+  KLASSEN_ALT, KLASSEN_SCOUT, KLASSEN_NEU, KLASSEN_WURF, KLASSEN_STANDARD, normalisiereKlassen, klassenWerte,
 } from '../src/shared/config/klassen-fassung.js';
 
 // Kit 4 ausdrücklich: Die Goldwerte dieser Datei sind mit dem Start-Kit vor der Startausrüstung (Kit 5, TODO 2.17) gemessen.
@@ -43,7 +43,9 @@ function spiele(extra = {}) {
 
 test('Marke: Standard ist Fassung 3, 1/2/3 sind gültig, Unbekanntes fällt auf 3, der Motor ohne Angabe bleibt bei 1', () => {
   assert.equal(KLASSEN_NEU, 3);
-  assert.equal(KLASSEN_STANDARD, KLASSEN_NEU);
+  assert.equal(KLASSEN_WURF, 4);
+  assert.equal(KLASSEN_STANDARD, KLASSEN_WURF);
+  assert.equal(normalisiereKlassen(4), KLASSEN_WURF);
   assert.equal(normalisiereKlassen(1), KLASSEN_ALT);
   assert.equal(normalisiereKlassen(2), KLASSEN_SCOUT);
   assert.equal(normalisiereKlassen(3), KLASSEN_NEU);
@@ -60,7 +62,7 @@ test('Marke: Standard ist Fassung 3, 1/2/3 sind gültig, Unbekanntes fällt auf 
 test('Fassung 3: drei Klassen, keine Archetypen, gleiche Summe der wirksamen Faktoren', () => {
   assert.deepEqual([...CLASS_IDS], ['nahkampf', 'fernkampf', 'okkultist'],
     'CLASS_IDS ist der Snapshot-Vertrag — die Reihenfolge darf sich nicht ändern');
-  const profile = allCombatProfiles(KLASSEN_STANDARD);
+  const profile = allCombatProfiles(KLASSEN_NEU);
   assert.equal(profile.length, 3);
   assert.ok(profile.every(p => p.archetypeId === null), 'Fassung 3 führt keine Archetypen');
 
@@ -138,6 +140,20 @@ test('Abschussgeschwindigkeit, Anzeige und Gegenspiel folgen der Fassung', () =>
   assert.equal(classCounterplay(KLASSEN_ALT).scout.profil.wucht, 0.7);
   assert.equal(classCounterplay(KLASSEN_SCOUT).scout.profil.wucht, 0.85);
   assert.equal(classCounterplay(KLASSEN_NEU).nahkampf.profil.wucht, 0.75);
+});
+
+test('Fassung 4: der Nahkampf wirft so weit wie der Fernkampf, alles andere bleibt wie in Fassung 3', () => {
+  const tempo = (classId, klassen) => launchSpeedMultiplier({ classId: CLASS_IDS.indexOf(classId), klassen });
+  assert.equal(tempo('nahkampf', KLASSEN_NEU), 0.75, 'Fassung 3 unverändert');
+  assert.equal(tempo('nahkampf', KLASSEN_WURF), tempo('fernkampf', KLASSEN_WURF));
+  for (const id of CLASS_IDS) {
+    const { launchSpeedMultiplier: a, ...alt } = combatProfile(id, null, null, KLASSEN_NEU);
+    const { launchSpeedMultiplier: b, ...neu } = combatProfile(id, null, null, KLASSEN_WURF);
+    assert.deepEqual(neu, alt, `${id}: Leben, Schaden, Beweglichkeit`);
+    if (id !== 'nahkampf') assert.equal(b, a, id);
+    assert.equal(uebersichtFuerHilfe(KLASSEN_WURF).klassen.find(k => k.id === id).wirksam.tempo, b, `${id}: Hilfe zeigt den Motorwert`);
+    assert.equal(uebersichtFuerHilfe(KLASSEN_NEU).klassen.find(k => k.id === id).wirksam.tempo, a);
+  }
 });
 
 test('Fassung 3: Hilfe bietet nur die drei Klassen, keine Archetypen', () => {
