@@ -31,6 +31,9 @@
  *   fernkampf  Leben 1,00 · Schaden 1,00 · Tempo 1,00 · Bewegl. 1,00 = 4,00
  *   okkultist  Leben 0,70 · Schaden 1,25 · Tempo 1,25 · Bewegl. 0,80 = 4,00
  *
+ * Seit Klassenfassung 4 wirft der Nahkampf mit Tempo 1,00 (vorher erreichte er den Gegner vom Start aus nie); die Siegquote
+ * blieb dabei gleich (`docs/balance-nahkampf-2026-12-26.md`).
+ *
  * Gemessen mit `npm run balance:classes`; die Begründung steht bei den Werten.
  * Weil der Archetyp in Fassung 3 neutral ist, ist Tempo = Schaden (`power`).
  *
@@ -54,7 +57,7 @@ export { istKlassenfassungNeu };
 export const CLASS_DEFINITIONS = Object.freeze({
   nahkampf: Object.freeze({
     drag: 1.2, mass: 1.3, power: 0.75, speed: 1.2, health: 1.3,
-    erklaerung: 'Hält am meisten aus, kommt aber nur auf kurze Distanz heran — der Anker eines Teams.',
+    erklaerung: 'Hält am meisten aus und springt am höchsten, trifft aber schwächer — der Anker eines Teams.',
   }),
   fernkampf: Object.freeze({
     drag: 1.0, mass: 1.0, power: 1.0, speed: 1.0, health: 1.0,
@@ -224,7 +227,7 @@ export function combatProfile(classId, archetypeId, sidegradeId = null, klassen 
 
   if (neu) {
     // Archetyp neutral: kein zweiter Faktor, keine zweite Tabelle.
-    const basisTempo = classDef.power;
+    const basisTempo = classDef.launch ?? classDef.power; // Fassung 4: eigener Wert des Nahkämpfers
     return Object.freeze({
       classId: gewaehltClassId,
       archetypeId: null,
@@ -359,7 +362,8 @@ export function uebersichtFuerHilfe(fassung = KLASSEN_STANDARD) {
  * Verglichen werden die vier Achsen, die der Motor tatsächlich liest
  * (`combatProfile()`): Leben, Wucht (Schaden), Reichweite (Tempo),
  * Beweglichkeit. Eine Klasse ist gegen eine andere stark, wenn sie sie auf mehr
- * Achsen übertrifft als unterliegt; bei Gleichstand bleibt `starkGegen` `null`.
+ * Achsen übertrifft als unterliegt; bei Gleichstand bleibt `starkGegen` `null`. Bei den drei Klassen (Fassung ≥ 3) zählt erst
+ * ein Vorsprung von zwei Achsen: Nahkampf liegt in Fassung 4 um eine Achse vor Fernkampf, gewinnt gemessen aber nur 50 %.
  * Eine erfundene Zuordnung wäre eine Anzeige, die eine Balance behauptet, die
  * es nicht gibt.
  *
@@ -382,6 +386,7 @@ export function classCounterplay(klassen = KLASSEN_STANDARD) {
     { id: 'beweglichkeit', wert: p => p.mobilityMultiplier, vorteil: 'springt höher' },
   ];
 
+  const mindestens = neu ? 2 : 1;
   const ergebnis = {};
   for (const classId of ids) {
     const eigene = profile[classId];
@@ -395,8 +400,8 @@ export function classCounterplay(klassen = KLASSEN_STANDARD) {
         return { classId: andere, vorteile, nachteile, saldo: vorteile.length - nachteile.length };
       });
 
-    const kandidatenStark = bewertet.filter(e => e.saldo > 0).sort((a, b) => b.saldo - a.saldo);
-    const kandidatenSchwach = bewertet.filter(e => e.saldo < 0).sort((a, b) => a.saldo - b.saldo);
+    const kandidatenStark = bewertet.filter(e => e.saldo >= mindestens).sort((a, b) => b.saldo - a.saldo);
+    const kandidatenSchwach = bewertet.filter(e => e.saldo <= -mindestens).sort((a, b) => a.saldo - b.saldo);
     const stark = kandidatenStark[0] ?? null;
     const schwach = kandidatenSchwach[0] ?? null;
 

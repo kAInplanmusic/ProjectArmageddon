@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 import { CLASS_IDS, classCounterplay, combatProfile, istKlassenfassungNeu } from '../src/shared/config/classes.js';
-import { KLASSEN_STANDARD } from '../src/shared/config/klassen-fassung.js';
+import { KLASSEN_NEU, KLASSEN_STANDARD } from '../src/shared/config/klassen-fassung.js';
 import { TERRAIN_PRESETS, TERRAIN_AFFINITY } from '../src/shared/terrainGen.js';
 
 const hier = dirname(fileURLToPath(import.meta.url));
@@ -142,13 +142,23 @@ test('Fassung 3: gleiche Summe bedeutet keine Netto-Überlegenheit', () => {
    * die Anzeige bei Gleichstand NICHTS behauptet (statt einen Gegner zu
    * erfinden) und dass die drei Klassen wirklich gleichauf sind.
    */
-  const cp = classCounterplay();
+  const cp = classCounterplay(KLASSEN_NEU);
   for (const classId of CLASS_IDS) {
     const p = cp[classId].profil;
     assert.equal((p.leben + p.wucht + p.reichweite + p.beweglichkeit).toFixed(9), '4.000000000',
       `${classId}: Summe der wirksamen Faktoren ist nicht 4,00`);
     assert.equal(cp[classId].starkGegen, null,
       `${classId}: bei gleicher Summe darf keine Netto-Überlegenheit behauptet werden`);
+  }
+});
+
+test('Fassung 4: eine einzelne Achse Vorsprung ist keine behauptete Überlegenheit', () => {
+  // Der Nahkampf wirft jetzt so weit wie der Fernkampf und liegt damit eine Achse vorn. Gemessen gewinnt er gegen ihn 24 von 48
+  // Partien (`docs/balance-nahkampf-2026-12-26.md`); „stark gegen Fernkampf“ wäre eine falsche Anzeige.
+  const cp = classCounterplay(KLASSEN_STANDARD);
+  for (const classId of CLASS_IDS) {
+    assert.equal(cp[classId].starkGegen, null, classId);
+    assert.equal(cp[classId].schwachGegen, null, classId);
   }
 });
 

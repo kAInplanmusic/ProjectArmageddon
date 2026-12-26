@@ -211,7 +211,8 @@ const STANDARD_FASSUNGEN = {
   // Günther und Cookie fest auf Fassung 4: Die Goldwerte sind davor gemessen; Fassung 5 (Götter-Launen, TODO 2.13o) ändert, wann sie da sind.
   schaden: schaden.SCHADEN_STANDARD, guenther: guenther.GUENTHER_PERKS_FASSUNG, cookie: cookie.COOKIE_MALI_FASSUNG, feuer: feuer.FEUER_STANDARD,
   // Zugregeln fest auf Fassung 2: Die Goldwerte unten sind mit 5 s Rückzug gemessen; Fassung 3 (TODO 2.8, 3 s) ändert den Verlauf.
-  bewegung: bewegung.BEWEGUNG_STANDARD, zugregeln: zugregeln.ZUGREGELN_RUECKZUG, klassen: klassen.KLASSEN_STANDARD,
+  bewegung: bewegung.BEWEGUNG_STANDARD, zugregeln: zugregeln.ZUGREGELN_RUECKZUG, klassen: klassen.KLASSEN_NEU, // Goldwerte mit Klassenfassung 3 gemessen
+ 
   // Bodenobjekte fest auf Fassung 8: Die Goldwerte sind davor gemessen; Fassung 9 (Biomobjekte aller Sonderbiome) ändert, was liegt.
   bodenobjekte: bodenobjekte.BODENOBJEKTE_PORTAL, seil: seil.SEIL_STANDARD, wind: wind.WIND_STANDARD,
 };
