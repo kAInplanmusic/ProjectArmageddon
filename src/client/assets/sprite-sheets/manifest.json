@@ -111,7 +111,16 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "zustand:0, Skala 0.79 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)"
+   "hockeHerkunft": "zustand:0, Skala 0.79 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "beasts/11_ember-tails": {
    "aktion": "beasts/11_ember-tails__aktion.webp",
@@ -189,7 +198,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "beasts/21_cosmic-meditate": {
    "aktion": "beasts/21_cosmic-meditate__aktion.webp",
@@ -350,7 +368,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "datacult/11_synapse-streamer": {
    "aktion": "datacult/11_synapse-streamer__aktion.webp",
@@ -511,7 +538,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "machina/01_slasher-cyber-jax": {
    "aktion": "machina/01_slasher-cyber-jax__aktion.webp",
@@ -537,7 +573,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "machina/02_hydra-titan-mech": {
    "aktion": "machina/02_hydra-titan-mech__aktion.webp",
@@ -589,7 +634,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "machina/11_heavy-battery-moerser-bot": {
    "aktion": "machina/11_heavy-battery-moerser-bot__aktion.webp",
@@ -614,7 +668,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "machina/12_ordnance-rail-viper": {
    "aktion": "machina/12_ordnance-rail-viper__aktion.webp",
@@ -640,7 +703,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "machina/20_grid-drifter-datastream": {
    "aktion": "machina/20_grid-drifter-datastream__aktion.webp",
@@ -665,7 +737,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "machina/21_proxy-glitch-hack": {
    "aktion": "machina/21_proxy-glitch-hack__aktion.webp",
@@ -691,7 +772,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "machina/22_overlord-kernel-panic": {
    "aktion": "machina/22_overlord-kernel-panic__aktion.webp",
@@ -716,7 +806,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "pirates/00_captain-sven": {
    "aktion": "pirates/00_captain-sven__aktion.webp",
@@ -964,12 +1063,12 @@
    "walk": "pixel/00_nullpointer-exception__walk.webp",
    "zustand": "pixel/00_nullpointer-exception__zustand.webp",
    "rollen": {
-    "hocke": 4,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1004,191 +1103,12 @@
    "walk": "pixel/01_pyrofox-a__walk.webp",
    "zustand": "pixel/01_pyrofox-a__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
-   },
-   "gehen": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "gehenOk": 8
-  },
-  "pixel/02_pyrofox-b": {
-   "aktion": "pixel/02_pyrofox-b__aktion.webp",
-   "walk": "pixel/02_pyrofox-b__walk.webp",
-   "zustand": "pixel/02_pyrofox-b__zustand.webp",
-   "rollen": {
-    "idle": [
-     0,
-     1
-    ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
-   },
-   "gehen": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "gehenOk": 8
-  },
-  "pixel/10_arcershorn-a": {
-   "aktion": "pixel/10_arcershorn-a__aktion.webp",
-   "walk": "pixel/10_arcershorn-a__walk.webp",
-   "zustand": "pixel/10_arcershorn-a__zustand.webp",
-   "rollen": {
-    "hocke": 6,
-    "idle": [
-     0,
-     1
-    ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
-   },
-   "gehen": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "gehenOk": 8
-  },
-  "pixel/11_pyrowand-a": {
-   "aktion": "pixel/11_pyrowand-a__aktion.webp",
-   "walk": "pixel/11_pyrowand-a__walk.webp",
-   "zustand": "pixel/11_pyrowand-a__zustand.webp",
-   "rollen": {
-    "hocke": 6,
-    "idle": [
-     0,
-     1
-    ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
-   },
-   "gehen": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "gehenOk": 8
-  },
-  "pixel/12_shieldmon": {
-   "aktion": "pixel/12_shieldmon__aktion.webp",
-   "walk": "pixel/12_shieldmon__walk.webp",
-   "zustand": "pixel/12_shieldmon__zustand.webp",
-   "rollen": {
-    "idle": [
-     0,
-     1
-    ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
-   },
-   "gehen": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "gehenOk": 8
-  },
-  "pixel/20_phantomal-a": {
-   "aktion": "pixel/20_phantomal-a__aktion.webp",
-   "walk": "pixel/20_phantomal-a__walk.webp",
-   "zustand": "pixel/20_phantomal-a__zustand.webp",
-   "rollen": {
-    "idle": [
-     0,
-     1
-    ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
-   },
-   "gehen": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "gehenOk": 8
-  },
-  "pixel/21_arcanus-a": {
-   "aktion": "pixel/21_arcanus-a__aktion.webp",
-   "walk": "pixel/21_arcanus-a__walk.webp",
-   "zustand": "pixel/21_arcanus-a__zustand.webp",
-   "rollen": {
-    "hocke": 3,
-    "idle": [
-     0,
-     1
-    ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
-   },
-   "gehen": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "gehenOk": 8
-  },
-  "pixel/22_arcanus-b": {
-   "aktion": "pixel/22_arcanus-b__aktion.webp",
-   "walk": "pixel/22_arcanus-b__walk.webp",
-   "zustand": "pixel/22_arcanus-b__zustand.webp",
-   "rollen": {
-    "hocke": 6,
-    "idle": [
-     0,
-     1
-    ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1203,7 +1123,270 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "zustand:0, Skala 1.00 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)"
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
+  },
+  "pixel/02_pyrofox-b": {
+   "aktion": "pixel/02_pyrofox-b__aktion.webp",
+   "walk": "pixel/02_pyrofox-b__walk.webp",
+   "zustand": "pixel/02_pyrofox-b__zustand.webp",
+   "rollen": {
+    "idle": [
+     0,
+     1
+    ],
+    "luft": 3,
+    "tod": 7,
+    "treffer": 5
+   },
+   "gehen": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
+  },
+  "pixel/10_arcershorn-a": {
+   "aktion": "pixel/10_arcershorn-a__aktion.webp",
+   "walk": "pixel/10_arcershorn-a__walk.webp",
+   "zustand": "pixel/10_arcershorn-a__zustand.webp",
+   "rollen": {
+    "hocke": 2,
+    "idle": [
+     0,
+     1
+    ],
+    "luft": 3,
+    "tod": 7,
+    "treffer": 5
+   },
+   "gehen": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
+  },
+  "pixel/11_pyrowand-a": {
+   "aktion": "pixel/11_pyrowand-a__aktion.webp",
+   "walk": "pixel/11_pyrowand-a__walk.webp",
+   "zustand": "pixel/11_pyrowand-a__zustand.webp",
+   "rollen": {
+    "hocke": 2,
+    "idle": [
+     0,
+     1
+    ],
+    "luft": 3,
+    "tod": 7,
+    "treffer": 5
+   },
+   "gehen": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
+  },
+  "pixel/12_shieldmon": {
+   "aktion": "pixel/12_shieldmon__aktion.webp",
+   "walk": "pixel/12_shieldmon__walk.webp",
+   "zustand": "pixel/12_shieldmon__zustand.webp",
+   "rollen": {
+    "idle": [
+     0,
+     1
+    ],
+    "luft": 3,
+    "tod": 7,
+    "treffer": 5
+   },
+   "gehen": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
+  },
+  "pixel/20_phantomal-a": {
+   "aktion": "pixel/20_phantomal-a__aktion.webp",
+   "walk": "pixel/20_phantomal-a__walk.webp",
+   "zustand": "pixel/20_phantomal-a__zustand.webp",
+   "rollen": {
+    "idle": [
+     0,
+     1
+    ],
+    "luft": 3,
+    "tod": 7,
+    "treffer": 5
+   },
+   "gehen": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
+  },
+  "pixel/21_arcanus-a": {
+   "aktion": "pixel/21_arcanus-a__aktion.webp",
+   "walk": "pixel/21_arcanus-a__walk.webp",
+   "zustand": "pixel/21_arcanus-a__zustand.webp",
+   "rollen": {
+    "hocke": 2,
+    "idle": [
+     0,
+     1
+    ],
+    "luft": 3,
+    "tod": 7,
+    "treffer": 5
+   },
+   "gehen": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
+  },
+  "pixel/22_arcanus-b": {
+   "aktion": "pixel/22_arcanus-b__aktion.webp",
+   "walk": "pixel/22_arcanus-b__walk.webp",
+   "zustand": "pixel/22_arcanus-b__zustand.webp",
+   "rollen": {
+    "hocke": 2,
+    "idle": [
+     0,
+     1
+    ],
+    "luft": 3,
+    "tod": 7,
+    "treffer": 5
+   },
+   "gehen": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "gehenOk": 8,
+   "hockeHerkunft": "zustand:0, Skala 1.00 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "rodentia/00_commander-chewk": {
    "aktion": "rodentia/00_commander-chewk__aktion.webp",
@@ -1256,7 +1439,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "rodentia/02_vanguard-captain-rix": {
    "aktion": "rodentia/02_vanguard-captain-rix__aktion.webp",
@@ -1310,7 +1502,16 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "neu erzeugt (Together FLUX.1 Kontext aus dem Seitenbild), Skala 0.81 (Sicht vom Agenten freigegeben 2026-11-11, Abnahme Auftraggeber offen)"
+   "hockeHerkunft": "neu erzeugt (Together FLUX.1 Kontext aus dem Seitenbild), Skala 0.81 (Sicht vom Agenten freigegeben 2026-11-11, Abnahme Auftraggeber offen)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "rodentia/11_grenadier-skitter": {
    "aktion": "rodentia/11_grenadier-skitter__aktion.webp",
@@ -1363,7 +1564,16 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "zustand:0, Skala 0.93 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)"
+   "hockeHerkunft": "zustand:0, Skala 0.93 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "rodentia/20_alchemage-nibble": {
    "aktion": "rodentia/20_alchemage-nibble__aktion.webp",
@@ -1390,7 +1600,16 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "zustand:0, Skala 0.85 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)"
+   "hockeHerkunft": "zustand:0, Skala 0.85 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "rodentia/21_technomancer-squeak": {
    "aktion": "rodentia/21_technomancer-squeak__aktion.webp",
@@ -1416,7 +1635,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "rodentia/22_grand-conduit-vex": {
    "aktion": "rodentia/22_grand-conduit-vex__aktion.webp",
@@ -1650,7 +1878,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "shinobi/22_vixen-kitsune": {
    "aktion": "shinobi/22_vixen-kitsune__aktion.webp",
@@ -1702,7 +1939,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "undead/01_grave-zombie-kauer": {
    "aktion": "undead/01_grave-zombie-kauer__aktion.webp",
@@ -1728,7 +1974,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "undead/02_grim-reaper-silas": {
    "aktion": "undead/02_grim-reaper-silas__aktion.webp",
@@ -1833,7 +2088,17 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "undead/20_lich-king-alistair": {
    "aktion": "undead/20_lich-king-alistair__aktion.webp",
@@ -1859,7 +2124,17 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "undead/21_scribe-necro-silas": {
    "aktion": "undead/21_scribe-necro-silas__aktion.webp",
@@ -1885,7 +2160,17 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "undead/22_banshee-beatrice": {
    "aktion": "undead/22_banshee-beatrice__aktion.webp",
@@ -1911,7 +2196,17 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "xeno/00_sgt-acid-xeno": {
    "aktion": "xeno/00_sgt-acid-xeno__aktion.webp",
@@ -2069,7 +2364,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "xeno/20_harbinger-zeta": {
    "aktion": "xeno/20_harbinger-zeta__aktion.webp",
@@ -2094,7 +2398,16 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   }
   },
   "xeno/21_dark-matter-witch": {
    "aktion": "xeno/21_dark-matter-witch__aktion.webp",

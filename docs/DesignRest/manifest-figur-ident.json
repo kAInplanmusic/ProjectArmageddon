@@ -3154,7 +3154,7 @@
     "rollen": {
      "hocke": {
       "zellen": [
-       4
+       2
       ],
       "frei": false,
       "grund": "Hockpose nur für Zweibeiner: menschliche Kniewinkel wären bei diesem Bauplan ein Identitätsfehler."
@@ -3169,7 +3169,7 @@
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -3242,7 +3242,7 @@
     "rollen": {
      "hocke": {
       "zellen": [
-       3
+       2
       ],
       "frei": false,
       "grund": "Hockpose nur für Zweibeiner: menschliche Kniewinkel wären bei diesem Bauplan ein Identitätsfehler."
@@ -3257,7 +3257,7 @@
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -3337,7 +3337,7 @@
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -3409,7 +3409,7 @@
     "rollen": {
      "hocke": {
       "zellen": [
-       6
+       2
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -3424,7 +3424,7 @@
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -3497,7 +3497,7 @@
     "rollen": {
      "hocke": {
       "zellen": [
-       6
+       2
       ],
       "frei": false,
       "grund": "Hockpose nur für Zweibeiner: menschliche Kniewinkel wären bei diesem Bauplan ein Identitätsfehler."
@@ -3512,7 +3512,7 @@
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -3592,7 +3592,7 @@
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -3673,7 +3673,7 @@
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -3744,7 +3744,7 @@
     "rollen": {
      "hocke": {
       "zellen": [
-       3
+       2
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -3759,7 +3759,7 @@
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -3830,7 +3830,7 @@
     "rollen": {
      "hocke": {
       "zellen": [
-       6
+       2
       ],
       "frei": true,
       "grund": "2026-11-11 Hocke nachgezogen (zustand:0, Skala 1.00); Zelle am Kontaktbogen docs/abnahme/figuren/hocke-neu-12-bipeden.jpg gesichtet, Abnahme durch den Auftraggeber offen."
@@ -3845,7 +3845,7 @@
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
