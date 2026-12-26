@@ -215,6 +215,26 @@ test('Web: Passwort ändern braucht das alte, macht alte Cookies ungültig und g
   assert.equal((await login('neues-passwort-1')).status, 200);
 });
 
+test('Web: Konto löschen braucht das Passwort und entfernt Konto, Rangliste, Name und Adresse', async () => {
+  const speicher = new SpeicherImSpeicher(); const d = deps(falschesHetzner(), { speicher });
+  const zweiter = { ...NUTZER, name: 'Zweiter', email: 'zwei@example.org' };
+  const cookie = await anmelden(d); const cookie2 = await anmelden(d, zweiter);
+  const id = (await (await behandle(anfrage('ich', { cookie }), d)).json()).nutzer.id;
+  await speicher.setze('wertung', id, { id, name: 'Tester' });
+  const loesche = (b, c) => behandle(anfrage('konto-loeschen', { methode: 'POST', body: b, cookie: c }), d);
+  assert.equal((await loesche({ passwort: NUTZER.passwort })).status, 401, 'ohne Sitzung');
+  assert.equal((await loesche({ passwort: 'falsch' }, cookie)).status, 403);
+  assert.equal((await loesche({}, cookie)).status, 403);
+  assert.equal((await behandle(anfrage('ich', { cookie }), d)).status, 200, 'nach falschem Passwort noch da');
+  const r = await loesche({ passwort: NUTZER.passwort }, cookie);
+  assert.equal(r.status, 200); assert.match(r.headers.get('set-cookie'), /Max-Age=0/);
+  const roh = speicher.alsText();
+  assert.ok(!roh.includes(NUTZER.email) && !roh.includes(id), 'keine Adresse und keine Kennung bleibt zurück');
+  assert.equal((await behandle(anfrage('ich', { cookie }), d)).status, 401, 'altes Cookie gilt nicht mehr');
+  assert.equal((await behandle(anfrage('ich', { cookie: cookie2 }), d)).status, 200, 'andere Konten bleiben');
+  assert.equal((await behandle(anfrage('registrieren', { methode: 'POST', body: NUTZER }), d)).status, 200, 'Name und Adresse sind wieder frei');
+});
+
 test('Web: Klartext-Passwörter liegen nie in der Datenbank; Hashes sind PBKDF2', async () => {
   const speicher = new SpeicherImSpeicher(); const d = deps(falschesHetzner(), { speicher }); await anmelden(d);
   const roh = speicher.alsText();

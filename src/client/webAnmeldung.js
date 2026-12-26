@@ -17,6 +17,7 @@ const CSS = `
 .pa-web-karte button{font:inherit;min-height:44px;border-radius:var(--radius-m);border:1px solid var(--panel-edge);background:var(--verlauf-sekundaer);color:var(--ink);cursor:pointer;padding:.5rem .9rem}
 .pa-web-karte button.pa-web-haupt{width:100%;margin-top:1rem;background:var(--verlauf-primaer);border-color:var(--lime-dim);color:var(--ink-on-accent);font:400 1.5rem/1.2 var(--font-display);letter-spacing:.06em}
 .pa-web-karte button.pa-web-haupt:hover{background:var(--verlauf-primaer-hover)}
+.pa-web-karte button.pa-web-gefahr,.pa-web-karte button.pa-web-gefahr:hover{background:#a3262b;border-color:#e5484d;color:#fff}
 .pa-web-karte button.pa-web-link{background:none;border:0;text-decoration:underline;width:100%;margin-top:.4rem}
 .pa-web-deck :focus-visible,.pa-web-leiste :focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
 .pa-web-fehler{min-height:1.4em;margin:.6rem 0 0;color:#ff9a9a;font-size:.95rem}
@@ -141,5 +142,35 @@ export function zeigePasswortDialog(doc = document, rufFn = ruf) {
     };
     f.karte.append(form);
     a.i.focus();
+  });
+}
+
+/** Fenster „Konto löschen" (Passwort nötig, endgültig). Löst mit `true` auf, wenn das Konto weg ist. */
+export function zeigeKontoLoeschen(doc = document, rufFn = ruf) {
+  return new Promise(fertig => {
+    const f = fenster(doc, 'Konto löschen');
+    const frei = sperreHintergrund(doc, f.deck);
+    const form = doc.createElement('form'); form.noValidate = true;
+    const text = doc.createElement('p'); text.id = 'pa-loesch-hinweis';
+    text.textContent = 'Name, E-Mail-Adresse, Statistik und dein Platz in der Rangliste werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.';
+    f.karte.setAttribute('aria-describedby', text.id);
+    const p = feld(doc, 'pa-loesch-passwort', 'Passwort zur Bestätigung', 'password', 'current-password');
+    const haupt = doc.createElement('button'); haupt.type = 'submit'; haupt.className = 'pa-web-haupt pa-web-gefahr'; haupt.textContent = 'Endgültig löschen';
+    const zu = doc.createElement('button'); zu.type = 'button'; zu.className = 'pa-web-link'; zu.textContent = 'Abbrechen';
+    const ende = ok => { frei(); f.deck.remove(); fertig(ok); };
+    zu.onclick = () => ende(false);
+    f.deck.addEventListener('keydown', e => { if (e.key === 'Escape') ende(false); });
+    form.append(text, p.w, haupt, f.fehler, zu);
+    form.onsubmit = async ev => {
+      ev.preventDefault();
+      if (!p.i.value) { f.fehler.textContent = 'Bitte das Passwort eingeben.'; return; }
+      haupt.disabled = true;
+      let r; try { r = await rufFn('konto-loeschen', 'POST', { passwort: p.i.value }); } catch { r = { ok: false, daten: { fehler: 'Keine Verbindung.' } }; }
+      haupt.disabled = false;
+      if (!r.ok) { f.fehler.textContent = fehlerText(r, 'Konto konnte nicht gelöscht werden.'); return; }
+      ende(true);
+    };
+    f.karte.append(form);
+    p.i.focus();
   });
 }

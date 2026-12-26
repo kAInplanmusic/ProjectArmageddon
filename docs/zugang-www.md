@@ -42,6 +42,7 @@ Kosten: Cloudflare im Gratis-Tarif 0 EUR (Pages, Workers, D1) – Grenzen des Ta
 | `POST logout` | offen | löscht das Cookie |
 | `GET ich` | Sitzung | eigene Daten (ohne Hash) |
 | `POST passwort-aendern` | Sitzung | `{altes, neues}`; macht alle alten Cookies ungültig |
+| `POST konto-loeschen` | Sitzung | `{passwort}`; löscht Konto, Rangliste, Name und Adresse endgültig |
 | `POST spieltoken` | Sitzung | `{token, laeuftAb, name}`, 2 Stunden gültig |
 | `GET status` | Sitzung | `aus / startet / bereit / sichert` aus Hetzner |
 | `POST start`, `POST not-aus` | Sitzung **und** `{startcode}` | Server hochfahren; Not-aus über das Etikett am Server |
@@ -161,7 +162,7 @@ Grenzen:
 - Die Hashes der Umgebung sind kein Klartext, aber mit genug Rechenzeit angreifbar: Ein langes Passwort und die Sperre bremsen, ersetzen aber keine Geheimhaltung. Das Cloudflare-Konto mit Zwei-Faktor absichern.
 - Das Token liegt in den Hoster-Umgebungsvariablen und für die Laufzeit im RAM des Spielservers (Beschreibung in betrieb-INSTANZ.md).
 - Der Not-aus löscht nur mit geprüftem Abbild; sonst bleibt der Server stehen und kostet weiter.
-- Datenschutz: Die Datenbank enthält E-Mail-Adressen und Statistiken. Ein Löschweg für Nutzer ist **nicht gebaut** (offen).
+- Datenschutz: Die Datenbank enthält E-Mail-Adressen und Statistiken. Nutzer löschen ihr Konto selbst (Reiter „Online“, „Konto löschen“, Passwort nötig). Zurück bleiben nur Partie-Einträge mit einer zufälligen Kennung ohne Namen und Adresse. Ein Konto aus `PA_KONTEN_SAAT` entsteht beim nächsten Start neu, solange es dort steht. **Offen (Auftraggeber):** Impressum und Datenschutzerklärung.
 
 ## Ungeprüft (nicht in dieser Umgebung nachweisbar)
 
