@@ -2,6 +2,7 @@
 
 Stand: `main` @ 2d19a37. Geprüft mit Chromium: Desktop 1440×900, iPhone 13 quer und hoch (emuliert, kein echtes Gerät).
 Web-Zugang: Anmeldeseite live, Rest lokaler Web-Build mit nachgestellter `/api/web`-Antwort.
+Entscheidung des Auftraggebers 2026-12-26: **Es gibt kein lokales Spiel** (F6–F9, F11 entsprechend berichtigt).
 **Nicht geprüft:** echte Online-Partie, echtes iPhone/Safari, Ton, Spielbalance, Screenreader.
 Belege: „gemessen/nachgestellt“ = im Browser; „Code“ = nur gelesen.
 
@@ -14,17 +15,17 @@ Belege: „gemessen/nachgestellt“ = im Browser; „Code“ = nur gelesen.
 | F3 | Registrierung im Handy-Querformat: Überschrift bei y=−60, E-Mail-Feld bei y=−2 und nicht erreichbar scrollbar. | gemessen; `webAnmeldung.js` `.pa-web-deck` zentriert mit `align-items:center` | `align-items:flex-start` und Karte `margin:auto` |
 | F4 | Online-Weg versteckt: Nach der Anmeldung zeigt der Startbildschirm nichts vom Server. Die Leiste steckt unter „Anpassen“; am iPhone liegt das Startcode-Feld bei y=1686 (sichtbar: 342 px). | gemessen | Serverstatus und „Online spielen“ auf den Startbildschirm |
 | F5 | Startcode-Feld ohne Beschriftung, Platzhalter und Knopf; Start nur per Enter. | gesehen; laut Kommentar Absicht | Sichtbare Beschriftung und Knopf „Server starten“ |
-| F6 | „SPIELEN“ startet online, sobald im verborgenen Feld eine Serveradresse steht, sonst lokal. Der Knopf sagt nicht, was passiert. | Code: `main.js` `startFromMenu`, `webStart.js` | Zwei Knöpfe: „Lokal (ein Gerät)“ und „Online“ |
+| F6 | „SPIELEN“ startet ohne laufenden Server eine Partie auf einem Gerät, in der eine Person alle Teams steuert. Das ist kein vorgesehener Modus. | nachgestellt (Web-Build, Server aus) | Kein lokales Spiel: ohne Server startet nichts, die Seite sagt, was fehlt |
 
 ## P2 — Spielfluss
 
 | Nr | Befund | Beleg | Vorschlag |
 | --- | --- | --- | --- |
-| F7 | Es gibt keinen Computergegner, und der Startbildschirm sagt nicht, dass man abwechselnd an einem Gerät spielt. | Code, gesehen | Hinweis „2 Spieler an einem Gerät“; Bot als eigene Entscheidung |
-| F8 | Keine Pause: Zugzeit läuft bei offenem Menü und Verlassen-Dialog weiter. | nachgestellt | Lokal pausieren, solange Menü oder Dialog offen ist |
-| F9 | Neuladen verwirft die lokale Partie ohne Rückfrage. | nachgestellt | `beforeunload` oder lokales Fortsetzen (Seed + Eingaben) |
+| F7 | Nirgends steht, dass jedes Team einen Menschen am eigenen Gerät braucht (es gibt keine Bots). | Code, gesehen | Beim Start und im Warteraum sagen |
+| F8 | Zugzeit läuft bei offenem Menü und Verlassen-Dialog weiter. Online ist das richtig, aber der Dialog verdeckt die Uhr. | nachgestellt | Hinweis im Dialog, dass die Zugzeit läuft |
+| F9 | Neuladen im Match geschieht ohne Rückfrage. | nachgestellt (ohne Server) | Rückfrage des Browsers im laufenden Match |
 | F10 | Lobby-ID erscheint nur im Protokoll; kein „Einladen“/„Link kopieren“. „Warte auf Mitspieler“ ist auch nur eine Protokollzeile. | Code | Warteraum mit Plätzen und Einladungslink |
-| F11 | Ergebnis einer lokalen Partie: Rangliste nur „P1 (du)“ und „Dein Schaden“, auch wenn Team 2 gewinnt. | gesehen | Lokal nach Teams auswerten, ohne „du“ |
+| F11 | Ergebnis: Rangliste nur „P1 (du)“, auch wenn Team 2 gewinnt. | gesehen (ohne Server) | Alle Spieler nach Teams zeigen |
 | F12 | Ergebnis am iPhone: Statistik liegt hinter den festen Knöpfen, am Rand angeschnitten; kein Scroll-Hinweis. | gesehen | Kompakte Zeile über den Knöpfen oder Verlauf am Scrollrand |
 | F13 | „Drücke eine Taste oder klicke irgendwo“ steht unter zwei Knöpfen, auch am Touch-Gerät. Ein Tipp daneben öffnet „Anpassen“. | nachgestellt | Satz und Klick-irgendwo entfernen |
 
@@ -47,4 +48,4 @@ Rückfrage vor Verlassen und Aufgeben; klarer Hinweis zum Drehen im Hochformat; 
 
 ## Reihenfolge
 
-1. F1, F2, F3 (kleine Korrekturen). 2. F4–F6 und F10 als ein Paket „Online-Einstieg“. 3. F7–F9, F11–F13. 4. P3.
+1. F1, F2, F3 (erledigt 2026-12-26). 2. F4–F6 und F10 als ein Paket „Online-Einstieg“. 3. F7–F9, F11–F13. 4. P3.

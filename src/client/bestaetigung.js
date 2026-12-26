@@ -18,8 +18,9 @@
  * Bedienung und Barrierefreiheit:
  *  - `role="alertdialog"`, `aria-modal="true"`, Titel und Text sind über
  *    `aria-labelledby`/`aria-describedby` verbunden.
- *  - Der Fokus wandert beim Öffnen auf „Ja" (wie beim nativen Dialog, wo „OK"
- *    den Fokus hat) und kehrt beim Schließen an die vorige Stelle zurück.
+ *  - Der Fokus wandert beim Öffnen auf „Nein": Beide Fragen verwerfen eine Partie,
+ *    und Enter ist zugleich die Sprungtaste (Audit 2026-12-25, F2). Beim Schließen
+ *    kehrt er an die vorige Stelle zurück.
  *  - `Tab`/`Shift+Tab` bleiben im Dialog (Fokusfalle), `Esc` antwortet „Nein",
  *    `Enter` löst den fokussierten Knopf aus.
  *  - Die Spielfläche (`#game-canvas`) und das HUD werden `inert` geschaltet;
@@ -105,9 +106,8 @@ export class Bestaetigung {
       el.inert = true;
     }
     this.#overlay.hidden = false;
-    // Fokus auf die Bestätigung: Enter bestätigt, Esc lehnt ab (wie beim
-    // nativen Dialog, dessen OK-Knopf den Fokus hat).
-    this.#ja.focus({ preventScroll: true });
+    // Fokus auf die sichere Antwort: Ein versehentliches Enter verwirft keine Partie.
+    this.#nein.focus({ preventScroll: true });
     let aufloesen;
     const promise = new Promise(resolve => { aufloesen = resolve; });
     this.#loese = { promise, aufloesen };

@@ -88,7 +88,7 @@ test('Die Frage zeigt sich und liefert die Antwort als Promise', async () => {
   assert.equal(dom.knoten.get('bestaetigung-text').textContent, 'Der Spielstand geht verloren.');
   assert.equal(dom.ja.textContent, 'Verlassen');
   assert.equal(dom.nein.textContent, 'Weiterspielen');
-  assert.equal(dom.doc.activeElement, dom.ja, 'der Fokus gehört auf die Bestätigung (wie beim nativen Dialog)');
+  assert.equal(dom.doc.activeElement, dom.nein, 'der Fokus gehört auf die sichere Antwort (Audit 2026-12-25, F2)');
   assert.equal(dom.knoten.get('game-canvas').inert, true, 'die Spielfläche ist während der Frage nicht bedienbar');
   assert.equal(dom.knoten.get('hud').inert, true, 'das HUD ist während der Frage nicht bedienbar');
 
