@@ -23,6 +23,7 @@
  *
  * @module BodenobjektSystem
  */
+import { liegtRadial, sinkeRadial } from '../planetBoden.js';
 import { COMPONENT_SIGNATURES } from '../ecs/world.js';
 import { beameZumPortal } from '../portal.js';
 import { MINEN, FAESSER, BIOMOBJEKTE, BIOMOBJEKTE_LISTEN, BIOMOBJEKTE_REGELN, biomobjektProfil, BODENOBJEKTE_BREIT_BASIS, BODENOBJEKTE_BREIT_MAX, MINEN_AUSGANG, minenAusgang, PLATTEN, SACKEN } from '../../shared/config/bodenobjekte.js';
@@ -114,7 +115,8 @@ export class BodenobjektSystem {
       bodenNahe: (x, y) => this.#q.bodenNahe(x, y),
       waterLevelAt: (x, y) => this.#q.waterLevelAt(x, y),
       planetPunkt: this.#rundum2 ? this.#q.planetPunkt ?? null : null, // Biomregel 21: geworfene Minen radial (TODO 2.12a)
-    }, figurX + (seite < 0 ? -1 : 1) * abstand, figurY);
+      planetNahe: this.#q.planetNahe ?? null, // Biomregel 24
+    }, figurX, figurY, (seite < 0 ? -1 : 1) * abstand);
     if (!platz) return null;
     return this.lege(platz.x, platz.y, {
       ownerId, teamId, art: abstand > MINEN.ablegeAbstand ? MINEN_ART.ABGEWORFEN : MINEN_ART.ABGELEGT,
@@ -135,6 +137,7 @@ export class BodenobjektSystem {
       bodenNahe: (px, py) => this.#q.bodenNahe(px, py),
       waterLevelAt: (px, py) => this.#q.waterLevelAt(px, py),
       planetPunkt: this.#rundum2 ? this.#q.planetPunkt ?? null : null, // Biomregel 21: abgelegte Fässer radial (TODO 2.12a)
+      planetNahe: this.#q.planetNahe ?? null, // Biomregel 24
     }, x, y);
     return platz ? this.lege(platz.x, platz.y, { ownerId, teamId, art: MINEN_ART.ABGEWORFEN, typ }) : null;
   }
@@ -392,6 +395,20 @@ export class BodenobjektSystem {
     }
   }
 
+  /** Biomregel 24: wie `#sackeNach`, aber zur Kartenmitte. */
+  #sackeRadial() {
+    const { terrain, zentrum } = this.#q;
+    for (const o of this.#sortierte()) {
+      if (o.fallend) continue;
+      if (!o.sackt && liegtRadial(terrain, zentrum, o.x, o.y, SACKEN.stuetze + 1)) continue;
+      const p = sinkeRadial(terrain, zentrum, o.x, o.y, SACKEN.stuetze - 2, SACKEN.tempo);
+      o.x = p.x;
+      o.y = p.y;
+      o.sackt = !p.liegt;
+      if (p.liegt) this.#events.emit('bodenobjekt_sackt', { id: o.id, x: o.x, y: o.y });
+    }
+  }
+
   /** Abstand für die Platzregeln: waagrecht wie bisher, auf dem Planeten (Biomregel 15) die echte Entfernung. */
   #abstand(a, b) {
     if (!this.#q.planetPunkt) return Math.abs(a.x - b.x);
@@ -423,7 +440,8 @@ export class BodenobjektSystem {
     }
 
     // 0c. Fassung 11: Objekte ohne Auflage sacken nach (Kennung aufsteigend; nicht auf Planeten).
-    if (this.#sacken && !this.#q.planetPunkt && this.#q.isSolid) this.#sackeNach();
+    if (this.#sacken && this.#q.zentrum) this.#sackeRadial(); // Biomregel 24: zur Mitte
+    else if (this.#sacken && !this.#q.planetPunkt && this.#q.isSolid) this.#sackeNach();
 
     // 0d. Bodenobjektfassung 14: brennbare Objekte fangen am brennenden Boden Feuer, brennen `brandTicks` und sind dann
     // weg (explosiv: sie gehen in Flammen auf; die Kette in Stufe 2 sprengt sie im selben Takt).

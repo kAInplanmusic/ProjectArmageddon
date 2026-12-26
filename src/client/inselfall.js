@@ -53,22 +53,22 @@ export class Inselfall {
    * Die Insel löst sich: Pixel in ein Bild, Pflanzen mitnehmen.
    * @returns {{runs:number[], pflanzenGeaendert:boolean}|null}
    */
-  start(layer, id, runs, pflanzen) {
+  start(layer, id, runs, pflanzen, richtung = null) {
     const g = inselGrenzen(runs);
     if (!layer || !g || this.#inseln.has(id)) return null;
     const sprite = hebeAb(layer, runs, g);
     const mitgenommen = nimmPflanzenDerInsel(pflanzen, runs);
-    this.#inseln.set(id, { id, runs, g, sprite, versatz: 0, tempo: 0, pflanzen: mitgenommen });
+    this.#inseln.set(id, { id, runs, g, sprite, versatz: 0, tempo: 0, pflanzen: mitgenommen, ux: richtung?.ux ?? 0, uy: richtung?.uy ?? 1 });
     return { runs, pflanzenGeaendert: mitgenommen.length > 0 };
   }
 
-  /** Ein Bild: die Anzeigeinseln sinken. */
+  /** Ein Bild: die Anzeigeinseln sinken (auf dem Planeten zur Mitte, `ux`/`uy`). */
   schritt() {
     for (const [id, insel] of this.#inseln) this.#inseln.set(id, schreiteInselFort(insel));
   }
 
   zeichne(ctx) {
-    for (const insel of this.#inseln.values()) ctx.drawImage(insel.sprite, insel.g.x0, insel.g.y0 + insel.versatz);
+    for (const insel of this.#inseln.values()) ctx.drawImage(insel.sprite, insel.g.x0 + insel.versatz * insel.ux, insel.g.y0 + insel.versatz * insel.uy);
   }
 
   /**
@@ -76,15 +76,16 @@ export class Inselfall {
    * endgültigen Stelle einsetzen.
    * @returns {boolean} true, wenn sich Pflanzen verschoben haben (Pflanzenebene neu zeichnen)
    */
-  lande(layer, id, runs, dy, pflanzen) {
+  lande(layer, id, runs, dy, pflanzen, dx = 0) {
     const g = inselGrenzen(runs);
     if (!layer || !g) return false;
     const insel = this.#inseln.get(id);
     this.#inseln.delete(id);
     const sprite = insel?.sprite ?? hebeAb(layer, runs, g);
-    layer.getContext('2d').drawImage(sprite, g.x0, g.y0 + dy);
-    if (!insel) return verschiebePflanzenMitInsel(pflanzen, runs, dy);
+    layer.getContext('2d').drawImage(sprite, g.x0 + dx, g.y0 + dy);
+    if (!insel) return verschiebePflanzenMitInsel(pflanzen, runs, dy, dx);
     for (const p of insel.pflanzen) {
+      p.x += dx;
       p.y += dy;
       pflanzen.push(p);
     }

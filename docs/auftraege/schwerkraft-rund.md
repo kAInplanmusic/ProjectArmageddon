@@ -76,6 +76,13 @@ Runden-Median 12 → 11, Schaden je Partie 279,0 → 278,3, Trefferquote 0,33 �
 27,4 → 26,2, Siegverteilung 24/24 → 25/23, keine offenen und keine unentschiedenen Partien, Geschosse
 am Kartenrand 0 in beiden Modi, Fallschaden 2 Ereignisse (3,9 Schaden) in beiden, Seil 0 (der Bot
 bedient kein Seil — der Zähler steht als Beleg). Keine Verschlechterung durch die fünf Radialposten.
+
+**Fassung 24 (2026-12-26, Standard):** schaltet Fassung 21 ein und zieht alles zur Mitte, was danach noch nach unten fiel:
+Abwürfe, Kisten, Geschütze, Minen und Fässer nach einem Krater, abgetrennte Geländestücke (`src/engine/planetBoden.js`,
+Test `tests/planet-boden.test.js`). Geschütze und geworfene Minen liegen jetzt neben der Figur (Fassung 21 deutete die
+x-Stelle als Punkt am Kartenrand). Gemessen (48 Seeds je Fassung, `--modus=23|24`): Dauer Median 2,6 → 2,6 min
+(P90 7,2 → 8,9, Max 21,2 → 18,5), Schaden je Partie 285,9 → 287,0, Schüsse 18,4 → 20,5, Trefferquote 0,48 → 0,43,
+Siege 21/27 → 21/27, keine offene Partie.
 Sichtabnahme am Gerät steht noch.
 
 ## 4. Entschieden (Auftraggeber, 2026-12-01)

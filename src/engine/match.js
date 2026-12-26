@@ -63,7 +63,7 @@ import { trockenerStartX, pruefeKartenErreichbarkeit } from './karteStart.js';
 import { BewegungSystem } from './systems/bewegungSystem.js'; import { waehlePortal } from './portal.js';
 import { SEIL_ALT, SEIL_NINJA, normalisiereSeil } from '../shared/config/seil.js';
 import { WIND_ALT, WIND_JE_ZUG, MAX_WIND, normalisiereWind } from '../shared/config/wind.js';
-import { BIOMREGELN_ALT, BIOMREGELN_SCHWACH, BIOMREGELN_MITTE, BIOMREGELN_FIGUR, BIOMREGELN_ZIELEN, BIOMREGELN_RUNDUM, planetRundum2, BIOMREGELN_STRAMPELN, BIOMREGELN_WEHE, BIOMREGELN_LAST, normalisiereBiomregeln, stroemungFuer, verschiebeWind, schwerkraftFuer, wasserWirkungFuer, treibsandFuer, splitterRegelFuer, wasserTeilschritte, wasserSchubFuer, treibenAktiv } from '../shared/config/biomregeln.js'; // Biomregeln (QV-6)
+import { BIOMREGELN_ALT, BIOMREGELN_SCHWACH, BIOMREGELN_MITTE, BIOMREGELN_FIGUR, BIOMREGELN_ZIELEN, BIOMREGELN_RUNDUM, planetRundum2, planetBoden, BIOMREGELN_STRAMPELN, BIOMREGELN_WEHE, BIOMREGELN_LAST, normalisiereBiomregeln, stroemungFuer, verschiebeWind, schwerkraftFuer, wasserWirkungFuer, treibsandFuer, splitterRegelFuer, wasserTeilschritte, wasserSchubFuer, treibenAktiv } from '../shared/config/biomregeln.js'; // Biomregeln (QV-6)
 import { SeilSystem } from './seil.js';
 import { KLASSEN_ALT, normalisiereKlassen } from '../shared/config/klassen-fassung.js';
 import { ZUGREGELN_ALT, ZUGREGELN_RUECKZUG, normalisiereZugregeln } from '../shared/config/zugregeln.js';
@@ -80,7 +80,7 @@ import { OberflaechenCache, wasserstandAn, setzeWasserstandAn, flutBereich } fro
 import { wirfWaffe, schrittFliegendeKisten } from './kistenWurf.js';
 import { wendeZielwirkungAn, wendeBodenmaterialAn } from './zieleffekte.js';
 import { ccdRaycast } from './physics/ballistics.js';
-import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js'; import { mitteAktiv, schwerpunkt } from '../shared/schwerkraftMitte.js'; import { amBodenRadial, sprungRadial, planetBodenpunkt } from './planetFigur.js'; import { aufprallFaktorAm } from '../shared/aufprallBoden.js'; import { verweheSand, wascheSand } from './sandWehe.js'; import { baueWasserstellen, wasserfallSchritt } from './hoehlenSeen.js'; import { imGeheimgang } from '../shared/geheimgang.js'; import { BootSystem } from './boote.js'; import { brichUnterLast } from './lastBruch.js';
+import { POWER_TO_SPEED, PROJECTILE_GRAVITY, integrateStep } from '../shared/ballistics.js'; import { mitteAktiv, schwerpunkt } from '../shared/schwerkraftMitte.js'; import { planetBodenNahe, seiteEntlang } from './planetBoden.js'; import { untenAn, amBodenRadial, sprungRadial, planetBodenpunkt } from './planetFigur.js'; import { aufprallFaktorAm } from '../shared/aufprallBoden.js'; import { verweheSand, wascheSand } from './sandWehe.js'; import { baueWasserstellen, wasserfallSchritt } from './hoehlenSeen.js'; import { imGeheimgang } from '../shared/geheimgang.js'; import { BootSystem } from './boote.js'; import { brichUnterLast } from './lastBruch.js';
 import { launchSpeedMultiplier } from '../shared/launchSpeed.js';
 import {
   fire, projectileLifetime, aimPreview, hasLineOfSight, launchOrigin,
@@ -821,7 +821,7 @@ export class MatchController {
 
     this.#world.services.terrain = this.#terrain;
     this.#world.services.terrainScale = 1;
-    if (this.zerstoerung >= ZERSTOERUNG_GELAENDE) this.#world.services.zerstoerung = this.#setzung = new Zerstoerung({ terrain: this.#terrain, world: this.#world, events: this.#events, turrets: this.#turrets, fassung: this.zerstoerung, stoffe: this.stoffkarte, splitterRegel: splitterRegelFuer(this.biomregeln, this.sonderbiom) });
+    if (this.zerstoerung >= ZERSTOERUNG_GELAENDE) this.#world.services.zerstoerung = this.#setzung = new Zerstoerung({ terrain: this.#terrain, world: this.#world, events: this.#events, turrets: this.#turrets, fassung: this.zerstoerung, stoffe: this.stoffkarte, splitterRegel: splitterRegelFuer(this.biomregeln, this.sonderbiom), zentrum: this.#bodenZentrum() });
     if (this.zerstoerung >= ZERSTOERUNG_HANG && this.stoffkarte) this.#world.services.stoffkarte = this.stoffkarte;
     if (this.feuer >= FEUER_ENTFACHT && this.stoffkarte && this.#setzung) this.#baueFeuer();
   }
@@ -940,7 +940,7 @@ export class MatchController {
       biom: this.bodenobjekte >= BODENOBJEKTE_BIOM ? this.sonderbiom : null,
       biomobjekte: biomobjekteFuer(this.bodenobjekte), platten: this.bodenobjekte >= BODENOBJEKTE_AUSLOESER, sacken: this.bodenobjekte >= BODENOBJEKTE_SACKEN, platten2: this.bodenobjekte >= BODENOBJEKTE_PLATTEN_2, biom4: this.bodenobjekte >= BODENOBJEKTE_BIOM_4, rundum2: planetRundum2(this.biomregeln), // Fassung 7: vier weitere Biome; Fassung 10: Druckplatten; Fassung 14: Objektvielfalt je Biom; Biomregel 21: geworfene Minen radial
       q: {
-        breite: this.width, hoehe: this.height, isSolid: (x, y) => this.#terrain.isSolid(x, y), planetPunkt: this.biomregeln >= BIOMREGELN_RUNDUM && this.#figurZentrum() ? t => planetBodenpunkt(this.#terrain, this.#figurZentrum(), this.width, this.height, t, 6) : null, // Biomregel 15: rundum
+        breite: this.width, hoehe: this.height, isSolid: (x, y) => this.#terrain.isSolid(x, y), terrain: this.#terrain, zentrum: this.#bodenZentrum(), planetNahe: this.#planetNahe(), planetPunkt: this.biomregeln >= BIOMREGELN_RUNDUM && this.#figurZentrum() ? t => planetBodenpunkt(this.#terrain, this.#figurZentrum(), this.width, this.height, t, 6) : null, // Biomregel 15: rundum
         surfaceYAt: x => this.surfaceYAt(x),
         bodenNahe: (x, y) => this.bodenNahe(x, y),
         waterLevelAt: (x, y) => this.waterLevelAt(x, y), legeKiste: (rng, x, y) => this.tierKontext.legeKiste(rng, x, y), ereignis: () => this.ereignisSystem?.sofort() ?? null, portal: () => this.#portal, feuerBrennt: (x, y) => this.feuerSystem?.brenntBei(x, y) ?? false, // Fassung 14: brennbare Objekte
@@ -1035,7 +1035,7 @@ export class MatchController {
     }
   }
 
-  #figurZentrum() { return this.biomregeln >= BIOMREGELN_FIGUR ? this.schwerkraftZentrum : null; } // Biomregel 13 (TODO 2.12a C1)
+  #bodenZentrum() { return planetBoden(this.biomregeln) ? this.schwerkraftZentrum ?? null : null; } #planetNahe() { const z = this.#bodenZentrum(); return z ? (x, y, versatz) => planetBodenNahe(this.#terrain, z, x, y, versatz, 6) : null; } /* Biomregel 24 */ #figurZentrum() { return this.biomregeln >= BIOMREGELN_FIGUR ? this.schwerkraftZentrum : null; } // Biomregel 13 (TODO 2.12a C1)
   get zielVollkreis() { return this.biomregeln >= BIOMREGELN_ZIELEN && !!this.#figurZentrum(); } // Biomregel 14: Schusswinkel aus dem ganzen Kreis (C3)
   #sprungRadial(id, impuls, seite) { const w = this.#world; const v = sprungRadial(w.getComponent(id, 'Position', 'x') ?? 0, w.getComponent(id, 'Position', 'y') ?? 0, impuls, seite, this.#figurZentrum()); w.setComponent(id, 'Velocity', 'x', v.vx); w.setComponent(id, 'Velocity', 'y', v.vy); }
   /**
@@ -1697,7 +1697,7 @@ export class MatchController {
     return this.#bodenobjekte.wirf(
       this.#world.getComponent(playerId, 'Position', 'x') ?? 0,
       this.#world.getComponent(playerId, 'Position', 'y') ?? 0,
-      Math.cos(angle) < 0 ? -1 : 1, power, { ownerId: playerId, teamId: spieler.teamId },
+      seiteEntlang(this.#bodenZentrum(), this.#world.getComponent(playerId, 'Position', 'x') ?? 0, this.#world.getComponent(playerId, 'Position', 'y') ?? 0, angle), power, { ownerId: playerId, teamId: spieler.teamId },
     );
   }
 
@@ -1724,7 +1724,7 @@ export class MatchController {
       breite: this.width,
       surfaceYAt: x => this.surfaceYAt(x),
       bodenNahe: (x, y) => this.bodenNahe(x, y),
-      waterLevelAt: (x, y) => this.waterLevelAt(x, y), planetPunkt: planetRundum2(this.biomregeln) && this.#figurZentrum() ? t => planetBodenpunkt(this.#terrain, this.#figurZentrum(), this.width, this.height, t, 6) : null, // Biomregel 21: Geschütz radial (TODO 2.12a)
+      waterLevelAt: (x, y) => this.waterLevelAt(x, y), planetPunkt: planetRundum2(this.biomregeln) && this.#figurZentrum() ? t => planetBodenpunkt(this.#terrain, this.#figurZentrum(), this.width, this.height, t, 6) : null, planetNahe: this.#planetNahe(), // Biomregel 21/24: Geschütz radial (TODO 2.12a)
     }, startX, this.#world.getComponent(playerId, 'Position', 'y') ?? null);
     if (!platz) return null;
 
@@ -1848,7 +1848,7 @@ export class MatchController {
       // Die Bahn bleibt im Match: Wind-Quelle (`this.#wind`), Terrain- und
       // Kartenabbruch. Der Integrationsschritt kommt aus `integrateStep`
       // (`src/shared/ballistics.js`) — dieselbe Regel wie beim echten Geschoss.
-      bahn: (turret, winkel, kraft) => this.#simulateTurretPath(turret, winkel, kraft, TURRET_WEAPON),
+      bahn: (turret, winkel, kraft) => this.#simulateTurretPath(turret, winkel, kraft, TURRET_WEAPON), unten: this.#bodenZentrum() ? t => untenAn(t.x, t.y, this.#bodenZentrum()) : null, // Biomregel 24
     };
   }
 
@@ -1908,7 +1908,7 @@ export class MatchController {
       x += vx;
       y += vy;
       if (x < 0 || x > this.width || y > this.height) break;
-      const boden = this.surfaceYAt(Math.round(x));
+      const boden = this.#bodenZentrum() ? (this.#terrain.isSolid(Math.floor(x), Math.floor(y)) ? y : 0) : this.surfaceYAt(Math.round(x)); // Biomregel 24: Fels rundum
       if (boden > 0 && y >= boden) {
         bahn.push({ x, y });
         break;
@@ -1995,7 +1995,7 @@ export class MatchController {
   /** Die Quelle für `kistenWurf.js` — genau die Werte, die das Modul liest. */
   #kistenQuelle() {
     return {
-      status: this.#status,
+      status: this.#status, zentrum: this.#bodenZentrum(), terrain: this.#terrain,
       activePlayerId: this.activePlayerId,
       isPlayerAlive: id => this.isPlayerAlive(id),
       width: this.width,

@@ -174,9 +174,19 @@ const TURRET_MAX_MISS = 22;
  *   waterLevelAt:(x:number,y:number)=>number}} quelle
  * @param {number} startX - Standort der Figur
  * @param {number|null} [startY] - Höhe der Figur (für `bodenNahe`)
+ * @param {number} [versatz] - so weit neben der Figur beginnt die Suche
  * @returns {{x:number, y:number}|null} `null`, wenn kein Platz frei ist
  */
-export function freierPlatz(quelle, startX, startY = null) {
+export function freierPlatz(quelle, startX, startY = null, versatz = 0) {
+  // Biomregel 24: auf dem Planeten neben der Figur, `versatz` px entlang der Oberfläche.
+  if (quelle.planetNahe && startY !== null) {
+    for (const zusatz of [0, 12, -12, 24, -24, 36, -36, 48, -48, 60, -60]) {
+      const p = quelle.planetNahe(startX, startY, versatz + zusatz);
+      if (p && quelle.waterLevelAt(p.x, p.y) < WET_LEVEL) return p;
+    }
+    return null;
+  }
+  startX += versatz;
   // Abwechselnd rechts und links suchen — feste Reihenfolge, damit die
   // Platzwahl bei gleichem Seed dieselbe bleibt (Determinismus).
   const kandidaten = [startX];
@@ -263,7 +273,10 @@ export function naechsterGegner(quelle, turret) {
 export function aimTurret(quelle, turret, ziel) {
   // Nur die Waagerechte entscheidet die Richtung — die Höhe steckt in der
   // Winkelsuche (die Bahn wird für jeden Winkel wirklich durchgerechnet).
-  const dx = ziel.x - turret.x;
+  // Biomregel 24: auf dem Planeten im Bild der Oberfläche (`unten` = Richtung zur Mitte).
+  const unten = quelle.unten?.(turret) ?? null;
+  const drehung = unten ? Math.atan2(unten.ux, unten.uy) : 0;
+  const dx = unten ? (ziel.x - turret.x) * unten.uy - (ziel.y - turret.y) * unten.ux : ziel.x - turret.x;
 
   // Grundrichtung: nach links oder rechts. Der Winkel wird gegen die
   // Bildschirmachse gemessen (0 = rechts, π/2 = oben).
@@ -275,7 +288,7 @@ export function aimTurret(quelle, turret, ziel) {
 
   for (const kraft of TURRET_POWERS) {
     for (const steigung of TURRET_ELEVATIONS) {
-      const winkel = basis + richtung * steigung;
+      const winkel = basis + richtung * steigung + drehung;
       const bahn = quelle.bahn(turret, winkel, kraft);
       if (bahn.length === 0) continue;
 

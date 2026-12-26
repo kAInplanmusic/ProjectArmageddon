@@ -10,7 +10,7 @@ import { spiele } from '../../scripts/bot-partien.mjs';
 
 test('Marke: 23 ist Standard, 22 bleibt gültig; die Regel gilt nur in Kristallbiomen', () => {
   assert.equal(BIOMREGELN_ADERN, 23);
-  assert.equal(BIOMREGELN_STANDARD, BIOMREGELN_ADERN);
+  assert.ok(BIOMREGELN_STANDARD >= BIOMREGELN_ADERN);
   assert.equal(normalisiereBiomregeln(22), BIOMREGELN_STRAMPELN);
   assert.equal(splitterRegelFuer(23, 'kristallwald'), SPLITTER_REGEL_ADERN);
   assert.equal(splitterRegelFuer(23, 'burg'), SPLITTER_REGEL);

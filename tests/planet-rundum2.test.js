@@ -38,7 +38,8 @@ test('Fassung 21: Marke, Normalisierung, der Standard schaltet 21 nicht ein', ()
   assert.equal(normalisiereBiomregeln(BIOMREGELN_RUNDUM_2), BIOMREGELN_RUNDUM_2);
   assert.equal(normalisiereBiomregeln(999), BIOMREGELN_STANDARD);
   assert.ok(planetRundum2(BIOMREGELN_RUNDUM_2), '21 schaltet den radialen Boden ein');
-  assert.ok(BIOMREGELN_RUNDUM < BIOMREGELN_STANDARD && !planetRundum2(BIOMREGELN_STANDARD), 'der Standard (22) schaltet 21 nicht mit ein');
+  assert.ok(BIOMREGELN_RUNDUM < BIOMREGELN_STANDARD && !planetRundum2(22) && !planetRundum2(23), 'die Fassungen 22 und 23 schalten 21 nicht mit ein');
+  assert.ok(planetRundum2(BIOMREGELN_STANDARD), 'seit Fassung 24 ist der radiale Boden Standard');
   assert.equal(partie(BIOMREGELN_RUNDUM, 5).biomregeln, BIOMREGELN_RUNDUM);
   assert.equal(partie(BIOMREGELN_RUNDUM_2, 5).biomregeln, BIOMREGELN_RUNDUM_2);
 });
