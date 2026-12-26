@@ -35,7 +35,7 @@
  * blieb dabei gleich (`docs/balance-nahkampf-2026-12-26.md`).
  *
  * Gemessen mit `npm run balance:classes`; die Begründung steht bei den Werten.
- * Weil der Archetyp in Fassung 3 neutral ist, ist Tempo = Schaden (`power`).
+ * Weil der Archetyp in Fassung 3 neutral ist, ist Tempo = Schaden (`power`); die Summe gilt für Fassung 3, Fassung 4 siehe oben.
  *
  * @module config/classes
  */
@@ -170,7 +170,7 @@ function klassentabelle(fassung) {
  *
  * @param {number} index - Spielerplatz (0-basiert)
  * @param {{classId?: string, archetypeId?: string}|null} [wahl]
- * @param {number} [klassen] - Klassenfassung; Standard ist Fassung 3
+ * @param {number} [klassen] - Klassenfassung; ohne Angabe der heutige Standard
  * @returns {{classId: string, archetypeId: string|null, gewaehlt: boolean}}
  */
 export function resolveLoadout(index, wahl = null, klassen = KLASSEN_STANDARD) {
@@ -319,7 +319,7 @@ export function uebersichtFuerHilfe(fassung = KLASSEN_STANDARD) {
       wirksam: Object.freeze({
         leben: def.health,
         schaden: def.power,
-        tempo: neu ? def.power : def.power * (CLASS_ARCHETYPES.brawler.launch / ARCHETYPE_LAUNCH_BASE),
+        tempo: neu ? (def.launch ?? def.power) : def.power * (CLASS_ARCHETYPES.brawler.launch / ARCHETYPE_LAUNCH_BASE),
         beweglichkeit: def.speed,
       }),
       inert: Object.freeze({ drag: def.drag, mass: def.mass }),

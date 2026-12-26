@@ -151,6 +151,8 @@ test('Fassung 4: der Nahkampf wirft so weit wie der Fernkampf, alles andere blei
     const { launchSpeedMultiplier: b, ...neu } = combatProfile(id, null, null, KLASSEN_WURF);
     assert.deepEqual(neu, alt, `${id}: Leben, Schaden, Beweglichkeit`);
     if (id !== 'nahkampf') assert.equal(b, a, id);
+    assert.equal(uebersichtFuerHilfe(KLASSEN_WURF).klassen.find(k => k.id === id).wirksam.tempo, b, `${id}: Hilfe zeigt den Motorwert`);
+    assert.equal(uebersichtFuerHilfe(KLASSEN_NEU).klassen.find(k => k.id === id).wirksam.tempo, a);
   }
 });
 

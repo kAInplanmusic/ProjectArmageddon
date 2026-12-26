@@ -14,7 +14,7 @@
  *
  * ## Fassungen
  *
- *   - Standard (Fassung 3): drei Klassen ohne Archetypen. Ausgeglichen heißt
+ *   - Fassung 3 und 4 (Standard): drei Klassen ohne Archetypen. Ausgeglichen heißt
  *     hier: die Summe der wirksamen Faktoren ist für alle drei gleich (4,00).
  *   - `--klassen=1` / `--klassen=2`: die alten neun Klasse/Archetyp-Kombinationen
  *     der Altreplays.
@@ -55,7 +55,7 @@ for (const klasse of klassen) {
 }
 zeilen.sort((a, b) => b.summe - a.summe);
 
-console.log(neu ? 'Klassen — Fassung 3 (keine Archetypen)' : `Klasse/Archetyp — Fassung ${KLASSEN}`);
+console.log(neu ? `Klassen — Fassung ${KLASSEN} (keine Archetypen)` : `Klasse/Archetyp — Fassung ${KLASSEN}`);
 console.log('');
 console.log(`${'Kombination'.padEnd(24)}${ACHSEN.map(a => a.label.padStart(9)).join('')}${'Summe'.padStart(9)}`);
 console.log('-'.repeat(24 + ACHSEN.length * 9 + 9));
