@@ -13,122 +13,122 @@
     {
       "datei": "stoff-texturen/basalt.webp",
       "name": "basalt",
-      "verhaeltnis": 1.824,
-      "waagrecht": 1.824,
-      "senkrecht": 1.501,
-      "sha256": "e6aef463985207e2927e66f210f059b323ac88962d3d22ec12d69e6b57859e7b"
+      "verhaeltnis": 1.211,
+      "waagrecht": 0.924,
+      "senkrecht": 1.211,
+      "sha256": "e8d6d4333be2073f30f0ac51332fa7fd8bba2a15c8ca5a0b81b4d1e98db752a0"
     },
     {
       "datei": "stoff-texturen/beton.webp",
       "name": "beton",
-      "verhaeltnis": 0.288,
-      "waagrecht": 0.265,
-      "senkrecht": 0.288,
-      "sha256": "877a6760d7168c85b3f85475f12188f64b88fe9aa7319e210fe38423dcca23ba"
+      "verhaeltnis": 1.492,
+      "waagrecht": 1.492,
+      "senkrecht": 1.453,
+      "sha256": "b079e8f3fb111ec8fc01ca5a2f87e9ca4d306aadda6bfcae7971f169ce6e7ab7"
     },
     {
       "datei": "stoff-texturen/eis.webp",
       "name": "eis",
-      "verhaeltnis": 1.364,
-      "waagrecht": 0.965,
-      "senkrecht": 1.364,
-      "sha256": "745517c8a2d8743448842a002f6eb12eb5690d354a84f8b059097bd05ea9514a"
+      "verhaeltnis": 1.729,
+      "waagrecht": 1.204,
+      "senkrecht": 1.729,
+      "sha256": "4ae21d34c1c22bddcdd8b7f687964d25d3d531432e60e80f6a6e0995a1bf0754"
     },
     {
       "datei": "stoff-texturen/erde.webp",
       "name": "erde",
-      "verhaeltnis": 1.281,
-      "waagrecht": 1.062,
-      "senkrecht": 1.281,
-      "sha256": "ddbead40197c45acaa9a3fc4be85ffcad03ef0e36d7fb555d12d7c6cf3925903"
+      "verhaeltnis": 1.174,
+      "waagrecht": 1.174,
+      "senkrecht": 0.954,
+      "sha256": "3297989424570e1d90cad5e73b1f704bebd466ab5340dbefa3ba93efeebb1058"
     },
     {
       "datei": "stoff-texturen/fels.webp",
       "name": "fels",
-      "verhaeltnis": 1.406,
-      "waagrecht": 1.406,
-      "senkrecht": 1.024,
-      "sha256": "cade7e07d2b708f0bea59163baaeb9d3743c8acb12830f519da9b9d9d7708d15"
+      "verhaeltnis": 1.944,
+      "waagrecht": 1.944,
+      "senkrecht": 1.419,
+      "sha256": "dc4813d685fa77eb634f1edd17a0b7db1495ed64b6707930af593e27f158f6e6"
     },
     {
       "datei": "stoff-texturen/hecke.webp",
       "name": "hecke",
-      "verhaeltnis": 1.081,
-      "waagrecht": 1.081,
-      "senkrecht": 1.043,
-      "sha256": "00f2a81589420640344f4ba2ef2a1fb7869c302c9bd3fab46dd0eaedcdd43c00"
+      "verhaeltnis": 0.733,
+      "waagrecht": 0.733,
+      "senkrecht": 0.685,
+      "sha256": "7e1a808a97c4619790a952dc566bf8f08f3b4f8f626f3342fbb69f836f66ea7e"
     },
     {
       "datei": "stoff-texturen/holz.webp",
       "name": "holz",
-      "verhaeltnis": 1.905,
-      "waagrecht": 1.905,
-      "senkrecht": 1.644,
-      "sha256": "30f62aa093401468ec5870aff7d4754a1a81bef82a537628abb897800d54266c"
+      "verhaeltnis": 2.314,
+      "waagrecht": 2.314,
+      "senkrecht": 2.134,
+      "sha256": "57b60083682ec5f922d9a008d250873a894986fd2d3a0b975e37573647540d69"
     },
     {
       "datei": "stoff-texturen/kies.webp",
       "name": "kies",
-      "verhaeltnis": 1.454,
-      "waagrecht": 1.019,
-      "senkrecht": 1.454,
-      "sha256": "67c3f3c0b9db529cd6c0c0a4488012728fbb46caea9b5a6d843289a04a23b3f6"
+      "verhaeltnis": 1.289,
+      "waagrecht": 1.014,
+      "senkrecht": 1.289,
+      "sha256": "d45167673c9587d4dbf43bfde63cca5a20527d81e9b55b96c045c1015ec39843"
     },
     {
       "datei": "stoff-texturen/kohle.webp",
       "name": "kohle",
-      "verhaeltnis": 1.018,
-      "waagrecht": 0.837,
-      "senkrecht": 1.018,
-      "sha256": "2f69528f7774a7f56b1904c9aaf199296c3396a444f2992a8db67dab11fd555f"
+      "verhaeltnis": 1.882,
+      "waagrecht": 1.882,
+      "senkrecht": 1.031,
+      "sha256": "0f617973ea3f36465eb2ee6f861ae1521588b13df0fffad69b8bc0c2e36d2f75"
     },
     {
       "datei": "stoff-texturen/moos.webp",
       "name": "moos",
-      "verhaeltnis": 1.136,
-      "waagrecht": 1.136,
-      "senkrecht": 0.929,
-      "sha256": "52c0ba004c1b2cbab2cbf03dcce9d54cb0638242050621a05151c96a9990ae59"
+      "verhaeltnis": 1.193,
+      "waagrecht": 1.115,
+      "senkrecht": 1.193,
+      "sha256": "58bd9d51dbf488adafa0e603092735955a526a56b882f6514049f7817fabac80"
     },
     {
       "datei": "stoff-texturen/obsidian.webp",
       "name": "obsidian",
-      "verhaeltnis": 1.859,
-      "waagrecht": 1.37,
-      "senkrecht": 1.859,
-      "sha256": "2ec9b1d987052447268e02bd95846b1eeb5fc4a229b0176224e51eb7a29608ad"
+      "verhaeltnis": 1.694,
+      "waagrecht": 1.478,
+      "senkrecht": 1.694,
+      "sha256": "8f9759c5cd424f9ad336dddeb930e99d1e1f4e9067b917a613079b8f685b45c0"
     },
     {
       "datei": "stoff-texturen/pilz.webp",
       "name": "pilz",
-      "verhaeltnis": 1.48,
-      "waagrecht": 1.288,
-      "senkrecht": 1.48,
-      "sha256": "55313894f5ce5bc18803820b573c23b622c9215b90130a9a15767889f6c50c35"
+      "verhaeltnis": 1.506,
+      "waagrecht": 1.127,
+      "senkrecht": 1.506,
+      "sha256": "df35341a3968080ef0936d0563e05a972f3c63d4b19a6c293daac073dc715158"
     },
     {
       "datei": "stoff-texturen/regolith.webp",
       "name": "regolith",
-      "verhaeltnis": 1.393,
-      "waagrecht": 0.866,
-      "senkrecht": 1.393,
-      "sha256": "2cc04f12163914e791198e6b390538273bc8f0f370c3ccb3419f0fd6d2c10129"
+      "verhaeltnis": 1.412,
+      "waagrecht": 1.412,
+      "senkrecht": 0.814,
+      "sha256": "87c62b6cc34bff9c4c06fedc29c444ecbf3a8574aa3dad4d5353913688f08676"
     },
     {
       "datei": "stoff-texturen/sand.webp",
       "name": "sand",
-      "verhaeltnis": 2.562,
-      "waagrecht": 1.478,
-      "senkrecht": 2.562,
-      "sha256": "b48bae52e73b742387a62ef8e3599eecf0e3387afd4f55cf22f008b92f40a788"
+      "verhaeltnis": 2.241,
+      "waagrecht": 2.241,
+      "senkrecht": 1.705,
+      "sha256": "45de2040ffb23d9cfebd1d2236a0b35f89f9af863372d3b42f5c3ad1d4d8feaa"
     },
     {
       "datei": "stoff-texturen/schnee.webp",
       "name": "schnee",
-      "verhaeltnis": 1.026,
-      "waagrecht": 1.007,
-      "senkrecht": 1.026,
-      "sha256": "f2505bc0b8d598b5fc18c8fdc147b7b74e5facdebfeba47e2e2a81571cc82e8c"
+      "verhaeltnis": 1.646,
+      "waagrecht": 0.958,
+      "senkrecht": 1.646,
+      "sha256": "d1149d802a23db34f18291bf626c5c1bcdeac912f7779f02af407d79271a4a45"
     },
     {
       "datei": "stoff-texturen-neu/alienharz.webp",
@@ -828,60 +828,60 @@
     },
     "stoffe": {
       "erde": {
-        "wiederholung": 0.01,
-        "wiederholung_makro": 0.217,
-        "naht": 1.68,
-        "naht_kante": 1.05,
-        "makro_streuung": 0.0251
+        "wiederholung": 0.021,
+        "wiederholung_makro": 0.176,
+        "naht": 2.8,
+        "naht_kante": 1.08,
+        "makro_streuung": 0.0162
       },
       "sand": {
-        "wiederholung": 0.015,
-        "wiederholung_makro": 0.175,
-        "naht": 1.66,
-        "naht_kante": 1.04,
-        "makro_streuung": 0.0456
+        "wiederholung": 0.011,
+        "wiederholung_makro": 0.167,
+        "naht": 3.79,
+        "naht_kante": 1.24,
+        "makro_streuung": 0.0175
       },
       "schnee": {
-        "wiederholung": 0.003,
-        "wiederholung_makro": 0.588,
-        "naht": 1.76,
-        "naht_kante": 1.05,
-        "makro_streuung": 0.0612
+        "wiederholung": 0.029,
+        "wiederholung_makro": 0.151,
+        "naht": 2.53,
+        "naht_kante": 0.85,
+        "makro_streuung": 0.0099
       },
       "pilz": {
-        "wiederholung": 0.054,
-        "wiederholung_makro": 0.403,
-        "naht": 4.15,
-        "naht_kante": 1.09,
-        "makro_streuung": 0.0879
+        "wiederholung": 0.009,
+        "wiederholung_makro": 0.181,
+        "naht": 2.67,
+        "naht_kante": 1.21,
+        "makro_streuung": 0.0229
       },
       "holz": {
-        "wiederholung": 0.029,
-        "wiederholung_makro": 0.316,
-        "naht": 3.57,
-        "naht_kante": 1.28,
-        "makro_streuung": 0.1166
+        "wiederholung": 0.012,
+        "wiederholung_makro": 0.281,
+        "naht": 4.34,
+        "naht_kante": 1.24,
+        "makro_streuung": 0.0253
       },
       "fels": {
-        "wiederholung": 0.009,
-        "wiederholung_makro": 0.321,
-        "naht": 1.96,
-        "naht_kante": 1.15,
-        "makro_streuung": 0.0854
+        "wiederholung": 0.012,
+        "wiederholung_makro": 0.185,
+        "naht": 4.14,
+        "naht_kante": 1.14,
+        "makro_streuung": 0.0311
       },
       "obsidian": {
-        "wiederholung": 0.026,
-        "wiederholung_makro": 0.214,
-        "naht": 3.35,
-        "naht_kante": 1.17,
-        "makro_streuung": 0.0131
+        "wiederholung": 0.008,
+        "wiederholung_makro": 0.151,
+        "naht": 5.31,
+        "naht_kante": 1.4,
+        "makro_streuung": 0.0156
       },
       "eis": {
-        "wiederholung": 0.032,
-        "wiederholung_makro": 0.369,
-        "naht": 4.07,
-        "naht_kante": 1.23,
-        "makro_streuung": 0.0515
+        "wiederholung": 0.014,
+        "wiederholung_makro": 0.236,
+        "naht": 4.99,
+        "naht_kante": 1.21,
+        "makro_streuung": 0.0337
       },
       "kristall": {
         "wiederholung": 0.017,
@@ -898,25 +898,25 @@
         "makro_streuung": 0.0143
       },
       "grundgestein": {
-        "wiederholung": 0.006,
-        "wiederholung_makro": 0.405,
-        "naht": 1.73,
-        "naht_kante": 1.09,
-        "makro_streuung": 0.0641
+        "wiederholung": 0.008,
+        "wiederholung_makro": 0.488,
+        "naht": 4.56,
+        "naht_kante": 1.28,
+        "makro_streuung": 0.0172
       },
       "basalt": {
-        "wiederholung": 0.014,
-        "wiederholung_makro": 0.251,
-        "naht": 3.4,
-        "naht_kante": 0.97,
-        "makro_streuung": 0.0483
+        "wiederholung": 0.012,
+        "wiederholung_makro": 0.175,
+        "naht": 3.28,
+        "naht_kante": 1.13,
+        "makro_streuung": 0.0162
       },
       "asche": {
-        "wiederholung": 0.009,
-        "wiederholung_makro": 0.331,
-        "naht": 2.27,
-        "naht_kante": 0.87,
-        "makro_streuung": 0.0944
+        "wiederholung": 0.01,
+        "wiederholung_makro": 0.07,
+        "naht": 3.75,
+        "naht_kante": 1.26,
+        "makro_streuung": 0.0273
       },
       "koralle": {
         "wiederholung": 0.027,
@@ -926,11 +926,11 @@
         "makro_streuung": 0.0131
       },
       "beton": {
-        "wiederholung": 0.254,
-        "wiederholung_makro": 0.524,
-        "naht": 26.59,
-        "naht_kante": 22.51,
-        "makro_streuung": 0.0575
+        "wiederholung": 0.201,
+        "wiederholung_makro": 0.38,
+        "naht": 22.25,
+        "naht_kante": 17.12,
+        "makro_streuung": 0.0185
       },
       "glas": {
         "wiederholung": 0.002,
@@ -940,11 +940,11 @@
         "makro_streuung": 0.0319
       },
       "regolith": {
-        "wiederholung": 0.022,
-        "wiederholung_makro": 0.363,
-        "naht": 3.09,
-        "naht_kante": 0.99,
-        "makro_streuung": 0.0707
+        "wiederholung": 0.009,
+        "wiederholung_makro": 0.156,
+        "naht": 3.05,
+        "naht_kante": 0.96,
+        "makro_streuung": 0.0244
       },
       "magiekristall": {
         "wiederholung": 0.01,
@@ -1017,11 +1017,11 @@
         "makro_streuung": 0.0185
       },
       "feinsand": {
-        "wiederholung": 0.013,
-        "wiederholung_makro": 0.134,
-        "naht": 2.42,
-        "naht_kante": 1.03,
-        "makro_streuung": 0.0614
+        "wiederholung": 0.007,
+        "wiederholung_makro": 0.172,
+        "naht": 7.26,
+        "naht_kante": 1.23,
+        "makro_streuung": 0.0201
       },
       "feuchte_erde": {
         "wiederholung": 0.005,
@@ -1101,11 +1101,11 @@
         "makro_streuung": 0.0309
       },
       "holzaufbauten": {
-        "wiederholung": 0.051,
-        "wiederholung_makro": 0.235,
-        "naht": 2.71,
-        "naht_kante": 1.21,
-        "makro_streuung": 0.1011
+        "wiederholung": 0.035,
+        "wiederholung_makro": 0.257,
+        "naht": 6.5,
+        "naht_kante": 1.27,
+        "makro_streuung": 0.0261
       },
       "holzreste": {
         "wiederholung": 0.022,
@@ -1248,11 +1248,11 @@
         "makro_streuung": 0.0238
       },
       "lehmige_erde": {
-        "wiederholung": 0.007,
-        "wiederholung_makro": 0.154,
-        "naht": 1.65,
-        "naht_kante": 0.99,
-        "makro_streuung": 0.0313
+        "wiederholung": 0.008,
+        "wiederholung_makro": 0.199,
+        "naht": 2.54,
+        "naht_kante": 1.03,
+        "makro_streuung": 0.0185
       },
       "leuchtalgen": {
         "wiederholung": 0.023,
@@ -1290,11 +1290,11 @@
         "makro_streuung": 0.0697
       },
       "massivfels": {
-        "wiederholung": 0.006,
-        "wiederholung_makro": 0.349,
-        "naht": 2.03,
-        "naht_kante": 0.95,
-        "makro_streuung": 0.0693
+        "wiederholung": 0.014,
+        "wiederholung_makro": 0.176,
+        "naht": 3.5,
+        "naht_kante": 1.02,
+        "makro_streuung": 0.0331
       },
       "mauerwerk": {
         "wiederholung": 0.033,
@@ -1360,11 +1360,11 @@
         "makro_streuung": 0.0471
       },
       "moos": {
-        "wiederholung": 0.01,
-        "wiederholung_makro": 0.268,
-        "naht": 1.47,
-        "naht_kante": 1.04,
-        "makro_streuung": 0.0365
+        "wiederholung": 0.005,
+        "wiederholung_makro": 0.153,
+        "naht": 2.37,
+        "naht_kante": 1.14,
+        "makro_streuung": 0.0201
       },
       "mutterboden": {
         "wiederholung": 0.006,
@@ -1416,11 +1416,11 @@
         "makro_streuung": 0.0173
       },
       "pilze": {
-        "wiederholung": 0.067,
-        "wiederholung_makro": 0.411,
-        "naht": 3.81,
-        "naht_kante": 0.96,
-        "makro_streuung": 0.1364
+        "wiederholung": 0.009,
+        "wiederholung_makro": 0.226,
+        "naht": 2.97,
+        "naht_kante": 1.15,
+        "makro_streuung": 0.0291
       },
       "pilzmyzel": {
         "wiederholung": 0.007,
@@ -1430,11 +1430,11 @@
         "makro_streuung": 0.0659
       },
       "poroeser_beton": {
-        "wiederholung": 0.016,
-        "wiederholung_makro": 0.341,
-        "naht": 4.69,
-        "naht_kante": 1.08,
-        "makro_streuung": 0.0821
+        "wiederholung": 0.006,
+        "wiederholung_makro": 0.284,
+        "naht": 13.91,
+        "naht_kante": 1.62,
+        "makro_streuung": 0.0241
       },
       "poroeser_fels": {
         "wiederholung": 0.007,
@@ -1444,11 +1444,11 @@
         "makro_streuung": 0.0216
       },
       "pulverschnee": {
-        "wiederholung": 0.012,
-        "wiederholung_makro": 0.644,
-        "naht": 1.67,
-        "naht_kante": 0.99,
-        "makro_streuung": 0.117
+        "wiederholung": 0.009,
+        "wiederholung_makro": 0.194,
+        "naht": 4.02,
+        "naht_kante": 1.19,
+        "makro_streuung": 0.0167
       },
       "rankgitter": {
         "wiederholung": 0.018,
@@ -1465,11 +1465,11 @@
         "makro_streuung": 0.028
       },
       "regolith_staub": {
-        "wiederholung": 0.026,
-        "wiederholung_makro": 0.579,
-        "naht": 3.41,
-        "naht_kante": 1.31,
-        "makro_streuung": 0.0688
+        "wiederholung": 0.015,
+        "wiederholung_makro": 0.265,
+        "naht": 4.63,
+        "naht_kante": 1.1,
+        "makro_streuung": 0.0311
       },
       "riff_kalkstein": {
         "wiederholung": 0.037,
@@ -1570,11 +1570,11 @@
         "makro_streuung": 0.0164
       },
       "stahlbeton": {
-        "wiederholung": 0.145,
-        "wiederholung_makro": 1.053,
-        "naht": 4.78,
-        "naht_kante": 2.75,
-        "makro_streuung": 0.0711
+        "wiederholung": 0.099,
+        "wiederholung_makro": 1.158,
+        "naht": 21.71,
+        "naht_kante": 2.65,
+        "makro_streuung": 0.0371
       },
       "stalaktiten": {
         "wiederholung": 0.008,
@@ -1598,18 +1598,18 @@
         "makro_streuung": 0.0782
       },
       "tiefenfels": {
-        "wiederholung": 0.007,
-        "wiederholung_makro": 0.467,
-        "naht": 1.93,
-        "naht_kante": 1.07,
-        "makro_streuung": 0.1104
+        "wiederholung": 0.017,
+        "wiederholung_makro": 0.154,
+        "naht": 4.19,
+        "naht_kante": 1.14,
+        "makro_streuung": 0.0344
       },
       "tiefseebasalt": {
-        "wiederholung": 0.017,
-        "wiederholung_makro": 0.211,
-        "naht": 3.07,
-        "naht_kante": 1.07,
-        "makro_streuung": 0.1047
+        "wiederholung": 0.005,
+        "wiederholung_makro": 0.189,
+        "naht": 3.83,
+        "naht_kante": 1.1,
+        "makro_streuung": 0.0349
       },
       "tiefseeschlamm": {
         "wiederholung": 0.018,
@@ -1640,25 +1640,25 @@
         "makro_streuung": 0.023
       },
       "unterwasserfels": {
-        "wiederholung": 0.006,
-        "wiederholung_makro": 0.398,
-        "naht": 1.74,
-        "naht_kante": 1.1,
-        "makro_streuung": 0.0857
+        "wiederholung": 0.008,
+        "wiederholung_makro": 0.348,
+        "naht": 4.57,
+        "naht_kante": 1.29,
+        "makro_streuung": 0.0337
       },
       "unterwassersand": {
-        "wiederholung": 0.056,
-        "wiederholung_makro": 0.281,
-        "naht": 2.67,
-        "naht_kante": 1.04,
-        "makro_streuung": 0.0778
+        "wiederholung": 0.012,
+        "wiederholung_makro": 0.06,
+        "naht": 7.09,
+        "naht_kante": 0.91,
+        "makro_streuung": 0.0236
       },
       "verdichteter_sand": {
-        "wiederholung": 0.045,
-        "wiederholung_makro": 0.312,
-        "naht": 2.26,
-        "naht_kante": 1.07,
-        "makro_streuung": 0.0568
+        "wiederholung": 0.033,
+        "wiederholung_makro": 0.186,
+        "naht": 7.32,
+        "naht_kante": 1.39,
+        "makro_streuung": 0.0219
       },
       "versteinerte_wurzeln": {
         "wiederholung": 0.002,
