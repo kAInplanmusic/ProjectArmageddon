@@ -122,6 +122,8 @@ label { font-size: 15px; letter-spacing: 0.08em; color: var(--muted); }
 
 #menu-overlay .menu-konfig {
   grid-area: konfig;
+  /* Ohne feste Untergrenze zählt der Inhalt in der 1fr-Zeile nicht mit und ragt aufgeklappt unten heraus. */
+  min-height: min-content;
   display: grid;
   gap: 16px;
   align-content: start;

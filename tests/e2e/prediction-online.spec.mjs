@@ -79,6 +79,7 @@ async function starteOnlineMatch(page) {
   await page.click('#reiter-knopf-online');
   await page.locator('#server-auswahl').evaluate(e => { e.open = true; });
   await page.fill('#cfg-server', SERVER_URL);
+  await page.click('#reiter-knopf-spiel');
   await page.selectOption('#cfg-kartengroesse', 'gross', { force: true });
   await page.click('#start-button');
 

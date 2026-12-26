@@ -118,4 +118,23 @@ test.describe('Home-Bildschirm', () => {
       expect(b.y + b.height, id + ' unten').toBeLessThanOrEqual(390);
     }
   });
+
+  test('Aufgeklappte Bereiche bleiben im Kasten ihres Reiters, der Startknopf haftet im Bild', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await wartePastSplash(page);
+    await page.locator('#home-anpassen').click();
+    for (const name of ['spiel', 'online', 'hilfe', 'profil']) {
+      await page.click(`#reiter-knopf-${name}`);
+      const ueberstand = await page.locator(`#reiter-${name}`).evaluate(kasten => {
+        for (const d of kasten.querySelectorAll('details')) d.open = true;
+        const unten = kasten.getBoundingClientRect().bottom;
+        return Math.max(...[...kasten.children].filter(k => k.offsetParent)
+          .map(k => k.getBoundingClientRect().bottom)) - unten;
+      });
+      expect(ueberstand, `Reiter ${name}`).toBeLessThanOrEqual(0); // früher über 1000 px
+    }
+    await page.click('#reiter-knopf-spiel');
+    await page.locator('#cfg-teams').scrollIntoViewIfNeeded();
+    await expect(page.locator('#start-button')).toBeInViewport({ ratio: 1 });
+  });
 });
