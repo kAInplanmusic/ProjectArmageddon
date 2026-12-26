@@ -207,7 +207,7 @@ test('Eine Ablehnungsbegründung sieht aus wie eine Anzeigezeile, wird aber gesc
 
   assert.equal(liste.children[1].style.color, liste.children[0].style.color,
     '`notice` wird wie `neutral` gezeichnet');
-  assert.equal(liste.children[0].style.color, '#8ba0b4');
+  assert.equal(liste.children[0].style.color, '#c9d3de');
   assert.notEqual(liste.children[1].style.color, '#ef476f', 'Rot bleibt Schaden und Gefahr');
 
   for (let i = 0; i < 200; i += 1) hud.log(`Figur ${i} ist gelandet`);

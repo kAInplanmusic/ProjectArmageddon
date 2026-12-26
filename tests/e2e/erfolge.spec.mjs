@@ -52,6 +52,7 @@ test('Die Übersicht ist von Anfang an da — mit Fortschritt statt leer', async
    */
   await page.goto('/');
   await page.waitForFunction(() => Boolean(window.__PA__));
+  await page.click('#reiter-knopf-profil');
   await page.locator('#erfolge-browser summary').click();
 
   const uebersicht = await page.evaluate(() => window.__PA__.erfolge());
@@ -76,6 +77,7 @@ test('Der Zähler nennt die Muster ausdrücklich', async ({ page }) => {
    */
   await page.goto('/');
   await page.waitForFunction(() => Boolean(window.__PA__));
+  await page.click('#reiter-knopf-profil');
   await page.locator('#erfolge-browser summary').click();
 
   const u = await page.evaluate(() => window.__PA__.erfolge());
@@ -95,6 +97,7 @@ test('Die Stufen sind in der Anzeige vollständig', async ({ page }) => {
   // Stufe ohne Beschriftung wäre in der Liste eine leere Stelle.
   await page.goto('/');
   await page.waitForFunction(() => Boolean(window.__PA__));
+  await page.click('#reiter-knopf-profil');
   await page.locator('#erfolge-browser summary').click();
 
   const u = await page.evaluate(() => window.__PA__.erfolge());
@@ -134,6 +137,7 @@ test('Erreichte Erfolge sind in der Liste als erreicht gekennzeichnet', async ({
 
   // Zurück ins Menü (der Endbildschirm liegt darüber).
   await page.locator('#end-menu-button').click(); // „Zum Menü“: „Revanche“ startet seit UI-4 sofort ein neues Match
+  await page.click('#reiter-knopf-profil');
   await page.locator('#erfolge-browser summary').click();
 
   const u = await page.evaluate(() => window.__PA__.erfolge());

@@ -2,7 +2,7 @@
  * Home-Bildschirm (A6 UI-Rest).
  *
  * Die Startseite vor dem Menü. Sie wird beim ersten Laden eingeblendet und
- * beim ersten Klick auf "Match starten" oder "Überrasch mich" ausgeblendet.
+ * beim ersten Klick auf „Spielen“ oder „Anpassen“ ausgeblendet.
  * Danach kommt das normale Menü (menu-overlay).
  *
  * @module home
@@ -54,29 +54,13 @@ export function starteHome({ spielen = null } = {}) {
   if (menu) menu.setAttribute('hidden', '');
   home.removeAttribute('hidden');
 
-  // „Spielen“ startet sofort (TODO 2.7: Ein-Klick-Start), „Anpassen“ zeigt das Menü.
+  // „Spielen“ startet sofort (TODO 2.7: Ein-Klick-Start), „Anpassen“ zeigt das Menü. Ein Klick daneben tut nichts (Audit F13).
   const startBtn = document.getElementById('home-start');
   const anpassenBtn = document.getElementById('home-anpassen');
 
-  const handler = () => {
-    verlasseHome();
-  };
-
   // Knöpfe verbinden
   if (startBtn) startBtn.addEventListener('click', () => { verlasseHome(); spielen?.(); }, { once: true });
-  if (anpassenBtn) anpassenBtn.addEventListener('click', handler, { once: true });
-
-  // Jede Taste oder Klick irgendwo verlässt den Home-Bildschirm (nur wenn nicht bereits passiert)
-  const tasteHandler = (e) => {
-    // Nur verlassen, wenn das Ereignis nicht von einem Form-Input stammt (z. B. Taste in Seed-Feld)
-    if (!e.target.closest('input, select, textarea, button, details, summary')) {
-      handler();
-    }
-  };
-  const klickHandler = () => handler();
-
-  document.addEventListener('keydown', tasteHandler, { once: true });
-  document.addEventListener('click', klickHandler, { once: true });
+  if (anpassenBtn) anpassenBtn.addEventListener('click', verlasseHome, { once: true });
 
   return true;
 }

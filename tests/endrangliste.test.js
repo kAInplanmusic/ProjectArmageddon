@@ -85,3 +85,9 @@ test('Rangliste-Container wird erstellt via JavaScript', () => {
   assert.ok(endrangliste.includes('bauePodest'), 'bauePodest-Funktion fehlt');
   assert.ok(endrangliste.includes('zeichne'), 'zeichne-Funktion fehlt');
 });
+test('Beiträge: alle Figuren nach Teams, auch wer in keinem Ereignis vorkam (Audit F11)', async () => {
+  const { beitraege } = await import('../src/client/endrangliste.js');
+  const { MatchStats } = await import('../src/shared/stats.js');
+  const stats = new MatchStats({ teams: new Map([[1, 0], [2, 1], [3, 0], [4, 1]]) });
+  assert.deepEqual(beitraege(stats, [1, 3]).map(f => f.name), ['Team 1 · P1 (du)', 'Team 1 · P3 (du)', 'Team 2 · P2', 'Team 2 · P4']);
+});

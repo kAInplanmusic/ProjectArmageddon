@@ -133,13 +133,11 @@ test('Fokussierte Elemente sind sichtbar hervorgehoben', async ({ page }) => {
 });
 
 test('Alle Formularfelder sind per Tab erreichbar', async ({ page }) => {
-  const erwarteteReihenfolge = [
-    'cfg-teams', 'cfg-players', 'cfg-seed',
-    'cfg-server', 'cfg-lobby', 'start-button',
-  ];
+  const spiel = ['cfg-teams', 'cfg-players', 'cfg-seed', 'start-button'];
+  const online = ['cfg-lobby', 'lobby-beitreten', 'cfg-server'];
 
   // Vom Dokumentanfang aus durchtabben und die erreichten IDs sammeln.
-  const erreicht = await page.evaluate(() => {
+  const sammle = () => page.evaluate(() => {
     const ids = [];
     const fokussierbar = Array.from(document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'))
       .filter(el => !el.disabled && el.offsetParent !== null && el.tabIndex >= 0);
@@ -147,10 +145,19 @@ test('Alle Formularfelder sind per Tab erreichbar', async ({ page }) => {
     return ids;
   });
 
-  for (const id of erwarteteReihenfolge) {
-    expect(erreicht, `Feld ${id} ist nicht per Tab erreichbar. Gefunden: ${erreicht.join(', ')}`)
-      .toContain(id);
-  }
+  const pruefe = (erwartet, erreicht) => {
+    for (const id of erwartet) {
+      expect(erreicht, `Feld ${id} ist nicht per Tab erreichbar. Gefunden: ${erreicht.join(', ')}`).toContain(id);
+    }
+  };
+  pruefe(['reiter-knopf-spiel', ...spiel], await sammle());
+  // Reiter wechseln per Pfeiltaste, wie es das Reiter-Muster verlangt.
+  await page.locator('#reiter-knopf-spiel').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#reiter-knopf-online')).toBeFocused();
+  await expect(page.locator('#reiter-online')).toBeVisible();
+  await page.locator('#server-auswahl > summary').click();
+  pruefe(online, await sammle());
 });
 
 test('Der Sprunglink führt zum Spielfeld', async ({ page }) => {

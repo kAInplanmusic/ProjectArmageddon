@@ -21,6 +21,7 @@ import { test, expect } from './helfer/test-basis.mjs';
  */
 async function oeffneHilfe(page) {
   await page.goto('/');
+  await page.click('#reiter-knopf-hilfe');
   const behaelter = page.locator('#hilfe-browser');
   await expect(behaelter).toBeVisible();
   await behaelter.locator('summary').click();
@@ -126,6 +127,8 @@ test.describe('Hilfe-Bereich', () => {
 
     await expect(page.locator('#hilfe-inhalt h3:text-is("Archetypen")')).toHaveCount(0);
     await expect(page.locator('#hilfe-inhalt .h-karte.h-schmal')).toHaveCount(0);
+    // Der Inhalt entsteht erst nach dem Aufklappen (toggle); ohne Warten wurde unter Last ein leerer Text gelesen.
+    await expect(page.locator('#hilfe-inhalt')).toContainText('Nahkampf');
     const text = await page.locator('#hilfe-inhalt').innerText();
     expect(text).toMatch(/Nahkampf/);
     expect(text).toMatch(/Fernkampf/);

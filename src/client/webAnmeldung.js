@@ -8,21 +8,26 @@
 import { fehlerText, pruefeRegistrierung, ruf } from './webApi.js';
 
 const CSS = `
-.pa-web-deck{position:fixed;inset:0;z-index:99999;display:flex;background:rgba(10,12,16,.94);color:#e8e8e8;font:16px system-ui,sans-serif;padding:1rem;overflow:auto}
-.pa-web-karte{margin:auto;width:100%;max-width:26rem;box-sizing:border-box;background:#171b21;border:1px solid #3a4250;border-radius:.6rem;padding:1.2rem 1.2rem 1rem}
-.pa-web-karte h2{margin:0 0 .8rem;font-size:1.3rem}
-.pa-web-karte label{display:block;margin:.6rem 0 .2rem;font-size:.9rem}
-.pa-web-karte input{display:block;width:100%;box-sizing:border-box;font:inherit;padding:.7rem;min-height:44px;border-radius:.4rem;border:1px solid #5a6475;background:#232830;color:#fff}
-.pa-web-karte button{font:inherit;min-height:44px;border-radius:.4rem;border:1px solid #5a6475;background:#232830;color:#fff;cursor:pointer;padding:.5rem .9rem}
-.pa-web-karte button.pa-web-haupt{width:100%;margin-top:1rem;background:#2b5fa8;border-color:#4f86d6}
+.pa-web-deck{position:fixed;inset:0;z-index:99999;display:flex;background:radial-gradient(ellipse at 30% 20%,rgba(124,252,0,.08),transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(255,77,0,.09),transparent 55%),rgba(10,12,15,.96);color:var(--ink);font:16px var(--font);padding:1rem;overflow:auto}
+.pa-web-karte{margin:auto;width:100%;max-width:26rem;box-sizing:border-box;background:radial-gradient(ellipse at 50% -15%,rgba(124,252,0,.14),transparent 65%),linear-gradient(180deg,#1e241d,#12161a 70%);border:1px solid var(--lime-dim);border-radius:var(--radius-l);padding:1.2rem 1.4rem 1rem;box-shadow:0 0 50px rgba(124,252,0,.12),var(--schatten-l)}
+.pa-web-logo{width:110px;aspect-ratio:660/860;margin:0 auto .4rem;background:url('/logo.webp') center/contain no-repeat}
+.pa-web-karte h2{margin:0 0 .6rem;font:400 2rem/1 var(--font-display);letter-spacing:.08em;color:var(--lime);text-align:center}
+.pa-web-karte label{display:block;margin:.6rem 0 .2rem;font-size:.95rem}
+.pa-web-karte input{display:block;width:100%;box-sizing:border-box;font:inherit;padding:.7rem;min-height:44px;border-radius:var(--radius-s);border:1px solid var(--panel-hi);background:#14181c;color:var(--ink-strong)}
+.pa-web-karte button{font:inherit;min-height:44px;border-radius:var(--radius-m);border:1px solid var(--panel-edge);background:var(--verlauf-sekundaer);color:var(--ink);cursor:pointer;padding:.5rem .9rem}
+.pa-web-karte button.pa-web-haupt{width:100%;margin-top:1rem;background:var(--verlauf-primaer);border-color:var(--lime-dim);color:var(--ink-on-accent);font:400 1.5rem/1.2 var(--font-display);letter-spacing:.06em}
+.pa-web-karte button.pa-web-haupt:hover{background:var(--verlauf-primaer-hover)}
 .pa-web-karte button.pa-web-link{background:none;border:0;text-decoration:underline;width:100%;margin-top:.4rem}
-.pa-web-karte input:focus-visible,.pa-web-karte button:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
-.pa-web-fehler{min-height:1.4em;margin:.6rem 0 0;color:#ff9a9a;font-size:.9rem}
-.pa-web-leiste{display:grid;gap:.4rem;justify-items:center;margin-top:.4rem;font-size:13px}
-.pa-web-leiste button{font:inherit;min-height:32px;border-radius:.3rem;border:1px solid #5a6475;background:#232830;color:#fff;cursor:pointer;padding:.2rem .6rem}
-.pa-web-leiste button:focus-visible,.pa-web-leiste input:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
-.pa-web-leiste input{font:inherit;width:11rem;max-width:100%;box-sizing:border-box;padding:.35rem .5rem;min-height:32px;border-radius:.3rem;border:1px solid #3a4250;background:#14171c;color:#fff;-webkit-text-security:disc}
-.pa-web-zeile{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;justify-content:center}
+.pa-web-deck :focus-visible,.pa-web-leiste :focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+.pa-web-fehler{min-height:1.4em;margin:.6rem 0 0;color:#ff9a9a;font-size:.95rem}
+.pa-web-leiste{display:grid;gap:.6rem;font-size:15px}
+.pa-web-leiste button{font:inherit;min-height:44px;border-radius:var(--radius-m);border:1px solid var(--panel-edge);background:var(--verlauf-sekundaer);color:var(--ink);cursor:pointer;padding:.3rem .9rem}
+.pa-web-leiste button.pa-web-start{background:var(--verlauf-primaer);border-color:var(--lime-dim);color:var(--ink-on-accent);font:400 1.25rem/1.2 var(--font-display);letter-spacing:.06em}
+.pa-web-leiste button[hidden]{display:none}
+.pa-web-leiste input{font:inherit;width:11rem;max-width:100%;box-sizing:border-box;padding:.35rem .6rem;min-height:44px;border-radius:var(--radius-s);border:1px solid var(--panel-hi);background:#14181c;color:var(--ink-strong);-webkit-text-security:disc}
+.pa-web-status{font-size:17px;color:var(--ink-strong)}
+.pa-web-zeile{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+@media (max-height:520px){.pa-web-logo{display:none}}
 `;
 
 export function stilEinfuegen(doc = document) {
@@ -53,10 +58,11 @@ function fenster(doc, titel) {
   karte.setAttribute('role', 'dialog'); karte.setAttribute('aria-modal', 'true'); karte.setAttribute('aria-labelledby', 'pa-web-titel');
   const h = doc.createElement('h2'); h.id = 'pa-web-titel'; h.textContent = titel;
   const fehler = doc.createElement('p'); fehler.className = 'pa-web-fehler'; fehler.setAttribute('role', 'alert');
-  karte.append(h);
+  const logo = doc.createElement('div'); logo.className = 'pa-web-logo'; logo.setAttribute('aria-hidden', 'true');
+  karte.append(logo, h);
   deck.append(karte);
   doc.body.appendChild(deck);
-  return { deck, karte, h, fehler };
+  return { deck, karte, logo, h, fehler };
 }
 
 /**
@@ -70,7 +76,7 @@ export function zeigeAnmeldung(doc = document, rufFn = ruf) {
     let registrieren = false;
 
     const baue = () => {
-      f.karte.replaceChildren(f.h);
+      f.karte.replaceChildren(f.logo, f.h);
       const form = doc.createElement('form'); form.noValidate = true;
       let felder;
       if (!registrieren) {

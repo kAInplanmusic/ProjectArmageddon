@@ -46,13 +46,14 @@ test.describe('Home-Bildschirm', () => {
     expect(await page.evaluate(() => Boolean(window.__PA__?.game?.match))).toBe(false);
   });
 
-  test('Taste verlässt den Home-Bildschirm', async ({ page }) => {
+  test('Eine Taste oder ein Tipp daneben verlässt den Home-Bildschirm nicht (Audit F13)', async ({ page }) => {
     await wartePastSplash(page);
 
     await page.keyboard.press('Space');
+    await page.mouse.click(5, 5);
 
-    await expect(page.locator('#home-screen')).toBeHidden();
-    await expect(page.locator('#menu-overlay')).toBeVisible();
+    await expect(page.locator('#home-screen')).toBeVisible();
+    await expect(page.locator('#menu-overlay')).toBeHidden();
   });
 
   test('Der Splash blendet einen verlassenen Home-Bildschirm nicht wieder ein', async ({ page }) => {
@@ -116,5 +117,24 @@ test.describe('Home-Bildschirm', () => {
       expect(b.y, id + ' oben').toBeGreaterThanOrEqual(0);
       expect(b.y + b.height, id + ' unten').toBeLessThanOrEqual(390);
     }
+  });
+
+  test('Aufgeklappte Bereiche bleiben im Kasten ihres Reiters, der Startknopf haftet im Bild', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await wartePastSplash(page);
+    await page.locator('#home-anpassen').click();
+    for (const name of ['spiel', 'online', 'hilfe', 'profil']) {
+      await page.click(`#reiter-knopf-${name}`);
+      const ueberstand = await page.locator(`#reiter-${name}`).evaluate(kasten => {
+        for (const d of kasten.querySelectorAll('details')) d.open = true;
+        const unten = kasten.getBoundingClientRect().bottom;
+        return Math.max(...[...kasten.children].filter(k => k.offsetParent)
+          .map(k => k.getBoundingClientRect().bottom)) - unten;
+      });
+      expect(ueberstand, `Reiter ${name}`).toBeLessThanOrEqual(0); // früher über 1000 px
+    }
+    await page.click('#reiter-knopf-spiel');
+    await page.locator('#cfg-teams').scrollIntoViewIfNeeded();
+    await expect(page.locator('#start-button')).toBeInViewport({ ratio: 1 });
   });
 });

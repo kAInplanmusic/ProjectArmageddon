@@ -819,7 +819,19 @@ export class LobbySession {
         this.lobby.seats.filter(seat => seat.token !== null && seat.connected).map(seat => seat.teamId),
       ).size,
       unitsPerPlayer: this.lobby.playersPerTeam,
+      seats: this.#plaetze(),
       snapshot: this.match.getState(),
+    }));
+  }
+
+  /** Plätze für die Anzeige (Warteraum, B-9a). Bewusst ohne Tokens und Kontokennung. */
+  #plaetze() {
+    return this.lobby.seats.map(seat => ({
+      seatIndex: seat.seatIndex,
+      teamId: seat.teamId ?? seat.seatIndex % this.lobby.teams,
+      name: seat.name,
+      connected: seat.connected,
+      entityId: seat.entityId,
     }));
   }
 
@@ -837,11 +849,14 @@ export class LobbySession {
    * die Änderung erst beim nächsten regulären Tick bemerken — oder gar nicht,
    * wenn die Lobby im Wartezustand bleibt.
    *
+   * Ebenso nach einem Beitritt in eine wartende Lobby (Warteraum); `ausser`
+   * lässt den Beitretenden aus, er hat seinen Stand schon von `attach`.
+   *
    * B-9a: Die Nachricht trägt jetzt ein `seats`-Array mit Verbindungsstatus
    * je Platz (seatIndex, teamId, connected, name), damit der Client anzeigen
    * kann, welcher konkrete Gegner getrennt ist.
    */
-  broadcastLobbyState() {
+  broadcastLobbyState({ ausser = null } = {}) {
     if (this.clients.size === 0) return;
     const msg = {
       lobby: this.lobby.id,
@@ -859,16 +874,10 @@ export class LobbySession {
       ).size,
       unitsPerPlayer: this.lobby.playersPerTeam,
       snapshot: this.match?.getState() ?? null,
-      seats: this.lobby.seats.map(seat => ({
-        seatIndex: seat.seatIndex,
-        teamId: seat.teamId ?? seat.seatIndex % this.lobby.teams,
-        name: seat.name,
-        connected: seat.connected,
-        entityId: seat.entityId,
-      })),
+      seats: this.#plaetze(),
     };
-    for (const socket of this.clients.values()) {
-      if (socket.readyState === 1) {
+    for (const [token, socket] of this.clients) {
+      if (token !== ausser && socket.readyState === 1) {
         socket.send(controlMessage(CONTROL.LOBBY_STATE, msg));
       }
     }

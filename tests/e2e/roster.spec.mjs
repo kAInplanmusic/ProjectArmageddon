@@ -12,6 +12,7 @@ test('Die Kaderansicht zeigt neun Fraktionen', async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(() => Boolean(window.__PA__));
 
+  await page.click('#reiter-knopf-hilfe');
   await page.locator('#roster-browser > summary').click();
   const reiter = page.locator('#roster-tabs button');
   await expect(reiter).toHaveCount(9);
@@ -25,6 +26,7 @@ test('Die Kaderansicht zeigt neun Fraktionen', async ({ page }) => {
 test('Jede Fraktion zeigt neun Charaktere mit geladenem Bild', async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(() => Boolean(window.__PA__));
+  await page.click('#reiter-knopf-hilfe');
   await page.locator('#roster-browser > summary').click();
 
   const reiter = page.locator('#roster-tabs button');
@@ -61,6 +63,7 @@ test('Jede Fraktion zeigt neun Charaktere mit geladenem Bild', async ({ page }) 
 test('Jeder Eintrag nennt Superwaffe, Biografie und Profil', async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(() => Boolean(window.__PA__));
+  await page.click('#reiter-knopf-hilfe');
   await page.locator('#roster-browser > summary').click();
 
   await page.locator('#roster-tabs button').first().click();
@@ -95,6 +98,7 @@ test('Jeder Eintrag nennt Superwaffe, Biografie und Profil', async ({ page }) =>
 test('Alle 81 Bilder sind über den Kader erreichbar', async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(() => Boolean(window.__PA__));
+  await page.click('#reiter-knopf-hilfe');
   await page.locator('#roster-browser > summary').click();
 
   // Jede Fraktion einmal anklicken und die Bild-URLs einsammeln.
@@ -123,6 +127,7 @@ test('Alle 81 Bilder sind über den Kader erreichbar', async ({ page }) => {
 test('Ein Klick auf eine Figur zeigt das HD-Porträt', async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(() => Boolean(window.__PA__));
+  await page.click('#reiter-knopf-hilfe');
   await page.locator('#roster-browser > summary').click();
   await expect(page.locator('#roster-portrait')).toBeHidden();
 

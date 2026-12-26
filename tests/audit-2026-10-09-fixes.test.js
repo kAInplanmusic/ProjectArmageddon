@@ -397,17 +397,19 @@ test('UX-9: Die Nicht-am-Zug-Ablehnung nennt die Restzugzeit', () => {
   );
 });
 
-test('UX-1: Die Steuerungsliste steht über den aufklappbaren Blöcken', () => {
+test('UX-1: Die Grundgriffe stehen über den Feldern, die Tastenliste vor den Blöcken der Hilfe', () => {
   /*
    * Warteschlange UX-1: Die Tastenliste stand unter neun details-Blöcken und
-   * dem Startknopf — der erste Blick verriet nicht, wie man spielt. Sie steht
-   * jetzt vor den aufklappbaren Blöcken.
+   * dem Startknopf — der erste Blick verriet nicht, wie man spielt. Seit den
+   * Reitern (Audit 2026-12-25, F14/F15) stehen Zielen, Feuern und Laufen im
+   * ersten Reiter ganz oben, die volle Liste zuoberst im Reiter „Hilfe“.
    */
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  const keymap = html.indexOf('<div class="keymap">');
-  const ersterDetails = html.indexOf('<details id="lobby-browser">');
-  assert.ok(keymap > 0, 'Die keymap muss existieren');
-  assert.ok(keymap < ersterDetails, 'Die keymap muss VOR dem ersten details-Block stehen');
+  const stelle = text => { const i = html.indexOf(text); assert.ok(i > 0, `fehlt: ${text}`); return i; };
+  assert.ok(stelle('class="kurzhilfe nur-tastatur"') < stelle('id="cfg-teams"'), 'Grundgriffe vor den Feldern');
+  assert.ok(stelle('class="kurzhilfe nur-touch"') < stelle('id="cfg-teams"'), 'Grundgriffe vor den Feldern (Touch)');
+  assert.ok(stelle('id="reiter-hilfe"') < stelle('id="tastenliste"'));
+  assert.ok(stelle('id="tastenliste"') < stelle('<details id="hilfe-browser">'), 'Tastenliste vor den aufklappbaren Blöcken');
 });
 
 test('UX-7: Es gibt einen Klangschalter, und ein blockierter Klang wird gemeldet', () => {

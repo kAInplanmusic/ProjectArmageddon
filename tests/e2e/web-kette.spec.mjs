@@ -129,6 +129,7 @@ test('Webseite: zwei Konten, Serverstart, Online-Partie, Meldung mit Wiederholun
   const wodan = await oeffne(browser, 'Wodan');
   const status = wodan.locator('#pa-web-status');
   await expect(status).toHaveText('Spielserver: aus.');
+  await wodan.click('#reiter-knopf-online');
   const code = wodan.getByRole('textbox', { name: 'Startcode' });
   await code.fill('falsch'); await code.press('Enter');
   await expect(status).toHaveText('Startcode falsch.'); expect(hetzner.angelegt).toBe(0);

@@ -130,7 +130,7 @@ test.describe('Waffenmenü (Desktop)', () => {
 
   test('Q-Abwurf-Hinweis bleibt in der Tastenliste, E ist ergänzt', async ({ page }) => {
     await page.goto('/');
-    const keymap = page.locator('.keymap').first();
+    const keymap = page.locator('#tastenliste');
     await expect(keymap).toContainText('Waffe abwerfen');
     await expect(keymap).toContainText('Waffenmenü');
   });

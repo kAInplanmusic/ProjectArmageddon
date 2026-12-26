@@ -390,11 +390,13 @@ curl -s http://127.0.0.1:3000/healthz | python3 -m json.tool
 
 ### Lobby-Browser
 
-Im Menü unter „Offene Lobbys anzeigen“ lassen sich laufende Lobbys vom Server
-auflisten. Voraussetzung ist eine eingetragene Server-URL — ohne sie wird lokal
-gespielt. Die Liste wird beim Aufklappen und über den Knopf „Lobbys laden“
-aktualisiert; ein Klick auf „Beitreten“ übernimmt nur die Lobby-ID ins Formular,
-gestartet wird weiterhin über „Match starten“. Wiederbeitritts-Token werden
+Im Menü unter „Online“ → „Offene Lobbys anzeigen“ lassen sich laufende Lobbys vom
+Server auflisten. Voraussetzung ist ein verbundener Spielserver. Ein lokales Spiel
+gibt es nicht: Ohne Server startet die ausgelieferte Seite nichts; nur der
+Entwicklungsserver (`npm run dev`, E2E) startet ohne Adresse lokal, als Werkzeug für
+Tests. Die Liste wird beim Aufklappen und über „Lobbys laden“ aktualisiert; „Auswählen“
+übernimmt die Lobby-ID, „Beitreten“ tritt bei. Bis jedes Team einen Menschen hat, zeigt
+der Warteraum Plätze und Einladungslink (`?lobby=<ID>`). Wiederbeitritts-Token werden
 dabei nicht angezeigt.
 
 ### Matcharten — ein Mensch führt ein Team

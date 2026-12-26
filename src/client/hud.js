@@ -237,6 +237,9 @@ export class Hud {
       closed: 'getrennt',
     };
     element.textContent = labels[state] ?? state;
+    // „Netz“ steht nur in einer Online-Partie in der Kopfzeile (Audit F16).
+    const kachel = element.closest?.('.stat');
+    if (kachel) kachel.hidden = state === 'idle';
     element.style.color = state === 'connected' ? '#90be6d'
       : state === 'reconnecting' || state === 'closed' ? '#ef476f'
       : '#8ba0b4';
@@ -867,7 +870,7 @@ export class Hud {
     item.style.color = tone === 'danger' ? '#ef476f'
       : tone === 'good' ? '#90be6d'
       : tone === 'accent' ? '#f4a261'
-      : '#8ba0b4';
+      : '#c9d3de'; // heller als früher (#8ba0b4): auf dem Spielfeld kaum lesbar (Audit F19)
     return item;
   }
 

@@ -41,9 +41,10 @@ test('Der Home-Bildschirm hat eine Karte mit Klasse', () => {
   assert.match(html, /<button id="home-anpassen"[^>]*>Anpassen<\/button>/, 'Anpassen-Knopf');
 });
 
-test('Der Home-Bildschirm hat eine Hinweiszeile', () => {
-  assert.ok(html.includes('class="home-hinweis"'), 'Hinweis-Klasse fehlt');
-  assert.ok(html.includes('Drücke eine Taste oder klicke irgendwo'), 'Hinweis-Text fehlt');
+test('Der Home-Bildschirm sagt, wer mitspielen muss, und lädt nicht zum Klick irgendwohin ein (Audit F7, F13)', () => {
+  assert.match(html, /class="home-hinweis">Jedes Team braucht einen Menschen am eigenen Gerät/);
+  assert.ok(!html.includes('klicke irgendwo'), 'Der Klick daneben ist kein Bedienweg mehr');
+  assert.ok(html.includes('id="home-status"'), 'Serverstand fehlt');
 });
 
 test('Der Home-Bildschirm ist ein Overlay wie das Menü', () => {

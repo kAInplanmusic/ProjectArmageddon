@@ -60,7 +60,8 @@ export class Einstieg {
     if (jetzt - this.#start >= HOECHSTDAUER_MS) { this.#fertig = true; return true; }
     const id = SCHRITTE[this.#schritt].id;
     let erledigt = false;
-    if (id === 'zielen') erledigt = Number.isFinite(winkel) && Math.abs(winkel - this.#winkel0) >= ZIELEN_AB;
+    // Wer schießt, hat gezielt: Der Schuss schließt „Zielen“ mit ab (danach gleich auch „Feuern“).
+    if (id === 'zielen') erledigt = geschossen || (Number.isFinite(winkel) && Math.abs(winkel - this.#winkel0) >= ZIELEN_AB);
     else if (id === 'feuern') erledigt = geschossen;
     else if (id === 'waffe') erledigt = waffe !== null && waffe !== this.#waffe0;
     else if (id === 'zuendzeit') erledigt = zuendzeitGestellt || (!zuenderwaffe && jetzt - this.#schrittStart >= ZUENDZEIT_ZEIGEN_MS);
@@ -92,22 +93,41 @@ export class EinstiegAnzeige {
   #zaehler;
   #logik;
   #speicher;
+  /** Pause außerhalb des eigenen Zugs (online): Beginn und bisherige Summe; sie zählt nicht zur Höchstdauer. */
+  #pauseSeit = null;
+  #pause = 0;
 
-  constructor({ doc = globalThis.document, logik = new Einstieg(), speicher = globalThis.localStorage } = {}) {
+  constructor({ doc = globalThis.document, logik = new Einstieg(), speicher = globalThis.localStorage, wartend = false } = {}) {
     this.#feld = doc?.getElementById?.('einstieg') ?? null;
     this.#text = doc?.getElementById?.('einstieg-text') ?? null;
     this.#zaehler = doc?.getElementById?.('einstieg-schritt') ?? null;
     this.#logik = logik;
     this.#speicher = speicher;
     doc?.getElementById?.('einstieg-ueberspringen')?.addEventListener?.('click', () => { this.#logik.ueberspringen(); this.#zeige(); });
-    this.#zeige();
+    if (wartend) { if (this.#feld) this.#feld.hidden = true; this.#pauseSeit = -1; } else this.#zeige();
   }
 
   get logik() { return this.#logik; }
 
   /** Ein Bild: Beobachtungen weiterreichen, Anzeige bei Wechsel erneuern. */
-  schritt(beobachtung) {
-    if (this.#logik.beobachte(beobachtung)) this.#zeige();
+  schritt({ amZug = true, jetzt, ...beobachtung }) {
+    if (!this.#logik.aktiv) return;
+    if (!amZug) {
+      if (this.#pauseSeit === null) { this.#pauseSeit = jetzt; if (this.#feld) this.#feld.hidden = true; }
+      return;
+    }
+    if (this.#pauseSeit !== null) {
+      if (this.#pauseSeit >= 0) this.#pause += jetzt - this.#pauseSeit;
+      this.#pauseSeit = null;
+      this.#zeige();
+    }
+    if (this.#logik.beobachte({ ...beobachtung, jetzt: jetzt - this.#pause })) this.#zeige();
+  }
+
+  /** Unter die Kopfzeile, deren Höhe je Gerät anders ist: Sie trägt Zugzeit und Status (Audit F18). */
+  #unterDieKopfzeile() {
+    const kopf = globalThis.document?.getElementById?.('hud-top')?.getBoundingClientRect?.();
+    if (kopf?.height > 0) this.#feld.style.top = `${Math.round(kopf.bottom + 8)}px`;
   }
 
   #zeige() {
@@ -120,6 +140,6 @@ export class EinstiegAnzeige {
     const touch = Boolean(globalThis.matchMedia?.('(pointer: coarse)')?.matches);
     if (this.#text) this.#text.textContent = touch && s.touch ? s.touch : s.text;
     if (this.#zaehler) this.#zaehler.textContent = `${this.#logik.nummer} / ${SCHRITTE.length}`;
-    if (this.#feld) { this.#feld.hidden = false; this.#feld.dataset.schritt = s.id; }
+    if (this.#feld) { this.#feld.hidden = false; this.#feld.dataset.schritt = s.id; this.#unterDieKopfzeile(); }
   }
 }

@@ -120,7 +120,7 @@
             <span class="label">Status</span>
             <span class="value" id="hud-status">Bereit</span>
           </div>
-          <div class="stat panel">
+          <div class="stat panel" hidden>
             <span class="label">Netz</span>
             <span class="value" id="hud-connection">offline</span>
           </div>
@@ -315,12 +315,14 @@
               schalte die gegnerischen Teams aus, bevor der Mahlstrom alles verschlingt.
             </p>
           </div>
+          <!-- Stand des Spielservers (onlineEinstieg.js); nur im Web-Build gefüllt. -->
+          <p id="home-status" class="home-status" role="status" aria-live="polite" hidden></p>
           <div class="home-aktionen">
-            <!-- TODO 2.7 (Ein-Klick-Start): „Spielen“ würfelt Biom, Kulisse und Fraktionen und startet sofort; „Anpassen“ öffnet das Menü. -->
-            <button id="home-start" type="button" class="pa-btn pa-btn--primaer pa-btn--fadenkreuz" title="Würfelt Biom, Kulisse, Fraktionen und die Kartengröße nach Spielerzahl und startet sofort">Spielen</button>
+            <!-- TODO 2.7 (Ein-Klick-Start): „Spielen“ würfelt Biom, Kulisse und Fraktionen und eröffnet sofort eine Partie; „Anpassen“ öffnet das Menü. -->
+            <button id="home-start" type="button" class="pa-btn pa-btn--primaer pa-btn--fadenkreuz" title="Würfelt Biom, Kulisse, Fraktionen und die Kartengröße nach Spielerzahl und eröffnet sofort eine Partie">Spielen</button>
             <button id="home-anpassen" type="button" class="secondary" title="Biom, Kartengröße, Teams und mehr selbst wählen">Anpassen</button>
           </div>
-          <p class="home-hinweis">Drücke eine Taste oder klicke irgendwo, um fortzufahren.</p>
+          <p class="home-hinweis">Jedes Team braucht einen Menschen am eigenen Gerät. Bots gibt es nicht.</p>
         </div>
       </section>
 
@@ -337,39 +339,24 @@
             schalte die gegnerischen Teams aus, bevor der Mahlstrom alles verschlingt.
           </p>
           </div>
-          <!--
-            Steuerung (UX-1, Warteschlange): Die Tastenliste stand am Ende des
-            Menüs, unter neun aufklappbaren Blöcken und dem Startknopf — der
-            erste Blick verriet nicht, wie man spielt. Sie steht jetzt direkt
-            unter der Marke, VOR allen details-Blöcken.
-          -->
-          <div class="keymap">
-            <span><b>Maus</b> Zielen</span>
-            <span><b>Klick / Leertaste / Shift</b> Halten lädt den Schuss auf, Loslassen feuert (Kraft = Haltedauer)</span>
-            <span><b>A / D</b> oder <b>← / →</b> Laufen (gehalten)</span>
-            <span><b>W / S</b> oder <b>↑ / ↓</b> Nach oben / unten zielen</span>
-            <span><b>Enter</b> Springen (mit A/D seitlich, in der Luft doppelt)</span>
-            <span><b>Rück</b> Rückwärtssalto (hoch und weit nach hinten)</span>
-            <span><b>Nach dem Schuss</b> Rückzug: 5 Sekunden nur Laufen und Springen (blaue Zahl statt Zugzeit); Schaden an dir beendet ihn früher</span>
-            <span><b>P</b> Zug überspringen (höchstens zweimal hintereinander)</span>
-            <span><b>1–9</b> Waffe wählen</span>
-            <span><b>Q</b> Waffe abwerfen</span>
-            <span><b>Z</b> Zündzeit der Zünderwaffe: 1, 3 oder 5 Sekunden (auch Knopf „Zünder“ in der Zielanzeige)</span>
-            <span><b>E</b> Waffenmenü (Besitz als Auswahl)</span>
-            <span><b>M</b> Musik stumm/laut · <b>T</b> Effekte stumm/laut</span>
-            <span><b>C</b> Kamera folgt/frei · <b>Mausrad</b> Zoom · <b>Mitteltaste/Rechtsziehen</b> verschieben</span>
-            <span><b>R</b> Match verlassen (gibt nicht auf — das tut der Knopf „Aufgeben“ im Kopf, mit Rückfrage)</span>
+          <!-- Vier Reiter statt einer langen Seite (menueReiter.js, Audit 2026-12-25 F14). -->
+          <div class="menu-reiter" role="tablist" aria-label="Menübereiche">
+            <button id="reiter-knopf-spiel" type="button" role="tab" aria-controls="reiter-spiel" aria-selected="true">Spiel</button>
+            <button id="reiter-knopf-online" type="button" role="tab" aria-controls="reiter-online" aria-selected="false" tabindex="-1">Online</button>
+            <button id="reiter-knopf-hilfe" type="button" role="tab" aria-controls="reiter-hilfe" aria-selected="false" tabindex="-1">Hilfe</button>
+            <button id="reiter-knopf-profil" type="button" role="tab" aria-controls="reiter-profil" aria-selected="false" tabindex="-1">Profil</button>
           </div>
-          <div class="menu-konfig">
+          <div id="reiter-spiel" class="menu-konfig" role="tabpanel" aria-labelledby="reiter-knopf-spiel">
           <h2 class="konfig-titel">Spiel einrichten</h2>
-          <p class="touch-kurzhilfe">Auf dem Spielfeld halten und zum Zielen ziehen. Loslassen feuert. Zum Laufen einen Gehen-Knopf halten.</p>
+          <p class="kurzhilfe nur-tastatur"><b>Maus</b> zielt · <b>Leertaste</b> halten lädt, Loslassen feuert · <b>A / D</b> läuft. Alle Tasten stehen unter „Hilfe“.</p>
+          <p class="kurzhilfe nur-touch">Auf dem Spielfeld halten und zum Zielen ziehen. Loslassen feuert. Zum Laufen einen Gehen-Knopf halten.</p>
           <div class="field-row drei">
             <label>Teams
               <!-- Ein Team = ein Mensch. Die Zahl der Teams ist damit die Zahl
                    der Mitspielenden. EINE BOT-KI GIBT ES NICHT: Ein freies Team
                    bleibt leer, und das Match startet erst, wenn jedes Team
-                   einen Menschen hat. Lokal spielt man sie der Reihe nach
-                   (Hot-Seat). Obergrenze: die Teamfarben (8), siehe TEAM_COLORS. -->
+                   einen Menschen am eigenen Gerät hat. Obergrenze: die
+                   Teamfarben (8), siehe TEAM_COLORS. -->
               <select id="cfg-teams">
                 <option value="2" selected>2 Teams</option>
                 <option value="3">3 Teams</option>
@@ -423,6 +410,7 @@
               </small>
             </label>
           </div>
+          <p class="mensch-hinweis">Jedes Team braucht einen Menschen am eigenen Gerät. Bots gibt es nicht.</p>
           <details id="cfg-erweitert" class="cfg-erweitert">
             <summary>Erweitert — Kulisse, Biom, Format</summary>
             <p class="field-hint">Alles hier hat gute Vorgaben (Biom folgt der Karte, Kulisse aus dem Seed). Du kannst auch einfach „Überrasch mich“ drücken.</p>
@@ -515,86 +503,6 @@
             <!-- Hinweis zu Kolossal und runden Karten; eigener Absatz statt field-hint, damit er auch im schmalen Fenster sichtbar bleibt. -->
             <p id="cfg-kartenwahl-hinweis" class="kartenwahl-hinweis" role="status" aria-live="polite" hidden></p>
           </details>
-          <div class="field-row">
-            <label>Online: Server (leer = lokal)
-              <input id="cfg-server" type="text" placeholder="http://127.0.0.1:3000" />
-            </label>
-            <label>Lobby-ID (optional)
-              <input id="cfg-lobby" type="text" placeholder="z. B. a1b2c3d4" />
-            </label>
-          </div>
-          <div class="start-zeile">
-            <button id="resume-button" type="button" class="secondary" hidden>
-              Letzte Sitzung fortsetzen
-            </button>
-            <button id="start-button" type="button" class="pa-btn pa-btn--primaer pa-btn--fadenkreuz">Match starten</button>
-            <button id="ueberrasch-button" type="button" class="secondary" title="Würfelt Biom, Kulisse und Fraktionen und startet sofort">Überrasch mich</button>
-          </div>
-          <p id="ueberrasch-status" class="field-hint" role="status" aria-live="polite"></p>
-          </div>
-          <div class="menu-weitere">
-
-          <!--
-            Musik (src/client/musik.js, musikBedienung.js).
-
-            Dieselben drei Bedienelemente stehen im HUD noch einmal; sie werden über
-            Datenattribute gefunden und zeigen denselben Zustand. Die Taste M
-            schaltet die Musik überall stumm/laut. Der Zustand liegt in
-            localStorage (`pa.musik.v1`), ohne Speicher gelten die Vorgaben.
-          -->
-          <div class="musik-regler" role="group" aria-label="Musik">
-            <button type="button" class="secondary musik-schalter" data-musik-schalter aria-pressed="true"
-                    title="Musik an/aus (M)">
-              <span aria-hidden="true">&#9835;</span> <span data-musik-schalter-text>Musik an</span>
-            </button>
-            <label class="musik-lautstaerke">Musik-Lautstärke
-              <input class="pa-slider" type="range" data-musik-regler min="0" max="100" step="5" value="35" />
-            </label>
-            <span class="musik-titel" data-musik-titel></span>
-          </div>
-          <!--
-            Effekte (src/client/soundMixer.js, soundBedienung.js): Schuss-, Treffer- und
-            Umgebungsklänge. Taste T schaltet sie überall; Zustand in localStorage (`pa.ton.v1`).
-          -->
-          <div class="musik-regler ton-regler" role="group" aria-label="Effekte">
-            <button type="button" class="secondary musik-schalter" data-ton-schalter aria-pressed="true"
-                    title="Effekte an/aus (T)">
-              <span aria-hidden="true">&#128266;</span> <span data-ton-schalter-text>Effekte an</span>
-            </button>
-            <label class="musik-lautstaerke">Effekt-Lautstärke
-              <input class="pa-slider" type="range" data-ton-regler min="0" max="100" step="5" value="80" />
-            </label>
-          </div>
-          <details id="lobby-browser">
-            <summary>Offene Lobbys anzeigen</summary>
-            <div class="field-row">
-              <button id="lobby-refresh" type="button" class="secondary">Lobbys laden</button>
-              <span id="lobby-status" class="muted" role="status" aria-live="polite"></span>
-            </div>
-            <ul id="lobby-list" aria-label="Offene Lobbys"></ul>
-          </details>
-          <details id="roster-browser">
-            <summary>Kader ansehen — 9 Fraktionen, 81 Charaktere</summary>
-            <div id="roster-tabs" role="tablist" aria-label="Fraktionen"></div>
-            <div id="roster-info" class="roster-info"></div>
-            <figure id="roster-portrait" class="roster-portrait" hidden aria-live="polite"></figure>
-            <ul id="roster-list" class="roster-list" aria-label="Charaktere der Fraktion"></ul>
-          </details>
-          <!--
-            Hilfe: Klassen, Loot und Gelände erklärt.
-
-            Die Inhalte stehen NICHT hier, sondern werden beim Aufklappen aus den
-            Konfigurationsmodulen abgeleitet (`buildHilfeView` in main.js). Grund:
-            Ein Zahlenwert im Markup wäre eine zweite Quelle neben der Config und
-            müsste bei jeder Balance-Änderung mitwandern. Die erklärenden Sätze
-            stehen als `erklaerung`-Felder bei ihren Werten (classes.js,
-            terrainGen.js).
-          -->
-          <details id="hilfe-browser">
-            <summary>Hilfe — Klassen, Loot und Gelände</summary>
-            <div id="hilfe-tabs" role="tablist" aria-label="Hilfethemen"></div>
-            <div id="hilfe-inhalt" class="hilfe-inhalt"></div>
-          </details>
           <!--
             Klassenwahl je Spielerplatz.
 
@@ -644,42 +552,97 @@
             </p>
             <div id="sidegrade-felder"></div>
           </details>
-          <!--
-            Replay wiedergeben.
-
-            Aufzeichnungen entstehen mit `npm run replay -- record` und enthalten
-            NUR die Eingaben (Seed, Schüsse), nicht den Spielverlauf: Das Match
-            wird beim Abspielen neu gerechnet. Deshalb ist eine Aufzeichnung
-            wenige Kilobyte groß statt Megabytes — und deshalb lässt sich hier
-            jede Stelle anspringen.
-
-            Die Wiedergabe ersetzt die laufende Simulation: Wer zusieht, spielt
-            nicht. Eingaben sind währenddessen gesperrt.
-          -->
-          <details id="replay-browser">
-            <summary>Replay ansehen</summary>
+          <div class="start-zeile">
+            <button id="resume-button" type="button" class="secondary" hidden>
+              Letzte Sitzung fortsetzen
+            </button>
+            <button id="start-button" type="button" class="pa-btn pa-btn--primaer pa-btn--fadenkreuz">Match starten</button>
+            <button id="ueberrasch-button" type="button" class="secondary" title="Würfelt Biom, Kulisse und Fraktionen und startet sofort">Überrasch mich</button>
+          </div>
+          <p id="ueberrasch-status" class="field-hint" role="status" aria-live="polite"></p>
+          </div>
+          <div id="reiter-online" class="menu-konfig" role="tabpanel" aria-labelledby="reiter-knopf-online" hidden>
+          <h2 class="konfig-titel">Online spielen</h2>
+          <!-- Platz für Konto, Serverstand und Startcode (webStart.js, nur im Web-Build). -->
+          <p id="start-hinweis" class="start-hinweis" role="alert"></p>
+          <div id="pa-web-platz"></div>
+          <div class="field-row lobby-zeile">
+            <label>Lobby-ID aus einer Einladung
+              <input id="cfg-lobby" type="text" placeholder="z. B. a1b2c3d4" autocomplete="off" autocapitalize="none" spellcheck="false" />
+            </label>
+            <button id="lobby-beitreten" type="button" class="pa-btn pa-btn--primaer">Beitreten</button>
+          </div>
+          <details id="lobby-browser">
+            <summary>Offene Lobbys anzeigen</summary>
             <div class="field-row">
-              <label for="replay-file">Aufzeichnung (<code>.json</code>)</label>
-              <input id="replay-file" type="file" accept="application/json,.json" />
+              <button id="lobby-refresh" type="button" class="secondary">Lobbys laden</button>
+              <span id="lobby-status" class="muted" role="status" aria-live="polite"></span>
             </div>
-            <div class="field-row">
-              <button id="replay-toggle" type="button" class="secondary" disabled>Abspielen</button>
-              <button id="replay-restart" type="button" class="secondary" disabled>Von vorn</button>
-              <button id="replay-back" type="button" class="secondary" disabled>− 1 s</button>
-              <button id="replay-forward" type="button" class="secondary" disabled>+ 1 s</button>
-            </div>
-            <div class="field-row">
-              <label for="replay-speed">Tempo</label>
-              <input id="replay-speed" class="pa-slider" type="range" min="0.25" max="4" step="0.25" value="1" />
-              <span id="replay-speed-value" class="muted">1×</span>
-            </div>
-            <div class="field-row">
-              <label for="replay-seek">Stelle</label>
-              <input id="replay-seek" class="pa-slider" type="range" min="0" max="1000" step="1" value="0" disabled />
-            </div>
-            <progress id="replay-progress" max="1000" value="0" aria-label="Fortschritt der Wiedergabe"></progress>
-            <p id="replay-status" class="muted" role="status" aria-live="polite">Keine Aufzeichnung geladen.</p>
+            <ul id="lobby-list" aria-label="Offene Lobbys"></ul>
           </details>
+          <details id="server-auswahl">
+            <summary>Erweitert — anderer Server</summary>
+            <div class="field-row">
+              <label>Server-Adresse
+                <input id="cfg-server" type="text" placeholder="https://…" autocomplete="off" autocapitalize="none" spellcheck="false" />
+              </label>
+            </div>
+          </details>
+          </div>
+          <div id="reiter-hilfe" class="menu-konfig" role="tabpanel" aria-labelledby="reiter-knopf-hilfe" hidden>
+          <h2 class="konfig-titel">Steuerung</h2>
+          <div class="keymap nur-touch">
+            <span><b>Zielen</b> Finger aufs Spielfeld legen und in die Richtung ziehen</span>
+            <span><b>Feuern</b> Finger oder FEUER halten lädt den Schuss auf, Loslassen feuert</span>
+            <span><b>Laufen</b> Gehen-Knöpfe halten; Links und Rechts mit Pfeil springen, Salto springt nach hinten</span>
+            <span><b>Waffe</b> unten antippen oder WAFFEN öffnen; Abwurf legt die aktive Waffe ab</span>
+            <span><b>Passen</b> Zug überspringen (höchstens zweimal hintereinander)</span>
+            <span><b>Nach dem Schuss</b> Rückzug: 5 Sekunden nur Laufen und Springen</span>
+          </div>
+          <div class="keymap nur-tastatur" id="tastenliste">
+            <span><b>Maus</b> Zielen</span>
+            <span><b>Klick / Leertaste / Shift</b> Halten lädt den Schuss auf, Loslassen feuert (Kraft = Haltedauer)</span>
+            <span><b>A / D</b> oder <b>← / →</b> Laufen (gehalten)</span>
+            <span><b>W / S</b> oder <b>↑ / ↓</b> Nach oben / unten zielen</span>
+            <span><b>Enter</b> Springen (mit A/D seitlich, in der Luft doppelt)</span>
+            <span><b>Rück</b> Rückwärtssalto (hoch und weit nach hinten)</span>
+            <span><b>Nach dem Schuss</b> Rückzug: 5 Sekunden nur Laufen und Springen (blaue Zahl statt Zugzeit); Schaden an dir beendet ihn früher</span>
+            <span><b>P</b> Zug überspringen (höchstens zweimal hintereinander)</span>
+            <span><b>1–9</b> Waffe wählen</span>
+            <span><b>Q</b> Waffe abwerfen</span>
+            <span><b>Z</b> Zündzeit der Zünderwaffe: 1, 3 oder 5 Sekunden (auch Knopf „Zünder“ in der Zielanzeige)</span>
+            <span><b>E</b> Waffenmenü (Besitz als Auswahl)</span>
+            <span><b>M</b> Musik stumm/laut · <b>T</b> Effekte stumm/laut</span>
+            <span><b>C</b> Kamera folgt/frei · <b>Mausrad</b> Zoom · <b>Mitteltaste/Rechtsziehen</b> verschieben</span>
+            <span><b>R</b> Match verlassen (gibt nicht auf — das tut der Knopf „Aufgeben“ im Kopf, mit Rückfrage)</span>
+          </div>
+          <!--
+            Hilfe: Klassen, Loot und Gelände erklärt.
+
+            Die Inhalte stehen NICHT hier, sondern werden beim Aufklappen aus den
+            Konfigurationsmodulen abgeleitet (`buildHilfeView` in main.js). Grund:
+            Ein Zahlenwert im Markup wäre eine zweite Quelle neben der Config und
+            müsste bei jeder Balance-Änderung mitwandern. Die erklärenden Sätze
+            stehen als `erklaerung`-Felder bei ihren Werten (classes.js,
+            terrainGen.js).
+          -->
+          <details id="hilfe-browser">
+            <summary>Hilfe — Klassen, Loot und Gelände</summary>
+            <div id="hilfe-tabs" role="tablist" aria-label="Hilfethemen"></div>
+            <div id="hilfe-inhalt" class="hilfe-inhalt"></div>
+          </details>
+          <details id="roster-browser">
+            <summary>Kader ansehen — 9 Fraktionen, 81 Charaktere</summary>
+            <div id="roster-tabs" role="tablist" aria-label="Fraktionen"></div>
+            <div id="roster-info" class="roster-info"></div>
+            <figure id="roster-portrait" class="roster-portrait" hidden aria-live="polite"></figure>
+            <ul id="roster-list" class="roster-list" aria-label="Charaktere der Fraktion"></ul>
+          </details>
+          <!-- Versionskennung (DEP-1): Version · Git-Stand · Bauzeit, gesetzt von src/client/bauinfo.js. -->
+          <p id="bauinfo" class="menu-bauinfo"></p>
+          </div>
+          <div id="reiter-profil" class="menu-konfig" role="tabpanel" aria-labelledby="reiter-knopf-profil" hidden>
+          <h2 class="konfig-titel">Profil</h2>
           <!--
             Spielerprofil.
 
@@ -688,18 +651,6 @@
             dazu — ohne ihn wäre die Angabe unerreichbar und damit eine
             Sackgasse.
           -->
-          <!--
-            Erfolge.
-            Der Zähler nennt ausdrücklich, wie viele Einträge Muster sind: Ein
-            Katalog aus Platzhaltern darf nicht wie ein fertiger aussehen. Die
-            Inhalte sind seit 2026-09-20 gesetzt (0 Muster) — die Regel bleibt als
-            Wächter für einen künftigen Platzhalter-Katalog stehen.
-          -->
-          <details id="erfolge-browser">
-            <summary>Erfolge</summary>
-            <p id="erfolge-zaehler" class="muted" role="status" aria-live="polite"></p>
-            <div id="erfolge-liste" class="erfolge-liste" aria-label="Erfolgsübersicht"></div>
-          </details>
           <details id="profil-browser">
             <summary>Mein Profil</summary>
             <div id="profil-werte" class="profil-werte" aria-label="Eigene Kennzahlen"></div>
@@ -719,6 +670,18 @@
                 aria-hidden="true" tabindex="-1">
               <button id="profil-reset" type="button" class="secondary">Zahlen zurücksetzen</button>
             </div>
+          </details>
+          <!--
+            Erfolge.
+            Der Zähler nennt ausdrücklich, wie viele Einträge Muster sind: Ein
+            Katalog aus Platzhaltern darf nicht wie ein fertiger aussehen. Die
+            Inhalte sind seit 2026-09-20 gesetzt (0 Muster) — die Regel bleibt als
+            Wächter für einen künftigen Platzhalter-Katalog stehen.
+          -->
+          <details id="erfolge-browser">
+            <summary>Erfolge</summary>
+            <p id="erfolge-zaehler" class="muted" role="status" aria-live="polite"></p>
+            <div id="erfolge-liste" class="erfolge-liste" aria-label="Erfolgsübersicht"></div>
           </details>
           <!--
             Konten (Paket C, 2026-11-05): Anmelden/Registrieren und die
@@ -768,9 +731,97 @@
             <ol id="rangliste" class="rangliste" aria-label="Rangliste"></ol>
             <p id="rangliste-rekorde" class="rangliste-rekorde muted"></p>
           </details>
-          <!-- Versionskennung (DEP-1): Version · Git-Stand · Bauzeit, gesetzt von src/client/bauinfo.js. -->
-          <p id="bauinfo" class="menu-bauinfo"></p>
-                    </div>
+          <!--
+            Replay wiedergeben.
+
+            Aufzeichnungen entstehen mit `npm run replay -- record` und enthalten
+            NUR die Eingaben (Seed, Schüsse), nicht den Spielverlauf: Das Match
+            wird beim Abspielen neu gerechnet. Deshalb ist eine Aufzeichnung
+            wenige Kilobyte groß statt Megabytes — und deshalb lässt sich hier
+            jede Stelle anspringen.
+
+            Die Wiedergabe ersetzt die laufende Simulation: Wer zusieht, spielt
+            nicht. Eingaben sind währenddessen gesperrt.
+          -->
+          <details id="replay-browser">
+            <summary>Replay ansehen</summary>
+            <div class="field-row">
+              <label for="replay-file">Aufzeichnung (<code>.json</code>)</label>
+              <input id="replay-file" type="file" accept="application/json,.json" />
+            </div>
+            <div class="field-row">
+              <button id="replay-toggle" type="button" class="secondary" disabled>Abspielen</button>
+              <button id="replay-restart" type="button" class="secondary" disabled>Von vorn</button>
+              <button id="replay-back" type="button" class="secondary" disabled>− 1 s</button>
+              <button id="replay-forward" type="button" class="secondary" disabled>+ 1 s</button>
+            </div>
+            <div class="field-row">
+              <label for="replay-speed">Tempo</label>
+              <input id="replay-speed" class="pa-slider" type="range" min="0.25" max="4" step="0.25" value="1" />
+              <span id="replay-speed-value" class="muted">1×</span>
+            </div>
+            <div class="field-row">
+              <label for="replay-seek">Stelle</label>
+              <input id="replay-seek" class="pa-slider" type="range" min="0" max="1000" step="1" value="0" disabled />
+            </div>
+            <progress id="replay-progress" max="1000" value="0" aria-label="Fortschritt der Wiedergabe"></progress>
+            <p id="replay-status" class="muted" role="status" aria-live="polite">Keine Aufzeichnung geladen.</p>
+          </details>
+          </div>
+          <div class="menu-ton">
+          <!--
+            Musik (src/client/musik.js, musikBedienung.js).
+
+            Dieselben drei Bedienelemente stehen im HUD noch einmal; sie werden über
+            Datenattribute gefunden und zeigen denselben Zustand. Die Taste M
+            schaltet die Musik überall stumm/laut. Der Zustand liegt in
+            localStorage (`pa.musik.v1`), ohne Speicher gelten die Vorgaben.
+          -->
+          <div class="musik-regler" role="group" aria-label="Musik">
+            <button type="button" class="secondary musik-schalter" data-musik-schalter aria-pressed="true"
+                    title="Musik an/aus (M)">
+              <span aria-hidden="true">&#9835;</span> <span data-musik-schalter-text>Musik an</span>
+            </button>
+            <label class="musik-lautstaerke">Musik-Lautstärke
+              <input class="pa-slider" type="range" data-musik-regler min="0" max="100" step="5" value="35" />
+            </label>
+            <span class="musik-titel" data-musik-titel></span>
+          </div>
+          <!--
+            Effekte (src/client/soundMixer.js, soundBedienung.js): Schuss-, Treffer- und
+            Umgebungsklänge. Taste T schaltet sie überall; Zustand in localStorage (`pa.ton.v1`).
+          -->
+          <div class="musik-regler ton-regler" role="group" aria-label="Effekte">
+            <button type="button" class="secondary musik-schalter" data-ton-schalter aria-pressed="true"
+                    title="Effekte an/aus (T)">
+              <span aria-hidden="true">&#128266;</span> <span data-ton-schalter-text>Effekte an</span>
+            </button>
+            <label class="musik-lautstaerke">Effekt-Lautstärke
+              <input class="pa-slider" type="range" data-ton-regler min="0" max="100" step="5" value="80" />
+            </label>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <!--
+        Warteraum (warteraum.js): Die Partie beginnt erst, wenn jedes Team einen Menschen hat. Bis dahin
+        stehen hier die Plätze und die Einladung. Einen Alleingang gibt es nicht.
+      -->
+      <section id="warteraum" class="overlay" role="dialog" aria-modal="true" aria-labelledby="warteraum-titel" hidden>
+        <div class="overlay-card panel pa-dialog warteraum-karte">
+          <h1 id="warteraum-titel" tabindex="-1">Warte auf <span class="accent">Mitspieler</span></h1>
+          <p id="warteraum-stand" class="warteraum-stand" role="status" aria-live="polite"></p>
+          <ul id="warteraum-plaetze" class="warteraum-plaetze" aria-label="Teams"></ul>
+          <p class="subtitle">Jedes Team braucht einen Menschen am eigenen Gerät. Sobald alle da sind, geht es los.</p>
+          <label class="warteraum-link">Einladung
+            <input id="warteraum-link" type="text" readonly />
+          </label>
+          <p class="warteraum-id">Lobby-ID <b id="warteraum-id"></b></p>
+          <div class="end-knoepfe">
+            <button id="warteraum-kopieren" type="button" class="pa-btn pa-btn--primaer">Link kopieren</button>
+            <button id="warteraum-verlassen" type="button" class="secondary pa-btn pa-btn--sekundaer">Verlassen</button>
+          </div>
         </div>
       </section>
 

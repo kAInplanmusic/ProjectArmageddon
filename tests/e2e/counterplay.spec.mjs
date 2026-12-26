@@ -22,6 +22,7 @@ test.describe('Counterplay-Anzeige', () => {
   test('Der Counterplay-Reiter erklärt die Klassen und die Karten', async ({ page }) => {
     await page.goto('/');
     const behaelter = page.locator('#hilfe-browser');
+    await page.click('#reiter-knopf-hilfe');
     await behaelter.locator('summary').click();
     await page.locator('#hilfe-tabs button').nth(2).click(); // 2 = Counterplay
 
@@ -70,6 +71,7 @@ test.describe('Counterplay-Anzeige', () => {
      * den es nicht gibt.
      */
     await page.goto('/');
+    await page.click('#reiter-knopf-hilfe');
     await page.locator('#hilfe-browser summary').click();
     await page.locator('#hilfe-tabs button').nth(2).click();
 
@@ -91,6 +93,7 @@ test.describe('Counterplay-Anzeige', () => {
   test('Der Kader zeigt je Charakter die Counterplay-Zeile', async ({ page }) => {
     await page.goto('/');
     const kader = page.locator('#roster-browser');
+    await page.click('#reiter-knopf-hilfe');
     await kader.locator('summary').click();
     await expect(kader).toHaveAttribute('open', '');
 
@@ -126,6 +129,7 @@ test.describe('Counterplay-Anzeige', () => {
     // Dieselbe Regel wie überall: Werte stehen in den Balken daneben, nicht im
     // Text — sonst gäbe es eine zweite Quelle, die veralten kann.
     await page.goto('/');
+    await page.click('#reiter-knopf-hilfe');
     await page.locator('#hilfe-browser summary').click();
     await page.locator('#hilfe-tabs button').nth(2).click();
 
