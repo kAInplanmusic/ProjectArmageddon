@@ -172,20 +172,34 @@ test('Ohne Sichtprüfung bleibt der Beinenzyklus bei Nicht-Zweibeinern gesperrt'
   }
 });
 
-test('Der belegte Identitätsfehler greift sofort — auch ohne geändertes Manifest', () => {
-  // Das echte Manifest ist unverändert (nur Heuristik). Die gesperrten Zellen
-  // stehen deshalb in der Spielconfig und wirken ohne Manifeständerung.
-  const c = jeId.get('sgt-acid-xeno');
-  const roh = manifest.figuren['xeno/00_sgt-acid-xeno'];
-  assert.equal(roh.identitaet, undefined, 'Manifest bleibt unverändert');
+/** Figur mit Zellsperre in der Spielconfig. Bis 2026-12-27 war das Sgt. Acid-Xeno (Zellen 6/7: ein Mensch); sein Blatt ist neu. */
+const GESPERRT = Object.freeze({
+  ...jeId.get('sgt-acid-xeno'),
+  identitaet: { ...jeId.get('sgt-acid-xeno').identitaet, gesperrteZellen: [6, 7] },
+});
+
+test('Eine Zellsperre in der Spielconfig greift sofort — auch ohne Eintrag im Manifest', () => {
+  const c = GESPERRT;
+  const { identitaet, ...roh } = manifest.figuren['xeno/00_sgt-acid-xeno'];
+  assert.equal(identitaet.freigabe, 'geprueft', 'das neue Blatt ist sichtgeprüft');
   const f = freigabeFuer(c, roh);
   assert.deepEqual(f.gesperrt, [6, 7]);
   assert.equal(f.gehen, null, 'Gehzyklus enthält die gesperrten Zellen');
   assert.equal(f.rollen.tod, undefined, 'Todesframe gesperrt');
   assert.ok(f.rollen.idle, 'Idle bleibt (Zellen 0/1)');
   assert.equal(identitaetsRegeln(c).gesperrteZellen.join(','), '6,7');
-  // Der Vorschlag führt dieselben Zellen — eine Quelle, zwei Auslieferungen.
-  assert.equal(vorschlag.figuren['xeno/00_sgt-acid-xeno'].identitaet.gesperrteZellen.join(','), '6,7');
+  // Das neue Blatt selbst zeigt Treffer und Niederlage; der unsaubere Gehzyklus bleibt gesperrt.
+  const neu = freigabeFuer(jeId.get('sgt-acid-xeno'), manifest.figuren['xeno/00_sgt-acid-xeno']);
+  assert.deepEqual(neu.rollen, { hocke: 2, idle: [0, 1], luft: 3, tod: 7, treffer: 5 });
+  assert.equal(neu.gehen, null);
+});
+
+test('Ein ausdrücklich gesperrter Gehzyklus bleibt auch beim Zweibeiner aus', () => {
+  const c = jeId.get('captain-sven');
+  const e = manifest.figuren['pirates/00_captain-sven'];
+  assert.ok(freigabeFuer(c, e).gehen, 'Gegenprobe: ohne Sperre läuft der Zyklus');
+  const zu = { ...e, identitaet: { ...e.identitaet, rollen: { ...e.identitaet.rollen, walk: false } } };
+  assert.equal(freigabeFuer(c, zu).gehen, null);
 });
 
 test('Zweibeiner behalten den Gehzyklus, verlieren aber Treffer/Tod ohne Freigabe', () => {
@@ -201,9 +215,9 @@ test('Zweibeiner behalten den Gehzyklus, verlieren aber Treffer/Tod ohne Freigab
 });
 
 test('Gesperrte Zellen entfernen die Rolle; ein Gehzyklus mit gesperrter Zelle entfällt ganz', () => {
-  const c = jeId.get('sgt-acid-xeno');
-  const e = eintragFuer('sgt-acid-xeno');
-  assert.deepEqual(e.identitaet.gesperrteZellen, [6, 7]);
+  const c = GESPERRT;
+  const vorlage = eintragFuer('sgt-acid-xeno');
+  const e = { ...vorlage, identitaet: { ...vorlage.identitaet, gesperrteZellen: [6, 7] } };
   const f = freigabeFuer(c, e);
   assert.equal(f.rollen.tod, undefined, 'Zelle 7 ist gesperrt');
   // Alle acht Gehzellen werden benutzt — eine gesperrte Zelle nimmt den ganzen Zyklus mit.
@@ -312,7 +326,8 @@ test('Der Vorschlag deckt alle 81 Figuren ab und passt zur Spielconfig', () => {
     // Ehrlichkeit: „geprueft" nur mit Sichtprüfung.
     if (e.identitaet.freigabe === 'geprueft') assert.equal(e.identitaet.grundlage, 'sichtpruefung', key);
   }
-  assert.equal(vorschlag.figuren['xeno/00_sgt-acid-xeno'].identitaet.gesperrteZellen.join(','), '6,7');
+  // Neues Blatt seit 2026-12-27: die Sperre des alten Bildes darf nicht am neuen hängen bleiben.
+  assert.equal(vorschlag.figuren['xeno/00_sgt-acid-xeno'].identitaet.gesperrteZellen, undefined);
 });
 
 test('Die Freigabe im Vorschlag stimmt mit dem Laufzeitfilter überein', () => {

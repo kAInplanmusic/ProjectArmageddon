@@ -131,6 +131,7 @@ export function freigabeFuer(charakter, eintrag) {
   // Gehzyklus: acht Frames oder keiner.
   const gehen = Array.isArray(eintrag?.gehen) ? eintrag.gehen : null;
   if (gehen && gehen.length === 8 && gehen.every(zelleOk) && !gehen.some(z => gesperrtSet.has(z))
+    && freiFlag(id.walk ?? rollenWahl.walk) !== false
     && (regeln.gehzyklus || freiGegeben('walk'))) {
     aus.gehen = [...gehen];
   }

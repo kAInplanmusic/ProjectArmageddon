@@ -50,6 +50,13 @@ const ZELLE_GEFUELLT_PROZENT = 0.6;
 const SPLITTER_MIN_PX = 24;
 /** So viele Fragmente je Zelle gelten als normal (Figur + evtl. Waffe/Schatten). */
 const FRAGMENTE_NORMAL = 3;
+/** Figuren, die laut Entwurf aus mehreren Teilen bestehen — mit eigener Obergrenze statt ohne Prüfung. */
+const FRAGMENTE_JE_FIGUR = Object.freeze({
+  'beasts/21_cosmic-meditate': 9, // kreisende Elementkugeln
+  'datacult/20_buffer-flow-swarm': 13, // ein Schwarm aus Einzelfliegern, bei Treffern mit Funken
+  'shinobi/11_rauch-meister-genzi': 5, // Rauch und Trümmer bei Treffer und Niederlage
+  'xeno/22_null-entity-quark': 8, // schwebende Splitter
+});
 // Absichtlich dasselbe Blatt in zwei Fraktionen: pixel/00_nullpointer-exception
 // (Anzeigename Hexfang) und datacult/00_nullpointer-exception (Nullpointer-Kultist).
 const NAMEN_TEILBAR = new Set(['00_nullpointer-exception']);
@@ -301,9 +308,10 @@ async function pruefeFiguren(zellenMessen) {
           befund('figuren', `Figur berührt den Zellrand: ${stelle}`,
             `${zelle.kanten} Randpixel — möglicherweise abgeschnitten`);
         }
-        if (zelle.fragmente > FRAGMENTE_NORMAL) {
+        const grenze = FRAGMENTE_JE_FIGUR[figur.name] ?? FRAGMENTE_NORMAL;
+        if (zelle.fragmente > grenze) {
           befund('figuren', `Zerfasert: ${stelle}`,
-            `${zelle.fragmente} zusammenhängende Flächen (normal ≤ ${FRAGMENTE_NORMAL})`);
+            `${zelle.fragmente} zusammenhängende Flächen (normal ≤ ${grenze})`);
         }
         if (zelle.splitter > 6) {
           hinweis('figuren', `Splitter neben der Figur: ${stelle}`, `${zelle.splitter} Flächen < ${SPLITTER_MIN_PX} px`);

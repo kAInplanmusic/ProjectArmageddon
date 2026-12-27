@@ -1,0 +1,30 @@
+# Neue Figurenbilder (2026-12-27)
+
+Stand: eingebaut und vom Agenten gesichtet. Die Sichtabnahme durch den Auftraggeber ist offen.
+Kontaktbögen: `kontaktbogen-1.png` bis `kontaktbogen-3.png`. „–“ heißt: keine Rolle, das Spiel bewegt das Seitenbild.
+
+## Umfang
+
+| Gruppe | Figuren | Erzeugung |
+|---|---|---|
+| Neue Aktions- und Gehblätter aus dem Seitenbild | 39 | `openai/gpt-image-2` über Replicate (`figuren-neu.py`, `figuren-einbauen.py`) |
+| Neu gestaltet: Sgt. Acid-Xeno, Voltclaw (`pikamon`) | 2 | Entwürfe über Replicate/Together, Posen über Together FLUX.1 Kontext (`figuren-einzelposen.py`) |
+| Nur neues Aktionsblatt: Buffer-Flow Swarm, Hydra Titan-Mech, Iron-Hook Harry, Cosmic-Meditate | 4 | Together FLUX.1 Kontext, Einzelposen |
+
+- **Sgt. Acid-Xeno:** schwarzer Perlmuttschimmer, zwei Saugnäpfe statt Armen, böser Blick (Wunsch des Auftraggebers).
+- **Voltclaw:** düsteres Luchswesen mit sehr langem Schwanz und Leuchtbüschel. Die interne Kennung `pikamon` bleibt (Replays, Profile).
+- **Blickrichtung:** Seitenbilder von Hyper-Link Hound, Arcology Agent, Chrome Code-Shifter, Shred-Katana Hanzmon, Tetsubo Oni-Brute
+  und Buffer-Flow Swarm schauten nach links und sind gedreht.
+- **Gehsperre:** `rollen.walk: false` im Manifest wirkt jetzt auch bei Zweibeinern (`figurSheets.js`).
+
+## Bewusst gesperrt oder offen
+
+- Kein Gehzyklus: Sgt. Acid-Xeno, Hydra Titan-Mech, Iron-Hook Harry, Vortex-Grabber und Voltclaw. Das Spiel bewegt ihr Seitenbild.
+- Iron-Hook Harry hat kein Hock- und kein Sprungbild; das Guthaben bei Together war aufgebraucht.
+- Vortex-Grabber und Drone Theta behalten ihr altes Aktionsblatt; der Inhaltsfilter des Anbieters lehnte sie ab.
+- Emotionen: Buffer-Flow Swarm ganz gesperrt (Einzelinsekt statt Schwarm); falsche Jubelbilder bei elf Figuren gesperrt.
+- Das Material `__zustand.webp` von Sgt. Acid-Xeno und Voltclaw zeigt noch die alte Gestalt; das Spiel lädt es nicht.
+
+## Kosten
+
+Replicate: 4,00 $ verbucht. Together: 61 Bilder; der Anbieter weist den Preis nicht in der Antwort aus, das Restguthaben ist aufgebraucht.

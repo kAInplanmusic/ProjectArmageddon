@@ -142,9 +142,19 @@ test('Sheets: Sprung zeigt Luft/Hocke, Treffer den Treffer-Frame, Tod die liegen
 
 test('Vorgabe: ungeprüfte Blätter werden nicht gezeigt, die Figuren nutzen das Seitenbild', async ({ page }) => {
   const fehler = await oeffne(page, { ungeprueft: false });
-  await expect.poll(() => page.evaluate(() => window.__PA__.game.renderer.figurPosen.zustaende.size), { timeout: 15000 }).toBeGreaterThan(0);
+  // Seit 2026-12-27 sind fast alle Blätter geprüft. Geladen werden deshalb alle 81 Figuren über den echten Bildlader:
+  // Ein Blatt darf nur haben, wer geprüft ist; ohne Prüfung sind noch zwei der Säurebrut (Vortex-Grabber, Drone Theta).
+  const figuren = () => page.evaluate(async () => {
+    const { holeFigur } = await import('/src/client/figurenBilder.js');
+    const { CHARACTERS } = await import('/src/shared/config/factions.js');
+    return CHARACTERS.map(c => ({ id: c.id, fig: holeFigur(c) }))
+      .map(({ id, fig }) => ({ id, da: Boolean(fig?.freigabe), geprueft: fig?.freigabe?.freigabe === 'geprueft', blatt: Boolean(fig?.blatt) }));
+  });
+  await expect.poll(async () => (await figuren()).filter(f => !f.da).length, { timeout: 60000 }).toBe(0);
+  await expect.poll(async () => (await figuren()).filter(f => f.blatt).length, { timeout: 60000 }).toBeGreaterThan(40);
   await page.waitForTimeout(1500);
-  const blaetter = await page.evaluate(() => [...window.__PA__.game.renderer.figurPosen.zustaende.values()].filter(z => z.fig?.blatt).length);
-  expect(blaetter, 'kein ungeprüftes Blatt im Spiel').toBe(0);
+  const alle = await figuren();
+  expect(alle.filter(f => !f.geprueft).map(f => f.id).sort(), 'Gegenprobe: ungeprüfte Figuren').toEqual(['drone-theta', 'vortex-grabber']);
+  expect(alle.filter(f => !f.geprueft && f.blatt), 'kein ungeprüftes Blatt im Spiel').toEqual([]);
   expect(fehler).toEqual([]);
 });

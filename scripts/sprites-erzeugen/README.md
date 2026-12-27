@@ -10,3 +10,10 @@ Schlüssel nur aus der Umgebung (`REPLICATE_API_TOKEN`, `KIE_API_KEY`), nie in D
 - Danach `python3 scripts/sprite-sheets-klassifizieren.py`.
 Pfade in den Skripten beim Einsatz anpassen. Anleitung und Fallen: MASTERDOTO, „Übergabe und Fahrplan", Abschnitt 4.
 - `stil-pass.py`: Stil-Pass auf FERTIGEN Figuren (2026-10-25): `--raeumen` (Splitter/Nadelstiche), `--neon` (Farbzug in die Fraktionslinie, SPR-4), `--randlicht` (Aussenkante aufhellen, SPR-6). Immer erst `--trocken`; jeder Lauf gibt VORHER/NACHHER aus. Standard und `characters-hd` teilen sich den Pass.
+
+## Figuren neu erzeugen (2026-12-27)
+
+1. `figuren-neu.py` erzeugt 4×2-Bögen oder Entwürfe über Replicate oder Together, mit Kostenbuch und harter Obergrenze.
+2. `figuren_schneiden.py` schneidet einen Bogen in das Blattformat des Spiels.
+3. `figuren-einbauen.py ROH PLAN.json` baut gesichtete Bögen samt Freigabe ein.
+4. `figuren-einzelposen.py ORDNER FIGUR FRONT.png` baut eine Figur aus Einzelposen in alle Bildformate ein.

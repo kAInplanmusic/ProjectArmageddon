@@ -54,15 +54,14 @@
   ]
  },
  "fehlendeHocke": [
-  "beasts/22_sonic-blossom",
   "datacult/20_buffer-flow-swarm",
   "machina/11_heavy-battery-moerser-bot",
   "machina/20_grid-drifter-datastream",
   "machina/22_overlord-kernel-panic",
+  "pirates/02_iron-hook-harry",
   "pixel/02_pyrofox-b",
   "pixel/12_shieldmon",
   "pixel/20_phantomal-a",
-  "shinobi/11_rauch-meister-genzi",
   "xeno/20_harbinger-zeta"
  ],
  "figuren": {
@@ -1001,7 +1000,7 @@
    "typ": "humanoid",
    "ausruestung": {
     "art": "angeboren",
-    "was": "Säurespitzen und Chitinpanzer",
+    "was": "zwei Saugnapf-Arme",
     "anker": "hand",
     "waffe": false
    }

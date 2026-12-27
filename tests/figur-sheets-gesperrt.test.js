@@ -7,11 +7,35 @@ import { freigabeFuer } from '../src/client/figurSheets.js';
 
 const manifest = JSON.parse(readFileSync(new URL('../src/client/assets/sprite-sheets/manifest.json', import.meta.url), 'utf8'));
 
-const ERWARTET = {
+const DEFEKT = {
   'datacult/02_chrome-code-shifter': 2,
   'datacult/20_buffer-flow-swarm': 2,
   'pirates/11_sniper-marie': 7,
 };
+
+// Die drei Blätter wurden am 2026-12-27 neu erzeugt; die defekten Bilder gibt es nicht mehr. Ein Blatt darf die Sperre
+// nur verlieren, wenn es nachweislich neu ist (`herkunft`) und eine Sichtprüfung trägt — sonst gilt sie weiter.
+const ERWARTET = Object.fromEntries(Object.entries(DEFEKT).filter(([k]) => !manifest.figuren[k]?.herkunft));
+
+for (const schluessel of Object.keys(DEFEKT)) {
+  test(`${schluessel}: entweder gesperrt oder neu erzeugt und sichtgeprüft`, () => {
+    const eintrag = manifest.figuren[schluessel];
+    if (schluessel in ERWARTET) return;
+    assert.match(eintrag.herkunft, /2026-12-27/);
+    assert.equal(eintrag.identitaet.freigabe, 'geprueft');
+    assert.equal(eintrag.identitaet.grundlage, 'sichtpruefung');
+  });
+}
+
+test('Eine gesperrte Zelle wird in keiner Rolle und keinem Gehzyklus gezeigt', () => {
+  for (const [schluessel, zelle] of Object.entries(DEFEKT)) {
+    const eintrag = { ...manifest.figuren[schluessel], identitaet: { gesperrteZellen: [zelle] } };
+    const f = freigabeFuer({}, eintrag);
+    assert.ok(f.gesperrt.includes(zelle), schluessel);
+    assert.equal(f.gehen?.includes(zelle) ?? false, false, schluessel);
+    assert.equal(Object.values(f.rollen).flat().includes(zelle), false, schluessel);
+  }
+});
 
 for (const [schluessel, zelle] of Object.entries(ERWARTET)) {
   test(`${schluessel}: defekte Zelle ${zelle} ist gesperrt und wird in keiner Rolle genutzt`, () => {
@@ -27,16 +51,16 @@ for (const [schluessel, zelle] of Object.entries(ERWARTET)) {
   });
 }
 
-// TODO 4.8: Die 8-Bit-Figur zeigt nur noch die Tod-Rolle; alles andere fällt
-// auf das Seitenbild mit prozeduraler Animation zurück, bis die Blätter (B1)
-// neu erzeugt sind. Bauplan und Gesicht wie in `CHARACTERS` (quadruped/tier).
+// TODO 4.8: Die 8-Bit-Figur zeigt die Tod-Rolle und seit der Freigabe durch den
+// Auftraggeber (2026-12-27) den Gehzyklus; alles andere fällt auf das Seitenbild
+// mit prozeduraler Animation zurück. Bauplan und Gesicht wie in `CHARACTERS` (quadruped/tier).
 const HEXFANG = Object.freeze({ morphologie: 'quadruped', identitaet: { gesicht: 'tier' } });
 
-test('pixel/00_nullpointer-exception: nur die Tod-Rolle, kein Gehzyklus', () => {
+test('pixel/00_nullpointer-exception: Tod-Rolle und Gehzyklus, sonst nichts', () => {
   const eintrag = manifest.figuren['pixel/00_nullpointer-exception'];
   assert.ok(eintrag, 'Manifesteintrag fehlt');
   const f = freigabeFuer(HEXFANG, eintrag);
   assert.equal(f.freigabe, 'geprueft', 'Freigabe über Sichtprüfung im Manifest');
   assert.deepEqual(f.rollen, { tod: 7 }, 'Außer Tod keine Rolle im Blatt');
-  assert.equal(f.gehen, null, 'Gehzyklus bleibt aus');
+  assert.deepEqual(f.gehen, [0, 1, 2, 3, 4, 5, 6, 7], 'Gehzyklus ist freigegeben');
 });

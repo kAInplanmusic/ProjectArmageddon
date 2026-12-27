@@ -13,12 +13,12 @@
    "walk": "beasts/00_pikamon__walk.webp",
    "zustand": "beasts/00_pikamon__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -32,19 +32,31 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "Together FLUX.1-kontext-pro, 2026-12-27 (figuren-einzelposen.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": false
+    },
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+   }
   },
   "beasts/01_shrew-quakes": {
    "aktion": "beasts/01_shrew-quakes__aktion.webp",
    "walk": "beasts/01_shrew-quakes__walk.webp",
    "zustand": "beasts/01_shrew-quakes__zustand.webp",
    "rollen": {
-    "hocke": 4,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -58,19 +70,31 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "beasts/02_storm-talon": {
    "aktion": "beasts/02_storm-talon__aktion.webp",
    "walk": "beasts/02_storm-talon__walk.webp",
    "zustand": "beasts/02_storm-talon__zustand.webp",
    "rollen": {
-    "hocke": 6,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -84,7 +108,18 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "beasts/10_flame-jaws": {
    "aktion": "beasts/10_flame-jaws__aktion.webp",
@@ -127,12 +162,12 @@
    "walk": "beasts/11_ember-tails__walk.webp",
    "zustand": "beasts/11_ember-tails__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
-     4
+     1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -146,19 +181,31 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "beasts/12_magma-plate": {
    "aktion": "beasts/12_magma-plate__aktion.webp",
    "walk": "beasts/12_magma-plate__walk.webp",
    "zustand": "beasts/12_magma-plate__zustand.webp",
    "rollen": {
-    "hocke": 4,
+    "hocke": 2,
     "idle": [
      0,
-     3
+     1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -172,7 +219,19 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "beasts/20_decay-spawn": {
    "aktion": "beasts/20_decay-spawn__aktion.webp",
@@ -214,12 +273,12 @@
    "walk": "beasts/21_cosmic-meditate__walk.webp",
    "zustand": "beasts/21_cosmic-meditate__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -233,18 +292,31 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "Together FLUX.1-kontext-pro, 2026-12-27 (figuren-einzelposen.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": false
+    },
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+   }
   },
   "beasts/22_sonic-blossom": {
    "aktion": "beasts/22_sonic-blossom__aktion.webp",
    "walk": "beasts/22_sonic-blossom__walk.webp",
    "zustand": "beasts/22_sonic-blossom__zustand.webp",
    "rollen": {
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -258,19 +330,30 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "datacult/00_nullpointer-exception": {
    "aktion": "datacult/00_nullpointer-exception__aktion.webp",
    "walk": "datacult/00_nullpointer-exception__walk.webp",
    "zustand": "datacult/00_nullpointer-exception__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -284,19 +367,31 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "datacult/01_datapath-replicant": {
    "aktion": "datacult/01_datapath-replicant__aktion.webp",
    "walk": "datacult/01_datapath-replicant__walk.webp",
    "zustand": "datacult/01_datapath-replicant__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -310,19 +405,31 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "datacult/02_chrome-code-shifter": {
    "aktion": "datacult/02_chrome-code-shifter__aktion.webp",
    "walk": "datacult/02_chrome-code-shifter__walk.webp",
    "zustand": "datacult/02_chrome-code-shifter__zustand.webp",
    "rollen": {
-    "hocke": 4,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -338,11 +445,16 @@
    ],
    "gehenOk": 8,
    "identitaet": {
-    "gesperrteZellen": [
-     2
-    ],
-    "grund": "Zelle 2: Hintergrundreste (graue Fläche), Sichtprüfung 2026-11-17"
-   }
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)"
   },
   "datacult/10_quantum-qubit-knight": {
    "aktion": "datacult/10_quantum-qubit-knight__aktion.webp",
@@ -384,12 +496,12 @@
    "walk": "datacult/11_synapse-streamer__walk.webp",
    "zustand": "datacult/11_synapse-streamer__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -403,19 +515,30 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "datacult/12_arcology-agent": {
    "aktion": "datacult/12_arcology-agent__aktion.webp",
    "walk": "datacult/12_arcology-agent__walk.webp",
    "zustand": "datacult/12_arcology-agent__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -429,7 +552,19 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "datacult/20_buffer-flow-swarm": {
    "aktion": "datacult/20_buffer-flow-swarm__aktion.webp",
@@ -440,7 +575,7 @@
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -456,23 +591,29 @@
    ],
    "gehenOk": 8,
    "identitaet": {
-    "gesperrteZellen": [
-     2
-    ],
-    "grund": "Zelle 2: Szene statt Figur mit grauem Hintergrund, Sichtprüfung 2026-11-17"
-   }
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": false
+    },
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+   },
+   "herkunft": "Together FLUX.1-kontext-pro, 2026-12-27 (figuren-einzelposen.py)"
   },
   "datacult/21_hyper-link-hound": {
    "aktion": "datacult/21_hyper-link-hound__aktion.webp",
    "walk": "datacult/21_hyper-link-hound__walk.webp",
    "zustand": "datacult/21_hyper-link-hound__zustand.webp",
    "rollen": {
-    "hocke": 4,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -486,19 +627,31 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "datacult/22_ethereo": {
    "aktion": "datacult/22_ethereo__aktion.webp",
    "walk": "datacult/22_ethereo__walk.webp",
    "zustand": "datacult/22_ethereo__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -512,7 +665,19 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "machina/00_chassis-endo-t8": {
    "aktion": "machina/00_chassis-endo-t8__aktion.webp",
@@ -589,12 +754,12 @@
    "walk": "machina/02_hydra-titan-mech__walk.webp",
    "zustand": "machina/02_hydra-titan-mech__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -608,7 +773,19 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "Together FLUX.1-kontext-pro, 2026-12-27 (figuren-einzelposen.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": false
+    },
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+   }
   },
   "machina/10_recon-luchs-01": {
    "aktion": "machina/10_recon-luchs-01__aktion.webp",
@@ -822,12 +999,12 @@
    "walk": "pirates/00_captain-sven__walk.webp",
    "zustand": "pirates/00_captain-sven__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -841,19 +1018,31 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "pirates/01_swashbuckler-piet": {
    "aktion": "pirates/01_swashbuckler-piet__aktion.webp",
    "walk": "pirates/01_swashbuckler-piet__walk.webp",
    "zustand": "pirates/01_swashbuckler-piet__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -867,19 +1056,29 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "pirates/02_iron-hook-harry": {
    "aktion": "pirates/02_iron-hook-harry__aktion.webp",
    "walk": "pirates/02_iron-hook-harry__walk.webp",
    "zustand": "pirates/02_iron-hook-harry__zustand.webp",
    "rollen": {
-    "hocke": 3,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
     "tod": 7,
     "treffer": 5
    },
@@ -893,19 +1092,31 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "Together FLUX.1-kontext-pro, 2026-12-27 (figuren-einzelposen.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": false
+    },
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+   }
   },
   "pirates/10_cannoneer-klaus": {
    "aktion": "pirates/10_cannoneer-klaus__aktion.webp",
    "walk": "pirates/10_cannoneer-klaus__walk.webp",
    "zustand": "pirates/10_cannoneer-klaus__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -919,19 +1130,31 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "pirates/11_sniper-marie": {
    "aktion": "pirates/11_sniper-marie__aktion.webp",
    "walk": "pirates/11_sniper-marie__walk.webp",
    "zustand": "pirates/11_sniper-marie__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -947,49 +1170,29 @@
    ],
    "gehenOk": 8,
    "identitaet": {
-    "gesperrteZellen": [
-     7
-    ],
-    "grund": "Zelle 7: Rauschfläche statt Figur, Sichtprüfung 2026-11-17"
-   }
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)"
   },
   "pirates/12_bombard-billy": {
    "aktion": "pirates/12_bombard-billy__aktion.webp",
    "walk": "pirates/12_bombard-billy__walk.webp",
    "zustand": "pirates/12_bombard-billy__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
-   },
-   "gehen": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "gehenOk": 8
-  },
-  "pirates/20_voodoo-witch-morgana": {
-   "aktion": "pirates/20_voodoo-witch-morgana__aktion.webp",
-   "walk": "pirates/20_voodoo-witch-morgana__walk.webp",
-   "zustand": "pirates/20_voodoo-witch-morgana__zustand.webp",
-   "rollen": {
-    "hocke": 6,
-    "idle": [
-     0,
-     1
-    ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1004,19 +1207,68 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "zustand:0, Skala 0.87 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)"
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
+  },
+  "pirates/20_voodoo-witch-morgana": {
+   "aktion": "pirates/20_voodoo-witch-morgana__aktion.webp",
+   "walk": "pirates/20_voodoo-witch-morgana__walk.webp",
+   "zustand": "pirates/20_voodoo-witch-morgana__zustand.webp",
+   "rollen": {
+    "hocke": 2,
+    "idle": [
+     0,
+     1
+    ],
+    "luft": 3,
+    "tod": 7,
+    "treffer": 5
+   },
+   "gehen": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "pirates/21_storm-schamane-hooky": {
    "aktion": "pirates/21_storm-schamane-hooky__aktion.webp",
    "walk": "pirates/21_storm-schamane-hooky__walk.webp",
    "zustand": "pirates/21_storm-schamane-hooky__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1030,19 +1282,31 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "pirates/22_chanteyman-drake": {
    "aktion": "pirates/22_chanteyman-drake__aktion.webp",
    "walk": "pirates/22_chanteyman-drake__walk.webp",
    "zustand": "pirates/22_chanteyman-drake__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1056,7 +1320,19 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "pixel/00_nullpointer-exception": {
    "aktion": "pixel/00_nullpointer-exception__aktion.webp",
@@ -1092,10 +1368,10 @@
      "luft": false,
      "tod": true,
      "treffer": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Kontaktbogen (Ansicht Walk/Aktionsblatt, 2026-12-19); Auftraggeberentscheidung TODO 4.8; Abnahme durch den Auftraggeber offen (§8)",
-    "grund": "Nur die Tod-Zelle ist lesbar; Gehzyklus und übrige Rollen bleiben bis zur B1-Neuerzeugung der 8-Bit-Blätter aus und fallen auf Seitenbild mit prozeduraler Animation zurück"
+    "pruefer": "Agent am Kontaktbogen (2026-12-19), Gehzyklus gesichtet 2026-12-27; Freigabe des Gehzyklus durch den Auftraggeber 2026-12-27",
+    "grund": "Gehzyklus und Tod-Zelle sind lesbar; die übrigen Rollen bleiben aus und fallen auf das Seitenbild mit prozeduraler Animation zurück"
    }
   },
   "pixel/01_pyrofox-a": {
@@ -1393,12 +1669,12 @@
    "walk": "rodentia/00_commander-chewk__walk.webp",
    "zustand": "rodentia/00_commander-chewk__zustand.webp",
    "rollen": {
-    "hocke": 6,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1413,7 +1689,18 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "zustand:0, Skala 0.84 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)"
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "rodentia/01_berzerker-fang": {
    "aktion": "rodentia/01_berzerker-fang__aktion.webp",
@@ -1455,12 +1742,12 @@
    "walk": "rodentia/02_vanguard-captain-rix__walk.webp",
    "zustand": "rodentia/02_vanguard-captain-rix__zustand.webp",
    "rollen": {
-    "hocke": 6,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1475,7 +1762,18 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "zustand:0, Skala 0.75 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)"
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "rodentia/10_sharpshooter-quill": {
    "aktion": "rodentia/10_sharpshooter-quill__aktion.webp",
@@ -1518,12 +1816,12 @@
    "walk": "rodentia/11_grenadier-skitter__walk.webp",
    "zustand": "rodentia/11_grenadier-skitter__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1537,7 +1835,19 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "rodentia/12_volley-captain-spark": {
    "aktion": "rodentia/12_volley-captain-spark__aktion.webp",
@@ -1651,12 +1961,12 @@
    "walk": "rodentia/22_grand-conduit-vex__walk.webp",
    "zustand": "rodentia/22_grand-conduit-vex__zustand.webp",
    "rollen": {
-    "hocke": 6,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1671,19 +1981,30 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "zustand:0, Skala 0.95 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)"
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "shinobi/00_shred-katana-hanzmon": {
    "aktion": "shinobi/00_shred-katana-hanzmon__aktion.webp",
    "walk": "shinobi/00_shred-katana-hanzmon__walk.webp",
    "zustand": "shinobi/00_shred-katana-hanzmon__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1697,19 +2018,31 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "shinobi/01_kunoichi-wind-flapper": {
    "aktion": "shinobi/01_kunoichi-wind-flapper__aktion.webp",
    "walk": "shinobi/01_kunoichi-wind-flapper__walk.webp",
    "zustand": "shinobi/01_kunoichi-wind-flapper__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1723,19 +2056,31 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "shinobi/02_tetsubo-oni-brute": {
    "aktion": "shinobi/02_tetsubo-oni-brute__aktion.webp",
    "walk": "shinobi/02_tetsubo-oni-brute__walk.webp",
    "zustand": "shinobi/02_tetsubo-oni-brute__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1749,19 +2094,31 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "shinobi/10_dazzler-werner": {
    "aktion": "shinobi/10_dazzler-werner__aktion.webp",
    "walk": "shinobi/10_dazzler-werner__walk.webp",
    "zustand": "shinobi/10_dazzler-werner__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1775,18 +2132,31 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "shinobi/11_rauch-meister-genzi": {
    "aktion": "shinobi/11_rauch-meister-genzi__aktion.webp",
    "walk": "shinobi/11_rauch-meister-genzi__walk.webp",
    "zustand": "shinobi/11_rauch-meister-genzi__zustand.webp",
    "rollen": {
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1800,19 +2170,30 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "shinobi/12_blowpipe-koga": {
    "aktion": "shinobi/12_blowpipe-koga__aktion.webp",
    "walk": "shinobi/12_blowpipe-koga__walk.webp",
    "zustand": "shinobi/12_blowpipe-koga__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1826,19 +2207,30 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "shinobi/20_ninjutsu-master-goemon": {
    "aktion": "shinobi/20_ninjutsu-master-goemon__aktion.webp",
    "walk": "shinobi/20_ninjutsu-master-goemon__walk.webp",
    "zustand": "shinobi/20_ninjutsu-master-goemon__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1852,7 +2244,19 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "shinobi/21_talisman-sorcerer-jun": {
    "aktion": "shinobi/21_talisman-sorcerer-jun__aktion.webp",
@@ -1894,12 +2298,12 @@
    "walk": "shinobi/22_vixen-kitsune__walk.webp",
    "zustand": "shinobi/22_vixen-kitsune__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1913,7 +2317,19 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "undead/00_bone-racker-karl": {
    "aktion": "undead/00_bone-racker-karl__aktion.webp",
@@ -1990,64 +2406,12 @@
    "walk": "undead/02_grim-reaper-silas__walk.webp",
    "zustand": "undead/02_grim-reaper-silas__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
-   },
-   "gehen": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "gehenOk": 8
-  },
-  "undead/10_archer-mortis": {
-   "aktion": "undead/10_archer-mortis__aktion.webp",
-   "walk": "undead/10_archer-mortis__walk.webp",
-   "zustand": "undead/10_archer-mortis__zustand.webp",
-   "rollen": {
-    "hocke": 3,
-    "idle": [
-     0,
-     1
-    ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
-   },
-   "gehen": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "gehenOk": 8
-  },
-  "undead/11_pitcher-igor": {
-   "aktion": "undead/11_pitcher-igor__aktion.webp",
-   "walk": "undead/11_pitcher-igor__walk.webp",
-   "zustand": "undead/11_pitcher-igor__zustand.webp",
-   "rollen": {
-    "hocke": 6,
-    "idle": [
-     0,
-     1
-    ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -2062,7 +2426,94 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "zustand:0, Skala 0.96 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)"
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
+  },
+  "undead/10_archer-mortis": {
+   "aktion": "undead/10_archer-mortis__aktion.webp",
+   "walk": "undead/10_archer-mortis__walk.webp",
+   "zustand": "undead/10_archer-mortis__zustand.webp",
+   "rollen": {
+    "hocke": 2,
+    "idle": [
+     0,
+     1
+    ],
+    "luft": 3,
+    "tod": 7,
+    "treffer": 5
+   },
+   "gehen": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
+  },
+  "undead/11_pitcher-igor": {
+   "aktion": "undead/11_pitcher-igor__aktion.webp",
+   "walk": "undead/11_pitcher-igor__walk.webp",
+   "zustand": "undead/11_pitcher-igor__zustand.webp",
+   "rollen": {
+    "hocke": 2,
+    "idle": [
+     0,
+     1
+    ],
+    "luft": 3,
+    "tod": 7,
+    "treffer": 5
+   },
+   "gehen": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "undead/12_vessel-plague-skull": {
    "aktion": "undead/12_vessel-plague-skull__aktion.webp",
@@ -2213,38 +2664,12 @@
    "walk": "xeno/00_sgt-acid-xeno__walk.webp",
    "zustand": "xeno/00_sgt-acid-xeno__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
-   },
-   "gehen": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "gehenOk": 8
-  },
-  "xeno/01_stalker-predax": {
-   "aktion": "xeno/01_stalker-predax__aktion.webp",
-   "walk": "xeno/01_stalker-predax__walk.webp",
-   "zustand": "xeno/01_stalker-predax__zustand.webp",
-   "rollen": {
-    "hocke": 6,
-    "idle": [
-     0,
-     1
-    ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -2259,7 +2684,56 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "neu erzeugt (Together FLUX.1 Kontext aus dem Seitenbild), Skala 0.73 (Sicht vom Agenten freigegeben 2026-11-11, Abnahme Auftraggeber offen)"
+   "herkunft": "Together FLUX.1-kontext-pro, 2026-12-27 (figuren-einzelposen.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": false
+    },
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+   }
+  },
+  "xeno/01_stalker-predax": {
+   "aktion": "xeno/01_stalker-predax__aktion.webp",
+   "walk": "xeno/01_stalker-predax__walk.webp",
+   "zustand": "xeno/01_stalker-predax__zustand.webp",
+   "rollen": {
+    "hocke": 2,
+    "idle": [
+     0,
+     1
+    ],
+    "luft": 3,
+    "tod": 7,
+    "treffer": 5
+   },
+   "gehen": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "xeno/02_vortex-grabber": {
    "aktion": "xeno/02_vortex-grabber__aktion.webp",
@@ -2285,7 +2759,13 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "identitaet": {
+    "rollen": {
+     "walk": false
+    },
+    "grund": "Gehzyklus: Hintergrundreste und wechselnde Figur, Sichtprüfung 2026-12-27"
+   }
   },
   "xeno/10_drone-theta": {
    "aktion": "xeno/10_drone-theta__aktion.webp",
@@ -2318,12 +2798,12 @@
    "walk": "xeno/11_desintegrator-kael__walk.webp",
    "zustand": "xeno/11_desintegrator-kael__zustand.webp",
    "rollen": {
-    "hocke": 6,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -2338,7 +2818,18 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "neu erzeugt (Together FLUX.1 Kontext aus dem Seitenbild), Skala 0.71 (Sicht vom Agenten freigegeben 2026-11-11, Abnahme Auftraggeber offen)"
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "xeno/12_plasma-maw-zorg": {
    "aktion": "xeno/12_plasma-maw-zorg__aktion.webp",
@@ -2414,12 +2905,12 @@
    "walk": "xeno/21_dark-matter-witch__walk.webp",
    "zustand": "xeno/21_dark-matter-witch__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -2433,19 +2924,30 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   },
   "xeno/22_null-entity-quark": {
    "aktion": "xeno/22_null-entity-quark__aktion.webp",
    "walk": "xeno/22_null-entity-quark__walk.webp",
    "zustand": "xeno/22_null-entity-quark__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -2459,7 +2961,19 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   }
   }
  },
  "klassifikation": "abgeleitet von scripts/sprite-sheets-klassifizieren.py (Alpha-Bounding-Boxen); fehlende Rolle = prozedurale Animation"

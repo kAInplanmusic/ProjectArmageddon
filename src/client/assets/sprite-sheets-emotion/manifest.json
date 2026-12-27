@@ -27,6 +27,7 @@
    "identitaet": {
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
     "zellen": [
      0,
      1,
@@ -36,8 +37,7 @@
      5,
      6,
      7
-    ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    ]
    }
   },
   "beasts/01_shrew-quakes": {
@@ -283,7 +283,8 @@
      4,
      5
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "grund": "Zellen 3 gesperrt: falscher Körper (Schwanz, Hände, Beine oder fehlende Teile), Sichtprüfung 2026-12-27"
    }
   },
   "beasts/22_sonic-blossom": {
@@ -575,7 +576,7 @@
     0.216
    ],
    "identitaet": {
-    "freigabe": "geprueft",
+    "freigabe": "gesperrt",
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
@@ -587,7 +588,8 @@
      6,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "grund": "Einzelnes Insekt statt Schwarm (Sichtprüfung 2026-12-27)"
    }
   },
   "datacult/21_hyper-link-hound": {
@@ -769,13 +771,13 @@
      0,
      1,
      2,
-     3,
      4,
      5,
      6,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "grund": "Zellen 3 gesperrt: falscher Körper (Schwanz, Hände, Beine oder fehlende Teile), Sichtprüfung 2026-12-27"
    }
   },
   "machina/10_recon-luchs-01": {
@@ -1031,10 +1033,10 @@
      0,
      1,
      2,
-     3,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "grund": "Zellen 3 gesperrt: falscher Körper (Schwanz, Hände, Beine oder fehlende Teile), Sichtprüfung 2026-12-27"
    }
   },
   "pirates/01_swashbuckler-piet": {
@@ -1102,13 +1104,13 @@
      0,
      1,
      2,
-     3,
      4,
      5,
      6,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "grund": "Zellen 3 gesperrt: falscher Körper (Schwanz, Hände, Beine oder fehlende Teile), Sichtprüfung 2026-12-27"
    }
   },
   "pirates/10_cannoneer-klaus": {
@@ -1215,13 +1217,13 @@
      0,
      1,
      2,
-     3,
      4,
      5,
      6,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "grund": "Zellen 3 gesperrt: falscher Körper (Schwanz, Hände, Beine oder fehlende Teile), Sichtprüfung 2026-12-27"
    }
   },
   "pirates/20_voodoo-witch-morgana": {
@@ -1253,12 +1255,12 @@
      0,
      1,
      2,
-     3,
      4,
      5,
      6
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "grund": "Zellen 3 gesperrt: falscher Körper (Schwanz, Hände, Beine oder fehlende Teile), Sichtprüfung 2026-12-27"
    }
   },
   "pirates/21_storm-schamane-hooky": {
@@ -1328,13 +1330,13 @@
      0,
      1,
      2,
-     3,
      4,
      5,
      6,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "grund": "Zellen 3 gesperrt: falscher Körper (Schwanz, Hände, Beine oder fehlende Teile), Sichtprüfung 2026-12-27"
    }
   },
   "pixel/00_nullpointer-exception": {
@@ -2002,13 +2004,13 @@
      0,
      1,
      2,
-     3,
      4,
      5,
      6,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "grund": "Zellen 3 gesperrt: falscher Körper (Schwanz, Hände, Beine oder fehlende Teile), Sichtprüfung 2026-12-27"
    }
   },
   "shinobi/00_shred-katana-hanzmon": {
@@ -2038,13 +2040,11 @@
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
-     1,
      2,
-     3,
-     5,
      6
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "grund": "Zellen 1, 3, 4, 5 gesperrt: falscher Körper (Schwanz, Hände, Beine oder fehlende Teile), Sichtprüfung 2026-12-27"
    }
   },
   "shinobi/01_kunoichi-wind-flapper": {
@@ -2188,13 +2188,13 @@
      0,
      1,
      2,
-     3,
      4,
      5,
      6,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "grund": "Zellen 3 gesperrt: falscher Körper (Schwanz, Hände, Beine oder fehlende Teile), Sichtprüfung 2026-12-27"
    }
   },
   "shinobi/12_blowpipe-koga": {
@@ -2226,12 +2226,12 @@
      0,
      1,
      2,
-     3,
      4,
      5,
      6
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "grund": "Zellen 3 gesperrt: falscher Körper (Schwanz, Hände, Beine oder fehlende Teile), Sichtprüfung 2026-12-27"
    }
   },
   "shinobi/20_ninjutsu-master-goemon": {
@@ -2687,7 +2687,21 @@
     0.17,
     0.142,
     0.147
-   ]
+   ],
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "xeno/01_stalker-predax": {
    "datei": "xeno/01_stalker-predax__emotion.webp",
