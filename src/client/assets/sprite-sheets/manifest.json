@@ -1092,10 +1092,10 @@
      "luft": false,
      "tod": true,
      "treffer": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Kontaktbogen (Ansicht Walk/Aktionsblatt, 2026-12-19); Auftraggeberentscheidung TODO 4.8; Abnahme durch den Auftraggeber offen (§8)",
-    "grund": "Nur die Tod-Zelle ist lesbar; Gehzyklus und übrige Rollen bleiben bis zur B1-Neuerzeugung der 8-Bit-Blätter aus und fallen auf Seitenbild mit prozeduraler Animation zurück"
+    "pruefer": "Agent am Kontaktbogen (2026-12-19), Gehzyklus gesichtet 2026-12-27; Freigabe des Gehzyklus durch den Auftraggeber 2026-12-27",
+    "grund": "Gehzyklus und Tod-Zelle sind lesbar; die übrigen Rollen bleiben aus und fallen auf das Seitenbild mit prozeduraler Animation zurück"
    }
   },
   "pixel/01_pyrofox-a": {

@@ -27,16 +27,16 @@ for (const [schluessel, zelle] of Object.entries(ERWARTET)) {
   });
 }
 
-// TODO 4.8: Die 8-Bit-Figur zeigt nur noch die Tod-Rolle; alles andere fällt
-// auf das Seitenbild mit prozeduraler Animation zurück, bis die Blätter (B1)
-// neu erzeugt sind. Bauplan und Gesicht wie in `CHARACTERS` (quadruped/tier).
+// TODO 4.8: Die 8-Bit-Figur zeigt die Tod-Rolle und seit der Freigabe durch den
+// Auftraggeber (2026-12-27) den Gehzyklus; alles andere fällt auf das Seitenbild
+// mit prozeduraler Animation zurück. Bauplan und Gesicht wie in `CHARACTERS` (quadruped/tier).
 const HEXFANG = Object.freeze({ morphologie: 'quadruped', identitaet: { gesicht: 'tier' } });
 
-test('pixel/00_nullpointer-exception: nur die Tod-Rolle, kein Gehzyklus', () => {
+test('pixel/00_nullpointer-exception: Tod-Rolle und Gehzyklus, sonst nichts', () => {
   const eintrag = manifest.figuren['pixel/00_nullpointer-exception'];
   assert.ok(eintrag, 'Manifesteintrag fehlt');
   const f = freigabeFuer(HEXFANG, eintrag);
   assert.equal(f.freigabe, 'geprueft', 'Freigabe über Sichtprüfung im Manifest');
   assert.deepEqual(f.rollen, { tod: 7 }, 'Außer Tod keine Rolle im Blatt');
-  assert.equal(f.gehen, null, 'Gehzyklus bleibt aus');
+  assert.deepEqual(f.gehen, [0, 1, 2, 3, 4, 5, 6, 7], 'Gehzyklus ist freigegeben');
 });
