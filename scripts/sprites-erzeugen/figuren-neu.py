@@ -40,14 +40,18 @@ ENTWURF = ('Original character design for a 2D cartoon video game, bold clean da
            ' RIGHT a strict side view profile facing right. Same size, feet on the same baseline, unarmed, nothing held, no text,'
            ' no ground, no shadow, no effects, solid pure bright green (#00FF00) background. Avoid green on the character. ')
 FIGUREN_ENTWURF = {  # neue Gestalt, bewusst ohne das alte Bild als Vorlage (Auftrag 2026-12-27)
-    'xeno/00_sgt-acid-xeno': 'An alien trooper with skin like glossy pearlescent car lacquer: iridescent mother-of-pearl shimmering in pink, lilac,'
-        ' turquoise and gold. Sturdy upright body on two strong legs with broad three-toed feet, a short round smooth head with two'
-        ' big dark glossy eyes and a wide grin, small round bumps along the back. INSTEAD OF ARMS it has two thick short flexible'
-        ' stalks at the shoulders, each ending in one LARGE round suction cup. No hands, no fingers, no claws, no blades.',
-    'beasts/00_pikamon': 'A wild four-legged electric lynx-like beast standing on all fours, orange fur with jagged dark slate stripes, broad cat'
-        ' muzzle, small tufted lynx ears, strong paws with claws, pale blue glowing eyes, thin glowing blue lightning veins in the'
-        ' fur, no cheek spots. Its trademark is an EXTREMELY LONG thick prehensile tail, several times longer than its body, striped'
-        ' orange and slate, carried coiled in big loops above and behind the back, ending in a glowing blue tuft.',
+    'xeno/00_sgt-acid-xeno': 'A sinister, menacing alien trooper with skin like DARK glossy pearlescent car lacquer: near-black base with an'
+        ' iridescent oil-slick mother-of-pearl shimmer in deep violet, magenta, petrol blue and dull gold. Heavy hunched muscular'
+        ' upright body on two strong legs with broad three-toed feet, a short round smooth head with heavy angry brows, two narrow'
+        ' slanted glowing amber eyes and a wide cruel grin with small sharp teeth, a row of round bumps along the back. INSTEAD OF'
+        ' ARMS it has two thick flexible ribbed stalks at the shoulders, each ending in one LARGE round dark suction cup with a'
+        ' deep magenta inside. No hands, no fingers, no claws, no blades. Grim, dark mood.',
+    'beasts/00_pikamon': 'A sinister, dark, ferocious four-legged electric lynx-like beast standing on all fours, head lowered, snarling with bared'
+        ' fangs, scarred burnt-orange fur with heavy jagged black stripes and black legs, broad cat muzzle, tufted black lynx ears laid'
+        ' back, big claws, narrow glowing ice-blue eyes, glowing blue lightning veins in the fur, no cheek spots. Its trademark is'
+        ' ONE SINGLE extremely long thick prehensile tail, several times longer than its body: it starts at the rump, sweeps up in one'
+        ' open S-curve above the back and ends in a clearly visible free tip with a glowing blue tuft. The tail never closes into a'
+        ' ring, never merges with itself, and there is only one tail in each view. Grim, dark mood.',
 }
 sperre = threading.Lock()
 takt = threading.Lock()  # höchstens ein neuer Auftrag je 11 s (Replicate: 6 je Minute bei kleinem Guthaben)
