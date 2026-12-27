@@ -10,7 +10,7 @@
       "file": "beasts/00_pikamon.png",
       "hasSide": true,
       "anchor": {
-        "x": 152,
+        "x": 130,
         "y": 240
       },
       "facing": "right",
@@ -131,7 +131,7 @@
       "file": "datacult/02_chrome-code-shifter.png",
       "hasSide": true,
       "anchor": {
-        "x": 177,
+        "x": 79,
         "y": 240
       },
       "facing": "right",
@@ -164,7 +164,7 @@
       "file": "datacult/12_arcology-agent.png",
       "hasSide": true,
       "anchor": {
-        "x": 130,
+        "x": 126,
         "y": 240
       },
       "facing": "right",
@@ -175,7 +175,7 @@
       "file": "datacult/20_buffer-flow-swarm.png",
       "hasSide": true,
       "anchor": {
-        "x": 118,
+        "x": 138,
         "y": 240
       },
       "facing": "right",
@@ -186,7 +186,7 @@
       "file": "datacult/21_hyper-link-hound.png",
       "hasSide": true,
       "anchor": {
-        "x": 97,
+        "x": 159,
         "y": 240
       },
       "facing": "right",
@@ -604,7 +604,7 @@
       "file": "shinobi/00_shred-katana-hanzmon.png",
       "hasSide": true,
       "anchor": {
-        "x": 126,
+        "x": 130,
         "y": 240
       },
       "facing": "right",
@@ -626,7 +626,7 @@
       "file": "shinobi/02_tetsubo-oni-brute.png",
       "hasSide": true,
       "anchor": {
-        "x": 138,
+        "x": 118,
         "y": 240
       },
       "facing": "right",
@@ -802,7 +802,7 @@
       "file": "xeno/00_sgt-acid-xeno.png",
       "hasSide": true,
       "anchor": {
-        "x": 85,
+        "x": 120,
         "y": 240
       },
       "facing": "right",

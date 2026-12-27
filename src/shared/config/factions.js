@@ -372,9 +372,7 @@ export const CHARACTERS = Object.freeze([
     morphologie: 'biped',
     identitaet: {
       gesicht: 'alien',
-      merkmale: ['gepanzerter Panzerkopf', 'Säurespitzen', 'violetter Chitinpanzer', 'säuregrüne Details'],
-      // Audit A01: Zellen 6 und 7 des Aktionsblatts zeigen einen menschlichen Mann.
-      gesperrteZellen: [6, 7],
+      merkmale: ['dunkler Perlmuttschimmer', 'zwei Saugnäpfe statt Armen', 'glühende Bernsteinaugen', 'Reißzähne'],
     },
     superWeapon: { name: 'Säureklinge', description: 'Die Klinge sondert ein Sekret ab, das Rüstung durchlässt und danach weiterfrisst.' },
     bio: 'Der einzige Unteroffizier der Brut, der eine Dienstvorschrift mitgebracht hat. Er führt sie wörtlich, was in einer Spezies ohne Hierarchie erstaunlich gut funktioniert.',
@@ -927,7 +925,7 @@ export const CHARACTERS = Object.freeze([
     id: 'pikamon', name: 'Voltclaw', faction: 'beasts', role: 'melee', slot: 0,
     sprite: '00_pikamon.png',
     morphologie: 'quadruped',
-    identitaet: { gesicht: 'tier', merkmale: ['elektrisches Vierbein', 'Schwanz', 'Wangenentladung'] },
+    identitaet: { gesicht: 'tier', merkmale: ['elektrisches Vierbein', 'sehr langer Schwanz mit Leuchtbüschel', 'Wangenentladung'] },
     superWeapon: { name: 'Blitzschlag', description: 'Eine Entladung aus den Wangen, die im Umkreis alles niederschlägt.' },
     bio: 'Voltclaw ist der Erste des Rudels und der Einzige, der sich an einen Namen erinnert. Es ist unklar, ob es ein Wesen oder eine Wetterlage ist.',
     strengths: ['Hoher Schaden im Umkreis', 'Robust für ein Rudeltier'],

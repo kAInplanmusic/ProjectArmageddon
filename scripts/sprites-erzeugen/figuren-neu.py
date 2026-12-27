@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Aktions- und Gehblätter neu erzeugen (Replicate, openai/gpt-image-2) — mit fester Kostensperre.
+"""Aktions- und Gehblätter neu erzeugen (openai/gpt-image-2 über Replicate oder Together) — mit fester Kostensperre.
 
 Aufruf:  python3 scripts/sprites-erzeugen/figuren-neu.py --ziel ROH --limit 5 xeno/00_sgt-acid-xeno:aktion,walk ...
 
-Der Schlüssel kommt nur aus `REPLICATE_API_TOKEN`. Jeder Auftrag wird VOR dem Absenden in `ROH/kosten.json`
+Der Schlüssel kommt nur aus der Umgebung (`REPLICATE_API_TOKEN` bzw. `TOGETHERAI_TOKEN`). Jeder Auftrag wird VOR dem Absenden in `ROH/kosten.json`
 gebucht; würde die Summe das Limit übersteigen, endet der Lauf. Es gibt keine stillen Wiederholungen: Ein
 Fehlschlag bleibt gebucht, weil der Anbieter ihn berechnet haben kann. Vorhandene Rohbilder werden nie neu gekauft.
 Schneiden und Freigabe sind eigene Schritte (`schneide.py`, Sichtprüfung im Manifest).
@@ -75,6 +75,20 @@ def ruf(url, koerper=None):
     return json.load(urllib.request.urlopen(r, timeout=90))
 
 
+def together(text, bild, aus, entwurf, guete):
+    """Dasselbe Modell über Together (Preis dort nicht veröffentlicht, gebucht wird der Replicate-Preis; Abschaltung 2027-01-04)."""
+    koerper = {'model': MODELL, 'prompt': text, 'size': '1536x1024' if entwurf else '2048x1152', 'quality': guete, 'n': 1,
+               **({'reference_images': [bild]} if bild else {})}
+    r = urllib.request.Request('https://api.together.ai/v1/images/generations', json.dumps(koerper).encode(),
+                               {'Authorization': 'Bearer ' + (os.environ.get('TOGETHER_API_KEY') or os.environ['TOGETHERAI_TOKEN']),
+                                'Content-Type': 'application/json', 'User-Agent': 'figuren-neu/1.0'})
+    d = json.load(urllib.request.urlopen(r, timeout=300))
+    e = d['data'][0]
+    aus.write_bytes(base64.b64decode(e['b64_json']) if e.get('b64_json') else urllib.request.urlopen(
+        urllib.request.Request(e['url'], headers={'User-Agent': 'Mozilla/5.0'}), timeout=120).read())
+    return f"{aus.name} ok (Together) {json.dumps({k: v for k, v in d.items() if k != 'data'})[:200]}"
+
+
 def buche(ziel, limit, eintrag, preis):
     with sperre:
         buch = ziel / 'kosten.json'
@@ -109,6 +123,13 @@ def erzeuge(auftrag, o):
     posten = {'figur': schluessel, 'art': art, 'magenta': magenta}
     if not buche(o.ziel, o.limit, posten, PREIS[o.guete]):
         return f'{aus.name} NICHT erzeugt: Limit erreicht'
+    if o.anbieter == 'together':
+        try:
+            return together(text, bild, aus, entwurf, o.guete)
+        except urllib.error.HTTPError as e:
+            if e.code in (400, 401, 402, 403, 404, 422, 429):
+                storniere(o.ziel, posten)
+            return f'{aus.name} ABGEWIESEN HTTP {e.code} {e.read()[:300].decode("utf8", "replace")}'
     try:
         with takt:
             time.sleep(11)
@@ -137,6 +158,7 @@ if __name__ == '__main__':
     p.add_argument('--ziel', type=Path, required=True); p.add_argument('--limit', type=float, required=True)
     p.add_argument('--guete', choices=PREIS, default='medium'); p.add_argument('--bauplan', type=json.loads, default={})
     p.add_argument('--zusatz', type=json.loads, default={})
+    p.add_argument('--anbieter', choices=('replicate', 'together'), default='replicate')
     p.add_argument('--gleichzeitig', type=int, default=4); p.add_argument('figuren', nargs='+')
     o = p.parse_args(); o.ziel.mkdir(parents=True, exist_ok=True)
     auftraege = [(f.split(':')[0], a) for f in o.figuren for a in f.split(':')[1].split(',')]

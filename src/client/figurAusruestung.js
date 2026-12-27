@@ -83,8 +83,8 @@ const KOERPER_AUSRUESTUNG = Object.freeze({
     beleg: 'Audit: massiger Tentakelkämpfer, beide Greifarme in jedem Frame erhalten.',
   }),
   'sgt-acid-xeno': Object.freeze({
-    art: AUSRUESTUNG_ART.ANGEBOREN, was: 'Säurespitzen und Chitinpanzer', anker: 'hand', waffe: false,
-    beleg: 'Audit: Säurespitzen sind Anatomie; die Säureklinge der Geschichte ist getrennt.',
+    art: AUSRUESTUNG_ART.ANGEBOREN, was: 'zwei Saugnapf-Arme', anker: 'hand', waffe: false,
+    beleg: 'Umgestaltung nach Wunsch des Auftraggebers (2026-12-27): Saugnäpfe statt Armen; die Säureklinge der Geschichte ist getrennt.',
   }),
   'flame-jaws': Object.freeze({
     art: AUSRUESTUNG_ART.ANGEBOREN, was: 'Flammschlund und Krallen', anker: 'maul', waffe: false,

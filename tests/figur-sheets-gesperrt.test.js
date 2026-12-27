@@ -7,11 +7,35 @@ import { freigabeFuer } from '../src/client/figurSheets.js';
 
 const manifest = JSON.parse(readFileSync(new URL('../src/client/assets/sprite-sheets/manifest.json', import.meta.url), 'utf8'));
 
-const ERWARTET = {
+const DEFEKT = {
   'datacult/02_chrome-code-shifter': 2,
   'datacult/20_buffer-flow-swarm': 2,
   'pirates/11_sniper-marie': 7,
 };
+
+// Die drei Blätter wurden am 2026-12-27 neu erzeugt; die defekten Bilder gibt es nicht mehr. Ein Blatt darf die Sperre
+// nur verlieren, wenn es nachweislich neu ist (`herkunft`) und eine Sichtprüfung trägt — sonst gilt sie weiter.
+const ERWARTET = Object.fromEntries(Object.entries(DEFEKT).filter(([k]) => !manifest.figuren[k]?.herkunft));
+
+for (const schluessel of Object.keys(DEFEKT)) {
+  test(`${schluessel}: entweder gesperrt oder neu erzeugt und sichtgeprüft`, () => {
+    const eintrag = manifest.figuren[schluessel];
+    if (schluessel in ERWARTET) return;
+    assert.match(eintrag.herkunft, /2026-12-27/);
+    assert.equal(eintrag.identitaet.freigabe, 'geprueft');
+    assert.equal(eintrag.identitaet.grundlage, 'sichtpruefung');
+  });
+}
+
+test('Eine gesperrte Zelle wird in keiner Rolle und keinem Gehzyklus gezeigt', () => {
+  for (const [schluessel, zelle] of Object.entries(DEFEKT)) {
+    const eintrag = { ...manifest.figuren[schluessel], identitaet: { gesperrteZellen: [zelle] } };
+    const f = freigabeFuer({}, eintrag);
+    assert.ok(f.gesperrt.includes(zelle), schluessel);
+    assert.equal(f.gehen?.includes(zelle) ?? false, false, schluessel);
+    assert.equal(Object.values(f.rollen).flat().includes(zelle), false, schluessel);
+  }
+});
 
 for (const [schluessel, zelle] of Object.entries(ERWARTET)) {
   test(`${schluessel}: defekte Zelle ${zelle} ist gesperrt und wird in keiner Rolle genutzt`, () => {
