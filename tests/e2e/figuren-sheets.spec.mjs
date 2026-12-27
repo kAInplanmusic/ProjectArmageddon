@@ -53,7 +53,9 @@ const zustaende = page => page.evaluate(() => {
     const b = z.fig?.blatt;
     if (!b) continue;
     // Im Stand ist es der Idle-Frame oder — wenn gerade eine Emotion läuft (Blinzeln, Jubel …) — genau deren Frame.
-    const passt = z.rolle === 'idle' ? (b.idle.includes(z.frame) || Boolean(z.emotion && b.emotion?.[z.emotion] === z.frame))
+    // Seit 2026-12-27 auch Posen aus dem Zustand-Sheet und Emotionen über dem Seitenbild (Rolle null).
+    const geste = z.emotion && (b.emotion?.[z.emotion] === z.frame || Object.values(b.zustand ?? {}).includes(z.frame));
+    const passt = geste ? true : z.rolle === 'idle' ? b.idle.includes(z.frame)
       : z.rolle === 'walk' ? b.walk.includes(z.frame)
         : z.rolle ? z.frame === b[z.rolle] : z.frame === null;
     aus.push({ id, rolle: z.rolle, passt });
@@ -148,7 +150,7 @@ test('Vorgabe: ungeprüfte Blätter werden nicht gezeigt, die Figuren nutzen das
     const { holeFigur } = await import('/src/client/figurenBilder.js');
     const { CHARACTERS } = await import('/src/shared/config/factions.js');
     return CHARACTERS.map(c => ({ id: c.id, fig: holeFigur(c) }))
-      .map(({ id, fig }) => ({ id, da: Boolean(fig?.freigabe), geprueft: fig?.freigabe?.freigabe === 'geprueft', blatt: Boolean(fig?.blatt) }));
+      .map(({ id, fig }) => ({ id, da: Boolean(fig?.freigabe), geprueft: fig?.freigabe?.freigabe === 'geprueft', blatt: Boolean(fig?.blatt?.walk || fig?.blatt?.idle), emotion: Boolean(fig?.blatt?.emotion), pose: Boolean(fig?.blatt?.zustand) }));
   });
   await expect.poll(async () => (await figuren()).filter(f => !f.da).length, { timeout: 60000 }).toBe(0);
   await expect.poll(async () => (await figuren()).filter(f => f.blatt).length, { timeout: 60000 }).toBeGreaterThan(40);
@@ -156,5 +158,8 @@ test('Vorgabe: ungeprüfte Blätter werden nicht gezeigt, die Figuren nutzen das
   const alle = await figuren();
   expect(alle.filter(f => !f.geprueft).map(f => f.id).sort(), 'Gegenprobe: ungeprüfte Figuren').toEqual(['drone-theta']);
   expect(alle.filter(f => !f.geprueft && f.blatt), 'kein ungeprüftes Blatt im Spiel').toEqual([]);
+  // Die eigens geprüften Emotionen gelten trotzdem, und die freigegebenen Zustandsposen sind geladen.
+  expect(alle.find(f => f.id === 'drone-theta').emotion, 'Drone Theta zeigt Emotionen über dem Seitenbild').toBe(true);
+  expect(alle.filter(f => f.pose).length).toBe(49);
   expect(fehler).toEqual([]);
 });

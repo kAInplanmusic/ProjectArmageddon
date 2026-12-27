@@ -85,6 +85,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "beasts/02_storm-talon": {
@@ -129,14 +139,12 @@
    "walk": "beasts/10_flame-jaws__walk.webp",
    "zustand": "beasts/10_flame-jaws__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
-     4,
-     5
+     0,
+     1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 6
+    "luft": 3
    },
    "gehen": [
     0,
@@ -149,20 +157,26 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "zustand:0, Skala 0.79 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)",
    "identitaet": {
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": false,
-     "idle": false,
-     "hocke": false,
-     "luft": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "Größe springt, Schwanz fehlt (Sichtprüfung 2026-12-27)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "posieren": 7
+    }
    }
   },
   "beasts/11_ember-tails": {
@@ -239,6 +253,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "beasts/20_decay-spawn": {
@@ -246,14 +270,13 @@
    "walk": "beasts/20_decay-spawn__walk.webp",
    "zustand": "beasts/20_decay-spawn__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -271,14 +294,13 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "idle": false,
-     "hocke": false,
-     "luft": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "Größe springt, graue Reste (Sichtprüfung 2026-12-27)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
    }
   },
   "beasts/21_cosmic-meditate": {
@@ -354,6 +376,14 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6
+    }
    }
   },
   "datacult/00_nullpointer-exception": {
@@ -392,6 +422,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "datacult/01_datapath-replicant": {
@@ -474,14 +514,13 @@
    "walk": "datacult/10_quantum-qubit-knight__walk.webp",
    "zustand": "datacult/10_quantum-qubit-knight__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -499,14 +538,13 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "idle": false,
-     "hocke": false,
-     "luft": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "wechselnde Ritter ohne Lanze, graue Reste (Sichtprüfung 2026-12-27)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
    }
   },
   "datacult/11_synapse-streamer": {
@@ -582,6 +620,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "datacult/20_buffer-flow-swarm": {
@@ -702,14 +750,13 @@
    "walk": "machina/00_chassis-endo-t8__walk.webp",
    "zustand": "machina/00_chassis-endo-t8__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -727,12 +774,21 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "idle": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "Größe springt, kein echter Schritt (Sichtprüfung 2026-12-27)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6
+    }
    }
   },
   "machina/01_slasher-cyber-jax": {
@@ -740,14 +796,13 @@
    "walk": "machina/01_slasher-cyber-jax__walk.webp",
    "zustand": "machina/01_slasher-cyber-jax__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -765,12 +820,21 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "idle": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "kein echter Schritt (Sichtprüfung 2026-12-27)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6
+    }
    }
   },
   "machina/02_hydra-titan-mech": {
@@ -969,14 +1033,13 @@
    "walk": "machina/21_proxy-glitch-hack__walk.webp",
    "zustand": "machina/21_proxy-glitch-hack__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -994,12 +1057,13 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "idle": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "Größe springt (Sichtprüfung 2026-12-27)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
    }
   },
   "machina/22_overlord-kernel-panic": {
@@ -1036,6 +1100,14 @@
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
     "sperrgrund": "andere Kleidung (Sichtprüfung 2026-12-27)"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6
+    }
    }
   },
   "pirates/00_captain-sven": {
@@ -1074,6 +1146,15 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "pirates/01_swashbuckler-piet": {
@@ -1112,6 +1193,15 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "pirates/02_iron-hook-harry": {
@@ -1153,6 +1243,14 @@
     "walk": {
      "frei": true
     }
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "pirates/10_cannoneer-klaus": {
@@ -1191,6 +1289,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "pirates/11_sniper-marie": {
@@ -1229,7 +1337,16 @@
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
    },
-   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)"
+   "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
+   }
   },
   "pirates/12_bombard-billy": {
    "aktion": "pirates/12_bombard-billy__aktion.webp",
@@ -1267,6 +1384,15 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "pirates/20_voodoo-witch-morgana": {
@@ -1343,6 +1469,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "pirates/22_chanteyman-drake": {
@@ -1381,6 +1517,15 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "pixel/00_nullpointer-exception": {
@@ -1458,6 +1603,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "pixel/02_pyrofox-b": {
@@ -1494,6 +1649,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "pixel/10_arcershorn-a": {
@@ -1530,6 +1695,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "pixel/11_pyrowand-a": {
@@ -1567,6 +1742,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "pixel/12_shieldmon": {
@@ -1603,6 +1788,15 @@
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6
+    }
    }
   },
   "pixel/20_phantomal-a": {
@@ -1638,6 +1832,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "pixel/21_arcanus-a": {
@@ -1674,6 +1878,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "pixel/22_arcanus-b": {
@@ -1711,6 +1925,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "rodentia/00_commander-chewk": {
@@ -1749,6 +1973,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "rodentia/01_berzerker-fang": {
@@ -1756,14 +1990,13 @@
    "walk": "rodentia/01_berzerker-fang__walk.webp",
    "zustand": "rodentia/01_berzerker-fang__zustand.webp",
    "rollen": {
-    "hocke": 6,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -1781,14 +2014,21 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "idle": false,
-     "hocke": false,
-     "luft": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "wechselnde Figur und Blickrichtung (Sichtprüfung 2026-12-27)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6
+    }
    }
   },
   "rodentia/02_vanguard-captain-rix": {
@@ -1827,6 +2067,15 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6
+    }
    }
   },
   "rodentia/10_sharpshooter-quill": {
@@ -1834,14 +2083,13 @@
    "walk": "rodentia/10_sharpshooter-quill__walk.webp",
    "zustand": "rodentia/10_sharpshooter-quill__zustand.webp",
    "rollen": {
-    "hocke": 6,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -1854,20 +2102,26 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "neu erzeugt (Together FLUX.1 Kontext aus dem Seitenbild), Skala 0.81 (Sicht vom Agenten freigegeben 2026-11-11, Abnahme Auftraggeber offen)",
    "identitaet": {
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "idle": false,
-     "hocke": false,
-     "luft": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "wechselnde Kleidung (Sichtprüfung 2026-12-27)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6
+    }
    }
   },
   "rodentia/11_grenadier-skitter": {
@@ -1906,6 +2160,15 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6
+    }
    }
   },
   "rodentia/12_volley-captain-spark": {
@@ -1913,14 +2176,13 @@
    "walk": "rodentia/12_volley-captain-spark__walk.webp",
    "zustand": "rodentia/12_volley-captain-spark__zustand.webp",
    "rollen": {
-    "hocke": 6,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -1933,20 +2195,28 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "zustand:0, Skala 0.93 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)",
    "identitaet": {
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "idle": false,
-     "hocke": false,
-     "luft": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "wechselnde Rüstung und Blickrichtung (Sichtprüfung 2026-12-27)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "rodentia/20_alchemage-nibble": {
@@ -1954,14 +2224,13 @@
    "walk": "rodentia/20_alchemage-nibble__walk.webp",
    "zustand": "rodentia/20_alchemage-nibble__zustand.webp",
    "rollen": {
-    "hocke": 6,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -1974,20 +2243,28 @@
     7
    ],
    "gehenOk": 8,
-   "hockeHerkunft": "zustand:0, Skala 0.85 (Sicht freigegeben 2026-11-11, Abnahme Auftraggeber offen)",
    "identitaet": {
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "idle": false,
-     "hocke": false,
-     "luft": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "wechselnde Kleidung (Sichtprüfung 2026-12-27)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "rodentia/21_technomancer-squeak": {
@@ -1995,14 +2272,13 @@
    "walk": "rodentia/21_technomancer-squeak__walk.webp",
    "zustand": "rodentia/21_technomancer-squeak__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -2020,14 +2296,21 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "idle": false,
-     "hocke": false,
-     "luft": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "andere Figur mit Rucksack (Sichtprüfung 2026-12-27)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6
+    }
    }
   },
   "rodentia/22_grand-conduit-vex": {
@@ -2066,6 +2349,15 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "shinobi/00_shred-katana-hanzmon": {
@@ -2104,6 +2396,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "shinobi/01_kunoichi-wind-flapper": {
@@ -2142,6 +2444,15 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "shinobi/02_tetsubo-oni-brute": {
@@ -2180,6 +2491,15 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "shinobi/10_dazzler-werner": {
@@ -2218,6 +2538,14 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "posieren": 7
+    }
    }
   },
   "shinobi/11_rauch-meister-genzi": {
@@ -2292,6 +2620,15 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6
+    }
    }
   },
   "shinobi/20_ninjutsu-master-goemon": {
@@ -2330,6 +2667,15 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "shinobi/21_talisman-sorcerer-jun": {
@@ -2337,14 +2683,12 @@
    "walk": "shinobi/21_talisman-sorcerer-jun__walk.webp",
    "zustand": "shinobi/21_talisman-sorcerer-jun__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3
    },
    "gehen": [
     0,
@@ -2361,15 +2705,13 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": false,
-     "idle": false,
-     "hocke": false,
-     "luft": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "anderer Roboter (Sichtprüfung 2026-12-27)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
    }
   },
   "shinobi/22_vixen-kitsune": {
@@ -2408,6 +2750,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "undead/00_bone-racker-karl": {
@@ -2415,14 +2767,12 @@
    "walk": "undead/00_bone-racker-karl__walk.webp",
    "zustand": "undead/00_bone-racker-karl__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3
    },
    "gehen": [
     0,
@@ -2439,15 +2789,13 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": false,
-     "idle": false,
-     "hocke": false,
-     "luft": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "wechselnde Rüstung (Sichtprüfung 2026-12-27)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
    }
   },
   "undead/01_grave-zombie-kauer": {
@@ -2455,14 +2803,12 @@
    "walk": "undead/01_grave-zombie-kauer__walk.webp",
    "zustand": "undead/01_grave-zombie-kauer__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3
    },
    "gehen": [
     0,
@@ -2479,15 +2825,13 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": false,
-     "idle": false,
-     "hocke": false,
-     "luft": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "wechselnde Kleidung (Sichtprüfung 2026-12-27)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
    }
   },
   "undead/02_grim-reaper-silas": {
@@ -2564,6 +2908,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "undead/11_pitcher-igor": {
@@ -2602,6 +2956,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "undead/12_vessel-plague-skull": {
@@ -2674,6 +3038,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "undead/21_scribe-necro-silas": {
@@ -2710,6 +3084,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "undead/22_banshee-beatrice": {
@@ -2746,6 +3130,16 @@
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "ertrinken": 4,
+     "jubeln": 5,
+     "winken": 6,
+     "posieren": 7
+    }
    }
   },
   "xeno/00_sgt-acid-xeno": {
@@ -2825,6 +3219,14 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6
+    }
    }
   },
   "xeno/02_vortex-grabber": {
@@ -2931,14 +3333,12 @@
    "walk": "xeno/12_plasma-maw-zorg__walk.webp",
    "zustand": "xeno/12_plasma-maw-zorg__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3
    },
    "gehen": [
     0,
@@ -2955,15 +3355,21 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": false,
-     "idle": false,
-     "hocke": false,
-     "luft": false,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "grüne Flecken, andere Figur (Sichtprüfung 2026-12-27)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6
+    }
    }
   },
   "xeno/20_harbinger-zeta": {
@@ -3078,6 +3484,14 @@
     },
     "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
     "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+   },
+   "zustandRollen": {
+    "geprueft": true,
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27)",
+    "zellen": {
+     "jubeln": 5,
+     "winken": 6
+    }
    }
   }
  },

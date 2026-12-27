@@ -142,7 +142,8 @@ Fraktionszustand über mehrere Chunks verteilen.
 Gegenüber dem Kader-Split bleiben `haupt.roh` (1 300 000 B) und `start.gzip`
 (385 000 B) **unverändert**; nur `haupt.gzip` (362 000 B) und `start.roh`
 (1 400 000 B) wurden angehoben. Der lokale Stand hat zugleich ungenutzte
-Zustand-Sheets aus dem Bau genommen, deshalb fällt der Zuwachs kleiner aus als
+Zustand-Sheets aus dem Bau genommen (seit 2026-12-27 wieder dabei, geladen nur für
+Figuren mit freigegebenen Posen), deshalb fällt der Zuwachs kleiner aus als
 die Summe der Branches. Die Zerlegung aus 3.1 bleibt bestehen; `main.js` und
 `renderer.js` wurden zusätzlich um `profilDatei.js`, `windPfeil.js` und
 `kulissenLaden.js` entlastet und halten ihre Zeilenbudgets (2471/2500) ein.

@@ -21,6 +21,8 @@
  * Manifesteintrag sie ausdrücklich als geprüft markiert (`hockeQuelle.geprueft === true`);
  * `figurenBilder.ladeBlatt` lädt das Zustand-Sheet ausschließlich dann. Ohne Markierung bleibt
  * die Datei unangetastet und die fehlende Rolle fällt sichtbar auf das Seitenbild zurück.
+ * Seit 2026-12-27 gilt dasselbe für einzelne sichtgeprüfte Zellen in `zustandRollen` (Ertrinken, Jubeln, Winken,
+ * Posieren; Liste in `scripts/sprites-erzeugen/zustand-freigeben.py`). Alle übrigen Zellen bleiben Quellmaterial.
  *
  * @module figurSheets
  */
@@ -206,7 +208,7 @@ export function zustandHockeZelle(eintrag) {
  * @param {CanvasImageSource|null} walkBild
  * @param {CanvasImageSource|null} aktionBild
  * @param {Function} [neueLeinwand]
- * @param {CanvasImageSource|null} [zustandBild] - nur übergeben, wenn `zustandHockeZelle()` sie freigibt
+ * @param {CanvasImageSource|null} [zustandBild] - nur übergeben, wenn `zustandHockeZelle()` oder `zustandRollen()` Zellen freigibt
  * @returns {{walk: object[]|null, idle: object[]|null, luft: object|null, hocke: object|null,
  *   treffer: object|null, tod: object|null}}
  */
@@ -240,7 +242,43 @@ export function blattBauen(eintrag, walkBild, aktionBild, neueLeinwand = standar
     const zelle = zustandHockeZelle(eintrag);
     if (zelle !== null) blatt.hocke = frameAusZelle(zustandBild, zelle, neueLeinwand);
   }
+  if (zustandBild && blattMassOk(zustandBild)) {
+    const zellen = zustandRollen(eintrag);
+    if (zellen) blatt.zustand = Object.fromEntries(Object.entries(zellen).map(([n, i]) => [n, frameAusZelle(zustandBild, i, neueLeinwand)]));
+  }
   return blatt;
+}
+
+/** Rollen, die aus einem Zustand-Sheet kommen dürfen (Hocke läuft über `zustandHockeZelle`). */
+export const ZUSTAND_ROLLEN = Object.freeze(['ertrinken', 'jubeln', 'winken', 'posieren']);
+
+/** Sichtgeprüfte Zellen des Zustand-Sheets je Rolle, sonst `null` (dann wird das Blatt dafür nicht geladen). */
+export function zustandRollen(eintrag) {
+  const q = eintrag?.zustandRollen;
+  if (q?.geprueft !== true) return null;
+  const aus = Object.fromEntries(Object.entries(q.zellen ?? {}).filter(([n, i]) => ZUSTAND_ROLLEN.includes(n) && zelleOk(i)));
+  return Object.keys(aus).length > 0 ? aus : null;
+}
+
+/** Sekunden je Pose, wenn der Sieger zwischen Jubeln, Winken und Posieren wechselt. */
+const SIEG_WECHSEL = 1.5;
+/** Füllstand, ab dem eine Figur untertaucht (wie beim Ertrinken im Renderer). */
+export const UNTERGETAUCHT = 0.5;
+
+/**
+ * Pose aus dem Zustand-Sheet für eine stehende Figur: Hilferuf unter Wasser, wechselnde Siegerposen; sonst `null`.
+ * Wer am Zug ist, zielt auch im Wasser weiter. Fehlt die Zelle „jubeln“, übernimmt der Jubel aus dem Emotions-Sheet.
+ */
+export function waehleZustand(blatt, { ergebnis, nass = 0, aktiv, zeit, id }) {
+  const q = blatt?.zustand;
+  if (!q) return null;
+  if (ergebnis > 0) {
+    const posen = [['jubel', blatt.emotion?.jubel ?? q.jubeln], ['winken', q.winken], ['posieren', q.posieren]].filter(p => p[1]);
+    if (posen.length === 0) return null;
+    const [name, frame] = posen[Math.floor(Math.max(0, zeit + id * 0.4) / SIEG_WECHSEL) % posen.length];
+    return { name, frame };
+  }
+  return ergebnis === 0 && !aktiv && nass > UNTERGETAUCHT && q.ertrinken ? { name: 'ertrinken', frame: q.ertrinken } : null;
 }
 
 /**
@@ -268,25 +306,34 @@ const BLINZEL_DAUER = 0.14;
 /** Sinus des Zielwinkels, ab dem der Kopf hoch (≈ 53°, der Standardwinkel von 45° bleibt neutral) bzw. runter (≈ −15°) geht. */
 const BLICK_HOCH = 0.8;
 const BLICK_RUNTER = -0.26;
+/** Schulterzucken beim Warten: selten, kurz, je Figur versetzt. */
+const ZUCK_ABSTAND = 21;
+const ZUCK_DAUER = 0.8;
+/** So lange zeigt die Figur nach einem Waffenwechsel den Griff zur Waffe (Sekunden). */
+const WECHSEL_DAUER = 0.45;
 /** Lebensanteil, ab dem die Figur zittert. */
 const ZITTERN_AB = 0.25;
 
 /**
  * Welche Emotion zeigt eine STEHENDE Figur? `null` = keine (dann gilt der Idle-Frame).
- * Reihenfolge: Jubel (Sieger) vor Zittern (Verlierer) vor Angst (Einschlag in 150 px, B3) vor Zittern (wenig Leben) vor Blick beim Zielen vor Blinzeln.
+ * Reihenfolge: Jubel (Sieger) vor Zittern (Verlierer) vor Angst (Einschlag in 150 px, B3) vor Zittern (wenig Leben) vor Waffenwechsel vor Blick beim Zielen vor Blinzeln
+ * vor Schulterzucken (nur wer wartet).
  *
- * @param {{ergebnis:number, hp:number, aktiv:boolean, winkelSin:number, zeit:number, id:number, angst?:boolean}} z
+ * @param {{ergebnis:number, hp:number, aktiv:boolean, winkelSin:number, zeit:number, id:number, angst?:boolean, wechselT?:number}} z
  * @returns {string|null} Name aus `EMOTIONEN`
  */
-export function waehleEmotion({ ergebnis, hp, aktiv, winkelSin, zeit, id, angst = false }) {
+export function waehleEmotion({ ergebnis, hp, aktiv, winkelSin, zeit, id, angst = false, wechselT = 99 }) {
   if (ergebnis > 0) return 'jubel';
   if (ergebnis < 0) return 'zittern';
   if (angst) return 'angst';
   if (hp > 0 && hp <= ZITTERN_AB) return 'zittern';
+  if (wechselT < WECHSEL_DAUER) return 'waffenwechsel';
   if (aktiv && winkelSin > BLICK_HOCH) return 'blickHoch';
   if (aktiv && winkelSin < BLICK_RUNTER) return 'blickRunter';
   const t = (zeit + id * 0.73) % BLINZEL_ABSTAND;
-  return t >= 0 && t < BLINZEL_DAUER ? 'blinzeln' : null;
+  if (t >= 0 && t < BLINZEL_DAUER) return 'blinzeln';
+  const u = (zeit + id * 5.3) % ZUCK_ABSTAND;
+  return !aktiv && zeit > ZUCK_ABSTAND && u < ZUCK_DAUER ? 'schulterzucken' : null;
 }
 
 /**

@@ -466,15 +466,14 @@
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
-     1,
-     2,
      3,
      4,
      5,
      6,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "hinweis": "Blinzeln und Schulterzucken gesperrt: Ruhebild trägt die Waffe, diese Zellen nicht (2026-12-27)"
    }
   },
   "datacult/11_synapse-streamer": {
@@ -695,15 +694,14 @@
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
-     1,
-     2,
      3,
      4,
      5,
      6,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "hinweis": "Blinzeln und Schulterzucken gesperrt: Ruhebild trägt die Waffe, diese Zellen nicht (2026-12-27)"
    }
   },
   "machina/01_slasher-cyber-jax": {
@@ -733,13 +731,13 @@
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
-     2,
      3,
      4,
      6,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "hinweis": "Blinzeln und Schulterzucken gesperrt: Ruhebild trägt die Waffe, diese Zellen nicht (2026-12-27)"
    }
   },
   "machina/02_hydra-titan-mech": {
@@ -769,15 +767,14 @@
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
-     1,
-     2,
      4,
      5,
      6,
      7
     ],
     "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
-    "grund": "Zellen 3 gesperrt: falscher Körper (Schwanz, Hände, Beine oder fehlende Teile), Sichtprüfung 2026-12-27"
+    "grund": "Zellen 3 gesperrt: falscher Körper (Schwanz, Hände, Beine oder fehlende Teile), Sichtprüfung 2026-12-27",
+    "hinweis": "Blinzeln und Schulterzucken gesperrt: Ruhebild trägt die Waffe, diese Zellen nicht (2026-12-27)"
    }
   },
   "machina/10_recon-luchs-01": {
@@ -918,12 +915,7 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "zellen": [
-     0,
-     1,
-     2,
-     3,
-     5,
-     7
+     5
     ],
     "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
    }
@@ -955,15 +947,14 @@
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
-     1,
-     2,
      3,
      4,
      5,
      6,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "hinweis": "Blinzeln und Schulterzucken gesperrt: Ruhebild trägt die Waffe, diese Zellen nicht (2026-12-27)"
    }
   },
   "machina/22_overlord-kernel-panic": {
@@ -1102,15 +1093,14 @@
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
-     1,
-     2,
      4,
      5,
      6,
      7
     ],
     "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
-    "grund": "Zellen 3 gesperrt: falscher Körper (Schwanz, Hände, Beine oder fehlende Teile), Sichtprüfung 2026-12-27"
+    "grund": "Zellen 3 gesperrt: falscher Körper (Schwanz, Hände, Beine oder fehlende Teile), Sichtprüfung 2026-12-27",
+    "hinweis": "Blinzeln und Schulterzucken gesperrt: Ruhebild trägt die Waffe, diese Zellen nicht (2026-12-27)"
    }
   },
   "pirates/10_cannoneer-klaus": {
@@ -1746,13 +1736,12 @@
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
-     1,
-     2,
      3,
      4,
      5
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "hinweis": "Blinzeln und Schulterzucken gesperrt: Ruhebild trägt die Waffe, diese Zellen nicht (2026-12-27)"
    }
   },
   "rodentia/02_vanguard-captain-rix": {
@@ -1818,14 +1807,13 @@
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
-     1,
-     2,
      3,
      4,
      5,
      6
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "hinweis": "Blinzeln und Schulterzucken gesperrt: Ruhebild trägt die Waffe, diese Zellen nicht (2026-12-27)"
    }
   },
   "rodentia/11_grenadier-skitter": {
@@ -1892,13 +1880,12 @@
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
-     1,
-     2,
      3,
      4,
      5
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "hinweis": "Blinzeln und Schulterzucken gesperrt: Ruhebild trägt die Waffe, diese Zellen nicht (2026-12-27)"
    }
   },
   "rodentia/20_alchemage-nibble": {
@@ -1928,15 +1915,14 @@
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
-     1,
-     2,
      3,
      4,
      5,
      6,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "hinweis": "Blinzeln und Schulterzucken gesperrt: Ruhebild trägt die Waffe, diese Zellen nicht (2026-12-27)"
    }
   },
   "rodentia/21_technomancer-squeak": {
@@ -1966,13 +1952,13 @@
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
-     2,
      3,
      4,
      6,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "hinweis": "Blinzeln und Schulterzucken gesperrt: Ruhebild trägt die Waffe, diese Zellen nicht (2026-12-27)"
    }
   },
   "rodentia/22_grand-conduit-vex": {
@@ -2297,15 +2283,14 @@
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
-     1,
-     2,
      3,
      4,
      5,
      6,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "hinweis": "Blinzeln und Schulterzucken gesperrt: Ruhebild trägt die Waffe, diese Zellen nicht (2026-12-27)"
    }
   },
   "shinobi/22_vixen-kitsune": {
@@ -2373,15 +2358,14 @@
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
-     1,
-     2,
      3,
      4,
      5,
      6,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "hinweis": "Blinzeln und Schulterzucken gesperrt: Ruhebild trägt die Waffe, diese Zellen nicht (2026-12-27)"
    }
   },
   "undead/01_grave-zombie-kauer": {
@@ -2767,14 +2751,11 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "zellen": [
-     0,
-     1,
      3,
-     5,
-     6,
-     7
+     6
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "hinweis": "Blinzeln und Schulterzucken gesperrt: Ruhebild trägt die Waffe, diese Zellen nicht (2026-12-27)"
    }
   },
   "xeno/10_drone-theta": {
@@ -2878,13 +2859,10 @@
     "grundlage": "sichtpruefung",
     "zellen": [
      0,
-     1,
-     2,
-     4,
-     5,
      7
     ],
-    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
+    "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen",
+    "hinweis": "Blinzeln und Schulterzucken gesperrt: Ruhebild trägt die Waffe, diese Zellen nicht (2026-12-27)"
    }
   },
   "xeno/20_harbinger-zeta": {
@@ -2913,14 +2891,12 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "zellen": [
-     0,
      1,
      2,
      3,
      4,
      5,
-     6,
-     7
+     6
     ],
     "pruefer": "Agent am Kontaktbogen (2026-11-03 bis 2026-11-11); Abnahme durch den Auftraggeber offen"
    }

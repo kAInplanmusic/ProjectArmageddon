@@ -316,14 +316,12 @@
    "aktion": "beasts/10_flame-jaws__aktion.webp",
    "zustand": "beasts/10_flame-jaws__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
-     4,
-     5
+     0,
+     1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 6
+    "luft": 3
    },
    "gehen": [
     0,
@@ -343,44 +341,30 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       3
-      ],
-      "frei": true,
-      "grund": "2026-11-11 Hocke nachgezogen (zustand:0, Skala 0.79); Zelle am Kontaktbogen docs/abnahme/figuren/hocke-neu-12-bipeden.jpg gesichtet, Abnahme durch den Auftraggeber offen."
-     },
      "idle": {
       "zellen": [
-       4,
-       5
+       0,
+       1
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
      },
-     "luft": {
+     "hocke": {
       "zellen": [
        2
       ],
       "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      },
-     "tod": {
+     "luft": {
       "zellen": [
-       7
+       3
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
-     },
-     "treffer": {
-      "zellen": [
-       6
-      ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -575,14 +559,13 @@
    "aktion": "beasts/20_decay-spawn__aktion.webp",
    "zustand": "beasts/20_decay-spawn__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -602,27 +585,13 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       3
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
      "idle": {
       "zellen": [
        0,
        1
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
-     "luft": {
-      "zellen": [
-       2
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -634,12 +603,19 @@
       "frei": false,
       "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
      },
-     "treffer": {
+     "hocke": {
       "zellen": [
-       5
+       2
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "luft": {
+      "zellen": [
+       3
+      ],
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -1093,14 +1069,13 @@
    "aktion": "datacult/10_quantum-qubit-knight__aktion.webp",
    "zustand": "datacult/10_quantum-qubit-knight__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -1120,27 +1095,13 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       3
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
      "idle": {
       "zellen": [
        0,
        1
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
-     "luft": {
-      "zellen": [
-       2
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -1152,12 +1113,19 @@
       "frei": false,
       "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
      },
-     "treffer": {
+     "hocke": {
       "zellen": [
-       5
+       2
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "luft": {
+      "zellen": [
+       3
+      ],
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -1602,14 +1570,13 @@
    "aktion": "machina/00_chassis-endo-t8__aktion.webp",
    "zustand": "machina/00_chassis-endo-t8__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -1629,27 +1596,13 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       3
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
      "idle": {
       "zellen": [
        0,
        1
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
-     "luft": {
-      "zellen": [
-       2
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -1661,12 +1614,19 @@
       "frei": false,
       "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
      },
-     "treffer": {
+     "hocke": {
       "zellen": [
-       5
+       2
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "luft": {
+      "zellen": [
+       3
+      ],
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -1688,14 +1648,13 @@
    "aktion": "machina/01_slasher-cyber-jax__aktion.webp",
    "zustand": "machina/01_slasher-cyber-jax__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -1715,27 +1674,13 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       3
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
      "idle": {
       "zellen": [
        0,
        1
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
-     "luft": {
-      "zellen": [
-       2
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -1747,12 +1692,19 @@
       "frei": false,
       "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
      },
-     "treffer": {
+     "hocke": {
       "zellen": [
-       5
+       2
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "luft": {
+      "zellen": [
+       3
+      ],
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -2199,14 +2151,13 @@
    "aktion": "machina/21_proxy-glitch-hack__aktion.webp",
    "zustand": "machina/21_proxy-glitch-hack__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -2226,27 +2177,13 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       3
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
      "idle": {
       "zellen": [
        0,
        1
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
-     "luft": {
-      "zellen": [
-       2
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -2258,12 +2195,19 @@
       "frei": false,
       "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
      },
-     "treffer": {
+     "hocke": {
       "zellen": [
-       5
+       2
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "luft": {
+      "zellen": [
+       3
+      ],
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -3951,14 +3895,13 @@
    "aktion": "rodentia/01_berzerker-fang__aktion.webp",
    "zustand": "rodentia/01_berzerker-fang__zustand.webp",
    "rollen": {
-    "hocke": 6,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -3978,27 +3921,13 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       6
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
      "idle": {
       "zellen": [
        0,
        1
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
-     "luft": {
-      "zellen": [
-       2
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -4010,12 +3939,19 @@
       "frei": false,
       "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
      },
-     "treffer": {
+     "hocke": {
       "zellen": [
-       5
+       2
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "luft": {
+      "zellen": [
+       3
+      ],
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -4122,14 +4058,13 @@
    "aktion": "rodentia/10_sharpshooter-quill__aktion.webp",
    "zustand": "rodentia/10_sharpshooter-quill__zustand.webp",
    "rollen": {
-    "hocke": 6,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -4149,27 +4084,13 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       6
-      ],
-      "frei": true,
-      "grund": "2026-11-11 Hocke nachgezogen (neu erzeugt); Zelle am Kontaktbogen docs/abnahme/figuren/hocke-neu-12-bipeden.jpg gesichtet, Abnahme durch den Auftraggeber offen."
-     },
      "idle": {
       "zellen": [
        0,
        1
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
-     "luft": {
-      "zellen": [
-       2
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -4181,12 +4102,19 @@
       "frei": false,
       "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
      },
-     "treffer": {
+     "hocke": {
       "zellen": [
-       5
+       2
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "luft": {
+      "zellen": [
+       3
+      ],
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -4293,14 +4221,13 @@
    "aktion": "rodentia/12_volley-captain-spark__aktion.webp",
    "zustand": "rodentia/12_volley-captain-spark__zustand.webp",
    "rollen": {
-    "hocke": 6,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -4320,27 +4247,13 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       6
-      ],
-      "frei": true,
-      "grund": "2026-11-11 Hocke nachgezogen (zustand:0, Skala 0.93); Zelle am Kontaktbogen docs/abnahme/figuren/hocke-neu-12-bipeden.jpg gesichtet, Abnahme durch den Auftraggeber offen."
-     },
      "idle": {
       "zellen": [
        0,
        1
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
-     "luft": {
-      "zellen": [
-       2
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -4352,12 +4265,19 @@
       "frei": false,
       "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
      },
-     "treffer": {
+     "hocke": {
       "zellen": [
-       5
+       2
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "luft": {
+      "zellen": [
+       3
+      ],
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -4380,14 +4300,13 @@
    "aktion": "rodentia/20_alchemage-nibble__aktion.webp",
    "zustand": "rodentia/20_alchemage-nibble__zustand.webp",
    "rollen": {
-    "hocke": 6,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -4407,27 +4326,13 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       6
-      ],
-      "frei": true,
-      "grund": "2026-11-11 Hocke nachgezogen (zustand:0, Skala 0.85); Zelle am Kontaktbogen docs/abnahme/figuren/hocke-neu-12-bipeden.jpg gesichtet, Abnahme durch den Auftraggeber offen."
-     },
      "idle": {
       "zellen": [
        0,
        1
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
-     "luft": {
-      "zellen": [
-       2
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -4439,12 +4344,19 @@
       "frei": false,
       "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
      },
-     "treffer": {
+     "hocke": {
       "zellen": [
-       5
+       2
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "luft": {
+      "zellen": [
+       3
+      ],
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -4467,14 +4379,13 @@
    "aktion": "rodentia/21_technomancer-squeak__aktion.webp",
    "zustand": "rodentia/21_technomancer-squeak__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -4494,27 +4405,13 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       3
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
      "idle": {
       "zellen": [
        0,
        1
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
-     "luft": {
-      "zellen": [
-       2
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -4526,12 +4423,19 @@
       "frei": false,
       "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
      },
-     "treffer": {
+     "hocke": {
       "zellen": [
-       5
+       2
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "luft": {
+      "zellen": [
+       3
+      ],
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -5237,14 +5141,12 @@
    "aktion": "shinobi/21_talisman-sorcerer-jun__aktion.webp",
    "zustand": "shinobi/21_talisman-sorcerer-jun__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3
    },
    "gehen": [
     0,
@@ -5264,16 +5166,9 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       3
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
      "idle": {
       "zellen": [
        0,
@@ -5282,26 +5177,19 @@
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
      },
-     "luft": {
+     "hocke": {
       "zellen": [
        2
       ],
       "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      },
-     "tod": {
+     "luft": {
       "zellen": [
-       7
+       3
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
-     },
-     "treffer": {
-      "zellen": [
-       5
-      ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -5408,14 +5296,12 @@
    "aktion": "undead/00_bone-racker-karl__aktion.webp",
    "zustand": "undead/00_bone-racker-karl__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3
    },
    "gehen": [
     0,
@@ -5435,16 +5321,9 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       3
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
      "idle": {
       "zellen": [
        0,
@@ -5453,26 +5332,19 @@
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
      },
-     "luft": {
+     "hocke": {
       "zellen": [
        2
       ],
       "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      },
-     "tod": {
+     "luft": {
       "zellen": [
-       7
+       3
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
-     },
-     "treffer": {
-      "zellen": [
-       5
-      ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -5494,14 +5366,12 @@
    "aktion": "undead/01_grave-zombie-kauer__aktion.webp",
    "zustand": "undead/01_grave-zombie-kauer__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3
    },
    "gehen": [
     0,
@@ -5521,16 +5391,9 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       3
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
      "idle": {
       "zellen": [
        0,
@@ -5539,26 +5402,19 @@
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
      },
-     "luft": {
+     "hocke": {
       "zellen": [
        2
       ],
       "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      },
-     "tod": {
+     "luft": {
       "zellen": [
-       7
+       3
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
-     },
-     "treffer": {
-      "zellen": [
-       5
-      ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -6588,14 +6444,12 @@
    "aktion": "xeno/12_plasma-maw-zorg__aktion.webp",
    "zustand": "xeno/12_plasma-maw-zorg__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3
    },
    "gehen": [
     0,
@@ -6615,16 +6469,9 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       3
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
      "idle": {
       "zellen": [
        0,
@@ -6633,26 +6480,19 @@
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
      },
-     "luft": {
+     "hocke": {
       "zellen": [
        2
       ],
       "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      },
-     "tod": {
+     "luft": {
       "zellen": [
-       7
+       3
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
-     },
-     "treffer": {
-      "zellen": [
-       5
-      ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
