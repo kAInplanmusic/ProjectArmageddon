@@ -17,11 +17,18 @@ Kontaktbögen: `kontaktbogen-1.png` bis `kontaktbogen-3.png`. „–“ heißt: 
   und Buffer-Flow Swarm schauten nach links und sind gedreht.
 - **Gehsperre:** `rollen.walk: false` im Manifest wirkt jetzt auch bei Zweibeinern (`figurSheets.js`).
 
+## Gehzyklen ohne Bild-KI (Nachtrag)
+
+Sgt. Acid-Xeno, Hydra Titan-Mech, Iron-Hook Harry, Vortex-Grabber und Voltclaw hatten keinen sauberen Gehzyklus. Er entsteht jetzt als
+Gliederpuppe (`scripts/sprites-erzeugen/figuren-puppe.py`): Beinteile aus dem Seitenbild drehen sich an Hüfte, Knie und Knöchel, der Rumpf
+bleibt in jedem Frame gleich. Kosten: keine. Iron-Hook Harry bekam so auch Hock- und Sprungbild, der Vortex-Grabber ein Sprungbild.
+
+![Gehzyklen](gang-puppe.png)
+
 ## Bewusst gesperrt oder offen
 
-- Kein Gehzyklus: Sgt. Acid-Xeno, Hydra Titan-Mech, Iron-Hook Harry, Vortex-Grabber und Voltclaw. Das Spiel bewegt ihr Seitenbild.
-- Iron-Hook Harry hat kein Hock- und kein Sprungbild; das Guthaben bei Together war aufgebraucht.
-- Vortex-Grabber und Drone Theta behalten ihr altes Aktionsblatt; der Inhaltsfilter des Anbieters lehnte sie ab.
+- Vortex-Grabber: Ruhe, Gang und Sprung sind neu; Hocke, Treffer und Niederlage bewegt der Code am Seitenbild.
+- Drone Theta behält ihr altes, gesperrtes Aktionsblatt (der Inhaltsfilter lehnte sie ab). Sie schwebt ohne Beine; das Spiel bewegt ihr Seitenbild.
 - Emotionen: Buffer-Flow Swarm ganz gesperrt (Einzelinsekt statt Schwarm); falsche Jubelbilder bei elf Figuren gesperrt.
 - Das Material `__zustand.webp` von Sgt. Acid-Xeno und Voltclaw zeigt noch die alte Gestalt; das Spiel lädt es nicht.
 

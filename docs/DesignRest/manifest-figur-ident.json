@@ -83,7 +83,7 @@
     "befund": "Aktionsblatt am 2026-12-27 neu erzeugt; maßgeblich ist die Sichtprüfung im Manifest.",
     "walk": {
      "frei": false,
-     "grund": "Gehzyklus im Manifest gesperrt (Sichtprüfung 2026-12-27)."
+     "grund": "Ohne Sichtprüfung gesperrt (kein Zweibeiner); die Freigabe steht im Manifest (2026-12-27)."
     },
     "rollen": {
      "hocke": {
@@ -1799,8 +1799,8 @@
     "grundlage": "heuristik",
     "befund": "Aktionsblatt am 2026-12-27 neu erzeugt; maßgeblich ist die Sichtprüfung im Manifest.",
     "walk": {
-     "frei": false,
-     "grund": "Gehzyklus im Manifest gesperrt (Sichtprüfung 2026-12-27)."
+     "frei": true,
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
      "hocke": {
@@ -2527,10 +2527,12 @@
    "aktion": "pirates/02_iron-hook-harry__aktion.webp",
    "zustand": "pirates/02_iron-hook-harry__zustand.webp",
    "rollen": {
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -2550,8 +2552,8 @@
     "grundlage": "heuristik",
     "befund": "Aktionsblatt am 2026-12-27 neu erzeugt; maßgeblich ist die Sichtprüfung im Manifest.",
     "walk": {
-     "frei": false,
-     "grund": "Gehzyklus im Manifest gesperrt (Sichtprüfung 2026-12-27)."
+     "frei": true,
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
      "idle": {
@@ -2575,6 +2577,20 @@
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
+     },
+     "hocke": {
+      "zellen": [
+       2
+      ],
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "luft": {
+      "zellen": [
+       3
+      ],
+      "frei": true,
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -6191,8 +6207,8 @@
     "grundlage": "heuristik",
     "befund": "Aktionsblatt am 2026-12-27 neu erzeugt; maßgeblich ist die Sichtprüfung im Manifest.",
     "walk": {
-     "frei": false,
-     "grund": "Gehzyklus im Manifest gesperrt (Sichtprüfung 2026-12-27)."
+     "frei": true,
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
      "hocke": {
@@ -6336,14 +6352,11 @@
    "aktion": "xeno/02_vortex-grabber__aktion.webp",
    "zustand": "xeno/02_vortex-grabber__zustand.webp",
    "rollen": {
-    "hocke": 3,
     "idle": [
      0,
-     4
+     1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3
    },
    "gehen": [
     0,
@@ -6363,44 +6376,23 @@
     "gesperrteZellen": [],
     "walk": {
      "frei": true,
-     "grund": "Bauplan Zweibeiner; Beinpaar plausibel, Frame nicht einzeln gesichtet."
+     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (2026-12-27)."
     },
     "rollen": {
-     "hocke": {
-      "zellen": [
-       3
-      ],
-      "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
      "idle": {
       "zellen": [
        0,
-       4
+       1
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
-     },
-     "tod": {
-      "zellen": [
-       7
-      ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
-     },
-     "treffer": {
-      "zellen": [
-       5
-      ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
      }
     },
     "rueckfall": "seitenbild+prozedur"

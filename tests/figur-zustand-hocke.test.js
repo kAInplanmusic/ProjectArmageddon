@@ -37,7 +37,7 @@ function landung(typ, blatt) {
 
 // ---------------------------------------------------------------- A06: Bestand
 
-test('A06: genau die 9 dokumentierten Figuren haben keine Hockrolle (Nicht-Zweibeiner, dazu Harry: sein neues Blatt hat noch kein Hockbild), der Vorschlag nennt dieselbe Liste', () => {
+test('A06: genau die 9 dokumentierten Figuren haben keine Hockrolle (Nicht-Zweibeiner, dazu der Vortex-Grabber: sein neues Blatt hat kein Hockbild), der Vorschlag nennt dieselbe Liste', () => {
   const fehlt = Object.entries(manifest.figuren)
     .filter(([, e]) => !e.rollen?.hocke)
     .map(([k]) => k)

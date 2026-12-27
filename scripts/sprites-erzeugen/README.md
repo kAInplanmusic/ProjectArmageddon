@@ -17,3 +17,4 @@ Pfade in den Skripten beim Einsatz anpassen. Anleitung und Fallen: MASTERDOTO, â
 2. `figuren_schneiden.py` schneidet einen Bogen in das Blattformat des Spiels.
 3. `figuren-einbauen.py ROH PLAN.json` baut gesichtete BÃ¶gen samt Freigabe ein.
 4. `figuren-einzelposen.py ORDNER FIGUR FRONT.png` baut eine Figur aus Einzelposen in alle Bildformate ein.
+5. `figuren-puppe.py FIGUR FREIGESTELLT.png --einbau` animiert Beine als Gliederpuppe aus dem Seitenbild (ohne Bild-KI).

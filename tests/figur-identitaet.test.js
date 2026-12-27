@@ -188,10 +188,19 @@ test('Eine Zellsperre in der Spielconfig greift sofort — auch ohne Eintrag im 
   assert.equal(f.rollen.tod, undefined, 'Todesframe gesperrt');
   assert.ok(f.rollen.idle, 'Idle bleibt (Zellen 0/1)');
   assert.equal(identitaetsRegeln(c).gesperrteZellen.join(','), '6,7');
-  // Das neue Blatt selbst zeigt Treffer und Niederlage; der unsaubere Gehzyklus bleibt gesperrt.
+  // Das neue Blatt selbst zeigt Treffer und Niederlage; der Gehzyklus ist seit der Gliederpuppe (2026-12-27) sauber.
   const neu = freigabeFuer(jeId.get('sgt-acid-xeno'), manifest.figuren['xeno/00_sgt-acid-xeno']);
   assert.deepEqual(neu.rollen, { hocke: 2, idle: [0, 1], luft: 3, tod: 7, treffer: 5 });
-  assert.equal(neu.gehen, null);
+  assert.deepEqual(neu.gehen, [0, 1, 2, 3, 4, 5, 6, 7]);
+});
+
+test('Die fünf Figuren mit Gehzyklus aus der Gliederpuppe laufen, auch der Vierbeiner Voltclaw', () => {
+  for (const [id, key] of [['sgt-acid-xeno', 'xeno/00_sgt-acid-xeno'], ['vortex-grabber', 'xeno/02_vortex-grabber'], ['hydra-titan-mech', 'machina/02_hydra-titan-mech'],
+    ['iron-hook-harry', 'pirates/02_iron-hook-harry'], ['pikamon', 'beasts/00_pikamon']]) {
+    const f = freigabeFuer(jeId.get(id), manifest.figuren[key]);
+    assert.equal(f.freigabe, 'geprueft', id);
+    assert.equal(f.gehen?.length, 8, id);
+  }
 });
 
 test('Ein ausdrücklich gesperrter Gehzyklus bleibt auch beim Zweibeiner aus', () => {

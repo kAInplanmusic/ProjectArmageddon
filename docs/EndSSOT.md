@@ -389,7 +389,7 @@ Wiederholung mit 48 Seeds, wenn sich Gewichte ändern.
 | 4.8 SPRITES | Pixel-Blätter gesichtet und sauber, Rollen berichtigt, Feuerfüchse einheitlich orange, „besiegt“ für 33 und „getroffen“ für 12 Figuren freigegeben (2026-12-26). Gehzyklus von `pixel/00_nullpointer-exception` freigegeben (Auftraggeber, 2026-12-27). Offen: Glättung je Fraktion für Pixelkunst (`figurStufen.js`) | `docs/abnahme/bilder-2026-12-26/`, `sprite-sheets/manifest.json` |
 | 4.9 LOOK-3 | Prüfbild mit gefüllter Lava gegen `ref-3-vulkanschmiede-hud` | `tests/e2e/visuell.spec.mjs` |
 | 4.10 BESTÄNDE | Ungenutzte Texturen, Normalmap, Intro-Video, 73 ungenutzte Stoffe, isometrische Biom-Objekte: als Referenz kennzeichnen, nichts löschen (Entscheidung 2026-11-11) | `docs/n34-ungenutzte-bestaende.md` |
-| 4.11 FIGUREN-NEU | 45 Figuren neu erzeugt und eingebaut (2026-12-27), Sgt. Acid-Xeno und Voltclaw neu gestaltet. Offen: Sichtabnahme; Hock- und Sprungbild für Iron-Hook Harry; Gehzyklen für fünf Figuren; neue Blätter für Vortex-Grabber und Drone Theta | `docs/abnahme/figuren-2026-12-27/BERICHT.md` |
+| 4.11 FIGUREN-NEU | 45 Figuren neu erzeugt und eingebaut (2026-12-27), Sgt. Acid-Xeno und Voltclaw neu gestaltet. Die fünf fehlenden Gehzyklen und Harrys Hock-/Sprungbild kommen aus der Gliederpuppe (`figuren-puppe.py`). Offen: Sichtabnahme; neues Aktionsblatt für Drone Theta (nutzt das Seitenbild) | `docs/abnahme/figuren-2026-12-27/BERICHT.md` |
 
 ## 5. Technik und Qualität
 

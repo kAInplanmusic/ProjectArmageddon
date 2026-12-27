@@ -40,10 +40,13 @@
     "rollen": {
      "tod": true,
      "treffer": true,
-     "walk": false
+     "walk": true
     },
     "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
    }
   },
   "beasts/01_shrew-quakes": {
@@ -781,10 +784,13 @@
     "rollen": {
      "tod": true,
      "treffer": true,
-     "walk": false
+     "walk": true
     },
     "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
    }
   },
   "machina/10_recon-luchs-01": {
@@ -1075,10 +1081,12 @@
    "walk": "pirates/02_iron-hook-harry__walk.webp",
    "zustand": "pirates/02_iron-hook-harry__zustand.webp",
    "rollen": {
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1100,10 +1108,13 @@
     "rollen": {
      "tod": true,
      "treffer": true,
-     "walk": false
+     "walk": true
     },
     "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
    }
   },
   "pirates/10_cannoneer-klaus": {
@@ -2691,10 +2702,13 @@
     "rollen": {
      "tod": true,
      "treffer": true,
-     "walk": false
+     "walk": true
     },
     "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
    }
   },
   "xeno/01_stalker-predax": {
@@ -2740,14 +2754,11 @@
    "walk": "xeno/02_vortex-grabber__walk.webp",
    "zustand": "xeno/02_vortex-grabber__zustand.webp",
    "rollen": {
-    "hocke": 3,
     "idle": [
      0,
-     4
+     1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3
    },
    "gehen": [
     0,
@@ -2762,9 +2773,15 @@
    "gehenOk": 8,
    "identitaet": {
     "rollen": {
-     "walk": false
+     "walk": true
     },
-    "grund": "Gehzyklus: Hintergrundreste und wechselnde Figur, Sichtprüfung 2026-12-27"
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "walk": {
+     "frei": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen"
    }
   },
   "xeno/10_drone-theta": {
