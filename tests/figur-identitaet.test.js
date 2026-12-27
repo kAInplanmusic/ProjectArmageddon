@@ -211,6 +211,18 @@ test('Ein ausdrücklich gesperrter Gehzyklus bleibt auch beim Zweibeiner aus', (
   assert.equal(freigabeFuer(c, zu).gehen, null);
 });
 
+test('Alte Bögen mit wechselnder Figur zeigen im Spiel weder Ruhe noch Hocke, Sprung oder Gang (Sichtung 2026-12-27)', () => {
+  for (const key of ['beasts/10_flame-jaws', 'beasts/20_decay-spawn', 'datacult/10_quantum-qubit-knight', 'machina/20_grid-drifter-datastream',
+    'rodentia/01_berzerker-fang', 'rodentia/10_sharpshooter-quill', 'rodentia/12_volley-captain-spark', 'rodentia/20_alchemage-nibble',
+    'rodentia/21_technomancer-squeak', 'shinobi/21_talisman-sorcerer-jun', 'undead/00_bone-racker-karl', 'undead/01_grave-zombie-kauer',
+    'xeno/12_plasma-maw-zorg', 'xeno/20_harbinger-zeta']) {
+    const c = CHARACTERS.find(x => `${x.faction}/${x.sprite.replace(/\.png$/, '')}` === key);
+    const f = freigabeFuer(c, manifest.figuren[key]);
+    assert.equal(f.gehen, null, `${key}: walk`);
+    for (const rolle of ['idle', 'hocke', 'luft']) assert.equal(f.rollen[rolle], undefined, `${key}: ${rolle}`);
+  }
+});
+
 test('Zweibeiner behalten den Gehzyklus, verlieren aber Treffer/Tod ohne Freigabe', () => {
   const c = jeId.get('vortex-grabber');
   const f = freigabeFuer(c, eintragFuer('vortex-grabber'));

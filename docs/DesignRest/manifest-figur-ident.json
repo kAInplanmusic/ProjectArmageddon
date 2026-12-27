@@ -5835,12 +5835,12 @@
    "aktion": "undead/12_vessel-plague-skull__aktion.webp",
    "zustand": "undead/12_vessel-plague-skull__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -5867,7 +5867,7 @@
     "rollen": {
      "hocke": {
       "zellen": [
-       3
+       2
       ],
       "frei": false,
       "grund": "Hockpose nur für Zweibeiner: menschliche Kniewinkel wären bei diesem Bauplan ein Identitätsfehler."
@@ -5882,7 +5882,7 @@
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -5921,12 +5921,12 @@
    "aktion": "undead/20_lich-king-alistair__aktion.webp",
    "zustand": "undead/20_lich-king-alistair__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -5953,7 +5953,7 @@
     "rollen": {
      "hocke": {
       "zellen": [
-       3
+       2
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -5968,7 +5968,7 @@
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -6006,12 +6006,12 @@
    "aktion": "undead/21_scribe-necro-silas__aktion.webp",
    "zustand": "undead/21_scribe-necro-silas__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -6038,7 +6038,7 @@
     "rollen": {
      "hocke": {
       "zellen": [
-       3
+       2
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -6053,7 +6053,7 @@
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
@@ -6095,12 +6095,12 @@
    "aktion": "undead/22_banshee-beatrice__aktion.webp",
    "zustand": "undead/22_banshee-beatrice__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -6127,7 +6127,7 @@
     "rollen": {
      "hocke": {
       "zellen": [
-       3
+       2
       ],
       "frei": false,
       "grund": "Hockpose nur für Zweibeiner: menschliche Kniewinkel wären bei diesem Bauplan ein Identitätsfehler."
@@ -6142,7 +6142,7 @@
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
       "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."

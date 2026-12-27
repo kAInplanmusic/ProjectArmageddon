@@ -25,6 +25,15 @@ bleibt in jedem Frame gleich. Kosten: keine. Iron-Hook Harry bekam so auch Hock-
 
 ![Gehzyklen](gang-puppe.png)
 
+## Alte Bögen nachgesichtet (Rückmeldung „Flugbilder sind schlimm“)
+
+Ursache: Die Freigabe der „besiegt“-Bilder (2026-12-26) öffnete bei alten Bögen auch Ruhe, Hocke, Sprung und Gang, obwohl der Manifesttext
+sie als gesperrt beschrieb. `freigabeFuer` sperrt diese Rollen nur bei ausdrücklichem `false`.
+
+- 21 Figuren haben jetzt ausdrückliche Sperren (Liste und Gründe: `scripts/sprites-erzeugen/boegen-sichten.py`); das Spiel bewegt ihr Seitenbild.
+- Vessel Plague-Skull, Lich-King Alistair, Scribe Necro-Silas und Banshee Beatrice: Hocke und Sprung waren vertauscht.
+- Slasher Cyber-Jax, Recon-Luchs und Proxy Glitch-Hack: Flugbild auf die Größe der Figur gebracht.
+
 ## Bewusst gesperrt oder offen
 
 - Vortex-Grabber: Ruhe, Gang und Sprung sind neu; Hocke, Treffer und Niederlage bewegt der Code am Seitenbild.
