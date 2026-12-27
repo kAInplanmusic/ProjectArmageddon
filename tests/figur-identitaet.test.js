@@ -188,10 +188,19 @@ test('Eine Zellsperre in der Spielconfig greift sofort — auch ohne Eintrag im 
   assert.equal(f.rollen.tod, undefined, 'Todesframe gesperrt');
   assert.ok(f.rollen.idle, 'Idle bleibt (Zellen 0/1)');
   assert.equal(identitaetsRegeln(c).gesperrteZellen.join(','), '6,7');
-  // Das neue Blatt selbst zeigt Treffer und Niederlage; der unsaubere Gehzyklus bleibt gesperrt.
+  // Das neue Blatt selbst zeigt Treffer und Niederlage; der Gehzyklus ist seit der Gliederpuppe (2026-12-27) sauber.
   const neu = freigabeFuer(jeId.get('sgt-acid-xeno'), manifest.figuren['xeno/00_sgt-acid-xeno']);
   assert.deepEqual(neu.rollen, { hocke: 2, idle: [0, 1], luft: 3, tod: 7, treffer: 5 });
-  assert.equal(neu.gehen, null);
+  assert.deepEqual(neu.gehen, [0, 1, 2, 3, 4, 5, 6, 7]);
+});
+
+test('Die fünf Figuren mit Gehzyklus aus der Gliederpuppe laufen, auch der Vierbeiner Voltclaw', () => {
+  for (const [id, key] of [['sgt-acid-xeno', 'xeno/00_sgt-acid-xeno'], ['vortex-grabber', 'xeno/02_vortex-grabber'], ['hydra-titan-mech', 'machina/02_hydra-titan-mech'],
+    ['iron-hook-harry', 'pirates/02_iron-hook-harry'], ['pikamon', 'beasts/00_pikamon']]) {
+    const f = freigabeFuer(jeId.get(id), manifest.figuren[key]);
+    assert.equal(f.freigabe, 'geprueft', id);
+    assert.equal(f.gehen?.length, 8, id);
+  }
 });
 
 test('Ein ausdrücklich gesperrter Gehzyklus bleibt auch beim Zweibeiner aus', () => {
@@ -200,6 +209,18 @@ test('Ein ausdrücklich gesperrter Gehzyklus bleibt auch beim Zweibeiner aus', (
   assert.ok(freigabeFuer(c, e).gehen, 'Gegenprobe: ohne Sperre läuft der Zyklus');
   const zu = { ...e, identitaet: { ...e.identitaet, rollen: { ...e.identitaet.rollen, walk: false } } };
   assert.equal(freigabeFuer(c, zu).gehen, null);
+});
+
+test('Alte Bögen mit wechselnder Figur zeigen im Spiel weder Ruhe noch Hocke, Sprung oder Gang (Sichtung 2026-12-27)', () => {
+  for (const key of ['beasts/10_flame-jaws', 'beasts/20_decay-spawn', 'datacult/10_quantum-qubit-knight', 'machina/20_grid-drifter-datastream',
+    'rodentia/01_berzerker-fang', 'rodentia/10_sharpshooter-quill', 'rodentia/12_volley-captain-spark', 'rodentia/20_alchemage-nibble',
+    'rodentia/21_technomancer-squeak', 'shinobi/21_talisman-sorcerer-jun', 'undead/00_bone-racker-karl', 'undead/01_grave-zombie-kauer',
+    'xeno/12_plasma-maw-zorg', 'xeno/20_harbinger-zeta']) {
+    const c = CHARACTERS.find(x => `${x.faction}/${x.sprite.replace(/\.png$/, '')}` === key);
+    const f = freigabeFuer(c, manifest.figuren[key]);
+    assert.equal(f.gehen, null, `${key}: walk`);
+    for (const rolle of ['idle', 'hocke', 'luft']) assert.equal(f.rollen[rolle], undefined, `${key}: ${rolle}`);
+  }
 });
 
 test('Zweibeiner behalten den Gehzyklus, verlieren aber Treffer/Tod ohne Freigabe', () => {

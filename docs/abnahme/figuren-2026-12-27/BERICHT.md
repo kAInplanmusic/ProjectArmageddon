@@ -17,11 +17,27 @@ Kontaktbögen: `kontaktbogen-1.png` bis `kontaktbogen-3.png`. „–“ heißt: 
   und Buffer-Flow Swarm schauten nach links und sind gedreht.
 - **Gehsperre:** `rollen.walk: false` im Manifest wirkt jetzt auch bei Zweibeinern (`figurSheets.js`).
 
+## Gehzyklen ohne Bild-KI (Nachtrag)
+
+Sgt. Acid-Xeno, Hydra Titan-Mech, Iron-Hook Harry, Vortex-Grabber und Voltclaw hatten keinen sauberen Gehzyklus. Er entsteht jetzt als
+Gliederpuppe (`scripts/sprites-erzeugen/figuren-puppe.py`): Beinteile aus dem Seitenbild drehen sich an Hüfte, Knie und Knöchel, der Rumpf
+bleibt in jedem Frame gleich. Kosten: keine. Iron-Hook Harry bekam so auch Hock- und Sprungbild, der Vortex-Grabber ein Sprungbild.
+
+![Gehzyklen](gang-puppe.png)
+
+## Alte Bögen nachgesichtet (Rückmeldung „Flugbilder sind schlimm“)
+
+Ursache: Die Freigabe der „besiegt“-Bilder (2026-12-26) öffnete bei alten Bögen auch Ruhe, Hocke, Sprung und Gang, obwohl der Manifesttext
+sie als gesperrt beschrieb. `freigabeFuer` sperrt diese Rollen nur bei ausdrücklichem `false`.
+
+- 21 Figuren haben jetzt ausdrückliche Sperren (Liste und Gründe: `scripts/sprites-erzeugen/boegen-sichten.py`); das Spiel bewegt ihr Seitenbild.
+- Vessel Plague-Skull, Lich-King Alistair, Scribe Necro-Silas und Banshee Beatrice: Hocke und Sprung waren vertauscht.
+- Slasher Cyber-Jax, Recon-Luchs und Proxy Glitch-Hack: Flugbild auf die Größe der Figur gebracht.
+
 ## Bewusst gesperrt oder offen
 
-- Kein Gehzyklus: Sgt. Acid-Xeno, Hydra Titan-Mech, Iron-Hook Harry, Vortex-Grabber und Voltclaw. Das Spiel bewegt ihr Seitenbild.
-- Iron-Hook Harry hat kein Hock- und kein Sprungbild; das Guthaben bei Together war aufgebraucht.
-- Vortex-Grabber und Drone Theta behalten ihr altes Aktionsblatt; der Inhaltsfilter des Anbieters lehnte sie ab.
+- Vortex-Grabber: Ruhe, Gang und Sprung sind neu; Hocke, Treffer und Niederlage bewegt der Code am Seitenbild.
+- Drone Theta behält ihr altes, gesperrtes Aktionsblatt (der Inhaltsfilter lehnte sie ab). Sie schwebt ohne Beine; das Spiel bewegt ihr Seitenbild.
 - Emotionen: Buffer-Flow Swarm ganz gesperrt (Einzelinsekt statt Schwarm); falsche Jubelbilder bei elf Figuren gesperrt.
 - Das Material `__zustand.webp` von Sgt. Acid-Xeno und Voltclaw zeigt noch die alte Gestalt; das Spiel lädt es nicht.
 

@@ -17,8 +17,8 @@ async function oeffne(page, { ungeprueft = true } = {}) {
   const fehler = [];
   page.on('pageerror', e => fehler.push(String(e)));
   /*
-   * Seit 2026-11-30 zeigt das Spiel ungeprüfte KI-Blätter nicht mehr (Rückmeldung „Figuren verschwommen“; heute sind
-   * alle 81 ungeprüft). Geprüft wird hier die Blatt-MECHANIK (Rollen, Frames, Freigaberegeln A03); dafür schaltet der
+   * Seit 2026-11-30 zeigt das Spiel ungeprüfte KI-Blätter nicht mehr (Rückmeldung „Figuren verschwommen“; seit
+   * 2026-12-27 sind 80 von 81 geprüft). Geprüft wird hier die Blatt-MECHANIK (Rollen, Frames, Freigaberegeln A03); dafür schaltet der
    * Testaufbau ungeprüfte Blätter ausdrücklich ein. Die Vorgabe selbst belegt der letzte Test dieser Datei.
    */
   if (ungeprueft) await page.addInitScript(() => { globalThis.__PA_BLAETTER_UNGEPRUEFT__ = true; });
@@ -143,7 +143,7 @@ test('Sheets: Sprung zeigt Luft/Hocke, Treffer den Treffer-Frame, Tod die liegen
 test('Vorgabe: ungeprüfte Blätter werden nicht gezeigt, die Figuren nutzen das Seitenbild', async ({ page }) => {
   const fehler = await oeffne(page, { ungeprueft: false });
   // Seit 2026-12-27 sind fast alle Blätter geprüft. Geladen werden deshalb alle 81 Figuren über den echten Bildlader:
-  // Ein Blatt darf nur haben, wer geprüft ist; ohne Prüfung sind noch zwei der Säurebrut (Vortex-Grabber, Drone Theta).
+  // Ein Blatt darf nur haben, wer geprüft ist; ohne Prüfung sind nur noch Drone Theta (Säurebrut).
   const figuren = () => page.evaluate(async () => {
     const { holeFigur } = await import('/src/client/figurenBilder.js');
     const { CHARACTERS } = await import('/src/shared/config/factions.js');
@@ -154,7 +154,7 @@ test('Vorgabe: ungeprüfte Blätter werden nicht gezeigt, die Figuren nutzen das
   await expect.poll(async () => (await figuren()).filter(f => f.blatt).length, { timeout: 60000 }).toBeGreaterThan(40);
   await page.waitForTimeout(1500);
   const alle = await figuren();
-  expect(alle.filter(f => !f.geprueft).map(f => f.id).sort(), 'Gegenprobe: ungeprüfte Figuren').toEqual(['drone-theta', 'vortex-grabber']);
+  expect(alle.filter(f => !f.geprueft).map(f => f.id).sort(), 'Gegenprobe: ungeprüfte Figuren').toEqual(['drone-theta']);
   expect(alle.filter(f => !f.geprueft && f.blatt), 'kein ungeprüftes Blatt im Spiel').toEqual([]);
   expect(fehler).toEqual([]);
 });

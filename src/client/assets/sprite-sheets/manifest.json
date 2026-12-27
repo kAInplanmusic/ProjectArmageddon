@@ -40,10 +40,13 @@
     "rollen": {
      "tod": true,
      "treffer": true,
-     "walk": false
+     "walk": true
     },
     "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
    }
   },
   "beasts/01_shrew-quakes": {
@@ -151,10 +154,15 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": false,
+     "idle": false,
+     "hocke": false,
+     "luft": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "Größe springt, Schwanz fehlt (Sichtprüfung 2026-12-27)"
    }
   },
   "beasts/11_ember-tails": {
@@ -262,10 +270,15 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": true,
+     "idle": false,
+     "hocke": false,
+     "luft": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "Größe springt, graue Reste (Sichtprüfung 2026-12-27)"
    }
   },
   "beasts/21_cosmic-meditate": {
@@ -485,10 +498,15 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": true,
+     "idle": false,
+     "hocke": false,
+     "luft": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "wechselnde Ritter ohne Lanze, graue Reste (Sichtprüfung 2026-12-27)"
    }
   },
   "datacult/11_synapse-streamer": {
@@ -708,10 +726,13 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": true,
+     "idle": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "Größe springt, kein echter Schritt (Sichtprüfung 2026-12-27)"
    }
   },
   "machina/01_slasher-cyber-jax": {
@@ -743,10 +764,13 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": true,
+     "idle": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "kein echter Schritt (Sichtprüfung 2026-12-27)"
    }
   },
   "machina/02_hydra-titan-mech": {
@@ -781,10 +805,13 @@
     "rollen": {
      "tod": true,
      "treffer": true,
-     "walk": false
+     "walk": true
     },
     "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
    }
   },
   "machina/10_recon-luchs-01": {
@@ -816,10 +843,12 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": true,
+     "idle": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "zu klein (Sichtprüfung 2026-12-27)"
    }
   },
   "machina/11_heavy-battery-moerser-bot": {
@@ -850,10 +879,12 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": true,
+     "luft": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "Strichreste (Sichtprüfung 2026-12-27)"
    }
   },
   "machina/12_ordnance-rail-viper": {
@@ -885,10 +916,13 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": false,
+     "hocke": false,
+     "luft": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "Ketten fehlen (Sichtprüfung 2026-12-27)"
    }
   },
   "machina/20_grid-drifter-datastream": {
@@ -919,10 +953,15 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": false,
+     "idle": false,
+     "hocke": false,
+     "luft": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "andere Figur mit Zylinder (Sichtprüfung 2026-12-27)"
    }
   },
   "machina/21_proxy-glitch-hack": {
@@ -954,10 +993,13 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": true,
+     "idle": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "Größe springt (Sichtprüfung 2026-12-27)"
    }
   },
   "machina/22_overlord-kernel-panic": {
@@ -988,10 +1030,12 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": true,
+     "luft": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "andere Kleidung (Sichtprüfung 2026-12-27)"
    }
   },
   "pirates/00_captain-sven": {
@@ -1075,10 +1119,12 @@
    "walk": "pirates/02_iron-hook-harry__walk.webp",
    "zustand": "pirates/02_iron-hook-harry__zustand.webp",
    "rollen": {
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1100,10 +1146,13 @@
     "rollen": {
      "tod": true,
      "treffer": true,
-     "walk": false
+     "walk": true
     },
     "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
    }
   },
   "pirates/10_cannoneer-klaus": {
@@ -1731,10 +1780,15 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": true,
+     "idle": false,
+     "hocke": false,
+     "luft": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "wechselnde Figur und Blickrichtung (Sichtprüfung 2026-12-27)"
    }
   },
   "rodentia/02_vanguard-captain-rix": {
@@ -1805,10 +1859,15 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": true,
+     "idle": false,
+     "hocke": false,
+     "luft": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "wechselnde Kleidung (Sichtprüfung 2026-12-27)"
    }
   },
   "rodentia/11_grenadier-skitter": {
@@ -1879,10 +1938,15 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": true,
+     "idle": false,
+     "hocke": false,
+     "luft": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "wechselnde Rüstung und Blickrichtung (Sichtprüfung 2026-12-27)"
    }
   },
   "rodentia/20_alchemage-nibble": {
@@ -1915,10 +1979,15 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": true,
+     "idle": false,
+     "hocke": false,
+     "luft": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "wechselnde Kleidung (Sichtprüfung 2026-12-27)"
    }
   },
   "rodentia/21_technomancer-squeak": {
@@ -1950,10 +2019,15 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": true,
+     "idle": false,
+     "hocke": false,
+     "luft": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "andere Figur mit Rucksack (Sichtprüfung 2026-12-27)"
    }
   },
   "rodentia/22_grand-conduit-vex": {
@@ -2287,10 +2361,15 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": false,
+     "idle": false,
+     "hocke": false,
+     "luft": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "anderer Roboter (Sichtprüfung 2026-12-27)"
    }
   },
   "shinobi/22_vixen-kitsune": {
@@ -2360,10 +2439,15 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": false,
+     "idle": false,
+     "hocke": false,
+     "luft": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "wechselnde Rüstung (Sichtprüfung 2026-12-27)"
    }
   },
   "undead/01_grave-zombie-kauer": {
@@ -2395,10 +2479,15 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": false,
+     "idle": false,
+     "hocke": false,
+     "luft": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "wechselnde Kleidung (Sichtprüfung 2026-12-27)"
    }
   },
   "undead/02_grim-reaper-silas": {
@@ -2520,12 +2609,12 @@
    "walk": "undead/12_vessel-plague-skull__walk.webp",
    "zustand": "undead/12_vessel-plague-skull__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -2556,12 +2645,12 @@
    "walk": "undead/20_lich-king-alistair__walk.webp",
    "zustand": "undead/20_lich-king-alistair__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -2592,12 +2681,12 @@
    "walk": "undead/21_scribe-necro-silas__walk.webp",
    "zustand": "undead/21_scribe-necro-silas__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -2628,12 +2717,12 @@
    "walk": "undead/22_banshee-beatrice__walk.webp",
    "zustand": "undead/22_banshee-beatrice__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -2691,10 +2780,13 @@
     "rollen": {
      "tod": true,
      "treffer": true,
-     "walk": false
+     "walk": true
     },
     "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "walk": {
+     "frei": true
+    }
    }
   },
   "xeno/01_stalker-predax": {
@@ -2740,14 +2832,11 @@
    "walk": "xeno/02_vortex-grabber__walk.webp",
    "zustand": "xeno/02_vortex-grabber__zustand.webp",
    "rollen": {
-    "hocke": 3,
     "idle": [
      0,
-     4
+     1
     ],
-    "luft": 2,
-    "tod": 7,
-    "treffer": 5
+    "luft": 3
    },
    "gehen": [
     0,
@@ -2762,9 +2851,15 @@
    "gehenOk": 8,
    "identitaet": {
     "rollen": {
-     "walk": false
+     "walk": true
     },
-    "grund": "Gehzyklus: Hintergrundreste und wechselnde Figur, Sichtprüfung 2026-12-27"
+    "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "walk": {
+     "frei": true
+    },
+    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen"
    }
   },
   "xeno/10_drone-theta": {
@@ -2860,10 +2955,15 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": false,
+     "idle": false,
+     "hocke": false,
+     "luft": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "grüne Flecken, andere Figur (Sichtprüfung 2026-12-27)"
    }
   },
   "xeno/20_harbinger-zeta": {
@@ -2894,10 +2994,15 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": true
+     "tod": false,
+     "idle": false,
+     "hocke": false,
+     "luft": false,
+     "walk": false
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "sperrgrund": "grüne Flecken, andere Figur (Sichtprüfung 2026-12-27)"
    }
   },
   "xeno/21_dark-matter-witch": {
