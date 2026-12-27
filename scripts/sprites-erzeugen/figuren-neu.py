@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
-from prompts import AKTION, WALK  # noqa: E402
+from prompts import AKTION, EMOTION, WALK, ZUSTAND  # noqa: E402
 
 WURZEL = Path(__file__).resolve().parents[2]
 MODELL = 'openai/gpt-image-2'
@@ -35,6 +35,20 @@ BAUPLAN = {
 TREUE = (' Keep the head, face, mask or helmet of the reference in EVERY cell, also when hurt or defeated: never reveal or add a'
          ' human face. Same colors in every cell. No water, no ground, no dust, no splashes, no effects. Each pose stays'
          ' completely inside its own cell with a wide margin.')
+ENTWURF = ('Original character design for a 2D cartoon video game, bold clean dark outlines, detailed cel shading, crisp. EXACTLY TWO'
+           ' full-body views of the SAME character side by side with a wide gap: LEFT a three-quarter front view facing right,'
+           ' RIGHT a strict side view profile facing right. Same size, feet on the same baseline, unarmed, nothing held, no text,'
+           ' no ground, no shadow, no effects, solid pure bright green (#00FF00) background. Avoid green on the character. ')
+FIGUREN_ENTWURF = {  # neue Gestalt, bewusst ohne das alte Bild als Vorlage (Auftrag 2026-12-27)
+    'xeno/00_sgt-acid-xeno': 'An alien trooper with skin like glossy pearlescent car lacquer: iridescent mother-of-pearl shimmering in pink, lilac,'
+        ' turquoise and gold. Sturdy upright body on two strong legs with broad three-toed feet, a short round smooth head with two'
+        ' big dark glossy eyes and a wide grin, small round bumps along the back. INSTEAD OF ARMS it has two thick short flexible'
+        ' stalks at the shoulders, each ending in one LARGE round suction cup. No hands, no fingers, no claws, no blades.',
+    'beasts/00_pikamon': 'A wild four-legged electric lynx-like beast standing on all fours, orange fur with jagged dark slate stripes, broad cat'
+        ' muzzle, small tufted lynx ears, strong paws with claws, pale blue glowing eyes, thin glowing blue lightning veins in the'
+        ' fur, no cheek spots. Its trademark is an EXTREMELY LONG thick prehensile tail, several times longer than its body, striped'
+        ' orange and slate, carried coiled in big loops above and behind the back, ending in a glowing blue tuft.',
+}
 sperre = threading.Lock()
 takt = threading.Lock()  # höchstens ein neuer Auftrag je 11 s (Replicate: 6 je Minute bei kleinem Guthaben)
 
@@ -80,10 +94,12 @@ def erzeuge(auftrag, o):
     aus = o.ziel / f"{schluessel.replace('/', '-')}__{art}.png"
     if aus.exists():
         return f'{aus.name} vorhanden'
-    bild, magenta = referenz(schluessel)
-    text = (AKTION if art == 'aktion' else WALK) + TREUE
+    entwurf = art.startswith('entwurf')
+    bild, magenta = (None, False) if entwurf else referenz(schluessel)
+    text = ENTWURF + FIGUREN_ENTWURF[schluessel] if entwurf else {'aktion': AKTION, 'walk': WALK, 'zustand': ZUSTAND, 'emotion': EMOTION}[art] + TREUE
     bauplan = o.bauplan.get(schluessel, 'biped')
-    text += BAUPLAN[bauplan] + o.zusatz.get(schluessel, '')
+    if not entwurf:
+        text += BAUPLAN[bauplan] + o.zusatz.get(schluessel, '')
     if magenta:
         text = text.replace('solid pure bright green (#00FF00) background', 'solid pure magenta (#FF00FF) background')
     posten = {'figur': schluessel, 'art': art, 'magenta': magenta}
@@ -93,7 +109,7 @@ def erzeuge(auftrag, o):
         with takt:
             time.sleep(11)
             d = ruf(f'https://api.replicate.com/v1/models/{MODELL}/predictions', {'input': {
-                'prompt': text, 'input_images': [bild], 'aspect_ratio': '16:9', 'quality': o.guete, 'output_format': 'png'}})
+                'prompt': text, **({'input_images': [bild]} if bild else {}), 'aspect_ratio': '3:2' if entwurf else '16:9', 'quality': o.guete, 'output_format': 'png'}})
     except urllib.error.HTTPError as e:
         if e.code in (401, 402, 403, 422, 429):
             storniere(o.ziel, posten)
