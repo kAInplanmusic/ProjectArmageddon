@@ -18,3 +18,6 @@ Pfade in den Skripten beim Einsatz anpassen. Anleitung und Fallen: MASTERDOTO, �
 3. `figuren-einbauen.py ROH PLAN.json` baut gesichtete Bögen samt Freigabe ein.
 4. `figuren-einzelposen.py ORDNER FIGUR FRONT.png` baut eine Figur aus Einzelposen in alle Bildformate ein.
 5. `figuren-puppe.py FIGUR FREIGESTELLT.png --einbau` animiert Beine als Gliederpuppe aus dem Seitenbild (ohne Bild-KI).
+   Vorlage bei 256er-Seitenbildern: auf den Inhalt zuschneiden und auf 712 px Höhe vergrößern; darauf beziehen sich die Punkte in `PUPPEN`.
+6. `blick-richten.py` dreht linksschauende Seitenbilder nach rechts (Vermerk `gespiegelt`, zweiter Lauf ändert nichts).
+7. `zustand-freigeben.py` trägt geprüfte Zellen der Zustandsbögen ein und sperrt unpassende Emotionszellen.

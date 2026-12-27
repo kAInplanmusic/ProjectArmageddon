@@ -32,7 +32,7 @@ export const manifest = import.meta.glob('./assets/characters-side/manifest.json
 export const blattManifest = import.meta.glob('./assets/sprite-sheets/manifest.json', { import: 'default', eager: true });
 
 /** Geh- und Aktionsblätter: Pfad -> Adresse. */
-export const blattBilder = import.meta.glob('./assets/sprite-sheets/*/*__{walk,aktion}.webp', { query: '?url', import: 'default', eager: true });
+export const blattBilder = import.meta.glob('./assets/sprite-sheets/*/*__{walk,aktion,zustand}.webp', { query: '?url', import: 'default', eager: true });
 
 /** Emotionsblätter: Pfad -> Adresse. */
 export const emotionBilder = import.meta.glob('./assets/sprite-sheets-emotion/*/*.webp', { query: '?url', import: 'default', eager: true });

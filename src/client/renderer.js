@@ -64,6 +64,7 @@ import {
 import { getWaffe, normalisiereWaffen, WAFFEN_STANDARD } from '../shared/config/waffen-fassung.js';
 import { waffenRolle } from './waffenSicht.js';
 import { FigurPosen, fallPose, NEIGUNG_MAX } from './figurAnimation.js';
+import { UNTERGETAUCHT } from './figurSheets.js';
 import { zeichneKisten, zeichneWiederholung, zeichneCookie, zeichneGuenther, zeichneHeimdall, zeichneMaelstrom, zeichnePlatte, planetDrehung } from './rendererOverlays.js';
 import { baueGelaendeEbene, zeichneKraterRand, bodenArt } from './gelaendeStil.js'; import { anzahlStoffTexturen } from './stoffTexturen.js';
 import {
@@ -1320,7 +1321,7 @@ export class Renderer {
         const waffenPar = waffenSpriteAlle && getragen ? parameterFuerWaffe(waffe, waffenSpriteAlle) : null;
         const pose = this.figurPosen.pose(entity, jetzt, {
           reduziert: this.reducedMotion, treffer, haerte: marke?.haerte, rueck: -rueck, winkel: lokal, aktiv: isActive, stoss: marke?.stoss, stossStaerke: marke?.stossStaerke,
-          feuer: feuerLeben, params: par, typ, blatt: fig.blatt,
+          feuer: feuerLeben, params: par, typ, blatt: fig.blatt, nass: entity.waterLevel ?? 0, waffe: entity.activeWeaponId,
           schussStaerke: waffenPar?.koerper ?? 1, ausfall: waffenPar?.ausfall ?? 0,
           neigung: this.#bodenNeigung(entity.x, fussWelt),
           hp: entity.maxHealth > 0 ? Math.max(0, Math.min(1, entity.health / entity.maxHealth)) : 0,
@@ -1464,7 +1465,7 @@ export class Renderer {
     if (!z) return;
     if (z.fig) {
       const par = PARAMETER[z.typ] ?? PARAMETER.humanoid;
-      const ertrinkt = z.nass > 0.5;
+      const ertrinkt = z.nass > UNTERGETAUCHT;
       this.faelle.push({
         fig: z.fig, x: z.x, y: z.y, winkel: z.winkel, team: z.team, t0: jetzt,
         ertrinkt, blick: z.blick, vx: z.vx, tod: par.tod, breite: par.fussBreite,
@@ -1492,6 +1493,7 @@ export class Renderer {
 
   /** Frame des Fall-Effekts: kurz der Treffer-Frame (Aufprall), dann die liegende Figur aus dem Sheet. */
   #fallFrame(fall, jetzt) {
+    if (fall.ertrinkt) return fall.fig.blatt?.zustand?.ertrinken;
     if (!fall.liegt) return undefined;
     const bl = fall.fig.blatt;
     return jetzt - fall.t0 < 0.1 && bl.treffer ? bl.treffer : bl.tod;

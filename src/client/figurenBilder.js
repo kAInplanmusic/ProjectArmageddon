@@ -21,7 +21,7 @@ import { iconUrlFor } from '../shared/config/weapons.js';
 import { KOLLISIONSANKER } from '../shared/config/factions.js';
 import { spriteUrl } from './roster.js';
 import { CACHE_KANTE, STUFEN, stufeBauen } from './figurStufen.js';
-import { blattBauen, emotionBauen, emotionFreigabe, freigabeFuer, zustandHockeZelle } from './figurSheets.js';
+import { blattBauen, emotionBauen, emotionFreigabe, freigabeFuer, zustandHockeZelle, zustandRollen } from './figurSheets.js';
 import { ladeBild } from './dom.js';
 
 export { STUFEN, stufeFuer, tonung, verkleinere } from './figurStufen.js';
@@ -118,6 +118,16 @@ async function lade(eintraege, charakter) {
   }
 }
 
+/** Lädt Gehzyklus, Aktionen und geprüfte Zustandsposen (nur für freigegebene Blätter). */
+async function ladeRollen(fig, e, freigabe, daten) {
+  const zustandZelle = zustandHockeZelle(e);
+  const urls = [daten.blattBilder[`./assets/sprite-sheets/${e.walk}`], daten.blattBilder[`./assets/sprite-sheets/${e.aktion}`]];
+  if (zustandZelle !== null || zustandRollen(e)) urls.push(daten.blattBilder[`./assets/sprite-sheets/${e.zustand}`]);
+  const [walk, aktion, zustand] = await Promise.all(urls.map(async (url) => (url ? ladeBild(url).catch(() => null) : null)));
+  const blatt = blattBauen({ ...e, gehen: freigabe.gehen ?? undefined, rollen: freigabe.rollen }, walk, aktion, undefined, zustand ?? null);
+  if (blatt.walk || blatt.idle) fig.blatt = blatt;
+}
+
 /**
  * Lädt die Sheets einer Figur (nur der Figuren, die im Spiel vorkommen) und setzt `fig.blatt`.
  * Fehlt etwas oder schlägt das Laden fehl, bleibt `fig.blatt` `null` — das Seitenbild gilt weiter.
@@ -141,21 +151,20 @@ async function ladeBlatt(fig, charakter, daten) {
     // gezeichnet und teils fehlerhaft freigestellt (graue Füllung zwischen den Beinen). Ohne Sichtprüfung zeichnet der
     // Renderer deshalb das detaillierte Seitenbild mit der prozeduralen Animation (TODO 4.8: Blätter prüfen oder neu).
     // Schalter `__PA_BLAETTER_UNGEPRUEFT__` (nur Prüfwerkzeuge und E2E der Blatt-Mechanik): ungeprüfte Blätter doch laden.
-    if (freigabe.freigabe !== 'geprueft' && globalThis.__PA_BLAETTER_UNGEPRUEFT__ !== true) return;
-    const zustandZelle = zustandHockeZelle(e);
-    const urls = [daten.blattBilder[`./assets/sprite-sheets/${e.walk}`], daten.blattBilder[`./assets/sprite-sheets/${e.aktion}`]];
-    if (zustandZelle !== null) urls.push(daten.blattBilder[`./assets/sprite-sheets/${e.zustand}`]);
-    const [walk, aktion, zustand] = await Promise.all(urls.map(async (url) => (url ? ladeBild(url).catch(() => null) : null)));
-    const blatt = blattBauen({ ...e, gehen: freigabe.gehen ?? undefined, rollen: freigabe.rollen }, walk, aktion, undefined, zustand ?? null);
-    if (blatt.walk || blatt.idle) fig.blatt = blatt;
+    // Das eigens geprüfte Emotions-Sheet gilt auch dann (Drone Theta): Es liegt über dem Seitenbild, ohne Rollen aus dem Blatt.
+    const zeigen = freigabe.freigabe === 'geprueft' || globalThis.__PA_BLAETTER_UNGEPRUEFT__ === true;
+    if (zeigen) await ladeRollen(fig, e, freigabe, daten);
     // Nur Figuren mit SICHTgeprüfter Freigabe im Manifest bekommen Emotionen; die
     // Farbnäherung (`gueltig`) allein ist kein Identitätsnachweis.
     const name = charakter.sprite.replace(/\.png$/, '');
     const pruefung = Object.values(daten.emotionManifest)[0]?.figuren?.[`${charakter.faction}/${name}`];
     const emotion = daten.emotionBilder[`./assets/sprite-sheets-emotion/${charakter.faction}/${name}__emotion.webp`];
     const zellen = emotionFreigabe(pruefung);
-    if (fig.blatt && emotion && zellen) {
-      void ladeBild(emotion).then((bild) => { fig.blatt.emotion = emotionBauen(bild, undefined, zellen); }).catch(() => {});
+    if (emotion && zellen) {
+      void ladeBild(emotion).then((bild) => {
+        fig.blatt ??= blattBauen(null, null, null);
+        fig.blatt.emotion = emotionBauen(bild, undefined, zellen);
+      }).catch(() => {});
     }
   } catch {
     fig.blatt = null;

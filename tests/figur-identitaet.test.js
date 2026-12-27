@@ -211,11 +211,25 @@ test('Ein ausdrücklich gesperrter Gehzyklus bleibt auch beim Zweibeiner aus', (
   assert.equal(freigabeFuer(c, zu).gehen, null);
 });
 
-test('Alte Bögen mit wechselnder Figur zeigen im Spiel weder Ruhe noch Hocke, Sprung oder Gang (Sichtung 2026-12-27)', () => {
-  for (const key of ['beasts/10_flame-jaws', 'beasts/20_decay-spawn', 'datacult/10_quantum-qubit-knight', 'machina/20_grid-drifter-datastream',
-    'rodentia/01_berzerker-fang', 'rodentia/10_sharpshooter-quill', 'rodentia/12_volley-captain-spark', 'rodentia/20_alchemage-nibble',
-    'rodentia/21_technomancer-squeak', 'shinobi/21_talisman-sorcerer-jun', 'undead/00_bone-racker-karl', 'undead/01_grave-zombie-kauer',
-    'xeno/12_plasma-maw-zorg', 'xeno/20_harbinger-zeta']) {
+test('Die 15 Figuren mit altem, wechselndem Bogen laufen jetzt als Gliederpuppe; Ruhe, Hocke und Sprung sind ersetzt', () => {
+  for (const key of ['beasts/10_flame-jaws', 'beasts/20_decay-spawn', 'datacult/10_quantum-qubit-knight', 'machina/00_chassis-endo-t8',
+    'machina/01_slasher-cyber-jax', 'machina/21_proxy-glitch-hack', 'rodentia/01_berzerker-fang', 'rodentia/10_sharpshooter-quill',
+    'rodentia/12_volley-captain-spark', 'rodentia/20_alchemage-nibble', 'rodentia/21_technomancer-squeak', 'shinobi/21_talisman-sorcerer-jun',
+    'undead/00_bone-racker-karl', 'undead/01_grave-zombie-kauer', 'xeno/12_plasma-maw-zorg']) {
+    const c = CHARACTERS.find(x => `${x.faction}/${x.sprite.replace(/\.png$/, '')}` === key);
+    const e = manifest.figuren[key];
+    const f = freigabeFuer(c, e);
+    assert.match(e.identitaet.grund, /Gliederpuppe/, key);
+    assert.equal(f.gehen?.length, 8, `${key}: walk`);
+    assert.deepEqual(f.rollen.idle, [0, 1], `${key}: idle`);
+    assert.equal(f.rollen.hocke, 2, `${key}: hocke`);
+    assert.equal(f.rollen.luft, 3, `${key}: luft`);
+    assert.equal(f.rollen.treffer, undefined, `${key}: der alte Treffer-Frame bleibt draußen`);
+  }
+});
+
+test('Schwebende mit wechselndem Bogen zeigen weder Ruhe noch Hocke, Sprung oder Gang (Sichtung 2026-12-27)', () => {
+  for (const key of ['machina/20_grid-drifter-datastream', 'xeno/20_harbinger-zeta']) {
     const c = CHARACTERS.find(x => `${x.faction}/${x.sprite.replace(/\.png$/, '')}` === key);
     const f = freigabeFuer(c, manifest.figuren[key]);
     assert.equal(f.gehen, null, `${key}: walk`);

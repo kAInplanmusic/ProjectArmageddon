@@ -34,10 +34,25 @@ sie als gesperrt beschrieb. `freigabeFuer` sperrt diese Rollen nur bei ausdrück
 - Vessel Plague-Skull, Lich-King Alistair, Scribe Necro-Silas und Banshee Beatrice: Hocke und Sprung waren vertauscht.
 - Slasher Cyber-Jax, Recon-Luchs und Proxy Glitch-Hack: Flugbild auf die Größe der Figur gebracht.
 
+## Zweites Paket: 15 weitere Gehzyklen, Blickrichtung, ungenutztes Material
+
+- **15 Figuren laufen:** Die Figuren mit gesperrtem altem Bogen haben Gang, Hocke, Sprung und Ruhe aus der Gliederpuppe. Kurze Beine unter Robe
+  oder Bauch pendeln aus einem Stück (`stummel`). Schwebendes Beiwerk (Hologramme, Talismane, Feuerstoß) bleibt im Bild.
+  Freigegebene „besiegt“-Bilder sind übernommen. Decay-Spawns Flammen laufen im Gang nach unten aus, sonst lägen sie vor den Beinen.
+- **Blickrichtung:** Zorg, Knochen-Karl, Talisman-Jun, Vixen Kitsune und Overlord schauten im Seitenbild nach links und zielten deshalb rückwärts.
+  Sie sind gedreht (`blick-richten.py`), bei Jun, Kitsune und Overlord auch die Emotionen.
+- **Zustandsbögen:** 158 sichtgeprüfte Zellen von 49 Figuren sind im Spiel (`zustand-freigeben.py`): Hilferuf unter Wasser und beim Ertrinken,
+  Sieger wechseln zwischen Jubeln, Winken und Posieren. Schwimmzellen bleiben draußen: eingebranntes Wasser oder eine liegende Figur, die nicht zur Trefferfläche passt.
+- **Emotionen:** „Waffenwechsel“ und „Schulterzucken“ waren gezeichnet, aber nie ausgelöst. Emotionen laufen jetzt auch über dem Seitenbild
+  (Drone Theta, Recon-Luchs, Hexfang, Harbinger). Blinzeln und Schulterzucken sind gesperrt, wo das Ruhebild die Waffe trägt; sonst verschwände sie kurz.
+- `charactersheets/` ist Vorlagenmaterial der Bildskripte und gehört nicht ins Spiel.
+
+![Zweites Paket: je Zeile acht Gangbilder, Hocke, Sprung](gang-puppe-2.jpg)
+
 ## Bewusst gesperrt oder offen
 
 - Vortex-Grabber: Ruhe, Gang und Sprung sind neu; Hocke, Treffer und Niederlage bewegt der Code am Seitenbild.
-- Drone Theta behält ihr altes, gesperrtes Aktionsblatt (der Inhaltsfilter lehnte sie ab). Sie schwebt ohne Beine; das Spiel bewegt ihr Seitenbild.
+- Drone Theta behält ihr altes, gesperrtes Aktionsblatt (der Inhaltsfilter lehnte sie ab). Sie schwebt ohne Beine; das Spiel bewegt ihr Seitenbild und zeigt darüber ihre geprüften Emotionen.
 - Emotionen: Buffer-Flow Swarm ganz gesperrt (Einzelinsekt statt Schwarm); falsche Jubelbilder bei elf Figuren gesperrt.
 - Das Material `__zustand.webp` von Sgt. Acid-Xeno und Voltclaw zeigt noch die alte Gestalt; das Spiel lädt es nicht.
 

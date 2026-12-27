@@ -296,12 +296,13 @@
       "file": "machina/22_overlord-kernel-panic.png",
       "hasSide": true,
       "anchor": {
-        "x": 158,
+        "x": 97,
         "y": 240
       },
       "facing": "right",
       "source": "together-kontext",
-      "model": "black-forest-labs/FLUX.1-kontext-pro"
+      "model": "black-forest-labs/FLUX.1-kontext-pro",
+      "gespiegelt": true
     },
     "pirates/00_captain-sven.png": {
       "file": "pirates/00_captain-sven.png",
@@ -681,34 +682,37 @@
       "file": "shinobi/21_talisman-sorcerer-jun.png",
       "hasSide": true,
       "anchor": {
-        "x": 116,
+        "x": 139,
         "y": 240
       },
       "facing": "right",
       "source": "together-kontext",
-      "model": "black-forest-labs/FLUX.1-kontext-pro"
+      "model": "black-forest-labs/FLUX.1-kontext-pro",
+      "gespiegelt": true
     },
     "shinobi/22_vixen-kitsune.png": {
       "file": "shinobi/22_vixen-kitsune.png",
       "hasSide": true,
       "anchor": {
-        "x": 161,
+        "x": 94,
         "y": 240
       },
       "facing": "right",
       "source": "together-kontext",
-      "model": "black-forest-labs/FLUX.1-kontext-pro"
+      "model": "black-forest-labs/FLUX.1-kontext-pro",
+      "gespiegelt": true
     },
     "undead/00_bone-racker-karl.png": {
       "file": "undead/00_bone-racker-karl.png",
       "hasSide": true,
       "anchor": {
-        "x": 162,
+        "x": 93,
         "y": 240
       },
       "facing": "right",
       "source": "together-kontext",
-      "model": "black-forest-labs/FLUX.1-kontext-pro"
+      "model": "black-forest-labs/FLUX.1-kontext-pro",
+      "gespiegelt": true
     },
     "undead/01_grave-zombie-kauer.png": {
       "file": "undead/01_grave-zombie-kauer.png",
@@ -857,12 +861,13 @@
       "file": "xeno/12_plasma-maw-zorg.png",
       "hasSide": true,
       "anchor": {
-        "x": 173,
+        "x": 82,
         "y": 240
       },
       "facing": "right",
       "source": "together-kontext",
-      "model": "black-forest-labs/FLUX.1-kontext-pro"
+      "model": "black-forest-labs/FLUX.1-kontext-pro",
+      "gespiegelt": true
     },
     "xeno/20_harbinger-zeta.png": {
       "file": "xeno/20_harbinger-zeta.png",

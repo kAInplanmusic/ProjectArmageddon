@@ -16,7 +16,7 @@
  * @module figurAnimation
  */
 import { PARAMETER } from './figurTypen.js';
-import { MODUS, waehleRolle, frameFuer, waehleEmotion } from './figurSheets.js';
+import { MODUS, waehleRolle, frameFuer, waehleEmotion, waehleZustand } from './figurSheets.js';
 import { TWO_PI } from './mathe.js';
 import { angstAn, istSalto, saltoWinkel, saltoVersatz } from './figurReaktion.js';
 
@@ -93,7 +93,7 @@ function neuerZustand(x, y, jetzt) {
     landeDauer: 0.22, absprungT: 99, inLuft: false,
     schussT: 99, feuerVorher: 0, trefferVorher: 0, hitT: 99, hitDir: 1, hitHaerte: 0.5, hitStaerke: 0,
     modi: 0, rolle: null, frame: null, hockeArt: null,
-    aktivVorher: false, zugT: 99, kipp: 0, neig: 0, zielBlick: 0, drehT: 99, salto: 0, vHoch: 0, angst: { rest: 0, weg: 1 },
+    aktivVorher: false, zugT: 99, waffeVorher: undefined, wechselT: 99, kipp: 0, neig: 0, zielBlick: 0, drehT: 99, salto: 0, vHoch: 0, angst: { rest: 0, weg: 1 },
     hpVerz: -1, hpLetzt: -1, hpHalt: 0, ergebnisT: 0,
     pose: { dx: 0, dy: 0, sx: 1, sy: 1, rot: 0, flash: 0, tint: 0, neigung: 0, zug: 0, hpVerz: 1 },
   };
@@ -116,7 +116,7 @@ export class FigurPosen {
    * @param {number} jetzt - Zeit in Sekunden (monoton)
    * @param {{reduziert?: boolean, treffer?: number, haerte?: number, rueck?: number, winkel?: number,
    *   aktiv?: boolean, feuer?: number, params?: object, typ?: string, neigung?: number, hp?: number,
-   *   ergebnis?: number, schussStaerke?: number, ausfall?: number, stoss?: number, blatt?: object|null}} opt
+   *   ergebnis?: number, nass?: number, waffe?: *, schussStaerke?: number, ausfall?: number, stoss?: number, blatt?: object|null}} opt
    *   (`blatt`: Frames der Figur aus `figurSheets.js`; damit setzt der Zustand `modi`, `rolle` und `frame`,
    * abrufbar über `zustand(id)` — die Pose selbst bleibt unverändert)
    * @returns {{dx:number,dy:number,sx:number,sy:number,rot:number,flash:number,tint:number,neigung:number,zug:number,hpVerz:number}} wiederverwendet!
@@ -165,7 +165,7 @@ export class FigurPosen {
       z.inLuft = luftJetzt || z.faellt;
       if (!z.inLuft) z.salto = 0;
       else if (-z.vy > z.vHoch) z.vHoch = -z.vy;
-      z.schussT += dt; z.hitT += dt; z.zugT += dt; z.drehT += dt;
+      z.schussT += dt; z.hitT += dt; z.zugT += dt; z.drehT += dt; z.wechselT += dt;
       if (z.hpHalt > 0) z.hpHalt -= dt;
     }
 
@@ -181,6 +181,7 @@ export class FigurPosen {
     const aktiv = Boolean(opt.aktiv);
     if (aktiv && !z.aktivVorher) z.zugT = 0;
     z.aktivVorher = aktiv;
+    if (opt.waffe !== z.waffeVorher) { if (z.waffeVorher !== undefined && aktiv) z.wechselT = 0; z.waffeVorher = opt.waffe; }
     if (f !== z.zielBlick) { if (z.zielBlick !== 0) z.drehT = 0; z.zielBlick = f; }
 
     // Lebensbalken: Verzögerungsleiste hält kurz, dann Abbau.
@@ -372,10 +373,16 @@ export class FigurPosen {
       let zyk = z.phase / TWO_PI;
       if (z.vx * f < 0) zyk = -zyk;
       z.frame = frameFuer(blatt, z.rolle, zyk, Math.sin(ph * TWO_PI * par.atemHz) > 0 ? 1 : 0);
-      // Emotionen (Sheet `sprite-sheets-emotion`): nur im Stand, nur wenn das Blatt geladen ist.
-      if (z.rolle === 'idle' && blatt.emotion) {
-        const name = waehleEmotion({ ergebnis: erg, hp, aktiv, winkelSin: Math.sin(winkel), zeit: jetzt, id, angst: angst.rest > 0 && z.hitT >= TREFFER_FRAME_DAUER });
-        const emotion = name ? blatt.emotion[name] : null;
+      // Posen und Emotionen: nur im Stand (auch über dem Seitenbild, wenn Idle gesperrt ist), nur wenn das Blatt geladen ist.
+      const steht = z.rolle === 'idle' || (z.rolle === null && (modi & ~MODUS.TREFFER) === 0);
+      const pose = steht ? waehleZustand(blatt, { ergebnis: erg, nass: opt.nass, aktiv, zeit: jetzt, id }) : null;
+      if (pose) {
+        z.frame = pose.frame; z.emotion = pose.name;
+      } else if (steht && blatt.emotion) {
+        const name = waehleEmotion({ ergebnis: erg, hp, aktiv, winkelSin: Math.sin(winkel), zeit: jetzt, id, angst: angst.rest > 0 && z.hitT >= TREFFER_FRAME_DAUER, wechselT: z.wechselT });
+        // Ohne Idle-Frame steht das Seitenbild samt Waffe da: Leerlaufgesten würden sie kurz verschwinden lassen.
+        const leerlauf = z.rolle === null && (name === 'blinzeln' || name === 'schulterzucken');
+        const emotion = name && !leerlauf ? blatt.emotion[name] : null;
         if (emotion) { z.frame = emotion; z.emotion = name; }
       }
     }
