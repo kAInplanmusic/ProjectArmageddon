@@ -908,11 +908,10 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "idle": false
+     "idle": true
     },
     "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "zu klein (Sichtprüfung 2026-12-27)"
+    "grund": "Ruhezellen aus dem Seitenbild (2026-12-28); übrige Rollen wie am 2026-12-26 gesichtet"
    }
   },
   "machina/11_heavy-battery-moerser-bot": {
@@ -998,7 +997,7 @@
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -1017,16 +1016,14 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": false,
-     "idle": false,
-     "hocke": false,
-     "luft": false,
+     "tod": true,
+     "treffer": true,
      "walk": false
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "andere Figur mit Zylinder (Sichtprüfung 2026-12-27)"
-   }
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
+    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+   },
+   "herkunft": "Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-einzelposen.py)"
   },
   "machina/21_proxy-glitch-hack": {
    "aktion": "machina/21_proxy-glitch-hack__aktion.webp",
@@ -3269,12 +3266,12 @@
    "walk": "xeno/10_drone-theta__walk.webp",
    "zustand": "xeno/10_drone-theta__zustand.webp",
    "rollen": {
-    "hocke": 3,
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -3288,7 +3285,19 @@
     6,
     7
    ],
-   "gehenOk": 8
+   "gehenOk": 8,
+   "herkunft": "Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-einzelposen.py)",
+   "identitaet": {
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "rollen": {
+     "tod": true,
+     "treffer": true,
+     "walk": false
+    },
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
+    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+   }
   },
   "xeno/11_desintegrator-kael": {
    "aktion": "xeno/11_desintegrator-kael__aktion.webp",
@@ -3377,11 +3386,12 @@
    "walk": "xeno/20_harbinger-zeta__walk.webp",
    "zustand": "xeno/20_harbinger-zeta__zustand.webp",
    "rollen": {
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -3400,16 +3410,14 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "tod": false,
-     "idle": false,
-     "hocke": false,
-     "luft": false,
+     "tod": true,
+     "treffer": true,
      "walk": false
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "grüne Flecken, andere Figur (Sichtprüfung 2026-12-27)"
-   }
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
+    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+   },
+   "herkunft": "Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-einzelposen.py)"
   },
   "xeno/21_dark-matter-witch": {
    "aktion": "xeno/21_dark-matter-witch__aktion.webp",

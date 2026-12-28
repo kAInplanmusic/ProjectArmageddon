@@ -59,3 +59,11 @@ sie als gesperrt beschrieb. `freigabeFuer` sperrt diese Rollen nur bei ausdrück
 ## Kosten
 
 Replicate: 4,00 $ verbucht. Together: 61 Bilder; der Anbieter weist den Preis nicht in der Antwort aus, das Restguthaben ist aufgebraucht.
+
+## Nachtrag 2026-12-28: die letzten vier Figuren
+
+Datastream, Harbinger und Drone Theta haben neue Aktionsblätter aus Einzelposen (Runware FLUX.1-Kontext-dev, `figuren-einzelposen.py`).
+Der Recon-Luchs bekam seine Ruhezellen ohne Bild-KI aus dem Seitenbild. Der Gang bleibt bei allen dreien gesperrt. Datastreams Hocke
+bewegt der Code am Seitenbild, weil jeder Versuch Beine erfand. Harbingers Kugeln fehlen in Hocke, Treffer und Niederlage.
+
+![Ruhe, Atem, Hocke, Sprung, Landung, Treffer, Niederlage](blaetter-2026-12-28.jpg)

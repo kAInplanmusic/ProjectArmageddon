@@ -145,7 +145,7 @@ test('Sheets: Sprung zeigt Luft/Hocke, Treffer den Treffer-Frame, Tod die liegen
 test('Vorgabe: ungeprüfte Blätter werden nicht gezeigt, die Figuren nutzen das Seitenbild', async ({ page }) => {
   const fehler = await oeffne(page, { ungeprueft: false });
   // Seit 2026-12-27 sind fast alle Blätter geprüft. Geladen werden deshalb alle 81 Figuren über den echten Bildlader:
-  // Ein Blatt darf nur haben, wer geprüft ist; ohne Prüfung sind nur noch Drone Theta (Säurebrut).
+  // Ein Blatt darf nur haben, wer geprüft ist; seit 2026-12-28 (neues Blatt für Drone Theta) sind das alle.
   const figuren = () => page.evaluate(async () => {
     const { holeFigur } = await import('/src/client/figurenBilder.js');
     const { CHARACTERS } = await import('/src/shared/config/factions.js');
@@ -156,10 +156,10 @@ test('Vorgabe: ungeprüfte Blätter werden nicht gezeigt, die Figuren nutzen das
   await expect.poll(async () => (await figuren()).filter(f => f.blatt).length, { timeout: 60000 }).toBeGreaterThan(40);
   await page.waitForTimeout(1500);
   const alle = await figuren();
-  expect(alle.filter(f => !f.geprueft).map(f => f.id).sort(), 'Gegenprobe: ungeprüfte Figuren').toEqual(['drone-theta']);
+  expect(alle.filter(f => !f.geprueft).map(f => f.id).sort(), 'Gegenprobe: ungeprüfte Figuren').toEqual([]);
   expect(alle.filter(f => !f.geprueft && f.blatt), 'kein ungeprüftes Blatt im Spiel').toEqual([]);
-  // Die eigens geprüften Emotionen gelten trotzdem, und die freigegebenen Zustandsposen sind geladen.
-  expect(alle.find(f => f.id === 'drone-theta').emotion, 'Drone Theta zeigt Emotionen über dem Seitenbild').toBe(true);
+  // Drone Theta lädt sein neues Blatt samt Emotionen, und die freigegebenen Zustandsposen sind geladen.
+  expect(alle.find(f => f.id === 'drone-theta'), 'Drone Theta mit Blatt und Emotionen').toMatchObject({ blatt: true, emotion: true });
   expect(alle.filter(f => f.pose).length).toBe(49);
   expect(fehler).toEqual([]);
 });

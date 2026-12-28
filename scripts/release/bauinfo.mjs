@@ -56,7 +56,7 @@ function hatAenderungen(root, env) {
 
 /**
  * @param {{root?: string, env?: Record<string, string|undefined>, jetzt?: Date}} [optionen]
- * @returns {{name: string, version: string, gitSha: string, geaendert: boolean|null, bauzeit: string}}
+ * @returns {{name: string, version: string, codename: string|null, gitSha: string, geaendert: boolean|null, bauzeit: string}}
  */
 export function ermittleBauinfo({ root = WURZEL, env = process.env, jetzt = new Date() } = {}) {
   const paket = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
@@ -65,6 +65,7 @@ export function ermittleBauinfo({ root = WURZEL, env = process.env, jetzt = new 
   return {
     name: paket.name,
     version: paket.version,
+    codename: paket.codename ?? null,
     gitSha: gitSha(root, env),
     geaendert: hatAenderungen(root, env),
     bauzeit: zeit.toISOString(),

@@ -1834,13 +1834,13 @@
    ],
    "gehenOk": 8,
    "identitaet": {
-    "freigabe": "ungeprueft",
-    "grundlage": "heuristik",
-    "befund": "Geh- und Aktionsblatt zeigen einen zweibeinigen Katzenroboter.",
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "befund": "Ruhezellen aus dem Seitenbild (2026-12-28); Sprung, Hocke, Treffer und Niederlage wie im Manifest.",
     "gesperrteZellen": [],
     "walk": {
      "frei": false,
-     "grund": "Beinenzyklus für diesen Bauplan gesperrt: Gehblätter zeigen ein humanoides Beinpaar."
+     "grund": "Kein sauberer Schritt; das Spiel bewegt das Seitenbild."
     },
     "rollen": {
      "hocke": {
@@ -1848,7 +1848,7 @@
        3
       ],
       "frei": false,
-      "grund": "Hockpose nur für Zweibeiner: menschliche Kniewinkel wären bei diesem Bauplan ein Identitätsfehler."
+      "grund": "Nicht freigegeben."
      },
      "idle": {
       "zellen": [
@@ -1856,28 +1856,28 @@
        1
       ],
       "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
+      "grund": "Am Sichtungsbogen geprüft (2026-12-28)."
      },
      "luft": {
       "zellen": [
        2
       ],
       "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
+      "grund": "Am Sichtungsbogen geprüft (2026-12-28)."
      },
      "tod": {
       "zellen": [
        7
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Am Sichtungsbogen geprüft (2026-12-28)."
      },
      "treffer": {
       "zellen": [
        5
       ],
       "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "grund": "Nicht freigegeben."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -2093,13 +2093,13 @@
    ],
    "gehenOk": 8,
    "identitaet": {
-    "freigabe": "ungeprueft",
-    "grundlage": "heuristik",
-    "befund": "Lauf- und Aktionsblatt ersetzen den Geisterkörper durch einen Roboter mit Beinen.",
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "befund": "Aktionsblatt aus Einzelposen ersetzt das Blatt mit dem Zylinder-Roboter (2026-12-28); Gang bleibt gesperrt.",
     "gesperrteZellen": [],
     "walk": {
      "frei": false,
-     "grund": "Beinenzyklus für diesen Bauplan gesperrt: Gehblätter zeigen ein humanoides Beinpaar."
+     "grund": "Kein sauberer Schritt; das Spiel bewegt das Seitenbild."
     },
     "rollen": {
      "idle": {
@@ -2108,28 +2108,28 @@
        1
       ],
       "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
+      "grund": "Am Sichtungsbogen geprüft (2026-12-28)."
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
+      "grund": "Am Sichtungsbogen geprüft (2026-12-28)."
      },
      "tod": {
       "zellen": [
        7
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Am Sichtungsbogen geprüft (2026-12-28)."
      },
      "treffer": {
       "zellen": [
        5
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Am Sichtungsbogen geprüft (2026-12-28)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -6294,21 +6294,21 @@
    ],
    "gehenOk": 8,
    "identitaet": {
-    "freigabe": "ungeprueft",
-    "grundlage": "heuristik",
-    "befund": "Geh- und Aktionsblatt erzeugen Beine und humanoiden Rumpf; Schwebezyklus nötig.",
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "befund": "Aktionsblatt aus Einzelposen ersetzt das humanoide Blatt (2026-12-28); Gang bleibt gesperrt.",
     "gesperrteZellen": [],
     "walk": {
      "frei": false,
-     "grund": "Beinenzyklus für diesen Bauplan gesperrt: Gehblätter zeigen ein humanoides Beinpaar."
+     "grund": "Kein sauberer Schritt; das Spiel bewegt das Seitenbild."
     },
     "rollen": {
      "hocke": {
       "zellen": [
-       3
+       2
       ],
       "frei": false,
-      "grund": "Hockpose nur für Zweibeiner: menschliche Kniewinkel wären bei diesem Bauplan ein Identitätsfehler."
+      "grund": "Nicht freigegeben."
      },
      "idle": {
       "zellen": [
@@ -6316,28 +6316,28 @@
        1
       ],
       "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
+      "grund": "Am Sichtungsbogen geprüft (2026-12-28)."
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
+      "grund": "Am Sichtungsbogen geprüft (2026-12-28)."
      },
      "tod": {
       "zellen": [
        7
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Am Sichtungsbogen geprüft (2026-12-28)."
      },
      "treffer": {
       "zellen": [
        5
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Am Sichtungsbogen geprüft (2026-12-28)."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -6537,43 +6537,50 @@
    ],
    "gehenOk": 8,
    "identitaet": {
-    "freigabe": "ungeprueft",
-    "grundlage": "heuristik",
-    "befund": "Geh- und Aktionsblatt geben Beine und einen menschlichen Todeskörper.",
+    "freigabe": "geprueft",
+    "grundlage": "sichtpruefung",
+    "befund": "Aktionsblatt aus Einzelposen ersetzt das Blatt mit den grünen Flecken (2026-12-28); Gang bleibt gesperrt.",
     "gesperrteZellen": [],
     "walk": {
      "frei": false,
-     "grund": "Beinenzyklus für diesen Bauplan gesperrt: Gehblätter zeigen ein humanoides Beinpaar."
+     "grund": "Kein sauberer Schritt; das Spiel bewegt das Seitenbild."
     },
     "rollen": {
+     "hocke": {
+      "zellen": [
+       2
+      ],
+      "frei": false,
+      "grund": "Nicht freigegeben."
+     },
      "idle": {
       "zellen": [
        0,
        1
       ],
       "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
+      "grund": "Am Sichtungsbogen geprüft (2026-12-28)."
      },
      "luft": {
       "zellen": [
-       2
+       3
       ],
       "frei": true,
-      "grund": "Bauplan erlaubt die Rolle; Frame nicht einzeln gesichtet (Heuristik)."
+      "grund": "Am Sichtungsbogen geprüft (2026-12-28)."
      },
      "tod": {
       "zellen": [
        7
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Am Sichtungsbogen geprüft (2026-12-28)."
      },
      "treffer": {
       "zellen": [
        5
       ],
-      "frei": false,
-      "grund": "Identitätskritische Rolle: kein Menschengesicht/Leichnam ohne Sichtprüfung."
+      "frei": true,
+      "grund": "Am Sichtungsbogen geprüft (2026-12-28)."
      }
     },
     "rueckfall": "seitenbild+prozedur"

@@ -2,8 +2,8 @@
 # =============================================================================
 #  ProjectArmageddon — Container-Abbild (DEP-2, OPTION neben systemd)
 # =============================================================================
-#  Nicht gebaut, nicht gestartet: ob Container überhaupt gewünscht sind, ist eine
-#  offene Entscheidung des Auftraggebers (docs/deploy-plan.md, Abschnitt 12).
+#  Gebaut wird es beim Release-Tag `v*` (ci.yml, Job „Release-Paket“); gestartet
+#  wird daraus nirgends etwas von selbst (docs/deploy-plan.md, Abschnitt 12).
 #  Geprüft wird diese Datei ohne Docker in tests/container-dateien.test.js.
 #
 #  Bauen (Version und Git-Stand kommen als Argumente, im Abbild gibt es kein .git):
@@ -30,7 +30,7 @@ ENV PA_GIT_SHA=${PA_GIT_SHA} SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
 # Genau das, was `vite build` liest (geprüft: dieselben 1553 Dateien in dist/ wie im Repo-Build).
-COPY index.html vite.config.mjs ./
+COPY index.html messung.html vite.config.mjs ./
 COPY public ./public
 COPY src ./src
 COPY scripts/release/bauinfo.mjs ./scripts/release/bauinfo.mjs

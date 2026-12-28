@@ -98,3 +98,11 @@ test('compose.yaml: baut das Dockerfile, Port nur auf Loopback, Zustand im Volum
   assert.match(COMPOSE, /no-new-privileges:true/);
   assert.match(COMPOSE, /stop_grace_period:\s*120s/, 'Zeit zum Sichern beim Stopp wie TimeoutStopSec der systemd-Einheit');
 });
+
+test('Dockerfile: jede Einstiegsseite aus vite.config wird in die Bau-Stufe kopiert', () => {
+  const konfig = readFileSync(join(WURZEL, 'vite.config.mjs'), 'utf8');
+  const eingaben = [...konfig.match(/input:\s*\{([^}]*)\}/)[1].matchAll(/'([^']+\.html)'/g)].map(t => t[1]);
+  assert.ok(eingaben.length >= 2, 'index.html und messung.html');
+  const kopiert = stufen(DOCKERFILE)[0].zeilen.filter(z => /^COPY\s/i.test(z)).flatMap(kopierQuellen);
+  for (const seite of eingaben) assert.ok(kopiert.includes(seite), `${seite} fehlt in der Bau-Stufe`);
+});

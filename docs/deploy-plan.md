@@ -75,7 +75,8 @@ Spieler (Browser)
 
 ## 3. Versionen, Tags, Kennung
 
-- **SemVer.** `package.json` steht auf **`0.9.0`**: Das Spiel ist inhaltlich vollständig und
+- **SemVer.** `package.json` steht auf **`0.100.1`**, Codename **„Baalbek“** (Feld `codename`,
+  sichtbar im Menü-Fuß und in `dist/version.json`; Auftraggeber 2026-12-27): Das Spiel ist inhaltlich vollständig und
   läuft als Server mit Persistenz, Bremse und Rückweg — aber ohne Konten/Anmeldung (Abschnitt 12),
   ohne gemessene Lastgrenze und ohne echte Probe auf einem Knoten (Z246). Das ist ein
   Vorabstand vor `1.0.0`. `1.0.0` ist sinnvoll, wenn mindestens die Go-Punkte in Abschnitt 14
@@ -84,9 +85,10 @@ Spieler (Browser)
 - **Tag-Konvention:** annotierter Tag `v<version>` auf einem Commit von `main`, der genau diese
   Version in `package.json` trägt — z. B. `git tag -a v0.9.0 -m "Release 0.9.0"` und
   `git push origin v0.9.0`. Die CI (Job `release-paket`) bricht ab, wenn Tag und Version
-  auseinanderlaufen, und legt Archiv + Prüfsumme als Artefakt `release-v0.9.0` ab (90 Tage).
+  auseinanderlaufen, und legt Archiv, Container-Abbild (`…-abbild.tar.gz`, vorher gestartet und geprüft) und Prüfsummen als
+  Artefakt `release-v<version>` ab (90 Tage).
   **Tags setzt der Auftraggeber oder ein ausdrücklich beauftragter Mensch** — dieses Repo und
-  seine Agenten erstellen und pushen keine Tags.
+  seine Agenten erstellen und pushen Tags nur auf ausdrücklichen Auftrag.
 - **Kennung eines Builds:** `<version>-<git7>`, z. B. `0.9.0-2413c4f`. Sie steht in
   `dist/version.json`, im Menü-Fuß des Clients (`v0.9.0 · 2413c4f · <Bauzeit> UTC`), in
   `/healthz` (`version`, `build.gitSha`) und im Paketnamen. Ein Build aus einem Arbeitsbaum mit

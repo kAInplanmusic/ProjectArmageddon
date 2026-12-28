@@ -19,17 +19,19 @@ function kurz(wert, fallback) {
   return typeof wert === 'string' && wert.length > 0 && wert.length <= 64 && !/[\0\n\r]/.test(wert) ? wert : fallback;
 }
 
-function paketVersion() {
+function paket() {
   try {
-    return kurz(JSON.parse(readFileSync(PAKET_URL, 'utf8')).version, 'unbekannt');
+    return JSON.parse(readFileSync(PAKET_URL, 'utf8'));
   } catch {
-    return 'unbekannt';
+    return {};
   }
 }
 
+const paketVersion = () => kurz(paket().version, 'unbekannt');
+
 /**
  * @param {{distDir?: string, cwd?: string}} [optionen]
- * @returns {{version: string, gitSha: string, bauzeit: string|null, quelle: 'dist/version.json'|'package.json'}}
+ * @returns {{version: string, codename: string|null, gitSha: string, bauzeit: string|null, quelle: 'dist/version.json'|'package.json'}}
  */
 export function leseBauinfo({ distDir = 'dist', cwd = process.cwd() } = {}) {
   try {
@@ -37,6 +39,7 @@ export function leseBauinfo({ distDir = 'dist', cwd = process.cwd() } = {}) {
     if (roh && typeof roh === 'object') {
       return {
         version: kurz(roh.version, paketVersion()),
+        codename: kurz(roh.codename, null),
         gitSha: kurz(roh.gitSha, 'unbekannt'),
         bauzeit: kurz(roh.bauzeit, null),
         quelle: 'dist/version.json',
@@ -45,5 +48,5 @@ export function leseBauinfo({ distDir = 'dist', cwd = process.cwd() } = {}) {
   } catch {
     // kein Build oder unlesbar: Rückfall auf package.json
   }
-  return { version: paketVersion(), gitSha: 'unbekannt', bauzeit: null, quelle: 'package.json' };
+  return { version: paketVersion(), codename: kurz(paket().codename, null), gitSha: 'unbekannt', bauzeit: null, quelle: 'package.json' };
 }
