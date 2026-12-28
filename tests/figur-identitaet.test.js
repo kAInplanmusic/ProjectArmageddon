@@ -226,7 +226,9 @@ test('Die 15 Figuren mit altem, wechselndem Bogen laufen jetzt als Gliederpuppe;
     assert.deepEqual(f.rollen.idle, [0, 1], `${key}: idle`);
     assert.equal(f.rollen.hocke, 2, `${key}: hocke`);
     assert.equal(f.rollen.luft, 3, `${key}: luft`);
-    assert.equal(f.rollen.treffer, undefined, `${key}: der alte Treffer-Frame bleibt draußen`);
+    // Der alte Treffer-Frame bleibt draußen: frei ist er nur mit dem neuen Bild vom 2026-12-28.
+    assert.equal(f.rollen.treffer, 5, `${key}: treffer`);
+    assert.match(e.herkunftZellen ?? '', /^treffer\b[^:]*: .*2026-12-28/, `${key}: Treffer ohne neues Bild`);
   }
 });
 

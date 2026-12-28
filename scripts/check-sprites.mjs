@@ -52,6 +52,7 @@ const SPLITTER_MIN_PX = 24;
 const FRAGMENTE_NORMAL = 3;
 /** Figuren, die laut Entwurf aus mehreren Teilen bestehen — mit eigener Obergrenze statt ohne Prüfung. */
 const FRAGMENTE_JE_FIGUR = Object.freeze({
+  'beasts/20_decay-spawn': 4, // freie Flammenzungen um die Figur
   'beasts/21_cosmic-meditate': 9, // kreisende Elementkugeln
   'datacult/20_buffer-flow-swarm': 13, // ein Schwarm aus Einzelfliegern, bei Treffern mit Funken
   'machina/20_grid-drifter-datastream': 6, // freie Wasserbänder und Tropfen

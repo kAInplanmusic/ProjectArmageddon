@@ -144,7 +144,9 @@
      0,
      1
     ],
-    "luft": 3
+    "luft": 3,
+    "treffer": 5,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -161,9 +163,11 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "walk": true
+     "walk": true,
+     "treffer": true,
+     "tod": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "walk": {
      "frei": true
@@ -177,7 +181,8 @@
      "jubeln": 5,
      "posieren": 7
     }
-   }
+   },
+   "herkunftZellen": "treffer, tod: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "beasts/11_ember-tails": {
    "aktion": "beasts/11_ember-tails__aktion.webp",
@@ -276,7 +281,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -294,14 +300,16 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "walk": true
+     "walk": true,
+     "treffer": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "walk": {
      "frei": true
     }
-   }
+   },
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "beasts/21_cosmic-meditate": {
    "aktion": "beasts/21_cosmic-meditate__aktion.webp",
@@ -520,7 +528,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -538,14 +547,16 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "walk": true
+     "walk": true,
+     "treffer": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "walk": {
      "frei": true
     }
-   }
+   },
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "datacult/11_synapse-streamer": {
    "aktion": "datacult/11_synapse-streamer__aktion.webp",
@@ -756,7 +767,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -774,9 +786,10 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "walk": true
+     "walk": true,
+     "treffer": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "walk": {
      "frei": true
@@ -789,7 +802,8 @@
      "jubeln": 5,
      "winken": 6
     }
-   }
+   },
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "machina/01_slasher-cyber-jax": {
    "aktion": "machina/01_slasher-cyber-jax__aktion.webp",
@@ -802,7 +816,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -820,9 +835,10 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "walk": true
+     "walk": true,
+     "treffer": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "walk": {
      "frei": true
@@ -835,7 +851,8 @@
      "jubeln": 5,
      "winken": 6
     }
-   }
+   },
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "machina/02_hydra-titan-mech": {
    "aktion": "machina/02_hydra-titan-mech__aktion.webp",
@@ -908,11 +925,13 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "idle": true
+     "idle": true,
+     "treffer": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Ruhezellen aus dem Seitenbild (2026-12-28); übrige Rollen wie am 2026-12-26 gesichtet"
-   }
+   },
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "machina/11_heavy-battery-moerser-bot": {
    "aktion": "machina/11_heavy-battery-moerser-bot__aktion.webp",
@@ -943,12 +962,14 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "luft": false
+     "luft": true,
+     "treffer": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
     "sperrgrund": "Strichreste (Sichtprüfung 2026-12-27)"
-   }
+   },
+   "herkunftZellen": "treffer, luft: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "machina/12_ordnance-rail-viper": {
    "aktion": "machina/12_ordnance-rail-viper__aktion.webp",
@@ -1036,7 +1057,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -1054,14 +1076,16 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "walk": true
+     "walk": true,
+     "treffer": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "walk": {
      "frei": true
     }
-   }
+   },
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "machina/22_overlord-kernel-panic": {
    "aktion": "machina/22_overlord-kernel-panic__aktion.webp",
@@ -1092,9 +1116,10 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "luft": false
+     "luft": true,
+     "treffer": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
     "sperrgrund": "andere Kleidung (Sichtprüfung 2026-12-27)"
    },
@@ -1105,7 +1130,8 @@
      "jubeln": 5,
      "winken": 6
     }
-   }
+   },
+   "herkunftZellen": "treffer, luft: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "pirates/00_captain-sven": {
    "aktion": "pirates/00_captain-sven__aktion.webp",
@@ -1556,14 +1582,15 @@
     "rollen": {
      "hocke": false,
      "idle": false,
-     "luft": false,
+     "luft": true,
      "tod": true,
-     "treffer": false,
+     "treffer": true,
      "walk": true
     },
-    "pruefer": "Agent am Kontaktbogen (2026-12-19), Gehzyklus gesichtet 2026-12-27; Freigabe des Gehzyklus durch den Auftraggeber 2026-12-27",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus und Tod-Zelle sind lesbar; die übrigen Rollen bleiben aus und fallen auf das Seitenbild mit prozeduraler Animation zurück"
-   }
+   },
+   "herkunftZellen": "treffer, luft: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "pixel/01_pyrofox-a": {
    "aktion": "pixel/01_pyrofox-a__aktion.webp",
@@ -1993,7 +2020,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -2011,9 +2039,10 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "walk": true
+     "walk": true,
+     "treffer": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "walk": {
      "frei": true
@@ -2026,7 +2055,8 @@
      "jubeln": 5,
      "winken": 6
     }
-   }
+   },
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "rodentia/02_vanguard-captain-rix": {
    "aktion": "rodentia/02_vanguard-captain-rix__aktion.webp",
@@ -2086,7 +2116,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -2104,9 +2135,10 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "walk": true
+     "walk": true,
+     "treffer": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "walk": {
      "frei": true
@@ -2119,7 +2151,8 @@
      "jubeln": 5,
      "winken": 6
     }
-   }
+   },
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "rodentia/11_grenadier-skitter": {
    "aktion": "rodentia/11_grenadier-skitter__aktion.webp",
@@ -2179,7 +2212,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -2197,9 +2231,10 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "walk": true
+     "walk": true,
+     "treffer": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "walk": {
      "frei": true
@@ -2214,7 +2249,8 @@
      "winken": 6,
      "posieren": 7
     }
-   }
+   },
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "rodentia/20_alchemage-nibble": {
    "aktion": "rodentia/20_alchemage-nibble__aktion.webp",
@@ -2227,7 +2263,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -2245,9 +2282,10 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "walk": true
+     "walk": true,
+     "treffer": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "walk": {
      "frei": true
@@ -2262,7 +2300,8 @@
      "winken": 6,
      "posieren": 7
     }
-   }
+   },
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "rodentia/21_technomancer-squeak": {
    "aktion": "rodentia/21_technomancer-squeak__aktion.webp",
@@ -2275,7 +2314,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -2293,9 +2333,10 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "walk": true
+     "walk": true,
+     "treffer": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "walk": {
      "frei": true
@@ -2308,7 +2349,8 @@
      "jubeln": 5,
      "winken": 6
     }
-   }
+   },
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "rodentia/22_grand-conduit-vex": {
    "aktion": "rodentia/22_grand-conduit-vex__aktion.webp",
@@ -2685,7 +2727,9 @@
      0,
      1
     ],
-    "luft": 3
+    "luft": 3,
+    "treffer": 5,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -2702,14 +2746,17 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "walk": true
+     "walk": true,
+     "treffer": true,
+     "tod": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "walk": {
      "frei": true
     }
-   }
+   },
+   "herkunftZellen": "treffer, tod: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "shinobi/22_vixen-kitsune": {
    "aktion": "shinobi/22_vixen-kitsune__aktion.webp",
@@ -2769,7 +2816,9 @@
      0,
      1
     ],
-    "luft": 3
+    "luft": 3,
+    "treffer": 5,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -2786,14 +2835,17 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "walk": true
+     "walk": true,
+     "treffer": true,
+     "tod": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "walk": {
      "frei": true
     }
-   }
+   },
+   "herkunftZellen": "treffer, tod: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "undead/01_grave-zombie-kauer": {
    "aktion": "undead/01_grave-zombie-kauer__aktion.webp",
@@ -2805,7 +2857,9 @@
      0,
      1
     ],
-    "luft": 3
+    "luft": 3,
+    "treffer": 5,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -2822,14 +2876,17 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "walk": true
+     "walk": true,
+     "treffer": true,
+     "tod": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "walk": {
      "frei": true
     }
-   }
+   },
+   "herkunftZellen": "treffer, tod: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "undead/02_grim-reaper-silas": {
    "aktion": "undead/02_grim-reaper-silas__aktion.webp",
@@ -3235,7 +3292,9 @@
      0,
      1
     ],
-    "luft": 3
+    "luft": 3,
+    "treffer": 5,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -3250,7 +3309,9 @@
    "gehenOk": 8,
    "identitaet": {
     "rollen": {
-     "walk": true
+     "walk": true,
+     "treffer": true,
+     "tod": true
     },
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "freigabe": "geprueft",
@@ -3258,8 +3319,9 @@
     "walk": {
      "frei": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen"
-   }
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen"
+   },
+   "herkunftZellen": "treffer, tod: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "xeno/10_drone-theta": {
    "aktion": "xeno/10_drone-theta__aktion.webp",
@@ -3347,7 +3409,9 @@
      0,
      1
     ],
-    "luft": 3
+    "luft": 3,
+    "treffer": 5,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -3364,9 +3428,11 @@
     "freigabe": "geprueft",
     "grundlage": "sichtpruefung",
     "rollen": {
-     "walk": true
+     "walk": true,
+     "treffer": true,
+     "tod": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
     "grund": "Gehzyklus als Gliederpuppe aus dem Seitenbild (figuren-puppe.py), Körper in jedem Frame gleich",
     "walk": {
      "frei": true
@@ -3379,7 +3445,8 @@
      "jubeln": 5,
      "winken": 6
     }
-   }
+   },
+   "herkunftZellen": "treffer, tod: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
   },
   "xeno/20_harbinger-zeta": {
    "aktion": "xeno/20_harbinger-zeta__aktion.webp",

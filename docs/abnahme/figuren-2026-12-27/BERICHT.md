@@ -67,3 +67,13 @@ Der Recon-Luchs bekam seine Ruhezellen ohne Bild-KI aus dem Seitenbild. Der Gang
 bewegt der Code am Seitenbild, weil jeder Versuch Beine erfand. Harbingers Kugeln fehlen in Hocke, Treffer und Niederlage.
 
 ![Ruhe, Atem, Hocke, Sprung, Landung, Treffer, Niederlage](blaetter-2026-12-28.jpg)
+
+## Nachtrag 2026-12-28 (2): Treffer, Niederlage und Sprung
+
+29 Posen für 20 Figuren (Runware FLUX.1-Kontext-dev, `figuren-zellen.py`): Treffer für 20, Niederlage für 6, Sprung für 3. Das Skript
+ersetzt nur diese Felder; Gang, Hocke, Ruhe und die übrigen Sperren bleiben. Je Zeile: Seitenbild, Treffer, danach Niederlage oder Sprung.
+
+Weiter ohne eigenes Bild: Treffer und Niederlage der Ordnance Rail-Viper (eingemalte Explosion, fehlende Ketten), Hocke des
+Vortex-Grabbers (Versuch ging nicht in die Knie). Dort bewegt der Code das Seitenbild. Vom Runware-Guthaben (1,32 $) sind rund 0,20 $ übrig.
+
+![Seitenbild, Treffer, Niederlage oder Sprung](treffer-niederlage-2026-12-28.jpg)
