@@ -46,6 +46,8 @@ def main():
     pfad = ASSETS / 'sprite-sheets/manifest.json'
     m = json.loads(pfad.read_text())
     for f, e in m['figuren'].items():
+        if '2026-12-27' not in e.get('zustandRollen', {}).get('pruefer', '2026-12-27'):
+            continue  # später neu eingesetzt (figuren-viererbild.py)
         e.pop('zustandRollen', None)
         if f in FREI:
             e['zustandRollen'] = {'geprueft': True, 'pruefer': 'Agent am Sichtungsbogen (2026-12-27)',

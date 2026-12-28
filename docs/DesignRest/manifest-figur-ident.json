@@ -6358,7 +6358,8 @@
     ],
     "luft": 3,
     "treffer": 5,
-    "tod": 7
+    "tod": 7,
+    "hocke": 2
    },
    "gehen": [
     0,
@@ -6409,6 +6410,13 @@
       ],
       "frei": false,
       "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
+     },
+     "hocke": {
+      "zellen": [
+       2
+      ],
+      "frei": true,
+      "grund": "Bild seit 2026-12-28."
      }
     },
     "rueckfall": "seitenbild+prozedur"
