@@ -225,6 +225,22 @@ jobs:
           npm run build
           node scripts/release/paket.mjs
 
+      # Container-Abbild desselben Stands: bauen, kurz starten, prüfen, als Datei ablegen.
+      # Es geht in keine Registry; laden mit `docker load -i <datei>`.
+      - name: Container-Abbild bauen, prüfen und speichern
+        run: |
+          version=$(node -p "require('./package.json').version")
+          docker build \
+            --build-arg PA_GIT_SHA="$(git rev-parse HEAD)" \
+            --build-arg SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" \
+            -t "projectarmageddon:$version" .
+          docker run -d --name pa-probe -p 127.0.0.1:3000:3000 "projectarmageddon:$version"
+          node scripts/release/smoke.mjs --url http://127.0.0.1:3000 --version "$version" --frist 90
+          docker rm -f pa-probe
+          datei="release/projectarmageddon-$version-abbild.tar.gz"
+          docker save "projectarmageddon:$version" | gzip -n > "$datei"
+          (cd release && sha256sum "$(basename "$datei")" > "$(basename "$datei").sha256")
+
       - name: Release-Paket ablegen
         uses: actions/upload-artifact@v4
         with:

@@ -54,6 +54,10 @@ test('Client: Kurztext für den Menü-Fuß', () => {
   );
   assert.equal(bauinfoText({ version: '0.9.0', gitSha: '2413c4f928bc', geaendert: true, bauzeit: null }), 'v0.9.0 · 2413c4f+');
   assert.equal(bauinfoText({ version: '0.9.0', gitSha: 'unbekannt', bauzeit: 'kaputt' }), 'v0.9.0 · unbekannt');
+  assert.equal(
+    bauinfoText({ version: '0.100.1', codename: 'Baalbek', gitSha: '2413c4f928bc', geaendert: false, bauzeit: null }),
+    'v0.100.1 „Baalbek“ · 2413c4f',
+  );
   // In Node (ohne Build-Ersetzung) ist die Kennung ein Platzhalter, kein Absturz.
   assert.equal(BAUINFO.version, 'unbekannt');
 });
@@ -69,13 +73,13 @@ test('Server: liest dist/version.json, sonst package.json; Fremdinhalt wird nich
   const ordner = mkdtempSync(join(tmpdir(), 'pa-bauinfo-srv-'));
   try {
     assert.deepEqual(leseBauinfo({ cwd: ordner }), {
-      version: PAKET.version, gitSha: 'unbekannt', bauzeit: null, quelle: 'package.json',
+      version: PAKET.version, codename: PAKET.codename, gitSha: 'unbekannt', bauzeit: null, quelle: 'package.json',
     });
     mkdirSync(join(ordner, 'dist'));
     writeFileSync(join(ordner, 'dist', 'version.json'),
       JSON.stringify({ version: '0.9.0', gitSha: 'abc123def456', bauzeit: '2026-11-04T00:00:00.000Z' }));
     assert.deepEqual(leseBauinfo({ cwd: ordner }), {
-      version: '0.9.0', gitSha: 'abc123def456', bauzeit: '2026-11-04T00:00:00.000Z', quelle: 'dist/version.json',
+      version: '0.9.0', codename: null, gitSha: 'abc123def456', bauzeit: '2026-11-04T00:00:00.000Z', quelle: 'dist/version.json',
     });
     writeFileSync(join(ordner, 'dist', 'version.json'), JSON.stringify({ version: 'x'.repeat(500), gitSha: 'a\nb' }));
     const fremd = leseBauinfo({ cwd: ordner });

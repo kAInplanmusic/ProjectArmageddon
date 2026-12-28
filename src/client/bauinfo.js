@@ -15,13 +15,13 @@ export const BAUINFO = typeof __PA_BAUINFO__ !== 'undefined'
   : { version: 'unbekannt', gitSha: 'unbekannt', geaendert: null, bauzeit: null };
 
 /**
- * Kurztext für den Menü-Fuß, z. B. `v0.9.0 · 2413c4f · 2026-11-04 12:00 UTC`.
+ * Kurztext für den Menü-Fuß, z. B. `v0.100.1 „Baalbek“ · 2413c4f · 2026-11-04 12:00 UTC`.
  *
- * @param {{version?: string, gitSha?: string, geaendert?: boolean|null, bauzeit?: string|null}} info
+ * @param {{version?: string, codename?: string|null, gitSha?: string, geaendert?: boolean|null, bauzeit?: string|null}} info
  * @returns {string}
  */
 export function bauinfoText(info = BAUINFO) {
-  const teile = [`v${info?.version ?? 'unbekannt'}`];
+  const teile = [`v${info?.version ?? 'unbekannt'}${info?.codename ? ` „${info.codename}“` : ''}`];
   const sha = String(info?.gitSha ?? 'unbekannt');
   teile.push(sha === 'unbekannt' ? sha : sha.slice(0, 7) + (info?.geaendert ? '+' : ''));
   const zeit = info?.bauzeit ? new Date(info.bauzeit) : null;
@@ -36,7 +36,7 @@ export function zeigeBauinfo(doc = globalThis.document) {
   const el = doc?.getElementById?.('bauinfo');
   if (!el) return;
   el.textContent = bauinfoText();
-  el.title = `Build ${BAUINFO.version}, Git ${BAUINFO.gitSha}${BAUINFO.bauzeit ? `, gebaut ${BAUINFO.bauzeit}` : ''}`;
+  el.title = `Build ${BAUINFO.version}${BAUINFO.codename ? ` „${BAUINFO.codename}“` : ''}, Git ${BAUINFO.gitSha}${BAUINFO.bauzeit ? `, gebaut ${BAUINFO.bauzeit}` : ''}`;
 }
 
 // Eigener Einstieg aus index.html (`<script type="module">`, läuft nach dem Parsen des DOM).

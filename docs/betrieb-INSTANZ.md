@@ -533,3 +533,28 @@ Belege (echter Lauf gegen Hetzner, 2026-11-10, Mock-Tests getrennt in tests/lang
 iPhone-Klickfolge: GitHub-App/Browser, Repo, Settings, Secrets and variables, Actions, New repository secret `HCLOUD_TOKEN` (Wert selbst eintragen), optional Variable `PA_DOMAIN`; dann Actions, "server-hochfahren", Run workflow, Modus `hochfahren`.
 
 Offene Punkte: Web-Zugang www (Option D, docs/zugang-www.md) ist gebaut und Mock-getestet, aber nicht auf Cloudflare ausgeführt; Token liegt während der Laufzeit im Server-RAM; Abbild-Dauer wächst mit Datenmenge.
+
+## 11. Einmaliger Bildlauf auf Vast (2026-12-28)
+
+Auftrag des Auftraggebers vom 2026-12-28: „vast nehmen für restlichen fotos“. Kein Dauerbetrieb, keine Verbindung zum Spielserver;
+bezahlt aus dem vorhandenen Vast-Guthaben (kein Nachladen).
+
+| Angabe (§5, §7) | Wert |
+|---|---|
+| Name, Zweck | `pa-bildlauf`: fehlende Aktionsblätter erzeugen (`Qwen/Qwen-Image-Edit-2509`, Apache-2.0) |
+| Besitzer | Auftraggeber (Vast-Konto) |
+| Hardware | 1 × RTX A6000 (48 GB), Angebot 55352148, Utah, US, 120 GB Platte |
+| Preis pro Stunde | 0,398 $ (Vast-Angebot am 2026-12-28), Datenverkehr 0,0026 $/GB ein, 0,0039 $/GB aus |
+| Höchstdauer | 2 h |
+| Worst Case | 2 h × 0,398 $ = 0,80 $, dazu rund 60 GB Modell-Download = 0,16 $; zusammen unter 1,00 $ |
+| Abschaltung auf dem Knoten (§5 Punkt 2) | Wächter im Startskript: löscht die Instanz nach 2 h oder nach 30 min ohne Auftrag |
+| Zweite Frist außerhalb (§7) | geplante Aufgabe der Claude-Sitzung: löscht die Instanz spätestens 2 h 10 min nach dem Start |
+
+**Ergebnis (2026-12-28): kein Bild.** Drei Instanzen nacheinander, alle gelöscht; laut Vast-API läuft keine mehr. Abgebucht rund 0,98 $,
+Restguthaben 9,21 $.
+
+1. 68589164: der Tunnel für die Aufträge kam nicht zustande (nach rund 10 min gelöscht).
+2. 68590546: der Modell-Download scheiterte an einem veralteten Brotli-Paket (sofort gelöscht).
+3. 68591404: hat sich selbst gelöscht, während die Claude-Sitzung neu startete; das Protokoll mit den Bildern ging mit ihr verloren.
+
+Vor einem weiteren Lauf: Die Ergebnisse müssen laufend abgeholt werden, neue Rechnung nach §7, Freigabe des Auftraggebers.

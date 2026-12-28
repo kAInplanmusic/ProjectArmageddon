@@ -16,6 +16,26 @@ export const GRAB_FUSS = PLAYER_HALF_HEIGHT;
 /** Höchstzahl der Grabsteine je Partie. */
 export const MAX_GRAEBER = 24;
 
+/** Gemalte Grabsteine (drei Varianten) und ihr gemeinsamer Maßstab: Bildpixel → Weltpixel. */
+const BILDER = [
+  new URL('./assets/design/grabsteine/g0.webp', import.meta.url).href,
+  new URL('./assets/design/grabsteine/g1.webp', import.meta.url).href,
+  new URL('./assets/design/grabsteine/g2.webp', import.meta.url).href,
+];
+const BILD_MASSSTAB = 0.19;
+let geladen = null;
+
+/** Variante je Figur: stabil über die Partie, ohne Zufall. */
+export const grabVariante = (entityId) => Math.abs(Math.trunc(Number(entityId)) || 0) % BILDER.length;
+
+/** Das Bild der Variante, sobald es da ist; in Node (ohne `Image`) und vorher `null`. */
+function grabBild(entityId) {
+  if (typeof Image === 'undefined') return null;
+  geladen ??= BILDER.map((url) => { const bild = new Image(); bild.src = url; return bild; });
+  const bild = geladen[grabVariante(entityId)];
+  return bild.complete && bild.naturalWidth > 0 ? bild : null;
+}
+
 /** Liste der Gräber einer Partie: je Figur höchstens einer. */
 export class Graeber {
   #liste = [];
@@ -43,6 +63,14 @@ export function zeichneGraeber(ctx, graeber) {
   for (const g of graeber?.liste ?? []) {
     ctx.save();
     ctx.translate(g.x, g.y);
+    const bild = grabBild(g.id);
+    if (bild) {
+      const w = bild.naturalWidth * BILD_MASSSTAB;
+      const h = bild.naturalHeight * BILD_MASSSTAB;
+      ctx.drawImage(bild, -w / 2, -h, w, h);
+      ctx.restore();
+      continue;
+    }
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#1c2228';
     ctx.fillStyle = '#9aa2a8';

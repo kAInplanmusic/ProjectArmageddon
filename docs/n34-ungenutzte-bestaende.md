@@ -1,5 +1,10 @@
 # N-34 – Ungenutzte Bestände: Referenz-Liste (Stand 2026-11-12)
 
+## Nachtrag 2026-12-28
+
+Intro-Video (`design/intro-granate.mp4`, `src/client/intro.js`) und die drei Grabsteine (`design/grabsteine/`, `grabsteinBild.js`) sind
+auf Wunsch des Auftraggebers eingebunden. Die Logo-Vorlagen sind die Quelle von `public/logo.webp`.
+
 ## Entscheidungsgrundlage
 
 **ENTSCHEIDUNGEN-2026-11-11, Punkt 4:** "N-34 ungenutzte Bestände als Referenz kennzeichnen, nichts löschen."
