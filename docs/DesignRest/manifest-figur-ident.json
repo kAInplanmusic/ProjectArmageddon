@@ -321,7 +321,9 @@
      0,
      1
     ],
-    "luft": 3
+    "luft": 3,
+    "treffer": 5,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -365,6 +367,20 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
+     },
+     "tod": {
+      "zellen": [
+       7
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -565,7 +581,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -616,6 +633,13 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -1075,7 +1099,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -1126,6 +1151,13 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -1576,7 +1608,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -1627,6 +1660,13 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -1654,7 +1694,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -1705,6 +1746,13 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -2157,7 +2205,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -2208,6 +2257,13 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -3901,7 +3957,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -3952,6 +4009,13 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -4064,7 +4128,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -4115,6 +4180,13 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -4227,7 +4299,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -4278,6 +4351,13 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -4306,7 +4386,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -4357,6 +4438,13 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -4385,7 +4473,8 @@
      1
     ],
     "luft": 3,
-    "tod": 7
+    "tod": 7,
+    "treffer": 5
    },
    "gehen": [
     0,
@@ -4436,6 +4525,13 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -5146,7 +5242,9 @@
      0,
      1
     ],
-    "luft": 3
+    "luft": 3,
+    "treffer": 5,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -5190,6 +5288,20 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
+     },
+     "tod": {
+      "zellen": [
+       7
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -5301,7 +5413,9 @@
      0,
      1
     ],
-    "luft": 3
+    "luft": 3,
+    "treffer": 5,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -5345,6 +5459,20 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
+     },
+     "tod": {
+      "zellen": [
+       7
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -5371,7 +5499,9 @@
      0,
      1
     ],
-    "luft": 3
+    "luft": 3,
+    "treffer": 5,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -5415,6 +5545,20 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
+     },
+     "tod": {
+      "zellen": [
+       7
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -6212,7 +6356,9 @@
      0,
      1
     ],
-    "luft": 3
+    "luft": 3,
+    "treffer": 5,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -6249,6 +6395,20 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
+     },
+     "tod": {
+      "zellen": [
+       7
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -6449,7 +6609,9 @@
      0,
      1
     ],
-    "luft": 3
+    "luft": 3,
+    "treffer": 5,
+    "tod": 7
    },
    "gehen": [
     0,
@@ -6493,6 +6655,20 @@
       ],
       "frei": true,
       "grund": "Gliederpuppe aus dem Seitenbild (2026-12-27)."
+     },
+     "treffer": {
+      "zellen": [
+       5
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
+     },
+     "tod": {
+      "zellen": [
+       7
+      ],
+      "frei": false,
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      }
     },
     "rueckfall": "seitenbild+prozedur"
@@ -6517,11 +6693,12 @@
    "aktion": "xeno/20_harbinger-zeta__aktion.webp",
    "zustand": "xeno/20_harbinger-zeta__zustand.webp",
    "rollen": {
+    "hocke": 2,
     "idle": [
      0,
      1
     ],
-    "luft": 2,
+    "luft": 3,
     "tod": 7,
     "treffer": 5
    },
@@ -6551,7 +6728,7 @@
        2
       ],
       "frei": false,
-      "grund": "Nicht freigegeben."
+      "grund": "Bild seit 2026-12-28; Freigabe steht im Manifest."
      },
      "idle": {
       "zellen": [
