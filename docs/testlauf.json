@@ -4,9 +4,9 @@
     "bestanden": 3593,
     "rot": 0,
     "uebersprungen": 1,
-    "dateien": 437,
+    "dateien": 438,
     "datum": "2026-12-28",
-    "commit": "75092da"
+    "commit": "47f9ef8"
   },
   "e2e": {
     "tests": 454,

@@ -54,9 +54,11 @@ const FRAGMENTE_NORMAL = 3;
 const FRAGMENTE_JE_FIGUR = Object.freeze({
   'beasts/21_cosmic-meditate': 9, // kreisende Elementkugeln
   'datacult/20_buffer-flow-swarm': 13, // ein Schwarm aus Einzelfliegern, bei Treffern mit Funken
+  'machina/20_grid-drifter-datastream': 6, // freie Wasserbänder und Tropfen
   'machina/21_proxy-glitch-hack': 7, // schwebende Hologrammtafeln
   'shinobi/21_talisman-sorcerer-jun': 5, // schwebende Talismane und Zettel
   'shinobi/11_rauch-meister-genzi': 5, // Rauch und Trümmer bei Treffer und Niederlage
+  'xeno/20_harbinger-zeta': 6, // schwebende Kugeln neben der Figur
   'xeno/22_null-entity-quark': 8, // schwebende Splitter
 });
 // Absichtlich dasselbe Blatt in zwei Fraktionen: pixel/00_nullpointer-exception

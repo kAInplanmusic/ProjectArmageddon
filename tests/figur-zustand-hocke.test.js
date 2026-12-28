@@ -37,12 +37,12 @@ function landung(typ, blatt) {
 
 // ---------------------------------------------------------------- A06: Bestand
 
-test('A06: genau die 9 dokumentierten Figuren haben keine Hockrolle (Nicht-Zweibeiner, dazu der Vortex-Grabber: sein neues Blatt hat kein Hockbild), der Vorschlag nennt dieselbe Liste', () => {
+test('A06: genau die 8 dokumentierten Figuren haben keine Hockrolle (Nicht-Zweibeiner, dazu der Vortex-Grabber: sein neues Blatt hat kein Hockbild), der Vorschlag nennt dieselbe Liste', () => {
   const fehlt = Object.entries(manifest.figuren)
     .filter(([, e]) => !e.rollen?.hocke)
     .map(([k]) => k)
     .sort();
-  assert.equal(fehlt.length, 9);
+  assert.equal(fehlt.length, 8);
   assert.deepEqual(fehlt, [...vorschlag.fehlendeHocke].sort());
   for (const [k, e] of Object.entries(manifest.figuren)) {
     if (!fehlt.includes(k)) assert.ok(Number.isInteger(e.rollen.hocke), `${k} hat eine Hocke-Zelle`);

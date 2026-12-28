@@ -162,7 +162,9 @@ function eintragFuer(id) {
 
 test('Ohne Sichtprüfung bleibt der Beinenzyklus bei Nicht-Zweibeinern gesperrt', () => {
   for (const id of ['heavy-battery-moerser-bot', 'pikamon', 'blowpipe-koga', 'drone-theta', 'storm-talon']) {
-    const f = freigabeFuer(jeId.get(id), eintragFuer(id));
+    // Drone Theta ist seit 2026-12-28 gesichtet: hier zählt ihr Eintrag ohne diese Sichtung.
+    const eintrag = id === 'drone-theta' ? { ...eintragFuer(id), identitaet: undefined } : eintragFuer(id);
+    const f = freigabeFuer(jeId.get(id), eintrag);
     assert.equal(f.gehen, null, `${id}: Gehzyklus trotz ${jeId.get(id).morphologie}`);
     assert.equal(f.freigabe, 'ungeprueft', id);
     // Fallback: keine Rolle → Seitenbild + Prozedur, kein Ersatzframe.
@@ -228,12 +230,13 @@ test('Die 15 Figuren mit altem, wechselndem Bogen laufen jetzt als Gliederpuppe;
   }
 });
 
-test('Schwebende mit wechselndem Bogen zeigen weder Ruhe noch Hocke, Sprung oder Gang (Sichtung 2026-12-27)', () => {
-  for (const key of ['machina/20_grid-drifter-datastream', 'xeno/20_harbinger-zeta']) {
+test('Schwebende mit neuem Blatt (2026-12-28): Ruhe, Sprung, Treffer und Niederlage frei, Gang gesperrt', () => {
+  for (const key of ['machina/20_grid-drifter-datastream', 'xeno/20_harbinger-zeta', 'xeno/10_drone-theta']) {
     const c = CHARACTERS.find(x => `${x.faction}/${x.sprite.replace(/\.png$/, '')}` === key);
     const f = freigabeFuer(c, manifest.figuren[key]);
+    assert.match(manifest.figuren[key].herkunft, /2026-12-28/, `${key}: das alte Blatt darf nicht zurückkommen`);
     assert.equal(f.gehen, null, `${key}: walk`);
-    for (const rolle of ['idle', 'hocke', 'luft']) assert.equal(f.rollen[rolle], undefined, `${key}: ${rolle}`);
+    for (const rolle of ['idle', 'luft', 'treffer', 'tod']) assert.notEqual(f.rollen[rolle], undefined, `${key}: ${rolle}`);
   }
 });
 

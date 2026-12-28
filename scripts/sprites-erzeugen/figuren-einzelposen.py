@@ -4,7 +4,7 @@
 Aufruf: python3 scripts/sprites-erzeugen/figuren-einzelposen.py ORDNER FIGUR FRONT.png
         FRONT = „-“: nur das Aktionsblatt aus basis, hocke, luft, treffer, tod; Porträts, Seitenbild und Emotionen bleiben.
 ORDNER enthält je Pose eine PNG: basis (Seitenansicht), hocke, luft, treffer, tod, gang1–4 und die acht Emotionen;
-plan.json nennt {"aus": {"pose": "andere Pose als Vorlage"}, "nurHaupt": [Posen, bei denen nur die größte Fläche zählt], "ohne": [Rollen ohne Bild → prozedural], "spiegeln": [...], "drehen": {"pose": Grad}, "gesperrt": [Emotionen], "hocke": bool, "skala": {"pose": Faktor}}.
+plan.json nennt {"aus": {"pose": "andere Pose als Vorlage"}, "nurHaupt": [Posen, bei denen nur die größte Fläche zählt], "ohne": [Rollen ohne Bild → prozedural], "spiegeln": [...], "drehen": {"pose": Grad}, "gesperrt": [Emotionen], "hocke": bool, "skala": {"pose": Faktor}, "herkunft": "…", "pruefer": "…"}.
 Der Gehzyklus bleibt gesperrt: Einzelposen ergeben keinen sauberen Schritt, das Spiel bewegt das Seitenbild.
 """
 import json, sys
@@ -106,8 +106,8 @@ def main():
         p = ASSETS / pfad; m = json.loads(p.read_text()); aendern(m)
         p.write_text(json.dumps(m, indent=einzug, ensure_ascii=False) + '\n')
 
-    wie = 'Together FLUX.1-kontext-pro, 2026-12-27 (figuren-einzelposen.py)'
-    pruefer = 'Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen'
+    wie = plan.get('herkunft', 'Together FLUX.1-kontext-pro, 2026-12-27 (figuren-einzelposen.py)')
+    pruefer = plan.get('pruefer', 'Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen')
 
     def seiten(m): m['figures'][f'{figur}.png']['anchor']['x'] = fusspunkt(seite)
 
