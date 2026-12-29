@@ -1,3 +1,4 @@
 # Freigegebene Releases: <Tag> <voller Commit auf main>. Der Workflow „Release setzen“ legt fehlende Tags an und baut
 # Paket und Abbild. Eine neue Zeile kommt nur auf ausdrücklichen Auftrag dazu (docs/deploy-plan.md Abschnitt 3).
 v0.100.1 87be8d074c996f45ba198c16ebd4c57cf024d638
+v0.100.2 9e16c7eaf630660f53c8694079f37f2727ca5983
