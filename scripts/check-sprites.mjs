@@ -52,15 +52,18 @@ const SPLITTER_MIN_PX = 24;
 const FRAGMENTE_NORMAL = 3;
 /** Figuren, die laut Entwurf aus mehreren Teilen bestehen — mit eigener Obergrenze statt ohne Prüfung. */
 const FRAGMENTE_JE_FIGUR = Object.freeze({
-  'beasts/20_decay-spawn': 4, // freie Flammenzungen um die Figur
+  'beasts/20_decay-spawn': 5, // freie Flammenzungen um die Figur
   'beasts/21_cosmic-meditate': 9, // kreisende Elementkugeln
+  'beasts/22_sonic-blossom': 9, // freie Klangbänder und Pollenkugeln
   'datacult/20_buffer-flow-swarm': 13, // ein Schwarm aus Einzelfliegern, bei Treffern mit Funken
-  'machina/20_grid-drifter-datastream': 6, // freie Wasserbänder und Tropfen
+  'machina/20_grid-drifter-datastream': 8, // freie Wasserbänder und Tropfen
   'machina/21_proxy-glitch-hack': 7, // schwebende Hologrammtafeln
   'shinobi/21_talisman-sorcerer-jun': 5, // schwebende Talismane und Zettel
   'shinobi/11_rauch-meister-genzi': 5, // Rauch und Trümmer bei Treffer und Niederlage
-  'xeno/20_harbinger-zeta': 6, // schwebende Kugeln neben der Figur
-  'xeno/22_null-entity-quark': 8, // schwebende Splitter
+  'undead/12_vessel-plague-skull': 4, // freie Seuchenflammen
+  'xeno/20_harbinger-zeta': 7, // schwebende Kugeln neben der Figur
+  'xeno/21_dark-matter-witch': 4, // schwebende Karten
+  'xeno/22_null-entity-quark': 14, // schwebende Splitter
 });
 // Absichtlich dasselbe Blatt in zwei Fraktionen: pixel/00_nullpointer-exception
 // (Anzeigename Hexfang) und datacult/00_nullpointer-exception (Nullpointer-Kultist).

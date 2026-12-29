@@ -160,6 +160,6 @@ test('Vorgabe: ungeprüfte Blätter werden nicht gezeigt, die Figuren nutzen das
   expect(alle.filter(f => !f.geprueft && f.blatt), 'kein ungeprüftes Blatt im Spiel').toEqual([]);
   // Drone Theta lädt sein neues Blatt samt Emotionen, und die freigegebenen Zustandsposen sind geladen.
   expect(alle.find(f => f.id === 'drone-theta'), 'Drone Theta mit Blatt und Emotionen').toMatchObject({ blatt: true, emotion: true });
-  expect(alle.filter(f => f.pose).length).toBe(49);
+  expect(alle.filter(f => f.pose).length).toBe(81);
   expect(fehler).toEqual([]);
 });

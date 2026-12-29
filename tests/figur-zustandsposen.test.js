@@ -33,7 +33,9 @@ test('Manifest: freigegebene Zellen passen zur Rolle, Wasser-Zellen (1 bis 3) si
     figuren += 1;
     for (const [rolle, zelle] of Object.entries(e.zustandRollen.zellen)) assert.equal(zelle, soll[rolle], `${k}: ${rolle}`);
   }
-  assert.equal(figuren, 49);
+  assert.equal(figuren, 81);
+  // Seit 2026-12-28 hat jede Figur alle vier Posen.
+  for (const [k, e] of Object.entries(manifest.figuren)) assert.deepEqual(Object.keys(e.zustandRollen.zellen).sort(), Object.keys(soll).sort(), k);
 });
 
 test('Sieger wechselt zwischen Jubeln, Winken und Posieren; untergetaucht ruft nur, wer nicht am Zug ist', () => {

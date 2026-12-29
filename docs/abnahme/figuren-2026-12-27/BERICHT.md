@@ -77,3 +77,16 @@ Weiter ohne eigenes Bild: Treffer und Niederlage der Ordnance Rail-Viper (eingem
 Vortex-Grabbers (Versuch ging nicht in die Knie). Dort bewegt der Code das Seitenbild. Vom Runware-Guthaben (1,32 $) sind rund 0,20 $ übrig.
 
 ![Seitenbild, Treffer, Niederlage oder Sprung](treffer-niederlage-2026-12-28.jpg)
+
+## Nachtrag 2026-12-28 (3): alle Hilferuf- und Siegerposen
+
+236 Zellen für 58 Figuren (CometAPI `gemini-nano-banana-3`, `figuren-viererbild.py`): 232 in den Zustandsbögen (Hilferuf im Wasser,
+Jubeln, Winken, Posieren), dazu Treffer, Niederlage und Sprung der Ordnance Rail-Viper und die Hocke des Vortex-Grabbers.
+Damit haben alle 81 Figuren alle vier Zustandsposen, und jeder Zweibeiner hat ein Hockbild. Bei diesen 58 Figuren kommen alle vier
+Posen aus demselben Bild; ältere Zellen ohne Waffe oder Schild sind ersetzt, sonst verschwände die Waffe in der Siegerschleife.
+
+Verworfen: Panzer mit angemalten Armen, ein Einzelkäfer statt des Schwarms und Gehzyklen für Recon-Luchs, Storm-Talon und
+Synapse-Streamer (vier fast gleiche Phasen). Ohne Gehzyklus bleiben 19 Figuren: die meisten schweben, rollen oder schlängeln.
+Dort bewegt der Code das Seitenbild, ebenso bei der Ruhepose der Nullpointer-Exception.
+
+![Seitenbild, Hilferuf, Jubeln, Winken, Posieren](zustandsposen-2026-12-28.jpg)
