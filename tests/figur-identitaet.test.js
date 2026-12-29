@@ -232,13 +232,24 @@ test('Die 15 Figuren mit altem, wechselndem Bogen laufen jetzt als Gliederpuppe;
   }
 });
 
-test('Schwebende mit neuem Blatt (2026-12-28): Ruhe, Sprung, Treffer und Niederlage frei, Gang gesperrt', () => {
+test('Schwebende mit neuem Blatt (2026-12-28): Ruhe, Sprung, Treffer und Niederlage frei, Gang nur mit neuem Bogen (2026-12-29)', () => {
   for (const key of ['machina/20_grid-drifter-datastream', 'xeno/20_harbinger-zeta', 'xeno/10_drone-theta']) {
     const c = CHARACTERS.find(x => `${x.faction}/${x.sprite.replace(/\.png$/, '')}` === key);
     const f = freigabeFuer(c, manifest.figuren[key]);
     assert.match(manifest.figuren[key].herkunft, /2026-12-28/, `${key}: das alte Blatt darf nicht zurückkommen`);
-    assert.equal(f.gehen, null, `${key}: walk`);
+    assert.equal(f.gehen?.length, 8, `${key}: walk`);
+    assert.match(manifest.figuren[key].herkunftZellen, /walk: .*2026-12-29/, `${key}: der alte Gang hatte Beine`);
     for (const rolle of ['idle', 'luft', 'treffer', 'tod']) assert.notEqual(f.rollen[rolle], undefined, `${key}: ${rolle}`);
+  }
+});
+
+test('Vollständig: Jede Figur hat Gang, Ruhe, Sprung, Treffer und Niederlage, jeder Zweibeiner auch die Hocke', () => {
+  for (const c of CHARACTERS) {
+    const key = `${c.faction}/${c.sprite.replace(/\.png$/, '')}`;
+    const f = freigabeFuer(c, manifest.figuren[key]);
+    assert.equal(f.gehen?.length, 8, `${key}: walk`);
+    for (const rolle of ['idle', 'luft', 'treffer', 'tod']) assert.notEqual(f.rollen[rolle], undefined, `${key}: ${rolle}`);
+    if (identitaetsRegeln(c).beine === 2) assert.notEqual(f.rollen.hocke, undefined, `${key}: hocke`);
   }
 });
 
