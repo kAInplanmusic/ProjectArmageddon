@@ -90,3 +90,15 @@ Synapse-Streamer (vier fast gleiche Phasen). Ohne Gehzyklus bleiben 19 Figuren: 
 Dort bewegt der Code das Seitenbild, ebenso bei der Ruhepose der Nullpointer-Exception.
 
 ![Seitenbild, Hilferuf, Jubeln, Winken, Posieren](zustandsposen-2026-12-28.jpg)
+
+## Nachtrag 2026-12-29: Bewegung für die letzten 19 Figuren
+
+Kurze Videos aus dem Seitenbild (CometAPI `grok-imagine-video-1.5`, zwei Sekunden), daraus je acht Bilder (`figuren-gangvideo.py`).
+Luchs, Adler, Spinne und Plague-Skull gehen, die Schlangen winden sich, der Schwarm schlägt mit den Flügeln, Schwebende und Fahrzeuge
+bewegen Gewand, Schweif, Rauch oder Fahrwerk. Bei neun Figuren ohne Schritt pendelt die Bewegung, damit das Ende nicht springt.
+Die Ruhe der Nullpointer-Exception kommt aus ihrem Seitenbild. Damit fehlt keiner Figur mehr ein Bild, das das Spiel abfragt.
+
+Hinweise zur Sichtabnahme: Einige Figuren sind im Gang rund 10 % kleiner als im Stand, weil sie in Bewegung breiter sind. Der
+Mörser-Bot fährt ohne den Strahl seines Seitenbilds. Kosten: 21 Videos, rund 2,90 $.
+
+![Seitenbild und die acht Gangbilder](gang-2026-12-29.jpg)

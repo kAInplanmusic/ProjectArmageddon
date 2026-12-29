@@ -56,12 +56,13 @@ for (const [schluessel, zelle] of Object.entries(ERWARTET)) {
 // mit prozeduraler Animation zurück. Bauplan und Gesicht wie in `CHARACTERS` (quadruped/tier).
 const HEXFANG = Object.freeze({ morphologie: 'quadruped', identitaet: { gesicht: 'tier' } });
 
-test('pixel/00_nullpointer-exception: Treffer, Sprung, Tod und Gehzyklus; Ruhe und Hocke bleiben gesperrt', () => {
+test('pixel/00_nullpointer-exception: Ruhe, Treffer, Sprung, Tod und Gehzyklus; die Hocke bleibt gesperrt', () => {
   const eintrag = manifest.figuren['pixel/00_nullpointer-exception'];
   assert.ok(eintrag, 'Manifesteintrag fehlt');
   const f = freigabeFuer(HEXFANG, eintrag);
   assert.equal(f.freigabe, 'geprueft', 'Freigabe über Sichtprüfung im Manifest');
-  assert.deepEqual(f.rollen, { luft: 3, treffer: 5, tod: 7 }, 'Ruhe und Hocke bleiben gesperrt');
+  assert.deepEqual(f.rollen, { idle: [0, 1], luft: 3, treffer: 5, tod: 7 }, 'Hocke bleibt gesperrt');
+  assert.match(eintrag.herkunftZellen, /idle: aus dem Seitenbild/, 'Ruhe nur aus dem Seitenbild');
   assert.match(eintrag.herkunftZellen, /^treffer, luft: .*2026-12-28/, 'Treffer und Sprung nur aus den neuen Bildern');
   assert.deepEqual(f.gehen, [0, 1, 2, 3, 4, 5, 6, 7], 'Gehzyklus ist freigegeben');
 });

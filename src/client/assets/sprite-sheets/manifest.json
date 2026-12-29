@@ -139,10 +139,14 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "treffer": true
+     "treffer": true,
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild",
+    "walk": {
+     "frei": true
+    }
    },
    "zustandRollen": {
     "geprueft": true,
@@ -154,7 +158,7 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "beasts/10_flame-jaws": {
    "aktion": "beasts/10_flame-jaws__aktion.webp",
@@ -387,10 +391,13 @@
     "rollen": {
      "tod": true,
      "treffer": true,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)",
+    "walk": {
+     "frei": true
+    }
    },
    "zustandRollen": {
     "geprueft": true,
@@ -402,7 +409,7 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "beasts/22_sonic-blossom": {
    "aktion": "beasts/22_sonic-blossom__aktion.webp",
@@ -435,10 +442,14 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "treffer": true
+     "treffer": true,
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild",
+    "walk": {
+     "frei": true
+    }
    },
    "zustandRollen": {
     "geprueft": true,
@@ -450,7 +461,7 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "datacult/00_nullpointer-exception": {
    "aktion": "datacult/00_nullpointer-exception__aktion.webp",
@@ -579,10 +590,14 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "treffer": true
+     "treffer": true,
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild",
+    "walk": {
+     "frei": true
+    }
    },
    "herkunft": "openai/gpt-image-2 aus dem Seitenbild, 2026-12-27 (figuren-neu.py)",
    "zustandRollen": {
@@ -595,7 +610,7 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "datacult/10_quantum-qubit-knight": {
    "aktion": "datacult/10_quantum-qubit-knight__aktion.webp",
@@ -679,10 +694,14 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "treffer": true
+     "treffer": true,
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild",
+    "walk": {
+     "frei": true
+    }
    },
    "zustandRollen": {
     "geprueft": true,
@@ -694,7 +713,7 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "datacult/12_arcology-agent": {
    "aktion": "datacult/12_arcology-agent__aktion.webp",
@@ -774,10 +793,13 @@
     "rollen": {
      "tod": true,
      "treffer": true,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)",
+    "walk": {
+     "frei": true
+    }
    },
    "herkunft": "Together FLUX.1-kontext-pro, 2026-12-27 (figuren-einzelposen.py)",
    "zustandRollen": {
@@ -790,7 +812,7 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "datacult/21_hyper-link-hound": {
    "aktion": "datacult/21_hyper-link-hound__aktion.webp",
@@ -1075,12 +1097,16 @@
     "rollen": {
      "tod": true,
      "idle": true,
-     "treffer": true
+     "treffer": true,
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
-    "grund": "Ruhezellen aus dem Seitenbild (2026-12-28); übrige Rollen wie am 2026-12-26 gesichtet"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Ruhezellen aus dem Seitenbild (2026-12-28); übrige Rollen wie am 2026-12-26 gesichtet",
+    "walk": {
+     "frei": true
+    }
    },
-   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
    "zustandRollen": {
     "geprueft": true,
     "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
@@ -1122,13 +1148,17 @@
     "rollen": {
      "tod": true,
      "luft": true,
-     "treffer": true
+     "treffer": true,
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "Strichreste (Sichtprüfung 2026-12-27)"
+    "sperrgrund": "Strichreste (Sichtprüfung 2026-12-27)",
+    "walk": {
+     "frei": true
+    }
    },
-   "herkunftZellen": "treffer, luft: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "herkunftZellen": "treffer, luft: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
    "zustandRollen": {
     "geprueft": true,
     "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
@@ -1172,11 +1202,15 @@
      "tod": true,
      "hocke": false,
      "luft": true,
-     "treffer": true
+     "treffer": true,
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "Ketten fehlen (Sichtprüfung 2026-12-27)"
+    "sperrgrund": "Ketten fehlen (Sichtprüfung 2026-12-27)",
+    "walk": {
+     "frei": true
+    }
    },
    "zustandRollen": {
     "geprueft": true,
@@ -1188,7 +1222,7 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); treffer, tod, luft: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); treffer, tod, luft: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "machina/20_grid-drifter-datastream": {
    "aktion": "machina/20_grid-drifter-datastream__aktion.webp",
@@ -1220,10 +1254,13 @@
     "rollen": {
      "tod": true,
      "treffer": true,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
-    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)",
+    "walk": {
+     "frei": true
+    }
    },
    "herkunft": "Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-einzelposen.py)",
    "zustandRollen": {
@@ -1236,7 +1273,7 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "machina/21_proxy-glitch-hack": {
    "aktion": "machina/21_proxy-glitch-hack__aktion.webp",
@@ -1319,11 +1356,15 @@
     "rollen": {
      "tod": true,
      "luft": true,
-     "treffer": true
+     "treffer": true,
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
     "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
-    "sperrgrund": "andere Kleidung (Sichtprüfung 2026-12-27)"
+    "sperrgrund": "andere Kleidung (Sichtprüfung 2026-12-27)",
+    "walk": {
+     "frei": true
+    }
    },
    "zustandRollen": {
     "geprueft": true,
@@ -1335,7 +1376,7 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "treffer, luft: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "treffer, luft: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "pirates/00_captain-sven": {
    "aktion": "pirates/00_captain-sven__aktion.webp",
@@ -1809,16 +1850,16 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "hocke": false,
-     "idle": false,
+     "idle": true,
      "luft": true,
      "tod": true,
      "treffer": true,
      "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
-    "grund": "Gehzyklus und Tod-Zelle sind lesbar; die übrigen Rollen bleiben aus und fallen auf das Seitenbild mit prozeduraler Animation zurück"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Gehzyklus und Tod-Zelle sind lesbar, Ruhe kommt aus dem Seitenbild; die Hocke bleibt aus (Vierbeiner)"
    },
-   "herkunftZellen": "treffer, luft: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "herkunftZellen": "treffer, luft: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); idle: aus dem Seitenbild, 2026-12-29",
    "zustandRollen": {
     "geprueft": true,
     "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
@@ -2092,10 +2133,14 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "treffer": true
+     "treffer": true,
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "walk": {
+     "frei": true
+    }
    },
    "zustandRollen": {
     "geprueft": true,
@@ -2106,7 +2151,8 @@
      "winken": 6,
      "posieren": 7
     }
-   }
+   },
+   "herkunftZellen": "walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "pixel/21_arcanus-a": {
    "aktion": "pixel/21_arcanus-a__aktion.webp",
@@ -2877,10 +2923,14 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "treffer": true
+     "treffer": true,
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild",
+    "walk": {
+     "frei": true
+    }
    },
    "zustandRollen": {
     "geprueft": true,
@@ -2892,7 +2942,7 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "shinobi/12_blowpipe-koga": {
    "aktion": "shinobi/12_blowpipe-koga__aktion.webp",
@@ -2925,10 +2975,14 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "treffer": true
+     "treffer": true,
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild",
+    "walk": {
+     "frei": true
+    }
    },
    "zustandRollen": {
     "geprueft": true,
@@ -2940,7 +2994,7 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "shinobi/20_ninjutsu-master-goemon": {
    "aktion": "shinobi/20_ninjutsu-master-goemon__aktion.webp",
@@ -3367,10 +3421,14 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "treffer": true
+     "treffer": true,
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "walk": {
+     "frei": true
+    }
    },
    "zustandRollen": {
     "geprueft": true,
@@ -3382,7 +3440,7 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "undead/20_lich-king-alistair": {
    "aktion": "undead/20_lich-king-alistair__aktion.webp",
@@ -3506,10 +3564,14 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "treffer": true
+     "treffer": true,
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (Aktionsblatt gegen Ruhepose, 2026-12-26); Abnahme durch den Auftraggeber offen",
-    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Figur, Kleidung und Pose passen zur Ruhepose; nicht genannte Rollen bleiben gesperrt",
+    "walk": {
+     "frei": true
+    }
    },
    "zustandRollen": {
     "geprueft": true,
@@ -3520,7 +3582,8 @@
      "winken": 6,
      "posieren": 7
     }
-   }
+   },
+   "herkunftZellen": "walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "xeno/00_sgt-acid-xeno": {
    "aktion": "xeno/00_sgt-acid-xeno__aktion.webp",
@@ -3707,10 +3770,13 @@
     "rollen": {
      "tod": true,
      "treffer": true,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
-    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)",
+    "walk": {
+     "frei": true
+    }
    },
    "zustandRollen": {
     "geprueft": true,
@@ -3722,7 +3788,7 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "xeno/11_desintegrator-kael": {
    "aktion": "xeno/11_desintegrator-kael__aktion.webp",
@@ -3855,10 +3921,13 @@
     "rollen": {
      "tod": true,
      "treffer": true,
-     "walk": false
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (2026-12-28); Abnahme durch den Auftraggeber offen",
-    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Einzelposen passen zum Seitenbild; Gehzyklus gesperrt (kein sauberer Schritt)",
+    "walk": {
+     "frei": true
+    }
    },
    "herkunft": "Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-einzelposen.py)",
    "zustandRollen": {
@@ -3871,7 +3940,7 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "xeno/21_dark-matter-witch": {
    "aktion": "xeno/21_dark-matter-witch__aktion.webp",
@@ -3904,10 +3973,14 @@
     "grundlage": "sichtpruefung",
     "rollen": {
      "tod": true,
-     "treffer": true
+     "treffer": true,
+     "walk": true
     },
-    "pruefer": "Agent am Sichtungsbogen (alle Zellen gegen das Seitenbild, 2026-12-27); Abnahme durch den Auftraggeber offen",
-    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild"
+    "pruefer": "Agent am Sichtungsbogen (2026-12-29); Abnahme durch den Auftraggeber offen",
+    "grund": "Neu erzeugt: Figur, Kleidung und Pose passen in allen Zellen zum Seitenbild",
+    "walk": {
+     "frei": true
+    }
    },
    "zustandRollen": {
     "geprueft": true,
@@ -3919,7 +3992,7 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
   },
   "xeno/22_null-entity-quark": {
    "aktion": "xeno/22_null-entity-quark__aktion.webp",

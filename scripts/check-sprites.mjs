@@ -61,6 +61,7 @@ const FRAGMENTE_JE_FIGUR = Object.freeze({
   'shinobi/21_talisman-sorcerer-jun': 5, // schwebende Talismane und Zettel
   'shinobi/11_rauch-meister-genzi': 5, // Rauch und Trümmer bei Treffer und Niederlage
   'undead/12_vessel-plague-skull': 4, // freie Seuchenflammen
+  'undead/22_banshee-beatrice': 8, // freie Geisterschleier hinter der Figur
   'xeno/20_harbinger-zeta': 7, // schwebende Kugeln neben der Figur
   'xeno/21_dark-matter-witch': 4, // schwebende Karten
   'xeno/22_null-entity-quark': 14, // schwebende Splitter
