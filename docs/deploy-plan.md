@@ -75,7 +75,7 @@ Spieler (Browser)
 
 ## 3. Versionen, Tags, Kennung
 
-- **SemVer.** `package.json` steht auf **`0.100.1`**, Codename **„Baalbek“** (Feld `codename`,
+- **SemVer.** `package.json` steht auf **`0.100.2`**, Codename **„Baalbek“** (Feld `codename`,
   sichtbar im Menü-Fuß und in `dist/version.json`; Auftraggeber 2026-12-27): Das Spiel ist inhaltlich vollständig und
   läuft als Server mit Persistenz, Bremse und Rückweg — aber ohne Konten/Anmeldung (Abschnitt 12),
   ohne gemessene Lastgrenze und ohne echte Probe auf einem Knoten (Z246). Das ist ein
