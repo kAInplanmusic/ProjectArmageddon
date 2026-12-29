@@ -56,7 +56,7 @@ const zustaende = page => page.evaluate(() => {
     // Seit 2026-12-27 auch Posen aus dem Zustand-Sheet und Emotionen über dem Seitenbild (Rolle null).
     const geste = z.emotion && (b.emotion?.[z.emotion] === z.frame || Object.values(b.zustand ?? {}).includes(z.frame));
     const passt = geste ? true : z.rolle === 'idle' ? b.idle.includes(z.frame)
-      : z.rolle === 'walk' ? b.walk.includes(z.frame)
+      : z.rolle === 'walk' ? b.walk.includes(z.frame) || Boolean(z.frame && b.zwischen?.includes(z.frame))
         : z.rolle ? z.frame === b[z.rolle] : z.frame === null;
     aus.push({ id, rolle: z.rolle, passt });
   }
