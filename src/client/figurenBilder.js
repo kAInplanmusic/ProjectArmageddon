@@ -21,7 +21,7 @@ import { iconUrlFor } from '../shared/config/weapons.js';
 import { KOLLISIONSANKER } from '../shared/config/factions.js';
 import { spriteUrl } from './roster.js';
 import { CACHE_KANTE, STUFEN, stufeBauen } from './figurStufen.js';
-import { blattBauen, emotionBauen, emotionFreigabe, freigabeFuer, zustandHockeZelle, zustandRollen } from './figurSheets.js';
+import { blattBauen, zwischenBauen, emotionBauen, emotionFreigabe, freigabeFuer, zustandHockeZelle, zustandRollen } from './figurSheets.js';
 import { ladeBild } from './dom.js';
 
 export { STUFEN, stufeFuer, tonung, verkleinere } from './figurStufen.js';
@@ -126,6 +126,9 @@ async function ladeRollen(fig, e, freigabe, daten) {
   const [walk, aktion, zustand] = await Promise.all(urls.map(async (url) => (url ? ladeBild(url).catch(() => null) : null)));
   const blatt = blattBauen({ ...e, gehen: freigabe.gehen ?? undefined, rollen: freigabe.rollen }, walk, aktion, undefined, zustand ?? null);
   if (blatt.walk || blatt.idle) fig.blatt = blatt;
+  // Zwischenbilder erst danach: Die Figur ist sofort da, der Gang wird kurz darauf weicher.
+  const weich = blatt.walk && e.zwischen ? daten.blattBilder[`./assets/sprite-sheets/${e.zwischen.blatt}`] : null;
+  if (weich) void ladeBild(weich).then((bild) => { blatt.zwischen = zwischenBauen(e, bild); }).catch(() => {});
 }
 
 /**

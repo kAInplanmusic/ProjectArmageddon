@@ -38,7 +38,7 @@ test('Manifest: jede Figur der Fraktionen hat einen Eintrag', () => {
 
 test('Sheets: 1024 x 512 (4 x 2 Zellen à 256 px)', () => {
   for (const [, e] of eintraege) {
-    for (const datei of [e.walk, e.aktion]) {
+    for (const datei of [e.walk, e.aktion, ...(e.zwischen ? [e.zwischen.blatt] : [])]) {
       assert.deepEqual(webpMass(fs.readFileSync(path.join(WURZEL, datei))), [1024, 512], datei);
     }
   }
@@ -79,4 +79,14 @@ test('Klassifikation: Niedergestreckt liegt in Zelle 7 (Leserichtung der Vorlage
   assert.ok(mitTod7 >= 70, `tod=7: ${mitTod7}`);
   const idle01 = eintraege.filter(([, e]) => e.rollen.idle?.[0] === 0 && e.rollen.idle?.[1] === 1).length;
   assert.ok(idle01 >= 55, `idle 0/1: ${idle01}`);
+});
+
+test('Zwischenbilder: 68 Figuren, mindestens drei gültige je Bogen', () => {
+  const mit = eintraege.filter(([, e]) => e.zwischen);
+  for (const [key, e] of mit) {
+    assert.equal(e.zwischen.zellen.length, 8, key);
+    e.zwischen.zellen.forEach((z, i) => assert.ok(z === null || z === i, key));
+    assert.ok(e.zwischen.zellen.filter(z => z !== null).length >= 3, key);
+  }
+  assert.equal(mit.length, 68);
 });

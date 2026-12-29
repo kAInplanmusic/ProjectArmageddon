@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Schneidet aus kurzen Bewegungsvideos (Figur auf Grün oder Magenta, auf der Stelle) Gangbögen mit acht Bildern.
+"""Schneidet aus kurzen Bewegungsvideos (Figur auf Grün oder Magenta, auf der Stelle) Gangbögen mit acht Bildern und acht Zwischenbildern.
 
 Aufruf: python3 scripts/sprites-erzeugen/figuren-gangvideo.py ORDNER PLAN.json [--einbau]
 PLAN: {"herkunft": "…", "pruefer": "…", "figuren": {"fraktion/figur": {"video": "x.mp4", "von": Bild, "laenge": Bilder,
@@ -7,7 +7,7 @@ PLAN: {"herkunft": "…", "pruefer": "…", "figuren": {"fraktion/figur": {"vide
 `von`/`laenge` sind freiwillig: Ohne sie sucht das Skript die Schleife, deren Ende am besten zum Anfang passt.
 `pendel`: fünf Bilder hin und zurück statt einer Schleife, für wehende Gewänder ohne Schritt (kein Sprung am Ende).
 Farbstiche der Schlüsselfarbe (Videos speichern Farbe grob) werden überall entfernt; `farbeLassen` für Figuren, die sie selbst tragen.
-Alle acht Bilder teilen Maßstab und Lage, damit der Körper nicht springt. Ohne --einbau entstehen nur Ansichten in ORDNER.
+Alle Bilder teilen Maßstab und Lage, damit der Körper nicht springt. Ohne --einbau entstehen nur Ansichten in ORDNER.
 """
 import importlib.util, json, subprocess, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
@@ -42,9 +42,9 @@ def gang(auftrag):
     alle = bilder(Path(ordner) / p['video'])
     von, laenge, guete = (p['von'], p['laenge'], 0) if 'von' in p else schleife(alle)
     frei = []
-    schritte = [n if n < 5 else 8 - n for n in range(8)] if p.get('pendel') else range(8)
+    schritte = [min(n, 16 - n) for n in range(16)] if p.get('pendel') else range(16)
     for n in schritte:
-        d = fv.freistellen(alle[von + round(n * laenge / (4 if p.get('pendel') else 8))])
+        d = fv.freistellen(alle[von + round(n * laenge / (8 if p.get('pendel') else 16))])
         if not p.get('farbeLassen'):
             rot, gruen, blau = (d[..., c].copy() for c in range(3))
             if alle[0].getpixel((3, 3))[1] > 128:
@@ -63,7 +63,7 @@ def gang(auftrag):
     seite = Image.open(ASSETS / f'characters-side/{figur}.png').convert('RGBA')
     skala = float(np.sqrt(fv.flaeche(seite) / np.median([fv.flaeche(f) for f in frei])))
     zellen = [ep.setze(fz.angleichen(f.crop(tuple(int(v) for v in kiste)), seite, 0.4), skala) for f in frei]
-    return figur, ep.blatt(zellen), von, laenge, guete, np.median([fv.flaeche(z) for z in zellen]) / fv.flaeche(seite)
+    return figur, ep.blatt(zellen[::2]), ep.blatt(zellen[1::2]), von, laenge, guete, np.median([fv.flaeche(z) for z in zellen]) / fv.flaeche(seite)
 
 
 def main():
@@ -72,19 +72,23 @@ def main():
     m = json.loads(mp.read_text())
     with ProcessPoolExecutor(4) as pool:
         ergebnisse = list(pool.map(gang, [(f, p, str(ordner)) for f, p in plan['figuren'].items()]))
-    for figur, blatt, von, laenge, guete, groesse in ergebnisse:
+    for figur, blatt, zwischen, von, laenge, guete, groesse in ergebnisse:
         print(f'{figur}: ab Bild {von}, Länge {laenge}, Sprung {guete:.2f}, Größe {groesse:.2f}')
         blatt.save(ordner / f'{Path(figur).name}__gang.png')
+        zwischen.save(ordner / f'{Path(figur).name}__zwischen.png')
         if '--einbau' not in sys.argv:
             continue
         e = m['figuren'][figur]
         blatt.save(ASSETS / f'sprite-sheets/{e["walk"]}', quality=92, alpha_quality=100, method=4)
         e['gehen'], e['gehenOk'] = list(range(8)), 8
+        e['zwischen'] = {'blatt': e['walk'].replace('__walk.', '__zwischen.'), 'zellen': list(range(8))}
+        zwischen.save(ASSETS / f'sprite-sheets/{e["zwischen"]["blatt"]}', quality=88, alpha_quality=95, method=4)
         i = e['identitaet']
         i['walk'] = {'frei': True}
         i.setdefault('rollen', {})['walk'] = True
         i['pruefer'] = plan['pruefer']
-        e['herkunftZellen'] = '; '.join(x for x in (e.get('herkunftZellen'), f'walk: {plan["herkunft"]}') if x)
+        if 'walk: ' not in e.get('herkunftZellen', ''):
+            e['herkunftZellen'] = '; '.join(x for x in (e.get('herkunftZellen'), f'walk: {plan["herkunft"]}') if x)
     if '--einbau' in sys.argv:
         mp.write_text(json.dumps(m, indent=1, ensure_ascii=False) + '\n')
 

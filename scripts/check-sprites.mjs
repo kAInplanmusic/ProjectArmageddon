@@ -278,15 +278,15 @@ async function pruefeFiguren(zellenMessen) {
   }
 
   const namensIndex = new Map();
-  const blattZahlen = { erwartet: figuren.length * BLAETTER.length, gemessen: 0, zellenGefuellt: 0, zellenGesamt: 0 };
+  const blattZahlen = { erwartet: figuren.reduce((n, f) => n + BLAETTER.length + (f.blaetter?.zwischen ? 1 : 0), 0), gemessen: 0, zellenGefuellt: 0, zellenGesamt: 0 };
 
   for (const figur of figuren) {
     const kurz = figur.figur;
     if (!namensIndex.has(kurz)) namensIndex.set(kurz, []);
     namensIndex.get(kurz).push(figur.name);
 
-    for (const blatt of BLAETTER) {
-      const relativ = figur.blaetter?.[blatt];
+    for (const blatt of figur.blaetter?.zwischen ? [...BLAETTER, 'zwischen'] : BLAETTER) {
+      const relativ = blatt === 'zwischen' ? figur.blaetter.zwischen.blatt : figur.blaetter?.[blatt];
       if (!relativ) {
         befund('figuren', `Blatt fehlt im Manifest: ${figur.name} ${blatt}`, '');
         continue;
@@ -307,6 +307,8 @@ async function pruefeFiguren(zellenMessen) {
       blattZahlen.zellenGesamt += messung.zellen.length;
       blattZahlen.zellenGefuellt += messung.gefuellt;
       for (const zelle of messung.zellen) {
+        // Verworfene Zwischenbilder (`null`) werden nie gezeigt.
+        if (blatt === 'zwischen' && figur.blaetter.zwischen.zellen[zelle.index] === null) continue;
         const stelle = `${relativ} Zelle ${zelle.index}`;
         if (zelle.ausserhalb) { befund('figuren', `Zelle außerhalb des Rasters: ${stelle}`, ''); continue; }
         if (zelle.deckung < ZELLE_GEFUELLT_PROZENT) {

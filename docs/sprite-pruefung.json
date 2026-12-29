@@ -1,14 +1,14 @@
 {
   "werkzeug": "check-sprites",
-  "zeit": "2026-12-29T02:18:57.667Z",
-  "dauerSekunden": 15.3,
+  "zeit": "2026-12-29T14:06:00.617Z",
+  "dauerSekunden": 24,
   "figuren": {
     "figuren": 81,
     "fraktionen": 9,
-    "erwartet": 243,
-    "gemessen": 243,
-    "zellenGefuellt": 1944,
-    "zellenGesamt": 1944
+    "erwartet": 311,
+    "gemessen": 311,
+    "zellenGefuellt": 2488,
+    "zellenGesamt": 2488
   },
   "emotionen": {
     "geprueft": 81,

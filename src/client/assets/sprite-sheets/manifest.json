@@ -58,7 +58,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "beasts/00_pikamon__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "beasts/01_shrew-quakes": {
    "aktion": "beasts/01_shrew-quakes__aktion.webp",
@@ -106,6 +119,19 @@
      "winken": 6,
      "posieren": 7
     }
+   },
+   "zwischen": {
+    "blatt": "beasts/01_shrew-quakes__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
    }
   },
   "beasts/02_storm-talon": {
@@ -158,7 +184,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "beasts/02_storm-talon__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "beasts/10_flame-jaws": {
    "aktion": "beasts/10_flame-jaws__aktion.webp",
@@ -209,7 +248,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "treffer, tod: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "treffer, tod: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "beasts/10_flame-jaws__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "beasts/11_ember-tails": {
    "aktion": "beasts/11_ember-tails__aktion.webp",
@@ -258,7 +310,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "beasts/11_ember-tails__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "beasts/12_magma-plate": {
    "aktion": "beasts/12_magma-plate__aktion.webp",
@@ -306,7 +371,21 @@
      "winken": 6,
      "posieren": 7
     }
-   }
+   },
+   "zwischen": {
+    "blatt": "beasts/12_magma-plate__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "gangSkala": 1.1
   },
   "beasts/20_decay-spawn": {
    "aktion": "beasts/20_decay-spawn__aktion.webp",
@@ -409,7 +488,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "beasts/21_cosmic-meditate__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "beasts/22_sonic-blossom": {
    "aktion": "beasts/22_sonic-blossom__aktion.webp",
@@ -461,7 +553,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "beasts/22_sonic-blossom__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "datacult/00_nullpointer-exception": {
    "aktion": "datacult/00_nullpointer-exception__aktion.webp",
@@ -558,7 +663,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "datacult/01_datapath-replicant__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     null,
+     null,
+     7
+    ]
+   }
   },
   "datacult/02_chrome-code-shifter": {
    "aktion": "datacult/02_chrome-code-shifter__aktion.webp",
@@ -610,7 +728,21 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "datacult/02_chrome-code-shifter__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "gangSkala": 1.16
   },
   "datacult/10_quantum-qubit-knight": {
    "aktion": "datacult/10_quantum-qubit-knight__aktion.webp",
@@ -661,6 +793,19 @@
      "winken": 6,
      "posieren": 7
     }
+   },
+   "zwischen": {
+    "blatt": "datacult/10_quantum-qubit-knight__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
    }
   },
   "datacult/11_synapse-streamer": {
@@ -713,7 +858,21 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "datacult/11_synapse-streamer__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "gangSkala": 1.11
   },
   "datacult/12_arcology-agent": {
    "aktion": "datacult/12_arcology-agent__aktion.webp",
@@ -812,7 +971,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "datacult/20_buffer-flow-swarm__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "datacult/21_hyper-link-hound": {
    "aktion": "datacult/21_hyper-link-hound__aktion.webp",
@@ -861,7 +1033,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "datacult/21_hyper-link-hound__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     null,
+     6,
+     7
+    ]
+   }
   },
   "datacult/22_ethereo": {
    "aktion": "datacult/22_ethereo__aktion.webp",
@@ -910,7 +1095,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "datacult/22_ethereo__zwischen.webp",
+    "zellen": [
+     null,
+     null,
+     2,
+     null,
+     4,
+     5,
+     6,
+     null
+    ]
+   }
   },
   "machina/00_chassis-endo-t8": {
    "aktion": "machina/00_chassis-endo-t8__aktion.webp",
@@ -961,7 +1159,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "machina/00_chassis-endo-t8__zwischen.webp",
+    "zellen": [
+     0,
+     null,
+     2,
+     3,
+     4,
+     5,
+     null,
+     7
+    ]
+   }
   },
   "machina/01_slasher-cyber-jax": {
    "aktion": "machina/01_slasher-cyber-jax__aktion.webp",
@@ -1012,7 +1223,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "machina/01_slasher-cyber-jax__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "machina/02_hydra-titan-mech": {
    "aktion": "machina/02_hydra-titan-mech__aktion.webp",
@@ -1064,7 +1288,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "machina/02_hydra-titan-mech__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "machina/10_recon-luchs-01": {
    "aktion": "machina/10_recon-luchs-01__aktion.webp",
@@ -1116,7 +1353,21 @@
      "winken": 6,
      "posieren": 7
     }
-   }
+   },
+   "zwischen": {
+    "blatt": "machina/10_recon-luchs-01__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "gangSkala": 1.08
   },
   "machina/11_heavy-battery-moerser-bot": {
    "aktion": "machina/11_heavy-battery-moerser-bot__aktion.webp",
@@ -1168,6 +1419,19 @@
      "winken": 6,
      "posieren": 7
     }
+   },
+   "zwischen": {
+    "blatt": "machina/11_heavy-battery-moerser-bot__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
    }
   },
   "machina/12_ordnance-rail-viper": {
@@ -1222,7 +1486,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); treffer, tod, luft: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); treffer, tod, luft: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "machina/12_ordnance-rail-viper__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "machina/20_grid-drifter-datastream": {
    "aktion": "machina/20_grid-drifter-datastream__aktion.webp",
@@ -1273,7 +1550,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "machina/20_grid-drifter-datastream__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "machina/21_proxy-glitch-hack": {
    "aktion": "machina/21_proxy-glitch-hack__aktion.webp",
@@ -1324,6 +1614,19 @@
      "winken": 6,
      "posieren": 7
     }
+   },
+   "zwischen": {
+    "blatt": "machina/21_proxy-glitch-hack__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
    }
   },
   "machina/22_overlord-kernel-panic": {
@@ -1376,7 +1679,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "treffer, luft: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "treffer, luft: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "machina/22_overlord-kernel-panic__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "pirates/00_captain-sven": {
    "aktion": "pirates/00_captain-sven__aktion.webp",
@@ -1425,7 +1741,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "pirates/00_captain-sven__zwischen.webp",
+    "zellen": [
+     null,
+     null,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "pirates/01_swashbuckler-piet": {
    "aktion": "pirates/01_swashbuckler-piet__aktion.webp",
@@ -1474,7 +1803,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "pirates/01_swashbuckler-piet__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     null,
+     5,
+     6,
+     null
+    ]
+   }
   },
   "pirates/02_iron-hook-harry": {
    "aktion": "pirates/02_iron-hook-harry__aktion.webp",
@@ -1526,7 +1868,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "pirates/02_iron-hook-harry__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "pirates/10_cannoneer-klaus": {
    "aktion": "pirates/10_cannoneer-klaus__aktion.webp",
@@ -1574,6 +1929,19 @@
      "winken": 6,
      "posieren": 7
     }
+   },
+   "zwischen": {
+    "blatt": "pirates/10_cannoneer-klaus__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     null,
+     3,
+     null,
+     null,
+     null,
+     7
+    ]
    }
   },
   "pirates/11_sniper-marie": {
@@ -1623,7 +1991,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "pirates/11_sniper-marie__zwischen.webp",
+    "zellen": [
+     null,
+     null,
+     2,
+     null,
+     null,
+     5,
+     6,
+     null
+    ]
+   }
   },
   "pirates/12_bombard-billy": {
    "aktion": "pirates/12_bombard-billy__aktion.webp",
@@ -1672,7 +2053,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "pirates/12_bombard-billy__zwischen.webp",
+    "zellen": [
+     null,
+     1,
+     2,
+     3,
+     null,
+     5,
+     null,
+     7
+    ]
+   }
   },
   "pirates/20_voodoo-witch-morgana": {
    "aktion": "pirates/20_voodoo-witch-morgana__aktion.webp",
@@ -1721,7 +2115,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "pirates/20_voodoo-witch-morgana__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "pirates/21_storm-schamane-hooky": {
    "aktion": "pirates/21_storm-schamane-hooky__aktion.webp",
@@ -1769,6 +2176,19 @@
      "winken": 6,
      "posieren": 7
     }
+   },
+   "zwischen": {
+    "blatt": "pirates/21_storm-schamane-hooky__zwischen.webp",
+    "zellen": [
+     null,
+     1,
+     2,
+     3,
+     4,
+     null,
+     6,
+     7
+    ]
    }
   },
   "pirates/22_chanteyman-drake": {
@@ -1818,7 +2238,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "pirates/22_chanteyman-drake__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     null,
+     3,
+     4,
+     null,
+     null,
+     7
+    ]
+   }
   },
   "pixel/00_nullpointer-exception": {
    "aktion": "pixel/00_nullpointer-exception__aktion.webp",
@@ -2152,7 +2585,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "pixel/20_phantomal-a__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "pixel/21_arcanus-a": {
    "aktion": "pixel/21_arcanus-a__aktion.webp",
@@ -2293,6 +2739,19 @@
      "winken": 6,
      "posieren": 7
     }
+   },
+   "zwischen": {
+    "blatt": "rodentia/00_commander-chewk__zwischen.webp",
+    "zellen": [
+     null,
+     1,
+     2,
+     3,
+     null,
+     5,
+     6,
+     7
+    ]
    }
   },
   "rodentia/01_berzerker-fang": {
@@ -2344,7 +2803,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "rodentia/01_berzerker-fang__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "rodentia/02_vanguard-captain-rix": {
    "aktion": "rodentia/02_vanguard-captain-rix__aktion.webp",
@@ -2393,7 +2865,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "rodentia/02_vanguard-captain-rix__zwischen.webp",
+    "zellen": [
+     0,
+     null,
+     2,
+     null,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "rodentia/10_sharpshooter-quill": {
    "aktion": "rodentia/10_sharpshooter-quill__aktion.webp",
@@ -2444,7 +2929,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "rodentia/10_sharpshooter-quill__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "rodentia/11_grenadier-skitter": {
    "aktion": "rodentia/11_grenadier-skitter__aktion.webp",
@@ -2493,7 +2991,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "rodentia/11_grenadier-skitter__zwischen.webp",
+    "zellen": [
+     null,
+     1,
+     2,
+     null,
+     null,
+     5,
+     null,
+     null
+    ]
+   }
   },
   "rodentia/12_volley-captain-spark": {
    "aktion": "rodentia/12_volley-captain-spark__aktion.webp",
@@ -2544,7 +3055,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)",
+   "zwischen": {
+    "blatt": "rodentia/12_volley-captain-spark__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "rodentia/20_alchemage-nibble": {
    "aktion": "rodentia/20_alchemage-nibble__aktion.webp",
@@ -2595,7 +3119,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)"
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py)",
+   "zwischen": {
+    "blatt": "rodentia/20_alchemage-nibble__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "rodentia/21_technomancer-squeak": {
    "aktion": "rodentia/21_technomancer-squeak__aktion.webp",
@@ -2646,7 +3183,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "treffer: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "rodentia/21_technomancer-squeak__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "rodentia/22_grand-conduit-vex": {
    "aktion": "rodentia/22_grand-conduit-vex__aktion.webp",
@@ -2695,7 +3245,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "rodentia/22_grand-conduit-vex__zwischen.webp",
+    "zellen": [
+     0,
+     null,
+     2,
+     3,
+     4,
+     null,
+     6,
+     7
+    ]
+   }
   },
   "shinobi/00_shred-katana-hanzmon": {
    "aktion": "shinobi/00_shred-katana-hanzmon__aktion.webp",
@@ -2743,6 +3306,19 @@
      "winken": 6,
      "posieren": 7
     }
+   },
+   "zwischen": {
+    "blatt": "shinobi/00_shred-katana-hanzmon__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     null,
+     null,
+     null,
+     5,
+     null,
+     null
+    ]
    }
   },
   "shinobi/01_kunoichi-wind-flapper": {
@@ -2792,7 +3368,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "shinobi/01_kunoichi-wind-flapper__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     null,
+     null,
+     4,
+     5,
+     null,
+     null
+    ]
+   }
   },
   "shinobi/02_tetsubo-oni-brute": {
    "aktion": "shinobi/02_tetsubo-oni-brute__aktion.webp",
@@ -2841,7 +3430,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "shinobi/02_tetsubo-oni-brute__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     null,
+     3,
+     4,
+     5,
+     6,
+     null
+    ]
+   }
   },
   "shinobi/10_dazzler-werner": {
    "aktion": "shinobi/10_dazzler-werner__aktion.webp",
@@ -2942,7 +3544,21 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "shinobi/11_rauch-meister-genzi__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "gangSkala": 1.08
   },
   "shinobi/12_blowpipe-koga": {
    "aktion": "shinobi/12_blowpipe-koga__aktion.webp",
@@ -2994,7 +3610,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "shinobi/12_blowpipe-koga__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "shinobi/20_ninjutsu-master-goemon": {
    "aktion": "shinobi/20_ninjutsu-master-goemon__aktion.webp",
@@ -3043,7 +3672,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "shinobi/20_ninjutsu-master-goemon__zwischen.webp",
+    "zellen": [
+     null,
+     null,
+     null,
+     3,
+     4,
+     5,
+     6,
+     null
+    ]
+   }
   },
   "shinobi/21_talisman-sorcerer-jun": {
    "aktion": "shinobi/21_talisman-sorcerer-jun__aktion.webp",
@@ -3094,6 +3736,19 @@
      "winken": 6,
      "posieren": 7
     }
+   },
+   "zwischen": {
+    "blatt": "shinobi/21_talisman-sorcerer-jun__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
    }
   },
   "shinobi/22_vixen-kitsune": {
@@ -3142,6 +3797,19 @@
      "winken": 6,
      "posieren": 7
     }
+   },
+   "zwischen": {
+    "blatt": "shinobi/22_vixen-kitsune__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     null,
+     6,
+     7
+    ]
    }
   },
   "undead/00_bone-racker-karl": {
@@ -3193,6 +3861,19 @@
      "winken": 6,
      "posieren": 7
     }
+   },
+   "zwischen": {
+    "blatt": "undead/00_bone-racker-karl__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
    }
   },
   "undead/01_grave-zombie-kauer": {
@@ -3244,6 +3925,19 @@
      "winken": 6,
      "posieren": 7
     }
+   },
+   "zwischen": {
+    "blatt": "undead/01_grave-zombie-kauer__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
    }
   },
   "undead/02_grim-reaper-silas": {
@@ -3293,7 +3987,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "undead/02_grim-reaper-silas__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "undead/10_archer-mortis": {
    "aktion": "undead/10_archer-mortis__aktion.webp",
@@ -3341,6 +4048,19 @@
      "winken": 6,
      "posieren": 7
     }
+   },
+   "zwischen": {
+    "blatt": "undead/10_archer-mortis__zwischen.webp",
+    "zellen": [
+     0,
+     null,
+     2,
+     null,
+     4,
+     5,
+     6,
+     null
+    ]
    }
   },
   "undead/11_pitcher-igor": {
@@ -3440,7 +4160,21 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "undead/12_vessel-plague-skull__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "gangSkala": 0.89
   },
   "undead/20_lich-king-alistair": {
    "aktion": "undead/20_lich-king-alistair__aktion.webp",
@@ -3486,6 +4220,19 @@
      "winken": 6,
      "posieren": 7
     }
+   },
+   "zwischen": {
+    "blatt": "undead/20_lich-king-alistair__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
    }
   },
   "undead/21_scribe-necro-silas": {
@@ -3532,7 +4279,21 @@
      "winken": 6,
      "posieren": 7
     }
-   }
+   },
+   "zwischen": {
+    "blatt": "undead/21_scribe-necro-silas__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     null,
+     4,
+     null,
+     6,
+     7
+    ]
+   },
+   "gangSkala": 0.9
   },
   "undead/22_banshee-beatrice": {
    "aktion": "undead/22_banshee-beatrice__aktion.webp",
@@ -3583,7 +4344,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "undead/22_banshee-beatrice__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "xeno/00_sgt-acid-xeno": {
    "aktion": "xeno/00_sgt-acid-xeno__aktion.webp",
@@ -3635,7 +4409,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "xeno/00_sgt-acid-xeno__zwischen.webp",
+    "zellen": [
+     0,
+     null,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "xeno/01_stalker-predax": {
    "aktion": "xeno/01_stalker-predax__aktion.webp",
@@ -3684,7 +4471,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "xeno/01_stalker-predax__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "xeno/02_vortex-grabber": {
    "aktion": "xeno/02_vortex-grabber__aktion.webp",
@@ -3736,6 +4536,19 @@
      "winken": 6,
      "posieren": 7
     }
+   },
+   "zwischen": {
+    "blatt": "xeno/02_vortex-grabber__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
    }
   },
   "xeno/10_drone-theta": {
@@ -3788,7 +4601,21 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "xeno/10_drone-theta__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "gangSkala": 1.09
   },
   "xeno/11_desintegrator-kael": {
    "aktion": "xeno/11_desintegrator-kael__aktion.webp",
@@ -3837,7 +4664,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "xeno/11_desintegrator-kael__zwischen.webp",
+    "zellen": [
+     0,
+     null,
+     2,
+     3,
+     null,
+     null,
+     6,
+     7
+    ]
+   }
   },
   "xeno/12_plasma-maw-zorg": {
    "aktion": "xeno/12_plasma-maw-zorg__aktion.webp",
@@ -3888,7 +4728,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "treffer, tod: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "treffer, tod: Runware FLUX.1-Kontext-dev, 2026-12-28 (figuren-zellen.py); ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "xeno/12_plasma-maw-zorg__zwischen.webp",
+    "zellen": [
+     0,
+     null,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "xeno/20_harbinger-zeta": {
    "aktion": "xeno/20_harbinger-zeta__aktion.webp",
@@ -3940,7 +4793,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "xeno/20_harbinger-zeta__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "xeno/21_dark-matter-witch": {
    "aktion": "xeno/21_dark-matter-witch__aktion.webp",
@@ -3992,7 +4858,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py); walk: CometAPI grok-imagine-video-1.5, 2026-12-29 (figuren-gangvideo.py)",
+   "zwischen": {
+    "blatt": "xeno/21_dark-matter-witch__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   },
   "xeno/22_null-entity-quark": {
    "aktion": "xeno/22_null-entity-quark__aktion.webp",
@@ -4041,7 +4920,20 @@
      "posieren": 7
     }
    },
-   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)"
+   "herkunftZellen": "ertrinken, jubeln, winken, posieren: CometAPI gemini-nano-banana-3, 2026-12-28 (figuren-viererbild.py)",
+   "zwischen": {
+    "blatt": "xeno/22_null-entity-quark__zwischen.webp",
+    "zellen": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
   }
  },
  "klassifikation": "abgeleitet von scripts/sprite-sheets-klassifizieren.py (Alpha-Bounding-Boxen); fehlende Rolle = prozedurale Animation"

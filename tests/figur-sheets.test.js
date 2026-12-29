@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { blattBauen, waehleRolle, frameFuer, MODUS } from '../src/client/figurSheets.js';
+import { blattBauen, zwischenBauen, waehleRolle, frameFuer, MODUS } from '../src/client/figurSheets.js';
 import { FigurPosen } from '../src/client/figurAnimation.js';
 
 /** Falsche Leinwand: merkt sich nur die Quellzelle. */
@@ -88,4 +88,25 @@ test('Pose mit Blatt: Sprung in der Luft zeigt den Luft-Frame', () => {
   for (let i = 20; i < 40; i += 1) { posen.pose(figur(100, 50 - (i - 20) * 4), i / 60, { blatt: b }); z = posen.zustand(7); }
   assert.equal(z.rolle, 'luft');
   assert.equal(z.frame, b.luft);
+});
+
+test('Zwischenbilder: 16 Schritte je Zyklus, Lücke hält das Bild davor, falsches Maß wird verworfen', () => {
+  const e = { ...eintrag, zwischen: { zellen: [0, 1, null, 3, 4, 5, 6, 7] } };
+  const b = blattBauen(e, blattBild, blattBild, leinwand);
+  assert.equal(frameFuer(b, 'walk', 0.07, 0), b.walk[0], 'ohne Zwischenbilder wie bisher');
+  b.zwischen = zwischenBauen(e, blattBild, leinwand);
+  assert.equal(frameFuer(b, 'walk', 0, 0), b.walk[0]);
+  assert.equal(frameFuer(b, 'walk', 0.07, 0), b.zwischen[0]);
+  assert.equal(frameFuer(b, 'walk', 0.99, 0), b.zwischen[7]);
+  assert.equal(frameFuer(b, 'walk', 0.32, 0), b.walk[2], 'Lücke');
+  assert.equal(zwischenBauen(e, { width: 512, height: 512 }, leinwand), null);
+  assert.equal(zwischenBauen(eintrag, blattBild, leinwand), null);
+});
+
+test('gangSkala: gilt für Gang und Zwischenbilder, nicht für den Stand; unsinnige Werte wirken nicht', () => {
+  const e = { ...eintrag, gangSkala: 1.1, zwischen: { zellen: [0, 1, 2, 3, 4, 5, 6, 7] } };
+  const b = blattBauen(e, blattBild, blattBild, leinwand);
+  assert.ok(b.walk.every(f => f.skala === 1.1) && zwischenBauen(e, blattBild, leinwand).every(f => f.skala === 1.1));
+  assert.equal(b.idle[0].skala, undefined);
+  assert.equal(blattBauen({ ...e, gangSkala: 5 }, blattBild, blattBild, leinwand).walk[0].skala, undefined);
 });

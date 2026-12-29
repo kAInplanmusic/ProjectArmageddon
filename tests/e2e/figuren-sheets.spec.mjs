@@ -56,7 +56,7 @@ const zustaende = page => page.evaluate(() => {
     // Seit 2026-12-27 auch Posen aus dem Zustand-Sheet und Emotionen über dem Seitenbild (Rolle null).
     const geste = z.emotion && (b.emotion?.[z.emotion] === z.frame || Object.values(b.zustand ?? {}).includes(z.frame));
     const passt = geste ? true : z.rolle === 'idle' ? b.idle.includes(z.frame)
-      : z.rolle === 'walk' ? b.walk.includes(z.frame)
+      : z.rolle === 'walk' ? b.walk.includes(z.frame) || Boolean(z.frame && b.zwischen?.includes(z.frame))
         : z.rolle ? z.frame === b[z.rolle] : z.frame === null;
     aus.push({ id, rolle: z.rolle, passt });
   }
@@ -150,10 +150,12 @@ test('Vorgabe: ungeprüfte Blätter werden nicht gezeigt, die Figuren nutzen das
     const { holeFigur } = await import('/src/client/figurenBilder.js');
     const { CHARACTERS } = await import('/src/shared/config/factions.js');
     return CHARACTERS.map(c => ({ id: c.id, fig: holeFigur(c) }))
-      .map(({ id, fig }) => ({ id, da: Boolean(fig?.freigabe), geprueft: fig?.freigabe?.freigabe === 'geprueft', blatt: Boolean(fig?.blatt?.walk || fig?.blatt?.idle), emotion: Boolean(fig?.blatt?.emotion), pose: Boolean(fig?.blatt?.zustand) }));
+      .map(({ id, fig }) => ({ id, da: Boolean(fig?.freigabe), geprueft: fig?.freigabe?.freigabe === 'geprueft', blatt: Boolean(fig?.blatt?.walk || fig?.blatt?.idle), emotion: Boolean(fig?.blatt?.emotion), pose: Boolean(fig?.blatt?.zustand), weich: Boolean(fig?.blatt?.zwischen?.some(Boolean)) }));
   });
   await expect.poll(async () => (await figuren()).filter(f => !f.da).length, { timeout: 60000 }).toBe(0);
   await expect.poll(async () => (await figuren()).filter(f => f.blatt).length, { timeout: 60000 }).toBeGreaterThan(40);
+  // Zwischenbilder kommen nach dem Blatt an (ohne Pixelkunst, Decay-Spawn und vier Figuren mit zu großen Schritten).
+  await expect.poll(async () => (await figuren()).filter(f => f.weich).length, { timeout: 60000 }).toBe(68);
   await page.waitForTimeout(1500);
   const alle = await figuren();
   expect(alle.filter(f => !f.geprueft).map(f => f.id).sort(), 'Gegenprobe: ungeprüfte Figuren').toEqual([]);
