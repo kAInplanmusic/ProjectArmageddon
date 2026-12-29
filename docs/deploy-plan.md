@@ -89,6 +89,9 @@ Spieler (Browser)
   Artefakt `release-v<version>` ab (90 Tage).
   **Tags setzt der Auftraggeber oder ein ausdrücklich beauftragter Mensch** — dieses Repo und
   seine Agenten erstellen und pushen Tags nur auf ausdrücklichen Auftrag.
+  **Ohne eigenen Rechner:** Eine Zeile `v<version> <Commit>` in `.github/releases.txt` auf `main` genügt. Der Workflow
+  `release-setzen.yml` prüft Commit, Version und CI, baut Paket und Abbild, setzt den Tag und veröffentlicht das Release
+  mit den Dateien. Die Zeile kommt nur auf ausdrücklichen Auftrag dazu (Auftraggeber 2026-12-28).
 - **Kennung eines Builds:** `<version>-<git7>`, z. B. `0.9.0-2413c4f`. Sie steht in
   `dist/version.json`, im Menü-Fuß des Clients (`v0.9.0 · 2413c4f · <Bauzeit> UTC`), in
   `/healthz` (`version`, `build.gitSha`) und im Paketnamen. Ein Build aus einem Arbeitsbaum mit

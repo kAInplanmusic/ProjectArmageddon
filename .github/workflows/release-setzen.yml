@@ -1,0 +1,90 @@
+# Setzt die in .github/releases.txt freigegebenen Tags und baut dazu Release-Paket und Container-Abbild.
+# Grund: Der Auftraggeber setzt Tags nicht von Hand, und Agentensitzungen dürfen keine Tags pushen (Auftrag 2026-12-28).
+# Ein mit GITHUB_TOKEN gesetzter Tag löst ci.yml nicht aus, deshalb baut dieser Workflow das Paket selbst.
+name: Release setzen
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/releases.txt']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-setzen
+  cancel-in-progress: false
+
+jobs:
+  pruefen:
+    name: Freigaben prüfen
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      offen: ${{ steps.liste.outputs.offen }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: liste
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/freigaben.mjs >> "$GITHUB_OUTPUT"
+
+  release:
+    name: ${{ matrix.tag }}
+    needs: pruefen
+    if: needs.pruefen.outputs.offen != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.pruefen.outputs.offen) }}
+    env:
+      TAG: ${{ matrix.tag }}
+      COMMIT: ${{ matrix.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+
+      - name: Bauen und packen
+        run: |
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          PA_GIT_SHA="$COMMIT" npm run build
+          PA_GIT_SHA="$COMMIT" node scripts/release/paket.mjs
+
+      # Gleiche Schritte wie im Job `release-paket` (ci.yml): bauen, starten, prüfen, als Datei ablegen. Keine Registry.
+      - name: Container-Abbild bauen, prüfen und speichern
+        run: |
+          version="${TAG#v}"
+          docker build --build-arg PA_GIT_SHA="$COMMIT" --build-arg SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" \
+            -t "projectarmageddon:$version" .
+          docker run -d --name pa-probe -p 127.0.0.1:3000:3000 "projectarmageddon:$version"
+          node scripts/release/smoke.mjs --url http://127.0.0.1:3000 --version "$version" --frist 90
+          docker rm -f pa-probe
+          datei="release/projectarmageddon-$version-abbild.tar.gz"
+          docker save "projectarmageddon:$version" | gzip -n > "$datei"
+          (cd release && sha256sum "$(basename "$datei")" > "$(basename "$datei").sha256")
+
+      - name: Tag setzen und Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titel="ProjectArmageddon $TAG"
+          name=$(node -p "require('./package.json').codename ?? ''")
+          [ -n "$name" ] && titel="$titel „$name“"
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/tags" -f tag="$TAG" -f message="$titel" -f object="$COMMIT" -f type=commit --jq .sha)
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$sha"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$titel" --generate-notes release/*.tar.gz release/*.sha256
