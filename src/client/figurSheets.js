@@ -3,6 +3,7 @@
  *
  * Je Figur gibt es zwei Sheets (1024 x 512, 4 x 2 Zellen à 256 px, Grundlinie y = 240):
  * `walk` (Gehzyklus, 8 Frames) und `aktion` (Idle, Sprung, Hocke, Treffer, Niedergestreckt).
+ * Dazu freiwillig `zwischen` (acht Bilder zwischen den Gangbildern, gleiches Maß): Dann läuft der Zyklus in 16 Schritten.
  * Welche Zelle welche Rolle spielt, steht abgeleitet im Manifest
  * (`scripts/sprite-sheets-klassifizieren.py`). Fehlt eine Rolle, bleibt `null` — dann zeichnet der
  * Renderer das bisherige Seitenbild mit der prozeduralen Animation aus `figurAnimation.js`.
@@ -221,6 +222,7 @@ export function blattBauen(eintrag, walkBild, aktionBild, neueLeinwand = standar
       if (!je.has(i)) je.set(i, frameAusZelle(walkBild, i, neueLeinwand));
       return je.get(i);
     });
+    skaliere(blatt.walk, eintrag);
   }
   if (aktionBild && blattMassOk(aktionBild)) {
     const r = eintrag?.rollen ?? {};
@@ -247,6 +249,24 @@ export function blattBauen(eintrag, walkBild, aktionBild, neueLeinwand = standar
     if (zellen) blatt.zustand = Object.fromEntries(Object.entries(zellen).map(([n, i]) => [n, frameAusZelle(zustandBild, i, neueLeinwand)]));
   }
   return blatt;
+}
+
+/** Ausladende Figuren sind im Gangbogen kleiner gezeichnet, damit sie in die Zelle passen: `gangSkala` gleicht das aus. */
+function skaliere(frames, eintrag) {
+  const skala = eintrag.gangSkala;
+  if (skala >= 0.8 && skala <= 1.25) for (const frame of frames) if (frame) frame.skala = skala;
+}
+
+/**
+ * Acht Zwischenbilder des Gehzyklus (Bild 0½ … 7½) oder `null`; eine Lücke (`null` in `zwischen.zellen`) lässt das Bild davor stehen.
+ * Sie kommen nach dem Blatt an und werden als `blatt.zwischen` eingehängt.
+ */
+export function zwischenBauen(eintrag, bild, neueLeinwand = standardLeinwand) {
+  const zellen = eintrag?.zwischen?.zellen;
+  if (!bild || !blattMassOk(bild) || !Array.isArray(zellen) || zellen.length !== 8) return null;
+  const frames = zellen.map(i => (zelleOk(i) ? frameAusZelle(bild, i, neueLeinwand) : null));
+  skaliere(frames, eintrag);
+  return frames;
 }
 
 /** Rollen, die aus einem Zustand-Sheet kommen dürfen (Hocke läuft über `zustandHockeZelle`). */
@@ -355,7 +375,7 @@ export function waehleRolle(blatt, modi) {
 
 /**
  * Der Frame zur Rolle. `zyklus` 0..1 = Phase des Gehzyklus (aus der zurückgelegten Strecke, ohne Zufall),
- * `schalter` 0/1 = Idle-Frame (Atmung).
+ * `schalter` 0/1 = Idle-Frame (Atmung). Fehlt ein Zwischenbild, bleibt das Gangbild davor stehen.
  */
 export function frameFuer(blatt, rolle, zyklus, schalter) {
   if (!blatt || !rolle) return null;
@@ -363,7 +383,8 @@ export function frameFuer(blatt, rolle, zyklus, schalter) {
     case 'walk': {
       if (!Array.isArray(blatt.walk) || blatt.walk.length === 0) return null;
       const z = zyklus - Math.floor(zyklus);
-      return blatt.walk[Math.min(7, Math.floor(z * 8))];
+      const halb = Math.min(15, Math.floor(z * 16));
+      return (halb % 2 ? blatt.zwischen?.[halb >> 1] : null) ?? blatt.walk[halb >> 1];
     }
     case 'idle': return blatt.idle[schalter ? 1 : 0];
     default: return blatt[rolle] ?? null;

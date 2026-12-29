@@ -102,3 +102,14 @@ Hinweise zur Sichtabnahme: Einige Figuren sind im Gang rund 10 % kleiner als im 
 Mörser-Bot fährt ohne den Strahl seines Seitenbilds. Kosten: 21 Videos, rund 2,90 $.
 
 ![Seitenbild und die acht Gangbilder](gang-2026-12-29.jpg)
+
+## Nachtrag 2026-12-29 (2): weicherer Gang, gleiche Größe
+
+68 Figuren haben Zwischenbilder (`__zwischen.webp`), der Gang läuft dort in bis zu 16 statt 8 Schritten. Bei den 19 Figuren aus Videos
+sind es echte Videobilder, bei den übrigen hat RIFE 4.9 sie lokal berechnet (`figuren-zwischenbilder.py`, keine Kosten). Ausgefranste Bilder
+hat die Prüfung im Werkzeug verworfen; dort bleibt das Gangbild davor stehen. Ohne Zwischenbilder: acht Pixelfiguren (harte Bilder
+gehören zum Stil), Decay-Spawn (Flammen würden flackern) und vier Figuren mit zu großen Schritten.
+
+`gangSkala` im Manifest gleicht die Größe zwischen Stand und Gang für acht Figuren aus (vorher bis 19 % zu klein oder 12 % zu groß).
+
+![Sechs Figuren in 16 Schritten](zwischenbilder-2026-12-29.jpg)

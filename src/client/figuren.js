@@ -255,7 +255,7 @@ function holeSchatten() {
  */
 export function zeichneFigurSprite(ctx, fig, p) {
   const f = Math.cos(p.winkel) >= 0 ? 1 : -1;
-  const h = SPRITE_HOEHE;
+  const h = SPRITE_HOEHE * (p.frame?.skala ?? 1);
   const fuss = FUSS_ABSTAND;
   const pose = p.pose ?? NEUTRAL;
   const alpha = p.alpha ?? 1;
