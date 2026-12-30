@@ -75,10 +75,10 @@ der angezeigten Lobby-ID bei. Ohne Serveradresse startet nur der Entwicklungsmod
 
 ## Lizenz
 
-Die Software steht unter der **ISC-Lizenz** — voller Text in [`LICENSE`](LICENSE),
-Copyright (c) 2026 kAInplanmusic. Fremdmaterial (Musik, Grafiken, Auftragsmaterial)
+**Alle Rechte vorbehalten**, Copyright (c) 2026 kAInplanmusic: Der Code ist einsehbar,
+aber nicht frei nutzbar — voller Text in [`LICENSE`](LICENSE). Fremdmaterial (Musik, Grafiken, Auftragsmaterial)
 bleibt bei den in [`CREDITS.md`](CREDITS.md) genannten Rechteinhabern und ist
-nicht von der ISC-Lizenz erfasst.
+nicht davon erfasst.
 
 ## Stand der Prüfungen
 
