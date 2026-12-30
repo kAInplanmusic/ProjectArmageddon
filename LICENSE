@@ -1,15 +1,27 @@
-ISC License
+Copyright (c) 2026 kAInplanmusic. Alle Rechte vorbehalten.
 
-Copyright (c) 2026 kAInplanmusic
+Der Quelltext und die übrigen Inhalte dieses Repositorys sind öffentlich
+einsehbar, aber nicht frei lizenziert. Ohne vorherige schriftliche Erlaubnis
+des Rechteinhabers ist es nicht gestattet, sie ganz oder teilweise zu
+kopieren, zu verändern, zu verbreiten, zu veröffentlichen, zu verkaufen oder
+in anderen Werken zu verwenden. Gesetzlich erlaubte Nutzungen sowie das
+Ansehen und Abspalten („Fork“) innerhalb von GitHub nach dessen
+Nutzungsbedingungen bleiben unberührt.
 
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted, provided that the above
-copyright notice and this permission notice appear in all copies.
+Fremdmaterial und Bibliotheken Dritter stehen unter den Bedingungen ihrer
+jeweiligen Rechteinhaber (siehe CREDITS.md und package.json).
 
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
-OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+Die Software wird ohne Gewährleistung bereitgestellt, soweit gesetzlich
+zulässig.
+
+---
+
+Copyright (c) 2026 kAInplanmusic. All rights reserved.
+
+The source code and other contents of this repository are publicly viewable
+but not licensed for reuse. Copying, modifying, distributing, publishing,
+selling or using them in other works, in whole or in part, requires prior
+written permission from the copyright holder. Uses permitted by law, and
+viewing and forking within GitHub under its Terms of Service, remain
+unaffected. Third-party material and libraries remain under the terms of
+their respective owners.

@@ -1,6 +1,6 @@
 # Credits
 
-> Die **Software** dieses Repos steht unter ISC ([`LICENSE`](LICENSE),
+> Die **Software** dieses Repos ist nicht frei lizenziert, alle Rechte vorbehalten ([`LICENSE`](LICENSE),
 > Copyright (c) 2026 kAInplanmusic) — hier geht es nur um das **fremde
 > Material**: Musik, Grafiken und Auftragsmaterial bleiben bei den unten
 > genannten Rechteinhabern.
